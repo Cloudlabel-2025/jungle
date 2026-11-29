@@ -16,6 +16,7 @@ let server, output = "", checks = 0;
 const connections = [], suffix = randomUUID().replaceAll("-", "");
 const port = Number(process.env.COLLEGE_TEST_PORT || 3199), base = `http://127.0.0.1:${port}`;
 const password = "Synthetic-test-password-123";
+const cookieFrom=response=>response.headers.getSetCookie().map(value=>value.split(";")[0]).filter(value=>!value.endsWith("=")).join("; ");
 try {
   process.env.MONGODB_URI = replica.getUri(`http_legacy_${suffix}`);
   process.env.TENANT_MONGODB_URI = process.env.MONGODB_URI;
@@ -37,6 +38,7 @@ try {
       const passwordHash = await hashPassword(password);
       for (const id of ["usr_g01", "usr_mc01", "usr_cc01"]) {
         await models.User.updateOne({ _id: id }, { $set: { username: id, name: `${college.name} ${id}` } });
+        if(id==="usr_cc01")await models.User.updateOne({_id:id},{$set:{email:`cc-${index}@http.invalid`}});
         await models.Credential.create({ _id: id, passwordHash, mustChangePassword: false });
       }
       if(index===0){
@@ -63,8 +65,9 @@ try {
     await new Promise(resolve => setTimeout(resolve, 250));
   }
   assert.ok(ready, output);
-  const request = async (path, { cookie, college, body, method = body ? "POST" : "GET", status = 200 } = {}) => {
-    const response = await fetch(base + path, { method, redirect: "manual", headers: {
+  const request = async (path, { cookie, college, globalCC=false, cohortId="alpha", body, method = body ? "POST" : "GET", status = 200 } = {}) => {
+    const target=globalCC&&path.startsWith("/api/")&&!path.startsWith("/api/platform/")?`/api/cc-workspace/${college._id}/${cohortId}/${path.slice(5)}`:path;
+    const response = await fetch(base + target, { method, redirect: "manual", headers: {
       ...(cookie ? { Cookie: cookie } : {}), ...(college ? { "x-codewild-college": college._id } : {}),
       ...(body ? { "Content-Type": "application/json", Origin: base } : {}),
     }, ...(body ? { body: JSON.stringify(body) } : {}) });
@@ -83,7 +86,7 @@ try {
   const launchSessions={};
   for(const id of ["launch-cc","launch-player"]){
     const login=await request("/api/auth/login",{body:{collegeId:colleges[0]._id,identifier:id,password}});
-    launchSessions[id]={college:colleges[0],cookie:login.response.headers.get("set-cookie").split(";")[0]};
+    launchSessions[id]={college:colleges[0],cookie:cookieFrom(login.response),globalCC:id==="launch-cc",cohortId:"launch"};
   }
   await request("/api/week1/program/open-first-part",{...launchSessions["launch-player"],body:{},status:403});
   assert.equal((await request("/api/week1/program/open-first-part",{...launchSessions["launch-cc"],body:{}})).json().opened,true);
@@ -129,22 +132,22 @@ try {
   assert.equal(retryHistory.attempts[0].missions[0].submissions.length,2,"retry archives every submitted chat");
   for (const college of colleges) for (const id of ["usr_g01", "usr_mc01", "usr_cc01"]) {
     const login = await request("/api/auth/login", { body: { collegeId: college._id, identifier: id, password } });
-    const cookie = login.response.headers.get("set-cookie").split(";")[0];
-    assert.equal(login.json().user.collegeId, college._id);
-    const state = (await request("/api/state", { cookie, college })).json();
+    const cookie = cookieFrom(login.response),session={college,cookie,globalCC:id==="usr_cc01"};
+    if(session.globalCC)assert.equal(login.json().redirect,"/platform");else assert.equal(login.json().user.collegeId, college._id);
+    const state = (await request("/api/state", session)).json();
     assert.equal(state.college.name, college.name);
     assert.equal(state.user.name, `${college.name} ${id}`);
-    if(id==="usr_cc01")await request("/api/week1/submission-history?userId=launch-player&day=1",{cookie,college,status:403});
-    const page = await request(`/${id === "usr_g01" ? "gamer" : id === "usr_mc01" ? "commander" : "centre-command"}/dashboard`, { cookie });
+    if(id==="usr_cc01")await request("/api/week1/submission-history?userId=launch-player&day=1",{...session,status:403});
+    const page = await request(session.globalCC?`/platform/colleges/${college._id}/workspace/alpha/dashboard`:`/${id === "usr_g01" ? "gamer" : "commander"}/dashboard`, { cookie });
     assert.ok(page.text.includes(college.name), "SSR carries college identity");
-    const file = await request("/api/pilot/files/same-file", { cookie, college });
+    const file = await request("/api/pilot/files/same-file", session);
     assert.equal(file.text, `Private evidence for ${college.name}`);
     assert.equal(file.response.headers.get("cache-control"), "private, no-store");
-    sessions.push({ college, cookie });
+    sessions.push(session);
   }
-  await Promise.all(sessions.map(async ({ college, cookie }) => {
-    const state = (await request("/api/state", { college, cookie })).json();
-    assert.equal(state.college.id, college._id);
+  await Promise.all(sessions.map(async session => {
+    const state = (await request("/api/state", session)).json();
+    assert.equal(state.college.id, session.college._id);
   }));
   await request("/api/map/layout", { ...sessions[2], body: { revision: 0, positions: {} } });
   assert.equal(await connections[0].db.collection("maplayouts").countDocuments(), 1);
@@ -163,7 +166,7 @@ try {
   const {PlatformAdmin}=await platformModels();
   await PlatformAdmin.create({_id:"http-owner",name:"Synthetic owner",email:"owner@http.invalid",passwordHash:await hashPassword(password),mustChangePassword:false});
   const cmsLogin=await request("/api/platform/auth/login",{body:{email:"owner@http.invalid",password}});
-  const cmsCookie=cmsLogin.response.headers.get("set-cookie").split(";")[0];
+  const cmsCookie=cookieFrom(cmsLogin.response);
   const collegePath=`/api/platform/colleges/${college._id}`;
   const lifecycle=async(action)=>{
     const detail=(await request(collegePath,{cookie:cmsCookie})).json().college;
@@ -179,12 +182,12 @@ try {
     await request("/api/pilot/files/same-file",{...session,status:403});
   }
   await request("/api/auth/login",{body:{collegeId:college._id,identifier:"usr_g01",password},status:403});
-  const blocked=(await request(collegePath,{cookie:cmsCookie})).json();assert.equal(blocked.accessBlocked,true);assert.equal(blocked.people.length,0);
+  const blocked=(await request(collegePath,{cookie:cmsCookie})).json();assert.equal(blocked.college.status,"INACTIVE");assert.ok(blocked.people.length>0,"CMS can inspect retained inactive college records");
   assert.ok(await connections[0].db.collection("users").countDocuments()>0);
   await lifecycle("restore");
-  for(const session of sessions.filter(row=>row.college._id===college._id)) await request("/api/state",{...session,status:401});
+  for(const session of sessions.filter(row=>row.college._id===college._id)) await request("/api/state",{...session,status:session.globalCC?200:401});
   const restoredLogin=await request("/api/auth/login",{body:{collegeId:college._id,identifier:"usr_g01",password}});
-  const restoredCookie=restoredLogin.response.headers.get("set-cookie").split(";")[0];
+  const restoredCookie=cookieFrom(restoredLogin.response);
   await request("/api/state",{cookie:restoredCookie,college});
   const latest=(await request(collegePath,{cookie:cmsCookie})).json().college;
   await request(collegePath,{method:"DELETE",cookie:cmsCookie,body:{confirmationSlug:"wrong",version:latest.version,accessRevision:latest.accessRevision},status:400});

@@ -172,7 +172,8 @@ test(
       assert.equal(after.config.version, 1);
       assert.equal(
         after.deadline,
-        new Date(now.getTime() + 90 * 60000).toISOString(),
+        record.deadline,
+        "opening the next day preserves the original attempt deadline",
       );
       assert.equal((await weekOneSnapshot(gamer)).days[1].state, "OPEN");
       assert.equal((await weekOneSnapshot(gamer)).days[2].state, "LOCKED");

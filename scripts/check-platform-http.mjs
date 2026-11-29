@@ -17,6 +17,7 @@ const replica = await MongoMemoryReplSet.create({ binary: { version: "7.0.24" },
 let server, browser, output = "", checks = 0;
 const base = "http://127.0.0.1:3198", initialPassword = "Temporary-platform-password-123", permanentPassword = "Permanent-platform-password-456";
 const [playwrightRoot, chromePath] = process.argv.slice(2), evidence = resolve(".data/platform-qa");
+const cookieFrom=response=>response.headers.getSetCookie().map(value=>value.split(";")[0]).filter(value=>!value.endsWith("=")).join("; ");
 try {
   for (const key of Object.keys(process.env)) if (key.startsWith("SMTP_")) delete process.env[key];
   process.env.CMS_PUBLIC_ORIGIN = "https://cms.example";
@@ -30,6 +31,9 @@ try {
   const { PlatformAdmin } = await platformModels(); await PlatformAdmin.init();
   await PlatformAdmin.create({ _id: "platform-owner", name: "Super admin", email: "admin@jungle.com", passwordHash: await hashPassword(initialPassword) });
   await provisionCollege({ name: "College for test", slug: "college-for-test", adminName: "College Coordinator", email: "coordinator@example.invalid", password: "College-password-123", startDate: "2026-11-19" }, "platform-owner");
+  const local=await contextForCollege({slug:"college-for-test"});
+  await local.models.User.create({_id:"local-guide",name:"Local Guide",email:"guide@example.invalid",role:"MISSION_COMMANDER",cohortId:"alpha"});
+  await local.models.Credential.create({_id:"local-guide",passwordHash:await hashPassword("Guide-password-123"),mustChangePassword:false});
   const env = { ...process.env, APP_ORIGIN: base, DEMO_MODE: "false", BLOB_READ_WRITE_TOKEN: "", CRON_SECRET: "", WEEK1_NOTIFICATION_WEBHOOK_URL: "", WEEK1_COLLEGE_CONTACTS_JSON: "{}",
     SMTP_HOST: "", SMTP_PORT: "", SMTP_USER: "", SMTP_PASS: "", SMTP_CLIENT_SECRET: "", SMTP_CLIENT_ID: "", SMTP_TENANT_ID: "" };
   server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "-p", "3198"], { env, windowsHide: true });
@@ -54,17 +58,17 @@ try {
     return { response, text, json: () => JSON.parse(text) };
   }
   await request("/api/platform/colleges", { status: 401 });
-  const collegeLogin = await request("/api/auth/login", { body: { collegeSlug: "college-for-test", identifier: "coordinator@example.invalid", password: "College-password-123" } });
-  const collegeCookie = collegeLogin.response.headers.get("set-cookie").split(";")[0];
+  const collegeLogin = await request("/api/auth/login", { body: { collegeSlug: "college-for-test", identifier: "guide@example.invalid", password: "Guide-password-123" } });
+  const collegeCookie = cookieFrom(collegeLogin.response);
   await request("/api/platform/colleges", { cookie: collegeCookie, status: 401 });
   const login = await request("/api/platform/auth/login", { body: { email: "admin@jungle.com", password: initialPassword } });
-  let cookie = login.response.headers.get("set-cookie").split(";")[0];
+  let cookie = cookieFrom(login.response);
   assert.match(login.response.headers.get("set-cookie"), /HttpOnly/i);
   assert.match(login.response.headers.get("set-cookie"), /SameSite=strict/i);
   await request("/api/platform/colleges", { cookie, status: 403 });
   await request("/api/platform/auth/password", { cookie, body: { currentPassword: initialPassword, newPassword: permanentPassword } , origin: "https://untrusted.example", status: 403 });
   const rotated = await request("/api/platform/auth/password", { cookie, body: { currentPassword: initialPassword, newPassword: permanentPassword } });
-  const oldCookie = cookie; cookie = rotated.response.headers.get("set-cookie").split(";")[0];
+  const oldCookie = cookie; cookie = cookieFrom(rotated.response);
   await request("/api/platform/colleges", { cookie: oldCookie, status: 401 });
   const directory = (await request("/api/platform/colleges", { cookie })).json();
   assert.equal(directory.total, 1);
@@ -94,7 +98,7 @@ try {
   addedDetail = (await request(collegePath, { cookie })).json();
   let learner = addedDetail.people.find(p => p.role === "GAMER");
   const learnerLogin = await request("/api/auth/login", { body: { collegeSlug: "northfield", identifier: "api-learner", password: "Learner-password-123" } });
-  const learnerCookie = learnerLogin.response.headers.get("set-cookie").split(";")[0];
+  const learnerCookie = cookieFrom(learnerLogin.response);
   const personPath = `${intakePath}/people/${learner.id}`;
   await request(personPath, { cookie, method: "PATCH", body: { requestId: randomUUID(), version: learner.version, name: "API Learner Edited", email: "api-learner@cms.example", username: learner.username, active: false } });
   assert.equal((await request("/api/auth/me", { cookie: learnerCookie })).json().authenticated, false);
@@ -103,7 +107,7 @@ try {
   assert.equal((await request("/api/auth/me", { cookie: learnerCookie })).json().authenticated, false, "reactivation does not revive old sessions");
   const additional = (await request("/api/platform/administrators", { cookie, body: { name: "Recovery Admin", email: "recovery-admin@cms.example", password: "Recovery-initial-password-123" } })).json();
   const initialAdmin = await request("/api/platform/auth/login", { body: { email: additional.email, password: "Recovery-initial-password-123" } });
-  const additionalCookie = initialAdmin.response.headers.get("set-cookie").split(";")[0];
+  const additionalCookie = cookieFrom(initialAdmin.response);
   await request("/api/platform/colleges", { cookie: additionalCookie, status: 403 });
   const known = await request("/api/recovery/request", { body: { realm: "platform", identifier: additional.email }, status: 202 });
   const unknown = await request("/api/recovery/request", { body: { realm: "platform", identifier: "missing@cms.example" }, status: 202 });
@@ -118,7 +122,7 @@ try {
   await request("/api/recovery/reset", { body: { token: resetToken, password: "Replay-password-789" }, status: 400 });
   await request("/api/platform/colleges", { cookie: additionalCookie, status: 401 });
   const recoveredAdmin = await request("/api/platform/auth/login", { body: { email: additional.email, password: "Recovered-additional-password-456" } });
-  const recoveredCookie = recoveredAdmin.response.headers.get("set-cookie").split(";")[0];
+  const recoveredCookie = cookieFrom(recoveredAdmin.response);
   await request("/api/platform/administrators", { cookie: recoveredCookie });
   const admins = (await request("/api/platform/administrators", { cookie })).json();
   const owner = admins.find(a => a.id === "platform-owner"), extra = admins.find(a => a.id === additional.id);
@@ -129,13 +133,14 @@ try {
   const overview = (await request("/api/platform/recovery", { cookie })).json();
   assert.equal(overview.configuration.ready, false);
   assert.ok(!JSON.stringify(overview).includes(resetToken));
-  // Delegated management uses college sessions and never accepts platform sessions.
+  // Unscoped management rejects central sessions; global CC commands name their college and cohort explicitly.
   await request("/api/college-management/state", { cookie, status: 401 });
   await request("/api/college-management/state", { cookie: learnerCookie, status: 401 });
-  await request(`${collegePath}/cc`, { cookie, body: { requestId: randomUUID(), name: "Delegated CC", email: "delegated-cc@cms.example", password: "Delegated-CC-password-123", cohortId: "alpha" } });
-  const delegatedLogin = await request("/api/auth/login", { body: { collegeSlug: "northfield", identifier: "delegated-cc@cms.example", password: "Delegated-CC-password-123" } });
-  const delegatedCookie = delegatedLogin.response.headers.get("set-cookie").split(";")[0];
-  const ccCommand = (path, options = {}) => request(`/api/college-management/${path}`, { cookie: delegatedCookie, collegeId: added.id, ...options });
+  await request(`${collegePath}/cc`, { cookie, body: { requestId: randomUUID(), name: "Global CC", email: "global-cc@cms.example", password: "Global-CC-password-123" } });
+  const delegatedLogin = await request("/api/platform/auth/login", { body: { email: "global-cc@cms.example", password: "Global-CC-password-123" } });
+  const changed=await request("/api/platform/auth/password",{cookie:cookieFrom(delegatedLogin.response),body:{currentPassword:"Global-CC-password-123",newPassword:"Global-CC-permanent-password-456"}});
+  const delegatedCookie=cookieFrom(changed.response);
+  const ccCommand = (path, options = {}) => request(`/api/cc-workspace/${added.id}/alpha/college-management/${path}`, { cookie: delegatedCookie, collegeId: added.id, ...options });
   const delegatedState = (await ccCommand("state")).json();
   assert.equal(delegatedState.cohorts.length, 2, "CC sees all college cohorts, including outside home cohort");
   await ccCommand("cohorts", { body: { requestId: randomUUID(), name: "No origin", code: "no-origin", startDate: "2027-01-04" }, origin: "https://untrusted.example", status: 403 });
@@ -147,7 +152,7 @@ try {
   const delegatedTeam = (await ccCommand(`${delegatedBase}/teams`, { body: { requestId: randomUUID(), name: "Delegated Team", commanderId: delegatedGuide.id } })).json();
   const otherTeam = (await ccCommand(`${delegatedBase}/teams`, { body: { requestId: randomUUID(), name: "Another Guide Team" } })).json();
   const guideLogin = await request("/api/auth/login", { body: { collegeSlug: "northfield", identifier: "delegated-guide@cms.example", password: "Delegated-Guide-password-123" } });
-  const guideCookie = guideLogin.response.headers.get("set-cookie").split(";")[0];
+  const guideCookie = cookieFrom(guideLogin.response);
   const mcCommand = (path, options = {}) => request(`/api/college-management/${path}`, { cookie: guideCookie, collegeId: added.id, ...options });
   assert.deepEqual((await mcCommand("state")).json().teams.map(t => t.id), [delegatedTeam.id]);
   const delegatedPlayer = { name: "Delegated Player", username: "delegated-player", password: "Delegated-player-password-123", characterKey: "blaze", variant: "male" };
@@ -157,7 +162,7 @@ try {
   await mcCommand(`${delegatedBase}/teams`, { body: { requestId: randomUUID(), name: "No new team" }, status: 403 });
   await ccCommand(`cohorts/${intake.id}/teams/${delegatedTeam.id}/players`, { body: { requestId: randomUUID(), member: { ...delegatedPlayer, username: "wrong-cohort-player" } }, status: 404 });
   const activePlayerLogin = await request("/api/auth/login", { body: { collegeSlug: "northfield", identifier: "delegated-player", password: "Delegated-player-password-123" } });
-  await request("/api/college-management/state", { cookie: activePlayerLogin.response.headers.get("set-cookie").split(";")[0], status: 403 });
+  await request("/api/college-management/state", { cookie: cookieFrom(activePlayerLogin.response), status: 403 });
   if (playwrightRoot) {
     const { chromium } = createRequire(resolve(playwrightRoot, "package.json"))("playwright");
     browser = await chromium.launch({ headless: true, ...(chromePath ? { executablePath: chromePath } : {}) });

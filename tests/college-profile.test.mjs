@@ -90,6 +90,7 @@ test(
         ...body,
         name: "College for test",
         slug: "college-for-test",
+        email: "existing-cc@college.edu",
       });
       const { College, PlatformAudit } = await registryModels();
       assert.equal(
@@ -180,6 +181,7 @@ test(
         ...body,
         name: "Retry College",
         slug: "retry-college",
+        email: "retry-cc@college.edu",
         profile: { ...profile, contactEmail: "retry@college.edu", phone: "+91 87654 32109" },
         cohortName: "Retry intake",
       });
