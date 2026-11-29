@@ -18,7 +18,7 @@ test("college management: college-wide CC, assigned-team MC, safe delegation and
   try {
     const { PlatformAdmin } = await platformModels();
     await PlatformAdmin.create({ _id: "owner", name: "Owner", email: "owner@cms.example", mustChangePassword: false, passwordHash: await hashPassword("Owner-password-123") });
-    const createCollege = (slug) => platformCreateCollege("owner", { name: slug, slug, adminName: "CC", email: "cc@cms.example", password: "College-password-123", startDate: "2027-01-04" });
+    const createCollege = (slug) => platformCreateCollege("owner", { name: slug, slug, adminName: "CC", email: `${slug}-cc@cms.example`, password: "College-password-123", startDate: "2027-01-04" });
     const college = await createCollege("college-for-test"), other = await createCollege("other-college");
     const ctx = await contextForCollege({ _id: college.id }), otherCtx = await contextForCollege({ _id: other.id });
     const ccUser = await ctx.models.User.findOne({ role: "CENTRE_COMMAND" }).lean();
@@ -29,8 +29,9 @@ test("college management: college-wide CC, assigned-team MC, safe delegation and
     assert.equal(winter.id, "winter");
     await assert.rejects(platformCreateCC("owner", college.id, { requestId: randomUUID(), name: "Second CC", email: "second-cc@cms.example", password: "Short12", cohortId: "winter" }), /8–256/);
     const newCC = await platformCreateCC("owner", college.id, { requestId: randomUUID(), name: "Second CC", email: "second-cc@cms.example", password: "College8", cohortId: "winter" });
-    assert.equal((await ctx.models.User.findById(newCC.id)).role, "CENTRE_COMMAND");
-    assert.ok(await checkPassword("College8", (await ctx.models.Credential.findById(newCC.id)).passwordHash));
+    assert.equal((await (await platformModels()).PlatformAdmin.findById(newCC.id)).role, "CENTRE_COMMAND");
+    assert.ok(await checkPassword("College8", (await (await platformModels()).PlatformAdmin.findById(newCC.id).select("+passwordHash")).passwordHash));
+    assert.equal(await ctx.models.Credential.findById(newCC.id),null,"global CC passwords are held only in CMS");
     assert.equal((await ctx.models.User.findById(ccUser._id)).cohortId, home, "existing home cohort is retained");
     await as(async () => {
       await assert.rejects(platformCreateCC(cc, college.id, { requestId: randomUUID(), name: "Escalation" }), e => e.status === 401);
@@ -67,10 +68,10 @@ test("college management: college-wide CC, assigned-team MC, safe delegation and
       assert.equal(view.cohorts.length, 1);
       const ccTarget = { requestId: randomUUID(), cohortId: ccUser.cohortId, userId: ccUser._id, version: ccUser.managementVersion || 1,
         name: "Hijack CC", email: ccUser.email, active: false };
-      await assert.rejects(platformPersonUpdate(cc, college.id, ccTarget), e => e.status === 403);
+      await assert.rejects(platformPersonUpdate(cc, college.id, ccTarget), e => e.status === 409 && /CC accounts/.test(e.message));
       const guideRow = await ctx.models.User.findById(guide.id).lean();
       await assert.rejects(platformPersonUpdate(cc, college.id, { ...ccTarget, cohortId: "winter", userId: guide.id,
-        name: "Promoted Guide", email: guideRow.email, version: guideRow.managementVersion || 1, active: true, role: "CENTRE_COMMAND" }), e => e.status === 403);
+        name: "Promoted Guide", email: guideRow.email, version: guideRow.managementVersion || 1, active: true, role: "CENTRE_COMMAND" }), e => e.status === 409 && /CC accounts/.test(e.message));
       await assert.rejects(teamAction(mcUser, "add-members", { teamId: unassigned.id, members: [{ ...playerBody("legacy-denied").member }] }), e => e.status === 403);
       await teamAction(mcUser, "add-members", { teamId: assigned.id, members: [{ ...playerBody("legacy-player", "glitch").member }] });
     });
@@ -98,7 +99,7 @@ test("college management: college-wide CC, assigned-team MC, safe delegation and
       requestId: randomUUID(), cohortId: p.cohortId, userId: p._id, version: p.managementVersion || 1,
       name: p.name, email: p.email, active: false,
     })));
-    assert.equal(ccRemovalRace.filter(r => r.status === "fulfilled").length, 1, "CC removals across home cohorts are serialized");
+    assert.equal(ccRemovalRace.filter(r => r.status === "fulfilled").length, 0, "global CCs must be managed through central CC accounts");
     assert.equal(await ctx.models.User.countDocuments({ role: "CENTRE_COMMAND", active: { $ne: false } }), 1);
     assert.equal(await otherCtx.models.User.countDocuments(), 1, "other college accounts are untouched");
     assert.equal(await history(), before, "account management never rewrites historical records");

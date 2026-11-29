@@ -4,13 +4,31 @@
 .profile-stat-grid dd { margin:6px 0 0; font:600 29px var(--body); color:var(--text-primary); }
 .player-profile-card .player-identity { width:100%; }
 .profile-character-state { border-left:3px solid #a6bd73; padding:12px 16px; background:#132f21; color:#d3dfbc; line-height:1.6; }
-.crash-arrival { position:relative; isolation:isolate; overflow:hidden; min-height:calc(100dvh - 130px); display:flex; align-items:flex-end; padding:clamp(24px,6vw,80px); border-radius:8px; background:linear-gradient(#0a1e1580,#0a1e15dd),url('/images/flight-aerial-clouds.png') center/cover; }
+.crash-arrival { position:relative; isolation:isolate; overflow:hidden; flex:1 1 100%; width:100%; min-width:0; min-height:calc(100dvh - 130px); display:flex; align-items:flex-end; padding:clamp(24px,6vw,80px); border-radius:8px; background:linear-gradient(#0a1e1580,#0a1e15dd),url('/images/flight-aerial-clouds.png') center/cover; }
+.arrival-mode .crash-arrival { min-height:100dvh; border-radius:0; padding:150px clamp(28px,6vw,110px) clamp(32px,7vh,72px); }
 .crash-arrival.has-landed { background:linear-gradient(#0a1e1566,#0a1e15ee),url('/images/verdant-wilds.webp') center/cover; }
 .crash-story-copy { position:relative; z-index:2; max-width:650px; }
 .crash-story-copy h1 { font-size:clamp(38px,6vw,70px); margin:20px 0; }
 .crash-story-copy > p:not(.eyebrow) { font-size:19px; line-height:1.6; color:var(--text-primary); }
 .crash-aircraft { position:absolute; top:10%; left:35%; width:min(430px,55vw); animation:crash-descent 4s ease-in forwards; }
 .has-landed .crash-aircraft { animation:none; top:26%; left:50%; transform:rotate(14deg); opacity:.6; }
+.arrival-mode .crash-story-copy { max-width:660px; }
+.arrival-mode .crash-story-copy .btn { display:inline-flex; align-items:center; gap:14px; margin-top:20px; min-height:48px; }
+.arrival-mode .crash-aircraft { width:clamp(280px,34vw,600px); }
+.arrival-mode .has-landed .crash-aircraft { left:auto; right:clamp(24px,9vw,180px); top:22%; }
+@media(max-width:700px) {
+  .arrival-mode .crash-arrival { padding:clamp(245px,42dvh,340px) 26px 36px; background-position:60% center; }
+  .arrival-mode .crash-story-copy h1 { font-size:clamp(38px,9vw,54px); margin:12px 0 18px; }
+  .arrival-mode .crash-story-copy > p:not(.eyebrow) { font-size:16px; }
+  .arrival-mode .crash-aircraft { width:min(78vw,380px); }
+  .arrival-mode .has-landed .crash-aircraft { top:19%; right:8%; opacity:.65; }
+}
+@media(max-height:600px) and (min-width:701px) {
+  .arrival-mode .crash-arrival { padding-top:125px; padding-bottom:30px; }
+  .arrival-mode .crash-story-copy { max-width:52%; }
+  .arrival-mode .crash-story-copy h1 { font-size:42px; margin:12px 0; }
+  .arrival-mode .crash-story-copy > p:not(.eyebrow) { font-size:16px; }
+}
 @keyframes crash-descent { from{transform:translate(0,-30px) rotate(0);} to{transform:translate(15vw,25vh) rotate(18deg) scale(.75);opacity:.25;} }
 @media(prefers-reduced-motion:reduce){.crash-aircraft{animation:none;}}
 @media(max-width:600px) {

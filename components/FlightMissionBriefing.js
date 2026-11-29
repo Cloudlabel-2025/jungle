@@ -194,7 +194,7 @@ export default function FlightMissionBriefing({
             }
           >
             <Clock3 size={18} />
-            <strong>{r.startedAt ? timer : "90:00"}</strong>
+            <strong>{r.startedAt ? timer : `${r.config?.durationMinutes||30}:00`}</strong>
             <span>
               {r.startedAt
                 ? remaining > 0

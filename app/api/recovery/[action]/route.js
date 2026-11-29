@@ -15,7 +15,7 @@ export async function POST(request, { params }) {
     const body = await boundedJson(request, 10000), { action } = await params;
     if (!body || typeof body !== "object" || Array.isArray(body)) return Response.json({ error: "A JSON object is required." }, { status: 400, headers });
     if (action === "request") {
-      if (request.headers.has(collegeEntryHeader) && body.realm === "platform") throw collegeError("Use the central CMS for Super Admin recovery.", 403);
+      if (request.headers.has(collegeEntryHeader) && body.realm === "platform") throw collegeError("Use the central CMS for CC recovery.", 403);
       if (body.realm !== "platform") {
         const context = await selectedCollegeContext();
         if (context) {

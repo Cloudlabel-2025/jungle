@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import { playerMapLevels } from "@/lib/player-map-levels.js";
 import WorkspaceSelect from "./WorkspaceSelect";
 import { Modal, Form, Badge, Panel, Receipt } from "./ui";

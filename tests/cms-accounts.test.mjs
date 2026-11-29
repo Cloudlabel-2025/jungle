@@ -22,7 +22,7 @@ test("CMS accounts: safe staff/learner edits, session revocation, concurrent adm
     await PlatformAdmin.create({ _id: "owner", name: "Owner", email: "owner@cms.example", mustChangePassword: false, passwordHash: await hashPassword("Original-owner-password-123") });
     let actor = "owner";
     const college = await platformCreateCollege(actor, { name: "Safe College", slug: "safe-college", adminName: "CC", email: "cc@cms.example", password: "College-password-123", startDate: "2027-01-04" });
-    const other = await platformCreateCollege(actor, { name: "Other College", slug: "other-college", adminName: "CC", email: "other-cc@cms.example", password: "College-password-123", startDate: "2027-01-04" });
+    const other = await platformCreateCollege(actor, { name: "Other College", slug: "other-college", startDate: "2027-01-04" });
     const ctx = await contextForCollege({ _id: college.id });
     const guide = await platformCohortCommand(actor, college.id, "add-staff", { requestId: randomUUID(), cohortId: "alpha", name: "Guide One", email: "guide1@cms.example", password: "Guide-password-123", role: "MISSION_COMMANDER" });
     await assert.rejects(platformCohortCommand(actor, college.id, "add-staff", { requestId: randomUUID(), cohortId: "alpha", name: "Invalid recipients", email: "one@cms.example,two@cms.example", password: "Guide-password-123", role: "MISSION_COMMANDER" }), /valid email/);
@@ -46,7 +46,9 @@ test("CMS accounts: safe staff/learner edits, session revocation, concurrent adm
     const retained = await ctx.models.User.findById(learner.id).lean();
     assert.deepEqual([retained.xp, retained.trophies, retained.hp, retained.energy, retained.teamId], [321, 77, 4, 2, team.id]);
     const coordinator = detail.people.find(p => p.role === "CENTRE_COMMAND");
-    await assert.rejects(platformPersonUpdate(actor, college.id, { ...update(coordinator), active: false }), /at least one active Centre Command/);
+    await assert.rejects(platformPersonUpdate(actor, college.id, { ...update(coordinator), active: false }), /Manage this global CC/);
+    const linkedCC = await ctx.models.User.findById(coordinator.id).lean();
+    await manageAdministrator(actor,"update",{id:linkedCC.globalCCId,name:coordinator.name,email:coordinator.email,version:1,active:false});
     const g = detail.people.find(p => p.id === guide.id);
     await assert.rejects(platformPersonUpdate(actor, college.id, { ...update(g), active: false, replacementGuideId: { $ne: null } }), /valid replacement Guide/);
     await assert.rejects(platformPersonUpdate(actor, college.id, { ...update(g), active: false }), /replacement Guide/);
@@ -58,8 +60,8 @@ test("CMS accounts: safe staff/learner edits, session revocation, concurrent adm
     assert.equal(extra.mustChangePassword, true);
     await assert.rejects(changePlatformPassword(extra.id, "Start123", "Short12"), /8–256/);
     await changePlatformPassword(extra.id, "Start123", "Newpass8");
-    assert.equal((await listAdministrators(actor)).length, 2);
-    await assert.rejects(manageAdministrator(actor, "update", { id: actor, name: "Owner", email: "owner@cms.example", version: 1, active: false }), /own super admin/);
+    assert.equal((await listAdministrators(actor)).length, 3,"legacy college CCs are also central accounts");
+    await assert.rejects(manageAdministrator(actor, "update", { id: actor, name: "Owner", email: "owner@cms.example", version: 1, active: false }), /own CC/);
     const races = await Promise.allSettled([
       manageAdministrator(actor, "update", { id: extra.id, name: extra.name, email: extra.email, version: 1, active: false }),
       manageAdministrator(extra.id, "update", { id: actor, name: "Owner", email: "owner@cms.example", version: 1, active: false }),

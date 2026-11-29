@@ -10,8 +10,8 @@ import WorkspaceSelect from "./WorkspaceSelect";
 import MissionStars from "./MissionStars";
 import { trophyLeague } from "@/lib/trophy-leagues.js";
 
-export default function PlayerResultReview({ data, act }) {
-  const [userId, setUserId] = useState(()=>data.weekOneProgram?.levelTargets?.members?.[0]?._id || "");
+export default function PlayerResultReview({ data, act, initialUserId }) {
+  const [userId, setUserId] = useState(()=>data.weekOneProgram?.levelTargets?.members?.some(m=>m._id===initialUserId)?initialUserId:data.weekOneProgram?.levelTargets?.members?.[0]?._id || "");
   const [day, setDay] = useState(1);
   const p = data.weekOneProgram;
   const members = p.levelTargets?.members || [];

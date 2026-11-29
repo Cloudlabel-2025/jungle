@@ -297,7 +297,7 @@ export default function FlightResearchScene({
           <LockKeyhole size={17} />
           <p>
             {selection
-              ? "Confirming locks your question. Your 90-minute timer starts when you begin research."
+              ? "Confirming locks your question. Your 30-minute level timer starts when you begin research."
               : chosen
                 ? "Locking reserves this genre for you. You cannot switch afterward."
                 : "Each explorer in your five-person group claims a different genre."}

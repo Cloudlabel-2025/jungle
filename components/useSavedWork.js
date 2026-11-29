@@ -45,6 +45,7 @@ export default function useSavedWork({
     flushRef = useRef(null);
   const boundOwner = useRef(ownerId);
   const conflict = useRef(null);
+  const queuedSnapshot=useRef(null);
   latest.current = {
     value,
     enabled: enabled && ownerId === boundOwner.current,
@@ -63,12 +64,13 @@ export default function useSavedWork({
     const item=latest.current, savedConflict=conflict.current;
     const server=fromServer(item.value,savedConflict.result.draft);
     const comparison=mergeDraft(savedConflict.base,item.value,server);
-    comparison.conflicts=comparison.conflicts.filter(entry=>entry.field!=="board"&&!entry.field.startsWith("board."));
+    const researchBoard=item.value.board?.investigation||server.board?.investigation;
+    comparison.conflicts=comparison.conflicts.filter(entry=>entry.field==="board"?Boolean(researchBoard):entry.field.startsWith("board.investigation")||!entry.field.startsWith("board."));
     window.dispatchEvent(new CustomEvent("codewild:draft-conflict",{detail:{ownerId:item.ownerId,conflicts:comparison.conflicts,resolve:async choice=>{
       if(!mounted.current)throw Error("Return to this mission before resolving its saved answers.");
       const current=latest.current;
       const merged=mergeDraft(savedConflict.base,current.value,server,choice).value;
-      if("board" in current.value)merged.board=current.value.board;
+      if("board" in current.value)merged.board={...current.value.board,...(merged.board?.investigation?{investigation:merged.board.investigation}:{})};
       revision.current=savedConflict.result.version;
       saved.current=JSON.stringify(server);
       conflict.current=null;
@@ -81,6 +83,7 @@ export default function useSavedWork({
     if (!item.enabled) return queue.current.catch(() => {});
     const snapshot = structuredClone(override ?? item.value),
       key = JSON.stringify(snapshot);
+    queuedSnapshot.current=snapshot;
     const pending = queue.current
       .catch(() => {})
       .then(async () => {
@@ -140,12 +143,46 @@ export default function useSavedWork({
     queue.current = pending;
     pendingWork.set(pending, item.ownerId);
     pending.then(
-      () => pendingWork.delete(pending),
-      () => pendingWork.delete(pending),
+      () => {pendingWork.delete(pending);if(queuedSnapshot.current===snapshot)queuedSnapshot.current=null;},
+      () => {pendingWork.delete(pending);if(queuedSnapshot.current===snapshot)queuedSnapshot.current=null;},
     );
     return pending;
   };
   flushRef.current = flush;
+  // Queue the final write behind in-flight autosaves, without adding another
+  // save request. The submit endpoint merges against this same acknowledged base.
+  const transmit = (value, send) => {
+    const item=latest.current,snapshot=structuredClone(value??item.value);
+    const baseAtClick=structuredClone(queuedSnapshot.current??JSON.parse(saved.current));
+    const pending=queue.current.catch(()=>{}).then(async()=>{
+      if(conflict.current){showConflict();throw Error("Review the conflicting saved answers before submitting.");}
+      const base=JSON.parse(saved.current);
+      try {
+        const merged=mergeDraft(baseAtClick,snapshot,base);
+        const researchBoard=snapshot.board?.investigation||base.board?.investigation;
+        merged.conflicts=merged.conflicts.filter(e=>e.field==="board"?Boolean(researchBoard):e.field.startsWith("board.investigation")||!e.field.startsWith("board."));
+        if(merged.conflicts.length) {
+          conflict.current={base:baseAtClick,result:{version:revision.current,draft:{answers:base.answers,gameState:base.board},conflicts:merged.conflicts}};
+          showConflict();throw Error("Review the saved changes before submitting. Your work is kept here.");
+        }
+        const result=await send({value:merged.value,version:revision.current,base,attemptStartedAt:item.attemptStartedAt,baseSubmittedAt:item.submittedAt||null});
+        if(!result)throw Error("Submission was not confirmed. Your work is kept here.");
+        revision.current=result.attemptVersion??revision.current;
+        const acknowledged=result.submissionReceipt?{...merged.value,answers:result.submissionReceipt.draft,board:result.submissionReceipt.gameState||{}}:merged.value;
+        saved.current=JSON.stringify(acknowledged);
+        if(mounted.current){setStatus("Mission submitted");item.onSaved?.(acknowledged);item.onReconciled?.(acknowledged);}
+        return result;
+      }catch(error){
+        if(error.code==="ATTEMPT_DRAFT_CONFLICT"&&error.draftConflict){conflict.current={base,result:error.draftConflict};showConflict();}
+        if(mounted.current)setStatus(`Not submitted: ${error.message}`);
+        throw error;
+      }
+    });
+    queue.current=pending;
+    pendingWork.set(pending,item.ownerId);
+    pending.then(()=>pendingWork.delete(pending),()=>pendingWork.delete(pending));
+    return pending;
+  };
   const changed = JSON.stringify(value);
   useEffect(() => {
     if (!enabled || changed === saved.current) return;
@@ -179,6 +216,7 @@ export default function useSavedWork({
   return {
     status,
     flush,
+    transmit,
     restore: (next, version) => {
       saved.current = JSON.stringify(next);
       revision.current = version;

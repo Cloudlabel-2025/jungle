@@ -22,7 +22,7 @@ import {
   LEAGUE_CELEBRATION_MS,
 } from "@/lib/trophy-leagues.js";
 import { collegeStorageKey } from "@/lib/college-fetch.js";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import TrophyConductRules from "./TrophyConductRules";
 
 const icons = [Compass, Flame, Shield, Mountain, Crown, Trophy];

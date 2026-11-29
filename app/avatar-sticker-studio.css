@@ -348,6 +348,9 @@
   width: 26px;
   height: 26px;
 }
+.avatar-studio-deluxe .avatar-skin-palette > p { font-size:12px; line-height:1.5; color:var(--muted); margin:0 0 10px; }
+.avatar-studio-deluxe .avatar-skin-palette button { width:34px; height:34px; }
+.avatar-studio-deluxe .avatar-skin-palette button[aria-pressed="true"] { outline:2px solid #a9c78a; outline-offset:3px; }
 .avatar-studio-deluxe .avatar-palette button[aria-pressed="true"] {
   outline: 1px solid #e0c782;
 }
@@ -732,3 +735,18 @@
   border-color: #d8bd78;
   color: #f7e2b7;
 }
+.avatar-studio-deluxe .avatar-controls legend .avatar-feature-reset { display:inline-flex; width:auto; height:auto; margin-left:12px; padding:2px 7px; border:1px solid #8da56455; border-radius:6px; font-size:10px; color:#b9c99e; background:transparent; }
+.avatar-scan-suggestions { padding:15px; margin-bottom:20px; border:1px solid #91ad6155; border-radius:12px; background:#28452e66; }
+.avatar-scan-suggestions h3 { font-size:18px; color:#e4d19a; margin:0 0 7px; }
+.avatar-scan-suggestions p { font-size:12px; line-height:1.6; color:#b3c6a6; margin:7px 0; }
+.avatar-scan-suggestions > div > span { font-size:11px; color:#c7d6ad; }
+.avatar-scan-suggestions > div > div { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 12px; }
+.avatar-scan-suggestions button { display:grid; justify-items:center; gap:6px; padding:7px; border:1px solid #8da56455; border-radius:10px; background:#193728; color:#c8d4ae; font-size:11px; min-width:85px; }
+.avatar-scan-suggestions button[aria-pressed=true] { border-color:#dfc98a; background:#3e5234; }
+.avatar-scan-suggestions img { width:65px; height:72px; object-fit:contain; }
+.avatar-compare-tools,.avatar-studio-deluxe .avatar-history-tools { display:flex; align-items:center; flex-wrap:wrap; justify-content:center; gap:7px; }
+.avatar-compare-tools { z-index:2; margin:0 12px 8px; }
+.avatar-compare-tools button,.avatar-studio-deluxe .avatar-history-tools button { display:inline-flex; align-items:center; gap:6px; padding:7px 10px; border:1px solid #9aac6855; border-radius:8px; color:#c9d4af; background:#143426; font:inherit; font-size:11px; }
+.avatar-compare-tools button[aria-pressed=true] { color:#f3dfaa; border-color:#cbb571; }
+.avatar-studio-deluxe .avatar-history-tools { justify-content:flex-start; margin-bottom:8px; }
+.avatar-studio-deluxe .avatar-match-hair { font-size:11px; padding:7px 10px; margin-bottom:12px; }

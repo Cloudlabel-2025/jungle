@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import { Compass } from "lucide-react";
 import { workflowGuidance } from "@/lib/workflow-guidance.js";
 

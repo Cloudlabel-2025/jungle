@@ -1,4 +1,5 @@
 import { boundedJson } from "@/lib/request-body.js";
+import {globalCCWorkspaceOptions} from "@/lib/global-cc.js";
 import { withCollegeLoginUrls } from "@/lib/college-urls.js";
 import { after } from "next/server";
 import { listAdministrators, manageAdministrator } from "@/lib/platform-administrators.js";
@@ -33,7 +34,7 @@ async function handle(request, { params }) {
     }
     const current = await currentPlatformAdmin();
     if (route === "auth/me" && method === "GET") return Response.json({ admin: publicAdmin(current) }, { headers });
-    if (!current) throw collegeError("Super admin access required.", 401);
+    if (!current) throw collegeError("CC access required.", 401);
     if (route === "auth/password" && method === "POST") {
       await requirePlatformAdmin(current._id, { allowPasswordChange: true });
       const admin = await changePlatformPassword(current._id, body.currentPassword, body.newPassword);
@@ -63,6 +64,8 @@ async function handle(request, { params }) {
       else if (method === "PATCH") result = await platformUpdateCollege(current._id, path[1], body);
       else if (method === "DELETE") result = await platformDeleteCollege(current._id,path[1],body);
       else throw collegeError("Method not allowed.", 405);
+    } else if(path[0]==="colleges"&&path.length===3&&path[2]==="workspace"&&method==="GET"){
+      result=await globalCCWorkspaceOptions(current._id,path[1]);
     } else if (path[0] === "colleges" && path.length === 3 && path[2] === "access" && method === "POST") {
       result = await platformCollegeAccess(current._id,path[1],body);
     } else if (path[0] === "colleges" && path.length === 3 && path[2] === "cc" && method === "POST") {

@@ -56,3 +56,19 @@ test('a real answer conflict keeps local edits and resolves without reloading th
   assert.equal(payloads[1].attemptVersion,60);assert.equal(payloads[1].answers.update,'My new update');assert.equal(work.getVersion(),61);
  }finally{globalThis.fetch=oldFetch;globalThis.window=oldWindow;}
 });
+
+test('research-board conflicts remain visible and choosing the saved case actually preserves its evidence',async()=>{
+ const render=await hookRenderer(),oldFetch=globalThis.fetch,oldWindow=globalThis.window;let event,restored;
+ globalThis.window={dispatchEvent:value=>event=value};let requests=0;
+ const base={answers:{},board:{cursor:0,investigation:{finding:'Original finding',reflection:'Original reflection'}}};
+ const local={answers:{},board:{cursor:2,investigation:{finding:'My finding',reflection:'My independent reflection'}}};
+ const server={answers:{},gameState:{cursor:1,investigation:{finding:'Saved finding',reflection:'Original reflection'}}};
+ globalThis.fetch=async()=>++requests===1?{ok:false,json:async()=>({code:'ATTEMPT_DRAFT_CONFLICT',error:'Compare case findings',draftConflict:{version:3,draft:server,conflicts:[{field:'gameState.investigation.finding',local:'My finding',server:'Saved finding'}]}})}:{ok:true,json:async()=>({attemptVersion:4})};
+ try {
+  const work=render({value:local,initialValue:base,initialVersion:2,enabled:true,endpoint:'/api/week1/program/attempt-save',ownerId:'p',attemptStartedAt:'start',onReconciled:value=>restored=value,buildBody:(value,version)=>({attemptId:'a',answers:value.answers,gameState:value.board,attemptVersion:version})});
+  await assert.rejects(work.flush(),/Compare case findings/);
+  assert.ok(event.detail.conflicts.some(c=>c.field==='board.investigation.finding'));
+  await event.detail.resolve('server');
+  assert.equal(restored.board.investigation.finding,'Saved finding');assert.equal(restored.board.investigation.reflection,'My independent reflection');assert.equal(restored.board.cursor,2);
+ }finally{globalThis.fetch=oldFetch;globalThis.window=oldWindow;}
+});

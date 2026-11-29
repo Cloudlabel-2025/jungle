@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useState} from "react";
 import fetch from "@/lib/college-fetch.js";
+import {displayTaskAnswer} from "@/lib/flight-mission-tasks.js";
 const historyTime=value=>value && Number.isFinite(Date.parse(value))?new Date(value).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit",timeZoneName:"short"}):"Timestamp not saved";
 
 const label=value=>value.replace(/([A-Z])/g," $1").replace(/[_-]/g," ").replace(/^./,letter=>letter.toUpperCase());
@@ -10,7 +11,7 @@ function Answer({value}){
   if(Array.isArray(value))return <ol>{value.map((item,index)=><li key={index}><Answer value={item}/></li>)}</ol>;
   if(typeof value==="object")return <dl>{Object.entries(value).map(([key,item])=><div key={key}><dt>{label(key)}</dt><dd><Answer value={item}/></dd></div>)}</dl>;
   const link=typeof value==="string" && safeLink(value);
-  return link?<a href={link} target="_blank" rel="noopener noreferrer">{value}</a>:<span style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{typeof value==="boolean"?value?"Yes":"No":String(value)}</span>;
+  return link?<a href={link} target="_blank" rel="noopener noreferrer">{value}</a>:<span style={{whiteSpace:"pre-wrap",overflowWrap:"anywhere"}}>{typeof value==="boolean"?value?"Yes":"No":displayTaskAnswer(String(value))}</span>;
 }
 
 export function SubmissionHistoryList({history}){

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import dynamic from "next/dynamic";
 import { useSearchParams } from "next/navigation";
 import { Busy } from "./ui";

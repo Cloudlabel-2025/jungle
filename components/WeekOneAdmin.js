@@ -6,6 +6,7 @@ import WeekOneRelease from "./WeekOneRelease";
 import FirstPartLaunch from "./FirstPartLaunch";
 import WeekOneLevelControls from "./WeekOneLevelControls";
 import PlayerResultReview from "./PlayerResultReview";
+import CohortFlightRelease from "./CohortFlightRelease";
 import TrophyConduct from "./TrophyConduct";
 import CommandMissionBoard from "./CommandMissionBoard";
 import { activities } from "@/lib/week-one-catalog.js";
@@ -1221,14 +1222,16 @@ function RecognitionProposal({ data, act }) {
   );
 }
 export function StaffResults({ data, act }) {
-  const [section, setSection] = useState("review");
+  const [section, setSection] = useState(()=>data.weekOneProgram.graduation?.enabled?"release":"review");
+  const [reviewPlayer,setReviewPlayer]=useState(null);
   const p = data.weekOneProgram,
     cc = data.user.role === "CENTRE_COMMAND";
-  const sections = [["review", "Level reviews"], ["readiness", "Readiness & allocation"], ["teams", "Team results & replay"], ["conduct", "Trophy adjustments"], ["capabilities", "Capabilities"], ["awards", "Awards"], ...(cc ? [["champion", "Day 1 champion"]] : [])];
+  const sections = [...(p.graduation?.enabled?[["release","Review & release"]]:[]),["review", p.graduation?.enabled?"Individual corrections":"Level reviews"], ...(!p.graduation?.enabled?[["readiness", "Readiness & allocation"]]:[]), ["teams", "Team results & replay"], ["conduct", "Trophy adjustments"], ["capabilities", "Capabilities"], ["awards", "Awards"], ...(cc ? [["champion", "Day 1 champion"]] : [])];
   return (
     <>
       <nav className="result-section-nav" aria-label="Results and allocation sections">{sections.map(([id, label]) => <button key={id} type="button" aria-current={section === id ? "page" : undefined} onClick={() => setSection(id)}>{label}</button>)}</nav>
-      {section === "review" && <PlayerResultReview data={data} act={act} />}
+      {section==="release"&&<CohortFlightRelease data={data} act={act} onInspect={id=>{setReviewPlayer(id);setSection("review");}}/>}
+      {section === "review" && <PlayerResultReview key={reviewPlayer||"review"} data={data} act={act} initialUserId={reviewPlayer}/>}
       {section === "conduct" && <TrophyConduct data={data} act={act}/>}
       {section === "teams" && <WeekOneLevelControls data={data} act={act} />}
       {section === "readiness" &&

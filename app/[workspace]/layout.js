@@ -1,5 +1,5 @@
 import { collegePage } from "@/lib/college-request.js";
-import { tenancyEnabled } from "@/lib/college-context.js";
+import { tenancyEnabled,collegeContext } from "@/lib/college-context.js";
 import { notFound, redirect } from "next/navigation";
 import { currentUser, demoEnabled } from "@/lib/auth.js";
 import { navigation, prefix } from "@/lib/catalog.js";
@@ -15,11 +15,14 @@ async function renderWorkspaceLayout({ children, params }, college) {
   if (!role) notFound();
   if (tenancyEnabled() && !college) redirect("/platform");
   const user = tenancyEnabled() && !college ? null : await currentUser();
+  const globalWorkspace=collegeContext()?.globalCC||null;
+  if(user?.role==="CENTRE_COMMAND"&&tenancyEnabled()&&!globalWorkspace)redirect("/platform");
   if (user && user.role !== role) redirect(`/${prefix(user.role)}/dashboard`);
   return (
     <WorkspaceShell
       college={college ? { id: college._id, name: college.name, slug: college.slug } : null}
-      tenancy={tenancyEnabled()}
+      tenancy={Boolean(globalWorkspace)||tenancyEnabled()}
+      globalWorkspace={globalWorkspace}
       workspace={workspace}
       initialUser={user ? JSON.parse(JSON.stringify(await publicPlayer(user))) : null}
       initialTime={new Date().toISOString()}

@@ -12,6 +12,7 @@ const config = {
   poweredByHeader: false,
   async headers() {
     return [
+      {source:"/models/:path*",headers:[{key:"Cache-Control",value:"public, max-age=86400"}]},
       {
         source: "/code-studio",
         headers: [

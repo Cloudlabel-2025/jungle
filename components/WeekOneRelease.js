@@ -1,7 +1,7 @@
 "use client";
 
 import { Panel, Badge, Form } from "./ui";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import FirstPartLaunch from "./FirstPartLaunch";
 import { programmePath } from "@/lib/workspace-navigation.js";
 

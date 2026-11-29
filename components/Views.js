@@ -1,6 +1,7 @@
 "use client";
+import {WorkspaceAnchor} from "./WorkspaceLink";
 import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import TrophyLeague, { LeagueBadge } from "./TrophyLeague";
 import { experienceProgress } from "@/lib/rewards.js";
 import { trophyLeague } from "@/lib/trophy-leagues.js";
@@ -2065,13 +2066,13 @@ function Reports({ data, act }) {
         title="Expedition records"
         subtitle="See the growth behind the score. Close the mission with evidence."
         action={
-          <a
+          <WorkspaceAnchor
             className="btn primary"
             href="/api/centre-command/reports?format=csv"
           >
             <Download size={16} />
             Export audit CSV
-          </a>
+          </WorkspaceAnchor>
         }
       />
       <Panel

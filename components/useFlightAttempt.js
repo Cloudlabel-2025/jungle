@@ -1,7 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import useSavedWork from "./useSavedWork";
 import { attemptComplete, firstUnanswered } from "@/lib/final-flight-games.js";
+import { researchLinkStatus } from "@/lib/research-thread.js";
+import { missionTask, readTaskAnswer } from "@/lib/flight-mission-tasks.js";
+import {requireInvestigation,investigationAnswers} from "@/lib/research-investigation.js";
 
 export default function useFlightAttempt({ record, ownerId, now, open, act }) {
   const d = record.data,
@@ -15,6 +18,7 @@ export default function useFlightAttempt({ record, ownerId, now, open, act }) {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [revising, setRevising] = useState(false);
+  const submitting=useRef(false);
   const expired = new Date(now) > new Date(d.deadline),
     complete = attemptComplete(record),
     sealed = quiz && Boolean(d.submittedAt);
@@ -68,10 +72,41 @@ export default function useFlightAttempt({ record, ownerId, now, open, act }) {
     if (!readOnly) setBoard(previous => ({ ...previous, cursor: index }));
   };
   const submit = async () => {
-    if (busy || !canWrite || sealed) return;
+    if (busy || submitting.current || !canWrite || sealed) return;
     setError("");
+    if(d.activity.kind === "FITNESS" && !expired) {
+      const link=researchLinkStatus(board.investigation?.url ?? answers.url,d.originalUrls || [d.originalUrl,d.variant?.sourceUrl]);
+      if(!link.valid) { setCursor(d.activity.fields.indexOf("url")); setError(link.message); return; }
+    }
+    if(!expired && !quiz && !board.investigation) {
+      for(const [field,moves] of Object.entries(board.taskDrafts || {})) {
+        const task=missionTask(d.activity,d.variant,field);
+        if(!task)continue;
+        let locked;try{locked=readTaskAnswer(task,answers[field]);}catch{}
+        if(JSON.stringify(moves)!==JSON.stringify(locked?.selected||[])) {
+          setCursor(d.activity.fields.indexOf(field));
+          setError("Your new moves are saved as a draft. Lock this decision before transmitting your flight.");return;
+        }
+      }
+    }
     try {
-      const pending = work.flush(undefined,{force:true});
+      let transmission;
+      if(board.investigation&&!expired) {
+        const investigation=requireInvestigation(board.investigation,d.originalUrls||[d.originalUrl,d.variant?.sourceUrl]);
+        const report=investigationAnswers(investigation,d.activity.fields);
+        transmission={answers:report,board};setAnswers(report);
+      }
+      submitting.current=true;
+      if(record.day===5) {
+        const snapshot=expired?{answers:saved.answers,board:saved.board}:transmission||{answers,board};
+        const pending=work.transmit(snapshot,({value,version,base,attemptStartedAt,baseSubmittedAt})=>act("week1/program/attempt-submit",{
+          attemptId:record._id,attemptVersion:version,answers:value.answers,gameState:value.board,
+          draftBase:{answers:base.answers,gameState:base.board||{}},attemptStartedAt,baseSubmittedAt,
+          atomicSubmission:true,useSavedDraft:expired,
+        },"Your mission result is saved.",{throwOnError:true,backgroundRefresh:true}));
+        setBusy(true);await pending;setRevising(false);return;
+      }
+      const pending = work.flush(transmission,{force:true});
       setBusy(true);
       await pending;
       const ok = await act(
@@ -93,6 +128,7 @@ export default function useFlightAttempt({ record, ownerId, now, open, act }) {
     } catch (e) {
       setError(e.message);
     } finally {
+      submitting.current=false;
       setBusy(false);
     }
   };
@@ -104,7 +140,7 @@ export default function useFlightAttempt({ record, ownerId, now, open, act }) {
           visible[q.id] >= 0 &&
           visible[q.id] < q.options.length,
       ).length
-    : d.activity.fields.filter((k) => String(visible[k] || "").trim()).length;
+    : d.activity.fields.filter((k) => k==="url"&&d.activity.kind==="FITNESS" ? researchLinkStatus(visible[k],d.originalUrls||[d.originalUrl,d.variant?.sourceUrl]).valid : String(visible[k] || "").trim()).length;
   return {
     answers: visible,
     state,

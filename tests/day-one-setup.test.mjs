@@ -75,9 +75,10 @@ test("preparation blocks short/reversed schedules, uneven groups, strangers and 
     /Finish/,
   );
   assert.throws(
-    () => buildDayOneSetup(defaultSetup(), { ...values(), endTime: "10:00" }),
-    /90 minutes/,
+    () => buildDayOneSetup(defaultSetup(), { ...values(), endTime: "09:29" }),
+    /30 minutes/,
   );
+  assert.doesNotThrow(()=>buildDayOneSetup(defaultSetup(),{...values(),endTime:"09:30"}));
   const broken = values();
   broken.groups[0].members[0] = "outside";
   assert.throws(

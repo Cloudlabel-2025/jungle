@@ -3,7 +3,7 @@ import dynamic from "next/dynamic";
 import ViewObjectivesLink from "./ViewObjectivesLink";
 import FlightLevelRetry from "./FlightLevelRetry";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import {
   ArrowRight,
   Play,

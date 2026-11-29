@@ -6,7 +6,7 @@ import MissionRecovery from "./MissionRecovery";
 import TrophyLeague from "./TrophyLeague";
 import TrophyConduct from "./TrophyConduct";
 import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import { Badge, Receipt, Form } from "./ui";
 import SavedReflectionForm from "./SavedReflectionForm";
 import useSavedWork from "./useSavedWork";
@@ -1028,6 +1028,11 @@ export function PublishedRecognition({ data }) {
 }
 export function MyResults({ data }) {
   const p = data.weekOneProgram;
+  if(p.graduation?.enabled) {
+    const own=p.graduation.own;
+    const heading={PENDING:"Your flight results",REVIEWED:"Staff review recorded",PUBLISHED:"Results published",HELD:"Your results are in review",RELEASED:"Into the wild is open"};
+    return <WeekPanel title={heading[own.status]}><div className="cohort-player-release"><p>{own.status==="RELEASED"?"Your crew is approved for Phase 2. Continue to the arrival scene and create your personal avatar.":own.status==="HELD"?own.holdReason:own.status==="PUBLISHED"?"Your results and crew are published. Centre Command will release Phase 2 next.":own.status==="REVIEWED"?`A cohort review was recorded by ${own.reviewer}. Centre Command checks the current results before publishing and releasing Phase 2.`:"Complete all five flight levels. Your MC or CC can approve the cohort and release Phase 2 in one action."}</p><Link className="btn primary" href={own.status==="RELEASED"?"/gamer/dashboard":"/gamer/week-one-games"}>{own.status==="RELEASED"?"Continue to Phase 2":"View my levels and stars"}</Link></div></WeekPanel>;
+  }
   return (
     <>
       {p.results.length ? (

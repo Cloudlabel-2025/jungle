@@ -1,4 +1,5 @@
 "use client";
+import {WorkspaceAnchor} from "./WorkspaceLink";
 import { Children, cloneElement, createContext, isValidElement, useContext, useId, useState } from "react";
 import { ArrowUpRight, BookOpen, ChevronRight, Download, Inbox, Search, UserRound } from "lucide-react";
 import PaginatedList from "./PaginatedList";
@@ -1009,7 +1010,7 @@ export default function SupportConsole({ screen, data, act, now, paginated = fal
       <Panel
         title="Campus support & discovery"
         kicker={enhanced ? "CAMPUS CARE / KNOWLEDGE" : "VOW / HUMAN-LED LEARNING"}
-        action={enhanced && cc ? <a href="/api/support/export" className="support-export"><Download size={16} aria-hidden="true" /><span>Download PDF</span></a> : undefined}
+        action={enhanced && cc ? <WorkspaceAnchor href="/api/support/export" className="support-export"><Download size={16} aria-hidden="true" /><span>Download PDF</span></WorkspaceAnchor> : undefined}
       >
         {enhanced && <>
           <div className="support-summary">
@@ -1036,9 +1037,9 @@ export default function SupportConsole({ screen, data, act, now, paginated = fal
           <Content key={active[0]} data={data} act={act} now={now} paginated={paginated || enhanced} enhanced={enhanced} queueFilter={queueFilter} setQueueFilter={setQueueFilter} />
         </div>
         {cc && !enhanced && ["dashboard", "reports"].includes(screen) && (
-          <a className="btn" href="/api/support/export">
+          <WorkspaceAnchor className="btn" href="/api/support/export">
             Download support report (PDF)
-          </a>
+          </WorkspaceAnchor>
         )}
       </Panel>
     </div>

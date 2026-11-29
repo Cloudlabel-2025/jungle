@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { currentPlatformAdmin } from "@/lib/platform-session.js";
+import {publicAdmin} from "@/lib/platform-auth.js";
 import { platformCollegeDetail } from "@/lib/platform-management.js";
 import CollegeCreatePage from "@/components/CollegeCreatePage";
 import { currentCollegeRouting } from "@/lib/college-urls.js";
@@ -24,5 +25,5 @@ export default async function EditCollegePage({ params }) {
   }
   if (detail.incomplete)
     redirect(`/platform?college=${encodeURIComponent(collegeId)}`);
-  return <CollegeCreatePage mode="edit" initial={detail.college} routing={await currentCollegeRouting()} />;
+  return <CollegeCreatePage admin={publicAdmin(admin)} initialCohort={detail.cohorts[0]} mode="edit" initial={detail.college} routing={await currentCollegeRouting()} />;
 }

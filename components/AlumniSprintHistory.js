@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import { Panel, Badge } from "./ui";
 
 export default function AlumniSprintHistory({ data, user }) {

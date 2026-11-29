@@ -170,8 +170,7 @@ export default function InvestigationDeck({
               {busy ? "Opening…" : "Open investigation"}
             </button>
             <small>
-              {activity?.durationMinutes} minutes · case locks on confirmed
-              start
+              30 minutes per level · the second case uses the remaining time
             </small>
           </article>
         </div>
@@ -240,6 +239,7 @@ function DeckBoard({ record, technical, game }) {
             evidence.
           </p>
           <div className="deck-kiko-coach"><img src={pipImage("guiding")} alt="Kiko guides your investigation" width={96} height={72}/><div><strong>Kiko’s field tip</strong><p>{technical ? "Check both doors: your own record and another crew member’s. Explain what the server should allow." : "A confident claim still needs a fair test. Keep the clues that could prove it wrong."}</p></div></div>
+          {s.runs>0 && report && <div className={`deck-saved-test ${feedback.safe?"is-safe":"is-risk"}`}><span>{feedback.safe?<ShieldCheck size={19}/>:<ShieldAlert size={19}/>} Your last sandbox test</span><strong>{feedback.title}</strong><p>{feedback.text}</p><button type="button" className="finale-text-button" disabled={game.readOnly||game.busy} onClick={()=>game.patch({mode:"board"})}>Return to test bench <ArrowRight size={15}/></button></div>}
         </section>
         {report ? (
           <aside className="deck-field-notebook">

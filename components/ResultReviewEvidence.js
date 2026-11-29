@@ -1,7 +1,8 @@
+import { displayTaskAnswer } from "@/lib/flight-mission-tasks.js";
 const labels = {
   onTime: "Submitted within the mission time", linkRead: "AI conversation could be read",
   quiz: "Quiz answers met the target", submitted: "Mission work submitted", complete: "All required work completed",
-  detailedNotes: "Notes include enough detail", distinctNotes: "Answers are distinct", sequence: "Steps are in the correct order",
+  detailedNotes: "Evidence meets the mission effort checks", distinctNotes: "Answers are distinct", sequence: "Steps are in the correct order",
   freshChat: "A new AI conversation was submitted", claimCheck: "Independent claim check completed", checkpoints: "Mission steps completed in order",
   readable: "Conversation includes readable evidence", related: "Evidence relates to the mission", followUp: "Follow-up questions included",
   comparison: "Alternatives compared", sources: "Supporting sources included",
@@ -20,7 +21,7 @@ function Answer({ value }) {
       if (["http:", "https:"].includes(url.protocol)) return <a href={url.href} target="_blank" rel="noopener noreferrer">{value}</a>;
     } catch {}
   }
-  return <span>{typeof value === "boolean" ? value ? "Yes" : "No" : String(value)}</span>;
+  return <span style={{whiteSpace:"pre-line"}}>{typeof value === "boolean" ? value ? "Yes" : "No" : displayTaskAnswer(String(value))}</span>;
 }
 
 export function ReviewAnswers({ answers, questions = [] }) {

@@ -17,6 +17,7 @@ import { FlightLevelRewards } from "./WeekOneStarGuide";
 import { attemptComplete } from "@/lib/final-flight-games.js";
 import InvestigationDeck from "./InvestigationDeck";
 import FinalFlightTrial from "./FinalFlightTrial";
+import {flightTimingLabel} from "@/lib/flight-timing.js";
 
 export default function FlightFinale({
   data,
@@ -137,10 +138,11 @@ export default function FlightFinale({
           <Compass size={16} /> Sky map
         </button>
       </header>
-      {dayNumber === 4 && <nav className="finale-mission-progress" aria-label="Level 4 missions">
-        {activities.map((item,index) => { const done=attemptComplete(p.attempts.find(row=>row.activityId===item.id)); return <button type="button" key={item.id} aria-current={selected===item.id ? "step" : undefined} onClick={()=>leave(()=>setSelected(item.id))} disabled={busy}><span>{done ? <Check size={15}/> : index+1}</span><strong>{item.name}</strong><small>{done ? "Submitted" : "Not yet submitted"}</small></button>; })}
-      </nav>}
+      <nav className="finale-mission-progress" aria-label={`Level ${dayNumber} missions`}>
+        {activities.map((item,index) => { const done=attemptComplete(p.attempts.find(row=>row.activityId===item.id)); return <button type="button" key={item.id} aria-current={selected===item.id ? "step" : undefined} onClick={()=>leave(()=>setSelected(item.id))} disabled={busy}><span>{done ? <Check size={15}/> : index+1}</span><strong>{dayNumber===5?(item.kind==="QUIZ"?"Knowledge run":"Discovery flight"):item.name}</strong><small>{done ? "Submitted" : "Not yet submitted"}</small></button>; })}
+      </nav>
       <FlightLevelRetry data={data} act={act} day={dayNumber} now={now}/>
+      <p className="level-time-budget">{flightTimingLabel(p.attempts,dayNumber)}</p>
       {error && (
         <p role="alert" className="finale-error">
           {error}

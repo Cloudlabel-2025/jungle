@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { tenancyEnabled } from "./lib/tenancy-mode.js";
+import {globalCollegeHeader,globalCohortHeader,parseGlobalCCPath} from "./lib/global-cc-path.js";
 import {
   collegeEntryCookie,
   collegeEntryHeader,
@@ -12,6 +13,14 @@ import {
 export function proxy(request) {
   const headers = new Headers(request.headers);
   headers.delete(collegeEntryHeader);
+  headers.delete(globalCollegeHeader);headers.delete(globalCohortHeader);
+  const globalPath=parseGlobalCCPath(request.nextUrl.pathname);
+  if(globalPath) {
+    headers.set(globalCollegeHeader,globalPath.collegeId);headers.set(globalCohortHeader,globalPath.cohortId);
+    if(!globalPath.api){const response=NextResponse.next({request:{headers}});response.headers.set("Cache-Control","private, no-store");return response;}
+    const target=new URL(request.url);target.pathname=globalPath.target;
+    const response=NextResponse.rewrite(target,{request:{headers}});response.headers.set("Cache-Control","private, no-store");return response;
+  }
   const rootDomain =
     process.env.COLLEGE_ROOT_DOMAIN || process.env.ROOT_DOMAIN || "";
   if (!tenancyEnabled())
@@ -34,7 +43,7 @@ export function proxy(request) {
     (path === "/api/platform" || path.startsWith("/api/platform/"))
   )
     return NextResponse.json(
-      { error: "Use the central CMS address for Super Admin access." },
+      { error: "Use the central CMS address for CC access." },
       { status: 403, headers: { "Cache-Control": "no-store" } },
     );
   let slug = hostSlug,

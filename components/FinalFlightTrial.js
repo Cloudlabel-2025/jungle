@@ -13,9 +13,17 @@ import {
   LockKeyhole,
 } from "lucide-react";
 import { FinaleAttempt } from "./FlightFinale";
-import FlightEvidenceConsole, { AttemptDebrief } from "./FlightEvidenceConsole";
+import { AttemptDebrief } from "./FlightEvidenceConsole";
 import { attemptComplete } from "@/lib/final-flight-games.js";
 import { companionText } from "@/lib/companion-name.js";
+import { pipImage } from "@/lib/pip-expressions.js";
+import { quizOptionOrder } from "@/lib/flight-mission-tasks.js";
+import ResearchWorkbench from "./ResearchWorkbench";
+import {FLIGHT_TIMER_POLICY,flightTimingLabel} from "@/lib/flight-timing.js";
+
+function FinalFlightCoach({children}) {
+  return <div className="final-flight-coach"><img src={pipImage("guiding")} alt="Kiko, your final flight companion" width={88} height={66}/><div><strong>Kiko / Flight guidance</strong><p>{children}</p></div></div>;
+}
 
 export default function FinalFlightTrial({
   activities,
@@ -62,7 +70,7 @@ export default function FinalFlightTrial({
                 </span>
                 <span>
                   <small>
-                    {i === 0 ? "DISCOVERY PASSPORT" : "KNOWLEDGE RUN"}
+                    {i === 0 ? "DISCOVERY FLIGHT" : "KNOWLEDGE RUN"}
                   </small>
                   <strong>
                     {i === 0 ? "Then vs. now" : "Clear the checkpoints"}
@@ -90,7 +98,7 @@ export default function FinalFlightTrial({
         <button disabled={busy} onClick={() => choose(null)}>
           <ArrowLeft size={15} /> Flight plan
         </button>
-        <h3>{quiz ? "Knowledge run" : "Discovery passport"}</h3>
+        <h3>{quiz ? "Knowledge run" : "Discovery flight"}</h3>
         <span>
           {quiz
             ? "ONE QUESTION / ONE DECISION"
@@ -108,7 +116,7 @@ export default function FinalFlightTrial({
         >
           {(game) =>
             (game.complete && !game.revising) || game.sealed ? (
-              <AttemptDebrief game={game} record={record} />
+              <><AttemptDebrief game={game} record={record}/>{game.complete&&!game.revising&&<RemainingFlightMission activities={activities} attempts={attempts} currentId={selected} choose={choose} busy={busy||game.busy}/>}</>
             ) : quiz ? (
               <KnowledgeRun game={game} record={record} />
             ) : (
@@ -135,7 +143,7 @@ export default function FinalFlightTrial({
               : "Your original question is pinned to your account. Start to open your old research, conduct a fresh AI conversation and record what changed using FIRE and STORY."}
           </p>
           <div className="trial-launch-facts">
-            <span>{activity?.durationMinutes} minutes</span>
+            <span>{flightTimingLabel(attempts,5)}</span>
             <span>
               {quiz ? "One sealed quiz attempt" : "Fresh public chat required"}
             </span>
@@ -151,13 +159,22 @@ export default function FinalFlightTrial({
               ? "Starting…"
               : quiz
                 ? "Begin knowledge run"
-                : "Open discovery passport"}
+                : "Begin discovery flight"}
           </button>
-          <small>Starting and continuing missions are free. Your timer starts after the server confirms.</small>
+          <small>Starting and continuing are free. Both parts use the same level timer on new attempts.</small>
         </div>
       )}
     </div>
   );
+}
+
+export function RemainingFlightMission({activities,attempts,currentId,choose,busy}) {
+  const remaining=activities.find(a=>a.id!==currentId&&!attemptComplete(attempts.find(r=>r.activityId===a.id)));
+  if(!remaining)return <p className="final-flight-all-saved"><Check size={17}/>Both Level 5 missions are submitted.</p>;
+  const part=remaining.kind==="QUIZ"?2:1;
+  const resume=attempts.some(r=>r.activityId===remaining.id);
+  const shared=attempts.some(r=>r.data.timerPolicy===FLIGHT_TIMER_POLICY);
+  return <section className="final-flight-continue" aria-label="Continue your Level 5 flight"><div><span>MISSION SAVED</span><h4>{resume?"Your remaining mission is ready to resume.":"Ready for the next part?"}</h4><p>Your submitted work is saved. {shared?"The remaining part uses the same level timer.":resume?"Continue from your saved progress.":"The next mission timer starts when you begin it."}</p></div><button type="button" className="finale-button" disabled={busy} onClick={()=>choose(remaining.id)}>{resume?"Resume":"Continue to"} Part {part} · {part===2?"Knowledge run":"Discovery flight"}<ArrowRight size={18}/></button></section>;
 }
 
 export function KnowledgeRun({ game, record }) {
@@ -165,6 +182,7 @@ export function KnowledgeRun({ game, record }) {
     questions = record.data.activity.questions || [],
     index = Math.min(game.cursor, questions.length - 1),
     question = questions[index];
+  const unanswered=questions.map((q,i)=>({q,i})).filter(({q})=>!Number.isInteger(game.answers[q.id]));
   if (!question)
     return (
       <p className="finale-warning">
@@ -173,6 +191,7 @@ export function KnowledgeRun({ game, record }) {
     );
   return (
     <section className="knowledge-run" aria-label="Knowledge checkpoint">
+      <div className="knowledge-flight-status"><span><Plane size={18}/> Final flight / knowledge run</span><strong>{game.count}/{game.total} decisions selected</strong></div>
       <nav className="knowledge-runway" aria-label="Quiz checkpoints">
         {questions.map((q, i) => (
           <button
@@ -206,6 +225,7 @@ export function KnowledgeRun({ game, record }) {
             Check any checkpoint above to change your answer. Sealing ends this
             quiz attempt.
           </p>
+          {unanswered.length>0 && <div className="knowledge-missing"><strong>{unanswered.length} checkpoints still need a decision</strong><div>{unanswered.map(({q,i})=><button type="button" key={q.id} onClick={()=>{setReview(false);game.move(i);}} disabled={game.busy}>Checkpoint {i+1} <ArrowRight size={13}/></button>)}</div></div>}
           <button
             className="finale-button"
             disabled={
@@ -216,7 +236,7 @@ export function KnowledgeRun({ game, record }) {
             onClick={game.submit}
           >
             <LockKeyhole size={17} />
-            {game.expired ? "Seal last saved answers" : "Seal knowledge run"}
+            {game.busy ? "Sealing your run…" : game.expired ? "Seal last saved answers" : "Seal knowledge run"}
           </button>
         </div>
       ) : (
@@ -226,15 +246,15 @@ export function KnowledgeRun({ game, record }) {
           </span>
           <h4>{question.question}</h4>
           <div className="knowledge-options">
-            {question.options.map((option, i) => (
+            {quizOptionOrder(question, index, `${record._id}:${record.data.startedAt}`).map((i, displayIndex) => (
               <button
                 key={i}
                 aria-pressed={game.answers[question.id] === i}
                 disabled={game.readOnly || game.busy}
                 onClick={() => game.update(question.id, i)}
               >
-                <span>{String.fromCharCode(65 + i)}</span>
-                <strong>{option}</strong>
+                <span>{String.fromCharCode(65 + displayIndex)}</span>
+                <strong>{question.options[i]}</strong>
                 {game.answers[question.id] === i && <Check size={20} />}
               </button>
             ))}
@@ -267,7 +287,7 @@ export function KnowledgeRun({ game, record }) {
           </div>
         </div>
       )}
-      {!review && (
+      {!review && index<questions.length-1 && (
         <button
           className="finale-text-button"
           disabled={game.busy}
@@ -276,6 +296,8 @@ export function KnowledgeRun({ game, record }) {
           Review & seal <Send size={14} />
         </button>
       )}
+      <FinalFlightCoach>{Number.isInteger(game.answers[question.id]) ? "Decision selected. You can change it before sealing your run. Your saved progress stays with this flight." : "Read the checkpoint, make your decision, then move forward. You can return to any checkpoint before sealing the run."}</FinalFlightCoach>
+      <p className={`knowledge-save-status ${game.error?"has-error":""}`} role={game.error?"alert":"status"}>{game.error||game.status||"Your decisions save automatically."}</p>
     </section>
   );
 }
@@ -285,7 +307,7 @@ function DiscoveryPassport({ game, record }) {
   return (
     <div className="discovery-passport">
       <aside className="passport-origin">
-        <span className="finale-eyebrow">STAMP 01 / WHERE YOU BEGAN</span>
+        <span className="finale-eyebrow">YOUR STARTING POINT</span>
         <BookOpen size={35} />
         <h4>Your first discovery</h4>
         <p>{companionText(d.variant?.brief || "")}</p>
@@ -305,8 +327,9 @@ function DiscoveryPassport({ game, record }) {
             understand and what remains uncertain.
           </p>
         </div>
+        <FinalFlightCoach>Keep your original question in sight. Bring back a fresh investigation, explain what you understand now, then reflect on your progress.</FinalFlightCoach>
       </aside>
-      <FlightEvidenceConsole game={game} record={record} passport />
+      <ResearchWorkbench game={game} record={record} />
     </div>
   );
 }

@@ -24,7 +24,7 @@ export function WeekOneStarGuideContent({ day, result }) {
           [
             Check,
             "Leave a clear evidence trail",
-            "Write at least 12 words in every written answer, except the chat URL. Give different answers for each field; repeating the same note does not meet the effort check.",
+            day === 5 ? "Capture two actual claims, connect independent source excerpts to each, and record a prediction and observation. Write at least 12 words each for your finding and reflection. CC or MC can review the evidence. Previous submissions retain their original checks." : "Write at least 12 words in every written answer, except the chat URL. Give different answers for each field; repeating the same note does not meet the effort check.",
           ],
           [Sparkles, "Meet your mission challenge", guide.extra],
         ]

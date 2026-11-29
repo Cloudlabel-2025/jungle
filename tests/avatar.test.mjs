@@ -135,7 +135,7 @@ test("scan rejects no face, groups, small faces, cut off faces and turned heads"
     /straight ahead/,
   );
   const features = featuresFromLandmarks([mesh()], 960, 720);
-  assert.deepEqual(Object.keys(features), Object.keys(avatarRanges));
+  assert.deepEqual(Object.keys(features), Object.keys(avatarRanges).filter(key=>!["beardLength","beardDensity"].includes(key)));
   for (const [key, value] of Object.entries(features))
     assert.ok(value >= avatarRanges[key][0] && value <= avatarRanges[key][1]);
 });

@@ -1,4 +1,5 @@
 "use client";
+import {WorkspaceAnchor} from "./WorkspaceLink";
 import fetch from "@/lib/college-fetch.js";
 
 import {
@@ -8,7 +9,7 @@ import {
   createContext,
   useContext,
 } from "react";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import MissionAdventure from "./MissionAdventure";
 import {
   sprintMissionProgress,
@@ -481,7 +482,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
           teams: data.setup.source.map((t) => ({
             teamId: t.id,
             members: t.members,
-            commanderId: "",
+            commanderId: t.commanderId || "",
             owners: Object.fromEntries(
               setupManifest.tasks.map((c) => [
                 c.id,
@@ -1326,7 +1327,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                   )
                   .map((l) => (
                     <p key={l._id}>
-                      <a
+                      <WorkspaceAnchor
                         href={l.data.resource}
                         target="_blank"
                         rel="noreferrer"
@@ -1334,7 +1335,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                         {l.state === "EARNED_AI_HELP"
                           ? "Open approved guided AI Help resource"
                           : `Open approved ${l.data.package} resource`}
-                      </a>
+                      </WorkspaceAnchor>
                     </p>
                   ))}
               </details>
@@ -2004,13 +2005,13 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                         {r.data.prompt} · Due {stamp(r.data.dueAt)}
                       </p>
                       {r.data.evidence && (
-                        <a
+                        <WorkspaceAnchor
                           href={r.data.evidence}
                           target="_blank"
                           rel="noreferrer"
                         >
                           Inspect submitted evidence
-                        </a>
+                        </WorkspaceAnchor>
                       )}
                       {r.userId === user._id &&
                         ["WORKING", "REWORK"].includes(r.data.status) && (
@@ -2228,7 +2229,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                   <Panel key={group.levelId} title={group.levelId}>
                     <p>
                       {group.state} ·{" "}
-                      <a href={group.branch}>Isolated work branch</a>
+                      <WorkspaceAnchor href={group.branch}>Isolated work branch</WorkspaceAnchor>
                     </p>
                     {cc && group.state === "PHASE2_DRAFT" && (
                       <Action
@@ -2275,9 +2276,9 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                           <p>Owner {names[card.owner] || card.owner}</p>
                         )}
                         {card.submission && (
-                          <a href={card.submission.evidence}>
+                          <WorkspaceAnchor href={card.submission.evidence}>
                             Submitted evidence
-                          </a>
+                          </WorkspaceAnchor>
                         )}
                         {!staff &&
                           group.state === "PHASE2_ACTIVE" &&
@@ -2360,17 +2361,17 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                         )}
                         {record?.state === "FINAL_REPORT_ISSUED" && (
                           <p>
-                            <a
+                            <WorkspaceAnchor
                               href={`/api/pilot/files/${record.data.passportId}`}
                             >
                               Private Capability Passport
-                            </a>
+                            </WorkspaceAnchor>
                             {" · "}
-                            <a
+                            <WorkspaceAnchor
                               href={`/api/pilot/files/${record.data.certificateId}`}
                             >
                               Certificate of Assessed Completion
-                            </a>
+                            </WorkspaceAnchor>
                           </p>
                         )}
                         {cc && record?.state === "FINAL_REPORT_ISSUED" && (
@@ -2455,9 +2456,9 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                               )
                               .map((file) => (
                                 <p key={file.id}>
-                                  <a href={`/api/pilot/files/${file.id}`}>
+                                  <WorkspaceAnchor href={`/api/pilot/files/${file.id}`}>
                                     {file.filename}
-                                  </a>
+                                  </WorkspaceAnchor>
                                   {" · "}
                                   {file.kind} · {file.id}
                                 </p>
@@ -2561,12 +2562,12 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                     key={batch._id}
                     title={`Assessment batch · ${batch.state}`}
                   >
-                    <a
+                    <WorkspaceAnchor
                       href={`/api/pilot/marks?id=${batch._id}`}
                       className="btn"
                     >
                       Download evidence, rubric and return CSV
-                    </a>
+                    </WorkspaceAnchor>
                     {["EXPORTED", "QUARANTINED"].includes(batch.state) && (
                       <FileUpload
                         batchId={batch._id}
@@ -2673,9 +2674,9 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
               <p>Evidence: {task.data.evidenceRequired}</p>
             )}
             <p>
-              <a href={task.data.basic.url} target="_blank" rel="noreferrer">
+              <WorkspaceAnchor href={task.data.basic.url} target="_blank" rel="noreferrer">
                 Free Curriculum basic clues · {task.data.basic.version}
-              </a>
+              </WorkspaceAnchor>
             </p>
             {s?.data.number === 4 &&
               sprint4Discipline(task.data.code) &&
@@ -2743,9 +2744,9 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
               )}
             {task.data.evidence.map((e) => (
               <p key={e.id}>
-                <a href={e.url} target="_blank" rel="noreferrer">
+                <WorkspaceAnchor href={e.url} target="_blank" rel="noreferrer">
                   {e.summary}
-                </a>{" "}
+                </WorkspaceAnchor>{" "}
                 · {names[e.by] || e.by} · {e.warning}
               </p>
             ))}

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 
 export default function FlightJourneyStatus({ levels, program }) {
   if (!levels.length || !levels.every(level => level.completed)) return null;

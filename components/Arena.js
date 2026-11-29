@@ -4,8 +4,10 @@ import fetch from "@/lib/college-fetch.js";
 
 import { useEffect, useState, useCallback, useRef, startTransition } from "react";
 import { workspaceStateSignature } from "@/lib/workspace-state-signature.js";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import {applyMissionSubmission} from "@/lib/mission-submission.js";
+import Link from "./WorkspaceLink";
+import { useWorkspaceRouter as useRouter } from "./WorkspaceLink";
+
 import {
   LayoutDashboard,
   BookOpen,
@@ -85,6 +87,7 @@ const icons = {
 };
 export default function Arena({
   college,
+
   tenancy,
   screen,
   workspace,
@@ -127,6 +130,7 @@ export default function Arena({
   const role = user?.role || "GAMER";
   const playerMode = role === "GAMER";
   const flightMode = playerMode && (data?.story?.flight ?? user?.story?.flight ?? true);
+  const arrivalMode = playerMode && data?.story?.crashReady && !["notifications", "week-one-ask-mc"].includes(screen);
   const showEntryLoading = useGameEntryLoading(user?.mustChangePassword ? null : user?._id, Boolean(data), error);
   useEffect(()=>{
     if(playerMode && (data?.story?.characterSelectionRequired || (data?.user && !data.user.avatar && !data.user.characterHidden))&&!flightMode&&!profileOpen&&!launcher)setCharacterPicker(true);
@@ -294,6 +298,7 @@ export default function Arena({
           )
             return;
           if (response.status === 401) {
+
             activeSession.current = false;
             setUser(null);
             stateSignature.current = null;
@@ -420,7 +425,7 @@ export default function Arena({
       setSwitching(false);
     }
   }
-  async function act(route, body, message = "Action recorded by the server.", { throwOnError = false } = {}) {
+  async function act(route, body, message = "Action recorded by the server.", { throwOnError = false, backgroundRefresh = false } = {}) {
     try {
       const r = await fetch(`/api/${route}`, {
         method: "POST",
@@ -428,8 +433,11 @@ export default function Arena({
         body: JSON.stringify(body),
       });
       const result = await r.json();
-      if (!r.ok) throw new Error(result.error);
-      await refresh(true);
+      if (!r.ok) throw Object.assign(new Error(result.error),{code:result.code,draftConflict:result.draftConflict});
+      if(backgroundRefresh&&result.submissionReceipt) {
+        setData(previous=>applyMissionSubmission(previous,result.submissionReceipt));
+        void refresh(true);
+      } else await refresh(true);
       window.dispatchEvent(
         new CustomEvent("codewild:balance-changed", {
           detail: { source: "workspace" },
@@ -459,6 +467,7 @@ export default function Arena({
         const result = await response.json();
         throw new Error(result.error || "Sign-out failed. Please try again.");
       }
+
       if (tenancy) { window.location.assign(college?.slug ? `/c/${college.slug}` : "/gamer/dashboard"); return; }
       setUser(null);
       stateSignature.current = null;
@@ -563,6 +572,7 @@ export default function Arena({
             });
             const result = await response.json();
             if (!response.ok) throw new Error(result.error || "Unable to sign in. Please try again.");
+            if(result.redirect){window.location.assign(result.redirect);return;}
             if (tenancy) { window.location.assign(`/${prefix(result.user.role)}/dashboard`); return; }
             enterWorkspace(result.user);
           }}
@@ -578,7 +588,7 @@ export default function Arena({
       value={{ data, user, act, clock, notify, error, refresh }}
     >
       <div
-        className={`arena ${role === "GAMER" ? "player-arena" : ""} ${flightMode ? "flight-arena" : ""} ${flightMode && ["dashboard", "week-one-games"].includes(screen) ? "sky-map-mode" : ""} ${flightMode || !(role === "GAMER" && screen === "dashboard") ? "field-mode" : ""} ${screen === "ide" ? "lab-mode" : ""} ${!flightMode && role === "GAMER" && screen === "dashboard" ? "expedition-mode" : ""}`}
+        className={`arena ${role === "GAMER" ? "player-arena" : ""} ${flightMode ? "flight-arena" : ""} ${flightMode && (["dashboard", "week-one-games"].includes(screen) || arrivalMode) ? "sky-map-mode" : ""} ${arrivalMode ? "arrival-mode" : ""} ${flightMode || !(role === "GAMER" && screen === "dashboard") ? "field-mode" : ""} ${screen === "ide" ? "lab-mode" : ""} ${!flightMode && role === "GAMER" && screen === "dashboard" ? "expedition-mode" : ""}`}
         data-role={role}
         inert={showEntryLoading ? true : undefined}
       >

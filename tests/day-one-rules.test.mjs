@@ -64,7 +64,7 @@ test("Day 1 rewards: 20 maximum, pending and late verification, and no contribut
       agendaAcknowledgedAt: "2026-11-02T03:32:00Z",
       acknowledgedAt: "2026-11-02T04:00:00Z",
       startedAt: "2026-11-02T04:01:00Z",
-      submissions: [{ id: "one", at: "2026-11-02T05:31:00Z" }],
+      submissions: [{ id: "one", at: "2026-11-02T04:31:00Z" }],
       eod: { at: c.closingCutoff },
     };
   assert.equal(
@@ -80,7 +80,7 @@ test("Day 1 rewards: 20 maximum, pending and late verification, and no contribut
     Object.values(desiredRewards({ data })).reduce((a, b) => a + b),
     20,
   );
-  data.submissions[0].at = "2026-11-02T05:31:01Z";
+  data.submissions[0].at = "2026-11-02T04:31:01Z";
   assert.equal(desiredRewards({ data }).submission, 0);
   data.acknowledgedAt = "2026-11-02T04:30:00Z";
   assert.equal(desiredRewards({ data }).acknowledge, 2);
@@ -138,7 +138,7 @@ test("Day 1 projections never send scores, ranking, marking instructions or priv
   ]);
 });
 test("Day 1 preparation requires final questions, protected rubric and explicit official start", () => {
-  assert.equal(validateSetup(fixtureConfig()).durationMinutes, 90);
+  assert.equal(validateSetup(fixtureConfig()).durationMinutes, 30);
   assert.throws(() => validateSetup(defaultSetup()));
   assert.throws(() =>
     validateSetup({ ...fixtureConfig(), revealAfter: "2026-11-02T10:30:00Z" }),

@@ -1,0 +1,413 @@
+.cohort-flight-release {
+  --release-line: rgba(181, 214, 138, 0.19);
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  gap: 20px;
+  color: var(--text, #d6dfc8);
+  padding: 22px;
+  border: 1px solid var(--release-line);
+  border-radius: 20px;
+  background: linear-gradient(
+    145deg,
+    rgba(31, 61, 45, 0.72),
+    rgba(12, 30, 24, 0.85)
+  );
+}
+.cohort-flight-release > *,
+.cohort-release-heading > div {
+  min-width: 0;
+}
+.cohort-release-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.cohort-release-approval {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 20px;
+  border: 1px solid var(--release-line);
+  border-radius: 14px;
+  background: rgba(15, 36, 28, 0.45);
+}
+.cohort-release-approval h3 {
+  margin: 4px 0 8px;
+  font-size: 24px;
+  color: #d6d59f;
+}
+.cohort-release-approval span {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #b9ce9c;
+}
+.cohort-release-approval p {
+  color: #abbba9;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.cohort-release-approval small {
+  display: block;
+  color: #afc49c;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.cohort-release-approval .btn {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+}
+.cohort-approval-hint {
+  grid-column: 2/-1;
+}
+@media (max-width: 1000px) {
+  .cohort-release-approval {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .cohort-release-approval .btn {
+    grid-column: 2;
+    justify-self: start;
+    white-space: normal;
+    text-align: left;
+  }
+}
+@media (max-width: 500px) {
+  .cohort-release-approval {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+  .cohort-release-approval .btn,
+  .cohort-approval-hint {
+    grid-column: 1;
+  }
+  .cohort-release-approval .release-step-mark {
+    display: none;
+  }
+}
+.cohort-release-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid var(--release-line);
+  border-radius: 12px;
+  padding: 14px;
+}
+.cohort-release-next p {
+  margin: 0;
+  font-size: 13px;
+  color: #b6c8a6;
+}
+.cohort-release-heading h2 {
+  margin: 6px 0;
+  font-size: clamp(23px, 2.6vw, 32px);
+  line-height: 1.15;
+}
+.cohort-release-heading > div > span {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #b9ce9c;
+}
+.cohort-release-heading p,
+.cohort-team-preview p {
+  margin: 8px 0;
+  color: #abbba9;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.cohort-release-roster {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 3px 9px;
+  align-items: center;
+  flex-shrink: 0;
+}
+.cohort-release-roster strong {
+  font-size: 27px;
+}
+.cohort-release-roster span {
+  grid-column: 1/-1;
+  font-size: 11px;
+  color: #abbba9;
+}
+.cohort-release-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  padding: 12px 0;
+  border-block: 1px solid var(--release-line);
+  font-size: 13px;
+  color: #abbba9;
+}
+.cohort-release-counts strong {
+  color: #d8e9bb;
+  font-size: 18px;
+  margin-right: 5px;
+}
+.release-step-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--release-line);
+  border-radius: 12px;
+  color: #c6d994;
+  margin-bottom: 4px;
+}
+.cohort-release-note {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  color: #acbea5;
+}
+.cohort-release-note input,
+.cohort-hold-editor input,
+.cohort-result-toolbar input {
+  min-width: 0;
+  width: 100%;
+  border: 1px solid var(--release-line);
+  border-radius: 9px;
+  padding: 10px 12px;
+  background: rgba(5, 23, 17, 0.65);
+  color: #dce5cc;
+  font: inherit;
+}
+.cohort-release-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid #b98b59;
+  border-radius: 10px;
+  background: rgba(119, 74, 34, 0.2);
+  color: #ecd5a2;
+}
+.release-needs-attention {
+  color: #e5c790 !important;
+}
+.cohort-team-preview {
+  border: 1px solid var(--release-line);
+  border-radius: 13px;
+  padding: 17px;
+  background: rgba(57, 81, 49, 0.2);
+}
+.cohort-team-preview h3 {
+  margin: 0;
+  font-size: 19px;
+}
+.cohort-team-preview ul {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 15px 0 0;
+}
+.cohort-team-preview li {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-left: 2px solid #91ac70;
+  background: rgba(8, 27, 19, 0.3);
+}
+.cohort-team-preview strong {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cohort-team-preview li span {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #c1cdb6;
+}
+.cohort-team-preview small {
+  color: #9fb292;
+}
+.cohort-result-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.cohort-result-toolbar > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.cohort-result-toolbar button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #b2c1a6;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.cohort-result-toolbar button[aria-pressed="true"] {
+  background: rgba(165, 191, 124, 0.13);
+  border-color: var(--release-line);
+  color: #dfdfae;
+}
+.cohort-result-toolbar > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 240px;
+  color: #9db488;
+}
+.cohort-result-toolbar input {
+  font-size: 12px;
+}
+.cohort-results-table {
+  overflow-x: auto;
+  border: 1px solid var(--release-line);
+  border-radius: 12px;
+}
+.cohort-results-table table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 860px;
+}
+.cohort-results-table th,
+.cohort-results-table td {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--release-line);
+  vertical-align: middle;
+}
+.cohort-results-table thead th {
+  background: rgba(8, 26, 19, 0.7);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #a6b58e;
+}
+.cohort-results-table tbody th {
+  font-size: 14px;
+  min-width: 145px;
+  color: #d6dfbf;
+}
+.cohort-results-table small {
+  display: block;
+  font-weight: 400;
+  font-size: 10px;
+  color: #9fb197;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+.cohort-results-table .mission-stars {
+  gap: 2px;
+}
+.cohort-results-table .mission-stars svg {
+  width: 15px;
+  height: 15px;
+}
+.cohort-results-table tr:last-child > * {
+  border-bottom: 0;
+}
+.cohort-release-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: #cbceab;
+}
+.cohort-release-status.is-released,
+.cohort-release-status.is-reviewed {
+  color: #b0d49a;
+}
+.cohort-release-status.is-held,
+.cohort-release-status.is-incomplete {
+  color: #d8bb8a;
+}
+.cohort-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.cohort-row-actions button {
+  font: inherit;
+  font-size: 11px;
+  color: #c0d09e;
+  background: rgba(136, 163, 103, 0.08);
+  border: 1px solid var(--release-line);
+  border-radius: 7px;
+  padding: 7px 9px;
+  cursor: pointer;
+}
+.cohort-results-table > p {
+  padding: 20px;
+  color: #aebc9d;
+}
+.cohort-hold-editor {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #86764c;
+  border-radius: 12px;
+  background: #1b3024;
+}
+.cohort-hold-editor h3 {
+  margin: 0;
+}
+.cohort-hold-editor label {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+}
+.cohort-hold-editor > div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.cohort-flight-release :is(button, input):focus-visible {
+  outline: 2px solid #c6da8a;
+  outline-offset: 3px;
+}
+.cohort-player-release {
+  display: grid;
+  gap: 10px;
+}
+.cohort-player-release p {
+  color: #b3c2a8;
+  line-height: 1.6;
+}
+.cohort-results-table .sky-station-stars {
+  height: 19px;
+  margin: 0;
+  gap: 1px;
+  justify-content: flex-start;
+}
+.cohort-results-table .sky-reward-star,
+.cohort-results-table .sky-reward-star:nth-child(2) {
+  width: 16px;
+  height: 18px;
+  transform: none;
+  animation: none;
+}
+.cohort-results-table .sky-star-spark {
+  display: none;
+}
+.cohort-results-table .sky-reward-star svg {
+  filter: none;
+}
+@media (max-width: 850px) {
+  .cohort-flight-release {
+    padding: 16px;
+  }
+  .cohort-release-heading {
+    align-items: flex-start;
+  }
+  .cohort-release-roster {
+    display: none;
+  }
+}

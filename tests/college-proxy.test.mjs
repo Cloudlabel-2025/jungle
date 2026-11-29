@@ -37,3 +37,15 @@ test("direct college pages remain internal and mismatched college paths are reje
   assert.equal(proxy(request("/api/platform/colleges")).status, 403);
   assert.equal(proxy(request("/platform")).headers.get("location"), "http://localhost:3000/platform");
 });
+
+test("CMS college pages stay native while APIs carry authenticated college context",()=>{
+  const page=proxy(new NextRequest("http://127.0.0.1:3000/platform/colleges/college-a/workspace/winter/attendance",{headers:{"x-vow-cc-college":"forged"}}));
+  assert.equal(page.headers.get("x-middleware-next"),"1");
+  assert.equal(page.headers.get("x-middleware-rewrite"),null);
+  assert.equal(page.headers.get("x-middleware-request-x-vow-cc-college"),"college-a");
+  assert.equal(page.headers.get("x-middleware-request-x-vow-cc-cohort"),"winter");
+  const api=proxy(new NextRequest("http://127.0.0.1:3000/api/cc-workspace/college-a/winter/auth/me"));
+  assert.equal(api.headers.get("x-middleware-rewrite"),"http://127.0.0.1:3000/api/auth/me");
+  const normal=proxy(new NextRequest("http://127.0.0.1:3000/api/auth/me",{headers:{"x-vow-cc-college":"forged","x-vow-cc-cohort":"winter"}}));
+  assert.equal(normal.headers.get("x-middleware-request-x-vow-cc-college"),null);
+});

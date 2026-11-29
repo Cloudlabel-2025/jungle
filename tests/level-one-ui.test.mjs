@@ -72,7 +72,7 @@ test("review evidence shows question text, readable options and labelled checks 
   for(const text of ["Which source supports the claim?","The original research paper","Player’s finding","Compared the original source","Confirmed","Yes"])assert.ok(html.includes(text),text);
   assert.ok(!html.includes("[object Object]") && !html.includes('&quot;finding&quot;') && !html.includes('href="javascript:'));
   const checks=renderToStaticMarkup(React.createElement(Checks,{automatic:{reason:"Evidence reviewed",checks:{detailedNotes:true,freshChat:false}}}));
-  for(const text of ["Notes include enough detail","A new AI conversation was submitted","Met","Not met"])assert.ok(checks.includes(text));
+  for(const text of ["Evidence meets the mission effort checks","A new AI conversation was submitted","Met","Not met"])assert.ok(checks.includes(text));
   assert.ok(!checks.includes("<details"),"scoring checks must be readable without opening another dropdown");
 });
 test("player result reveals stars, exact rewards, replay history and release gating", async () => {

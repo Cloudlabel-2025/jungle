@@ -46,7 +46,7 @@ test("deactivation retains tenant data, blocks warm contexts and requires fresh 
     await assert.rejects(contextForCollege({_id:"college-a"}),error=>error.status===403);
     await assert.rejects(contextForCollege({slug:"college-a"},{administrative:true}),error=>error.status===403);
     assert.equal(await a.models.User.countDocuments(),1);
-    const detail=await platformCollegeDetail("owner","college-a");assert.equal(detail.accessBlocked,true);assert.deepEqual(detail.people,[]);
+    const detail=await platformCollegeDetail("owner","college-a");assert.equal(detail.college.status,"INACTIVE");assert.equal(detail.people.length,1,"central CCs can inspect retained records while tenant access is blocked");
     await assert.rejects(platformUpdateCollege("owner","college-a",{name:"Bypass",status:"ACTIVE",...await version()}),error=>error.status===409);
     const active=await platformCollegeAccess("owner","college-a",{action:"restore",...await version()});assert.equal(active.accessRevision,3);
     assert.equal(await (await contextForCollege({slug:"college-a"})).models.User.countDocuments(),1);

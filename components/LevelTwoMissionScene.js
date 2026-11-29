@@ -1,6 +1,7 @@
 "use client";
 import ViewObjectivesLink from "./ViewObjectivesLink";
 import FlightLevelRetry from "./FlightLevelRetry";
+import {flightTimingLabel} from "@/lib/flight-timing.js";
 import { companionText } from "@/lib/companion-name.js";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -163,6 +164,7 @@ export default function LevelTwoMissionScene({
         </button>
       </header>
       <FlightLevelRetry data={data} act={act} day={dayNumber} now={now}/>
+      <p className="level-time-budget">{flightTimingLabel(data.weekOneProgram.attempts,dayNumber)}</p>
       <FlightLevelRewards data={data} day={dayNumber} compact />
       {error && (
         <p className="l2-error" role="alert">
@@ -222,7 +224,7 @@ export default function LevelTwoMissionScene({
                         </>
                       ) : (
                         <>
-                          <Clock3 size={14} /> {a.durationMinutes} MIN
+                          <Clock3 size={14} /> 30 MIN / LEVEL
                         </>
                       )}
                     </span>

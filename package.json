@@ -4,6 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "cc:migrate":"node --use-system-ca --env-file-if-exists=.env.local scripts/migrate-global-cc.mjs",
+    "test:cc:http":"node scripts/check-global-cc-http.mjs",
     "dev": "node --use-system-ca scripts/dev.mjs",
     "dev:next": "next dev --webpack --hostname 127.0.0.1",
     "prepare": "node scripts/prepare-lab.mjs",

@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import {
   Compass,
   Radio,
@@ -46,7 +46,7 @@ export default function WeekOneView({ screen, data, act, now }) {
   if (!p || !route) return null;
   let content;
   const recoveryStage = Boolean(
-    p.recovery?.policy &&
+    !p.graduation?.enabled && p.recovery?.policy &&
     p.days.some((d) => d.day === 5 && d.state === "CLOSED"),
   );
   if (gamer) {
@@ -153,12 +153,12 @@ export default function WeekOneView({ screen, data, act, now }) {
           })}
       </nav>
       {gamer ? (
-        (screen === "results" ||
+        !p.graduation?.enabled && (screen === "results" ||
           (recoveryStage && ["dashboard", "games"].includes(screen))) && (
           <RecoveryLearner data={data} act={act} now={now} screen={screen} />
         )
       ) : (
-        <RecoveryStaff data={data} act={act} screen={screen} />
+        !data.weekOneProgram.graduation?.enabled&&<RecoveryStaff data={data} act={act} screen={screen} />
       )}
       {content}
     </div>

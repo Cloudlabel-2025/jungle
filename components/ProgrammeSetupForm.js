@@ -45,7 +45,7 @@ export default function ProgrammeSetupForm({ format, setup, sprint, run }) {
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
-  if (!config.teams.length) return <p className="programme-setup-notice" role="status">Publish and lock the Week 1 recovery roster before setting up a sprint. Its published teams will appear here automatically.</p>;
+  if (!config.teams.length) return <p className="programme-setup-notice" role="status">Release the reviewed Phase 2 crews from Results → Review &amp; release before setting up a sprint. Approved crews appear here automatically. Scheduled programmes can use their published recovery roster.</p>;
   if (!commanders.length) return <p className="programme-setup-notice" role="status">Create an active Mission Commander in this cohort through Manage college first. Each published team needs an MC assignment.</p>;
   return <form ref={form} className="programme-setup-form" onSubmit={submit}>
     <div className="programme-setup-intro"><h3>Set up Sprint {config.number}</h3><p>Enter the schedule, assign responsibility, and add approved resources. Save the draft, then approve and load it below.</p></div>

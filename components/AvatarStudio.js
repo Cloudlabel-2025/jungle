@@ -8,6 +8,8 @@ import {
   SlidersHorizontal,
   Sparkles,
   UserRound,
+  Undo2,
+  Redo2,
 } from "lucide-react";
 import { Modal } from "./ui";
 import {
@@ -21,8 +23,15 @@ import {
 import AvatarPortrait from "./AvatarPortrait";
 import { profilePoses } from "@/lib/avatar-profile-poses";
 import { profileBackgrounds } from "@/lib/avatar-profile-backgrounds";
+import { facialHairStyles } from "@/lib/avatar-facial-hair";
+import {
+  avatarHistory,
+  editAvatarHistory,
+  moveAvatarHistory,
+} from "@/lib/avatar-history";
 
 const labels = {
+  ...Object.fromEntries(facialHairStyles.map((s) => [s.key, s.label])),
   ...Object.fromEntries(profileBackgrounds.map((b) => [b.key, b.label])),
   ...Object.fromEntries(profilePoses.map((p) => [p.key, p.label])),
   crop: "Close crop",
@@ -84,9 +93,6 @@ const labels = {
   round: "Round",
   square: "Square",
   sunglasses: "Sun glasses",
-  stubble: "Stubble",
-  beard: "Full beard",
-  moustache: "Moustache",
   earrings: "Hoop earrings",
   headphones: "Headphones",
   cap: "Trail cap",
@@ -125,13 +131,33 @@ const faceLabels = {
   mouth: "Mouth width",
   brows: "Brow arch",
 };
+const skinToneNames = [
+  "Light",
+  "Light medium",
+  "Medium",
+  "Warm medium",
+  "Medium deep",
+  "Deep",
+  "Rich deep",
+];
 export default function AvatarStudio({ data, act, close }) {
-  const [avatar, setAvatar] = useState(() => avatarFor(data.user));
+  const [history, setHistory] = useState(() =>
+    avatarHistory(avatarFor(data.user)),
+  );
+  const avatar = history.present;
+  const setAvatar = (value) => {
+    setCompare(false);
+    setHistory((current) => editAvatarHistory(current, value));
+  };
+  const [generated, setGenerated] = useState(null),
+    [compare, setCompare] = useState(false),
+    [scanInfo, setScanInfo] = useState(null);
+  const previewAvatar = compare && generated ? generated : avatar;
   const [view, setView] = useState("body"),
     [backdrop, setBackdrop] = useState("sage");
   const [previewMood, setPreviewMood] = useState("ready");
   const [profileCollection, setProfileCollection] = useState("poses");
-  const [tab, setTab] = useState("wardrobe"),
+  const [tab, setTab] = useState("camera"),
     [camera, setCamera] = useState(false),
     [cameraPending, setCameraPending] = useState(false),
     [ready, setReady] = useState(false),
@@ -143,7 +169,10 @@ export default function AvatarStudio({ data, act, close }) {
     alive = useRef(true),
     scanId = useRef(0),
     cameraId = useRef(0);
-  const update = (key, value) => setAvatar((a) => ({ ...a, [key]: value }));
+  const update = (key, value) => {
+    setCompare(false);
+    setAvatar((a) => ({ ...a, [key]: value }));
+  };
   function stopCamera() {
     cameraId.current++;
     stream.current?.getTracks().forEach((t) => t.stop());
@@ -271,12 +300,20 @@ export default function AvatarStudio({ data, act, close }) {
         requestAnimationFrame(() => requestAnimationFrame(resolve)),
       );
       const { scanAvatar } = await import("@/lib/avatar-scan");
-      const features = await scanAvatar(canvas);
+      const result = await scanAvatar(canvas, {
+        onProgress: (text) => {
+          if (alive.current && id === scanId.current) setMessage(text);
+        },
+      });
       if (alive.current && id === scanId.current) {
-        setAvatar((a) => ({ ...a, ...features }));
+        const suggested = { ...avatar, ...result.features };
+        setAvatar(suggested);
+        setGenerated(suggested);
+        setCompare(false);
+        setScanInfo(result);
         setTab("face");
         setMessage(
-          "Likeness created. Fine-tune the face, then choose your hair and outfit. Your photo was discarded.",
+          "Your suggested look is ready. Adjust the face, skin, hair and outfit before saving. Your photo was discarded.",
         );
       }
     } catch (e) {
@@ -324,7 +361,18 @@ export default function AvatarStudio({ data, act, close }) {
   function choices(key, title) {
     return (
       <fieldset className="avatar-options">
-        <legend>{title}</legend>
+        <legend>
+          {title}
+          <button
+            type="button"
+            className="avatar-feature-reset"
+            aria-label={`Reset ${title.toLowerCase()}`}
+            disabled={busy}
+            onClick={() => update(key, defaultAvatar(avatar.style)[key])}
+          >
+            Reset
+          </button>
+        </legend>
         <div>
           {avatarOptions[key].map((value) => (
             <button
@@ -352,7 +400,11 @@ export default function AvatarStudio({ data, act, close }) {
                   alt=""
                 />
               )}
-              <span>{labels[value] || value}</span>
+              <span>
+                {key === "facialHair"
+                  ? facialHairStyles.find((s) => s.key === value)?.label
+                  : labels[value] || value}
+              </span>
               {avatar[key] === value && <Check size={14} />}
             </button>
           ))}
@@ -362,15 +414,36 @@ export default function AvatarStudio({ data, act, close }) {
   }
   function colors(key, title) {
     return (
-      <fieldset className="avatar-palette">
-        <legend>{title}</legend>
+      <fieldset
+        className={`avatar-palette${key === "skin" ? " avatar-skin-palette" : ""}`}
+      >
+        <legend>
+          {title}
+          <button
+            type="button"
+            className="avatar-feature-reset"
+            aria-label={`Reset ${title.toLowerCase()}`}
+            disabled={busy}
+            onClick={() => update(key, defaultAvatar(avatar.style)[key])}
+          >
+            Reset
+          </button>
+        </legend>
+        {key === "skin" && (
+          <p>Choose your skin tone for your explorer and profile picture.</p>
+        )}
         <div>
-          {avatarColors[key].map((color) => (
+          {avatarColors[key].map((color, index) => (
             <button
               type="button"
               key={color}
               style={{ background: color }}
-              aria-label={`${title} ${color}`}
+              aria-label={
+                key === "skin"
+                  ? `${title}: ${skinToneNames[index]}`
+                  : `${title} ${color}`
+              }
+              title={key === "skin" ? skinToneNames[index] : color}
               aria-pressed={avatar[key] === color}
               onClick={() => update(key, color)}
               disabled={busy}
@@ -415,7 +488,7 @@ export default function AvatarStudio({ data, act, close }) {
           </div>
           <div className="avatar-body-preview">
             <AvatarPortrait
-              avatar={avatar}
+              avatar={previewAvatar}
               fullBody={view !== "face" && tab !== "profile"}
               profile={tab === "profile"}
               mood={previewMood}
@@ -423,6 +496,36 @@ export default function AvatarStudio({ data, act, close }) {
               alt={`${data.user.name}'s ${previewMood} character sticker`}
             />
           </div>
+          {generated && (
+            <div
+              className="avatar-compare-tools"
+              aria-label="Compare your scan suggestion"
+            >
+              <button
+                type="button"
+                aria-pressed={!compare}
+                onClick={() => setCompare(false)}
+              >
+                Your edits
+              </button>
+              <button
+                type="button"
+                aria-pressed={compare}
+                onClick={() => setCompare(true)}
+              >
+                Scan suggestion
+              </button>
+              {compare && (
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => setAvatar({ ...generated })}
+                >
+                  Use suggestion
+                </button>
+              )}
+            </div>
+          )}
           <div
             className="avatar-preview-tools"
             aria-label="Preview controls"
@@ -495,11 +598,11 @@ export default function AvatarStudio({ data, act, close }) {
         <section className="avatar-workbench">
           <nav aria-label="Avatar customization">
             {[
-              ["wardrobe", Shirt, "Wardrobe"],
+              ["camera", Camera, "Face scan"],
               ["face", SlidersHorizontal, "Face & hair"],
+              ["wardrobe", Shirt, "Wardrobe"],
               ["personality", Sparkles, "Expressions"],
               ["profile", UserRound, "Profile picture"],
-              ["camera", Camera, "Face scan"],
             ].map(([key, Icon, label]) => (
               <button
                 type="button"
@@ -538,6 +641,7 @@ export default function AvatarStudio({ data, act, close }) {
               </div>
               <p>Your style. Every look is yours to try.</p>
             </fieldset>
+            {colors("skin", "Skin tone")}
             {tab === "wardrobe" && (
               <>
                 <div className="avatar-collection-heading">
@@ -582,31 +686,114 @@ export default function AvatarStudio({ data, act, close }) {
             )}
             {tab === "face" && (
               <>
+                {scanInfo && (
+                  <section
+                    className="avatar-scan-suggestions"
+                    aria-label="Photo suggestions"
+                  >
+                    <h3>Your suggested look</h3>
+                    <p>
+                      These are the closest looks from the photo. Choose another
+                      or fine-tune any feature.
+                    </p>
+                    {scanInfo.notes.map((note) => (
+                      <p key={note}>{note}</p>
+                    ))}
+                    {["hair", "facialHair"].map(
+                      (key) =>
+                        scanInfo.suggestions[key]?.length > 0 && (
+                          <div key={key}>
+                            <span>
+                              {key === "hair"
+                                ? "Hair alternatives"
+                                : "Facial hair alternatives"}
+                            </span>
+                            <div>
+                              {scanInfo.suggestions[key].map((value) => (
+                                <button
+                                  type="button"
+                                  key={value}
+                                  disabled={busy}
+                                  aria-pressed={avatar[key] === value}
+                                  onClick={() => update(key, value)}
+                                >
+                                  <AvatarPortrait
+                                    avatar={{ ...avatar, [key]: value }}
+                                    alt=""
+                                  />
+                                  <span>{labels[value] || value}</span>
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        ),
+                    )}
+                  </section>
+                )}
                 {choices("hair", "Hair studio")}
                 {colors("hairColor", "Hair color")}
                 {choices("hairDye", "Hair colour style")}
                 {avatar.hairDye !== "solid" &&
                   colors("hairAccentColor", "Secondary hair colour")}
-                {colors("skin", "Skin tone")}
                 {colors("eyeColor", "Eye color")}
                 {choices("facialHair", "Facial hair")}
+                {avatar.facialHair !== "none" && (
+                  <>
+                    {colors("facialHairColor", "Facial hair colour")}
+                    <button
+                      type="button"
+                      className="btn avatar-match-hair"
+                      disabled={busy}
+                      onClick={() =>
+                        update("facialHairColor", avatar.hairColor)
+                      }
+                    >
+                      Match head hair colour
+                    </button>
+                    <fieldset className="avatar-sliders">
+                      <legend>Facial hair finish</legend>
+                      {[
+                        ["beardLength", "Length"],
+                        ["beardDensity", "Density"],
+                      ].map(([key, label]) => (
+                        <label key={key}>
+                          {label}
+                          <input
+                            type="range"
+                            aria-label={`Facial hair ${label.toLowerCase()}`}
+                            min={avatarRanges[key][0]}
+                            max={avatarRanges[key][1]}
+                            step="0.01"
+                            value={avatar[key]}
+                            onChange={(event) =>
+                              update(key, Number(event.target.value))
+                            }
+                            disabled={busy}
+                          />
+                        </label>
+                      ))}
+                    </fieldset>
+                  </>
+                )}
                 {choices("glasses", "Eyewear")}
                 <fieldset className="avatar-sliders">
                   <legend>Make it feel like you</legend>
-                  {Object.entries(avatarRanges).map(([key, [min, max]]) => (
-                    <label key={key}>
-                      {faceLabels[key]}
-                      <input
-                        type="range"
-                        min={min}
-                        max={max}
-                        step="0.01"
-                        value={avatar[key]}
-                        onChange={(e) => update(key, Number(e.target.value))}
-                        disabled={busy}
-                      />
-                    </label>
-                  ))}
+                  {Object.entries(avatarRanges)
+                    .filter(([key]) => faceLabels[key])
+                    .map(([key, [min, max]]) => (
+                      <label key={key}>
+                        {faceLabels[key]}
+                        <input
+                          type="range"
+                          min={min}
+                          max={max}
+                          step="0.01"
+                          value={avatar[key]}
+                          onChange={(e) => update(key, Number(e.target.value))}
+                          disabled={busy}
+                        />
+                      </label>
+                    ))}
                 </fieldset>
               </>
             )}
@@ -688,9 +875,10 @@ export default function AvatarStudio({ data, act, close }) {
               <section className="avatar-camera">
                 <h3>A little more like you</h3>
                 <p>
-                  Take a single camera snapshot to suggest your face shape,
-                  feature proportions and skin tone. This creates a stylized
-                  likeness, not an exact replica.
+                  Take a photo to suggest your face shape, skin tone, hair
+                  colour and closest hairstyle. Clear facial hair can be
+                  suggested too. This creates a stylized likeness, not an exact
+                  replica.
                 </p>
                 <div className="avatar-camera-frame">
                   {camera ? (
@@ -768,6 +956,30 @@ export default function AvatarStudio({ data, act, close }) {
             )}
           </div>
           <footer>
+            <div className="avatar-history-tools" aria-label="Edit history">
+              <button
+                type="button"
+                disabled={busy || !history.past.length}
+                onClick={() => {
+                  setCompare(false);
+                  setHistory((h) => moveAvatarHistory(h, "undo"));
+                }}
+              >
+                <Undo2 size={15} />
+                Undo
+              </button>
+              <button
+                type="button"
+                disabled={busy || !history.future.length}
+                onClick={() => {
+                  setCompare(false);
+                  setHistory((h) => moveAvatarHistory(h, "redo"));
+                }}
+              >
+                <Redo2 size={15} />
+                Redo
+              </button>
+            </div>
             {message && <p role="status">{message}</p>}
             {error && (
               <p role="alert" className="avatar-error">
@@ -793,7 +1005,11 @@ export default function AvatarStudio({ data, act, close }) {
                 onClick={save}
                 disabled={busy}
               >
-                {busy ? "Working…" : "Save my avatar"}
+                {busy
+                  ? "Working…"
+                  : compare
+                    ? "Save my edits"
+                    : "Save my avatar"}
                 <Check size={16} />
               </button>
             </div>

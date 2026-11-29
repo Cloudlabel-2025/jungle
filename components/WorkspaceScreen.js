@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import dynamic from "next/dynamic";
 import { Radio, ShieldCheck, Radar } from "lucide-react";
 import { programmeScreen } from "@/lib/workspace-navigation.js";
@@ -30,6 +30,12 @@ const AttendanceRegister = dynamic(() => import("./AttendanceRegister"), { loadi
 
 export default function WorkspaceScreen({ screen, objectives, objectiveLevel }) {
   const { data, user, act, clock, notify, error, refresh } = useWorkspace();
+  // These staff tools load their own scoped data and do not need the game snapshot.
+  if(user&&user.role!=="GAMER") {
+    if(screen==="attendance")return <AttendanceRegister key={user._id}/>;
+    if(screen==="calendar")return <CohortCalendar key={user._id}/>;
+    if(screen==="ide")return <StaffTeamLab key={user._id} notify={notify}/>;
+  }
   if (!data) {
     if (error)
       return (

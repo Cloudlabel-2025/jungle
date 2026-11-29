@@ -33,7 +33,7 @@ test("Super admin: independent sessions, forced password rotation, college lifec
     await assert.rejects(authenticatePlatform("admin@jungle.com", "Initial-password-123"), e => e.status === 401);
     assert.equal((await authenticatePlatform("admin@jungle.com", "Permanent-password-456"))._id, "owner");
     const college = await platformCreateCollege("owner", { name: "College A", slug: "college-a", adminName: "College CC", email: "cc@example.invalid", password: "CC-password-123", startDate: "2027-01-04" });
-    const other = await platformCreateCollege("owner", { name: "College B", slug: "college-b", adminName: "Other CC", email: "cc@example.invalid", password: "CC-password-123", startDate: "2027-01-04" });
+    const other = await platformCreateCollege("owner", { name: "College B", slug: "college-b", adminName: "Other CC", email: "other-cc@example.invalid", password: "CC-password-123", startDate: "2027-01-04" });
     const list = await platformColleges("owner", { search: ".*" });
     assert.equal(list.total, 0, "search input is literal, not executable regular expression");
     assert.equal((await platformColleges("owner")).total, 2);

@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import { RotateCcw } from "lucide-react";
 import { Modal } from "./ui";
 import { pipImage } from "@/lib/pip-expressions.js";

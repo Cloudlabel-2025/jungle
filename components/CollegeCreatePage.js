@@ -1,5 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import CmsShell from "./CmsShell";
+import {useRouter} from "next/navigation";
+import {globalCCPath} from "@/lib/global-cc-path.js";
 import {
   ArrowLeft,
   ArrowRight,
@@ -34,7 +37,10 @@ export default function CollegeCreatePage({
   initial,
   mode = "create",
   routing,
+  admin,
+  initialCohort,
 }) {
+  const router=useRouter();
   const editing = mode === "edit";
   const backHref = editing
     ? `/platform?college=${encodeURIComponent(initial.id)}`
@@ -70,10 +76,6 @@ export default function CollegeCreatePage({
     if (pending.current) return;
     const data = Object.fromEntries(new FormData(event.currentTarget));
     setError("");
-    if (!editing && data.password !== data.confirmPassword) {
-      setError("The Centre Command passwords do not match.");
-      return;
-    }
     pending.current = true;
     setBusy(true);
     try {
@@ -98,15 +100,12 @@ export default function CollegeCreatePage({
                 slug: data.slug,
                 cohortName: data.cohortName,
                 startDate: data.startDate,
-                adminName: data.adminName,
-                email: data.email,
-                ...(data.username ? { username: data.username } : {}),
-                password: data.password,
                 profile,
               },
         },
       );
-      location.assign(`/platform?college=${encodeURIComponent(result.id)}`);
+      if(!editing){const options=await platformApi(`colleges/${encodeURIComponent(result.id)}/workspace`);if(options.cohorts.length){router.push(globalCCPath(result.id,options.cohorts[0].id));return;}}
+      router.push(`/platform?college=${encodeURIComponent(result.id)}`);
     } catch (failure) {
       setError(failure.message);
       if (failure.status === 401 || failure.status === 403)
@@ -116,27 +115,8 @@ export default function CollegeCreatePage({
     }
   }
   return (
-    <main className="platform-admin pa-create-page">
-      <header className="pa-create-topbar">
-        <a className="pa-brand" href="/platform">
-          <img
-            className="pa-brand-emblem"
-            src={brand.logo}
-            alt=""
-            width={52}
-            height={52}
-          />
-          <span className="pa-brand-copy">
-            <strong>VOW</strong>
-            <small>{brand.name}</small>
-          </span>
-          <span className="pa-brand-label">CMS</span>
-        </a>
-        <span className="pa-platform-label">
-          <ShieldCheck size={16} />
-          Super admin
-        </span>
-      </header>
+    <CmsShell admin={admin} title={editing?"College settings":"Add college"} college={initial} scope={initial?.id?{collegeId:initial.id,cohortId:initialCohort?.id,cohortName:initialCohort?.name}:null}>
+    <div className="pa-create-page cms-create-page">
       <div className="pa-create-container">
         <a
           className="pa-back"
@@ -176,7 +156,7 @@ export default function CollegeCreatePage({
             <p>
               {editing
                 ? "Update college information, contact details, location and access."
-                : "Set up the college, its first cohort and the Centre Command account that will lead it."}
+                : "Set up the college and its first cohort. Every CC can open its workspace from CMS."}
             </p>
           </div>
         </div>
@@ -397,68 +377,7 @@ export default function CollegeCreatePage({
                       </Field>
                     </div>
                   </section>
-                  <section className="pa-create-section">
-                    {section(
-                      "04",
-                      "First Centre Command account",
-                      "This CC can manage all the college's cohorts, teams, MCs and players.",
-                      ShieldCheck,
-                    )}
-                    <div className="pa-form-two">
-                      <Field label="CC full name">
-                        <input
-                          name="adminName"
-                          required
-                          maxLength={120}
-                          autoComplete="off"
-                        />
-                      </Field>
-                      <Field
-                        label="CC email address"
-                        hint="Used to sign in and recover this account."
-                      >
-                        <input
-                          name="email"
-                          type="email"
-                          required
-                          maxLength={120}
-                          autoComplete="off"
-                        />
-                      </Field>
-                      <Field label="CC username (optional)">
-                        <input
-                          name="username"
-                          maxLength={32}
-                          pattern={usernamePattern}
-                          autoComplete="off"
-                        />
-                      </Field>
-                      <div className="pa-create-field-spacer" />
-                      <Field
-                        label="Initial password"
-                        hint="Use at least 8 characters and share it privately."
-                      >
-                        <input
-                          name="password"
-                          type="password"
-                          required
-                          minLength={8}
-                          maxLength={256}
-                          autoComplete="new-password"
-                        />
-                      </Field>
-                      <Field label="Confirm initial password">
-                        <input
-                          name="confirmPassword"
-                          type="password"
-                          required
-                          minLength={8}
-                          maxLength={256}
-                          autoComplete="new-password"
-                        />
-                      </Field>
-                    </div>
-                  </section>
+                  <p className="pa-note">Every CC can manage this college from CMS. No separate college CC account is needed.</p>
                 </>
               )}
             </fieldset>
@@ -556,16 +475,16 @@ export default function CollegeCreatePage({
                 type="button"
                 disabled={busy}
                 onClick={() =>
-                  document.querySelector('[name="adminName"]')?.focus()
+                  document.querySelector('[name="cohortName"]')?.focus()
                 }
               >
-                Go to CC details
+                Cohort setup
                 <ChevronRight size={15} />
               </button>
             )}
           </aside>
         </form>
       </div>
-    </main>
+    </div></CmsShell>
   );
 }

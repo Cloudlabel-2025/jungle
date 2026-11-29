@@ -1,4 +1,6 @@
 import { collegeRoute } from "@/lib/college-request.js";
+import {authenticateLegacyCC} from "@/lib/global-cc.js";
+import {setPlatformSession} from "@/lib/platform-session.js";
 import { collegeContext, tenancyEnabled } from "@/lib/college-context.js";
 import { missionRecoverySnapshot, recoverMissionEnergy } from "@/lib/mission-energy.js";
 import { trophyConductSnapshot, trophyConductAction } from "@/lib/trophy-conduct.js";
@@ -113,6 +115,11 @@ async function handle(request, { params }) {
         const user = await models.User.findOne(
           identity.includes("@") ? { email: identity } : { username: identity },
         ).lean();
+        if(user?.role==="CENTRE_COMMAND"&&tenancyEnabled()) {
+          const admin=await authenticateLegacyCC(collegeContext(),user,body.password);
+          await clearSession();await setPlatformSession(admin);
+          return NextResponse.json({success:true,redirect:"/platform",user:{_id:admin._id,name:admin.name,email:admin.email,role:"CENTRE_COMMAND",globalCC:true}});
+        }
         const credential =
           user &&
           user.active !== false &&

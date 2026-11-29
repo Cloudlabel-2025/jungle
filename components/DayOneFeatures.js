@@ -1,4 +1,5 @@
 "use client";
+import fetch from "@/lib/college-fetch.js";
 import PlayerVitals from "./PlayerVitals";
 import ResearchGenrePicker from "./ResearchGenrePicker";
 import LevelOneJourney from "./LevelOneJourney";
@@ -9,7 +10,7 @@ import LevelOneControls from "./LevelOneControls";
 import SavedReflectionForm from "./SavedReflectionForm";
 import useSavedWork from "./useSavedWork";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import {
   Clock3,
   Trophy,
@@ -204,7 +205,7 @@ export function DiscoveryMission({
     s = r.submissions.at(-1);
   const remaining = r.startedAt
     ? Math.max(0, new Date(r.deadline) - new Date(now))
-    : 90 * 60000;
+    : (c.durationMinutes||30) * 60000;
   const timer = `${String(Math.floor(remaining / 60000)).padStart(2, "0")}:${String(Math.floor(remaining / 1000) % 60).padStart(2, "0")}`;
   if (game)
     return (
@@ -265,7 +266,7 @@ export function DiscoveryMission({
         kicker={
           game
             ? "LEVEL 1 / RESEARCH CHECKPOINT"
-            : "DAY 1 / EXTERNAL AI / 90 MINUTES"
+            : `DAY 1 / EXTERNAL AI / ${c.durationMinutes||30} MINUTES`
         }
         action={
           <Badge tone="cyan">
@@ -355,7 +356,7 @@ export function DiscoveryMission({
               className="btn primary"
               onClick={() => send(act, "start", r)}
             >
-              Begin 90-minute research
+              Begin {c.durationMinutes||30}-minute level
             </button>
           </>
         )}
@@ -365,7 +366,7 @@ export function DiscoveryMission({
               Research began {fmt(r.startedAt, c.timeZone)}.{" "}
               {remaining > 0
                 ? `${timer} remaining.`
-                : "The 90-minute window has ended; late work can still earn First Discovery after verification."}
+                : "The level timer has ended; late work can still earn First Discovery after verification."}
             </Receipt>
             <p className="muted">
               Use an external AI tool and submit one shareable

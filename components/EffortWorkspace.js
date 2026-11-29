@@ -1,4 +1,5 @@
 "use client";
+import {WorkspaceAnchor} from "./WorkspaceLink";
 import { useRef, useState } from "react";
 import { Form, Badge } from "./ui";
 import {
@@ -320,12 +321,12 @@ export function EffortReport({ data, act }) {
           {r._id}
         </p>
       ))}
-      <a
+      <WorkspaceAnchor
         className="btn"
         href={`/api/support/comparisons/export?${new URLSearchParams({ technology, umbrella })}`}
       >
         Export verified comparisons (JSON)
-      </a>
+      </WorkspaceAnchor>
       {data.user.role === "CENTRE_COMMAND" && (
         <Action title="Delegate MC comparison review">
           <p>

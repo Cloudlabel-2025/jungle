@@ -16,7 +16,7 @@ test("flight starter missions keep the portal out of Week 1 and preserve the inv
       const mission = content.activities.find((a) => a.id === "D2-G02");
       assert.equal(mission.name, "The Lost Flight Signal");
       assert.deepEqual(mission.fields, ["cause", "evidence", "check1", "check2", "update"]);
-      assert.equal(mission.durationMinutes, 60);
+      assert.equal(mission.durationMinutes, 30);
       assert.deepEqual(mission.variants.map((v) => v.name), ["Navigation Beacon", "Weather Echo", "Supply Manifest", "Radio Relay"]);
       assert.equal(new Set(mission.variants.map((v) => v.brief)).size, 4);
     }

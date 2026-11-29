@@ -134,7 +134,7 @@ export default function PasswordRecovery({ college = null }) {
                       onChange={(e) => setRealm(e.target.value)}
                     >
                       <option value="college">College account</option>
-                      <option value="platform">Super admin</option>
+                      <option value="platform">CC</option>
                     </select>
                   </Field>
                 )}

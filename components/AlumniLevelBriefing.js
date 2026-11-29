@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import { Check, LockKeyhole, Clock3 } from "lucide-react";
 import { Modal, Badge } from "./ui";
 

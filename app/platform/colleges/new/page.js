@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { currentPlatformAdmin } from "@/lib/platform-session.js";
+import {publicAdmin} from "@/lib/platform-auth.js";
 import { platformCollegeDetail } from "@/lib/platform-management.js";
 import CollegeCreatePage from "@/components/CollegeCreatePage";
 import { currentCollegeRouting } from "@/lib/college-urls.js";
@@ -29,5 +30,5 @@ export default async function NewCollegePage({ searchParams }) {
       redirect(`/platform?college=${encodeURIComponent(result.college.id)}`);
     initial = result.college;
   }
-  return <CollegeCreatePage initial={initial} routing={await currentCollegeRouting()} />;
+  return <CollegeCreatePage admin={publicAdmin(admin)} initial={initial} routing={await currentCollegeRouting()} />;
 }

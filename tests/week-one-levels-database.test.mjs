@@ -4,6 +4,9 @@ import mongoose from "mongoose";
 import { connect, models, transaction } from "../lib/db.js";
 import { programAction, programSnapshot } from "../lib/week-one-program.js";
 import { blankProgram } from "../lib/week-one-program-rules.js";
+import {missionTask,taskAnswer} from "../lib/flight-mission-tasks.js";
+import {researchCase} from "./research-investigation-fixture.mjs";
+import {investigationState,investigationAnswers} from "../lib/research-investigation.js";
 import { flightLevelId, reconcileFlightLevel, reconcileFlightReward } from "../lib/week-one-levels.js";
 import {
   config,
@@ -143,6 +146,11 @@ test(
             attemptVersion: saved.version,
             answers: evidenceFor(activity, saved.data.variant),
           };
+          for(const key of activity.fields) {
+            const task=missionTask(activity,saved.data.variant,key);
+            if(task)body.answers[key]=taskAnswer(task,task.assessment==="focus"?[0]:task.correct);
+          }
+          if(activity.kind==="FITNESS")body.answers=investigationAnswers(researchCase(),activity.fields);
           if (activity.id === "D3-G01") {
             await assert.rejects(programAction(p,"attempt-save",{...body,labState:{circuit:["claim","claim"]}},later(4)),/each reasoning module once/);
             const labState={circuit:["evidence","claim"],fault:"none",prediction:"uncertain"};
@@ -169,7 +177,7 @@ test(
             body.attemptVersion = restored.version;
           }
           if ([4,5].includes(day)) {
-            const gameState = activity.id === "D4-G01" ? {plan:"fair",runs:1,mode:"report",cursor:2} : activity.id === "D4-G02" ? {actor:"other",policy:"owner",runs:1,mode:"report"} : {cursor:2};
+            const gameState = activity.id === "D4-G01" ? {plan:"fair",runs:1,mode:"report",cursor:2} : activity.id === "D4-G02" ? {actor:"other",policy:"owner",runs:1,mode:"report"} : activity.kind === "FITNESS" ? {cursor:2,investigation:investigationState({...researchCase(),capture:{claim:"An unfinished capture "}})} : {cursor:2};
             await programAction(p,"attempt-save",{...body,gameState},later(5));
             const restored=(await programSnapshot(p,later(6))).attempts.find(a=>a._id===id);
             assert.deepEqual(restored.data.gameState,gameState,"flight board restores from the account");
@@ -180,6 +188,39 @@ test(
             await assert.rejects(programAction(q,"attempt-save",{...body,attemptVersion:restored.version,gameState},later(6)));
             await assert.rejects(programAction(p,"attempt-save",{...body,attemptVersion:restored.version,gameState:{cursor:99999}},later(6)));
             body.attemptVersion=restored.version;
+            if(activity.kind==="FITNESS") {
+              const one={...gameState,investigation:{...gameState.investigation,finding:"A finding changed in the first tab."}};
+              const two={...gameState,investigation:{...gameState.investigation,finding:"A different finding from the second tab."}};
+              await programAction(p,"attempt-save",{...body,gameState:one},later(6));
+              await assert.rejects(programAction(p,"attempt-save",{...body,gameState:two,attemptStartedAt:saved.data.startedAt,baseSubmittedAt:null,draftBase:{answers:body.answers,gameState}},later(6)),e=>e.code==="ATTEMPT_DRAFT_CONFLICT"&&e.draftConflict.conflicts.some(c=>c.field.includes("investigation.finding")));
+              const newer=await models.WeekOneAttempt.findById(id).lean();
+              assert.equal(newer.data.gameState.investigation.finding,one.investigation.finding,"a second tab cannot silently overwrite the investigation");
+              await programAction(p,"attempt-save",{...body,attemptVersion:newer.version,gameState},later(7));
+              body.attemptVersion=(await models.WeekOneAttempt.findById(id).lean()).version;
+            }
+          }
+          if(activity.kind==="FITNESS") {
+            const invalid=body.answers.evidence.replace(researchCase().url,"https://chatgpt.com/");
+            await assert.rejects(programAction(p,"attempt-submit",{...body,answers:{...body.answers,evidence:invalid}},later(8)),/fresh AI conversation/);
+            const reused=body.answers.evidence.replace(researchCase().url,saved.data.originalUrl+"?copied=1");
+            await assert.rejects(programAction(p,"attempt-submit",{...body,answers:{...body.answers,evidence:reused}},later(8)),/original research link/);
+            body.useSavedDraft=true;
+          }
+          if(day===5) {
+            if(activity.kind==="QUIZ") {
+              const current=await models.WeekOneAttempt.findById(id).lean();
+              const partial={...body.answers,[activity.questions[0].id]:null};
+              await programAction(p,"attempt-save",{attemptId:id,attemptVersion:current.version,answers:partial,gameState:current.data.gameState},later(8));
+            }
+            const base=await models.WeekOneAttempt.findById(id).lean();
+            Object.assign(body,{attemptVersion:base.version,atomicSubmission:true,useSavedDraft:false,attemptStartedAt:base.data.startedAt,baseSubmittedAt:base.data.submittedAt||null,draftBase:{answers:base.data.draft,gameState:base.data.gameState},gameState:structuredClone(base.data.gameState)});
+            if(activity.kind==="FITNESS") {
+              body.gameState.investigation.finding="The newest unsaved finding confirms the cost threshold while leaving the actual daily purchase demand unresolved pending a broader check.";
+              body.answers=investigationAnswers(body.gameState.investigation,activity.fields);
+            }
+            // A pending navigation autosave must not force another save request
+            // or block independent final answers on the single submit call.
+            await programAction(p,"attempt-save",{attemptId:id,attemptVersion:base.version,answers:base.data.draft,gameState:{...base.data.gameState,cursor:3}},later(9));
           }
           const outcomes = await Promise.allSettled([
             programAction(p, "attempt-submit", body, later(10)),
@@ -190,6 +231,15 @@ test(
             1,
             "stale concurrent submission is rejected",
           );
+          if(activity.kind==="FITNESS")assert.equal((await models.WeekOneAttempt.findById(id).lean()).data.submissions.at(-1).answers.url,researchCase().url);
+          if(day===5) {
+            const receipt=outcomes.find(r=>r.status==="fulfilled").value.submissionReceipt;
+            assert.ok(receipt.submittedAt);assert.equal(receipt.userId,p._id);assert.equal(receipt.attemptId,id);
+            assert.doesNotMatch(JSON.stringify(receipt),/"correct":|"reference":/);
+            const actual=await models.WeekOneAttempt.findById(id).lean();
+            if(activity.kind==="FITNESS")assert.match(actual.data.submissions.at(-1).answers.takeaway,/newest unsaved finding/);
+            else assert.equal(actual.data.submissions.at(-1).answers[activity.questions[0].id],body.answers[activity.questions[0].id]);
+          }
         }
       };
       for (const day of [2, 3, 4, 5]) {

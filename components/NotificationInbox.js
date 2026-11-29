@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import { Bell, CheckCheck, AlertTriangle } from "lucide-react";
 import { useWorkspace } from "./WorkspaceContext";
 import ExpeditionHeading from "./ExpeditionHeading";

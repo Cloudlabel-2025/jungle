@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import { Check, LockKeyhole, Target, ArrowLeft, ChevronRight, BookOpen } from "lucide-react";
 
 export default function PlayerObjectives({levels=[],initialLevel}) {

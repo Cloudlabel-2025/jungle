@@ -1,5 +1,6 @@
 "use client";
 import FlightLevelRetry from "./FlightLevelRetry";
+import {flightTimingLabel} from "@/lib/flight-timing.js";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -279,8 +280,7 @@ export default function SimpleLevelThreeEntry({
                         {busy ? "Starting…" : "Play this case"}
                       </button>
                       <small>
-                        {activity?.durationMinutes} minutes · your saved timer
-                        begins when the mission starts.
+                        {flightTimingLabel(p.attempts,3)} The timer starts with your first mission.
                       </small>
                     </div>
                     <img

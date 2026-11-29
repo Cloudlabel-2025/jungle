@@ -5,7 +5,7 @@ import {createRequire} from "node:module";
 import {resolve} from "node:path";
 import React from "react";
 import {renderToStaticMarkup} from "react-dom/server";
-import {flightGameState,attemptComplete,experimentFeedback,firstUnanswered,fireJourney} from "../lib/final-flight-games.js";
+import {flightGameState,attemptComplete,experimentFeedback,firstUnanswered,fireJourney,finalFlightJourney} from "../lib/final-flight-games.js";
 import {pack,start,later} from "./week-one-levels.test.mjs";
 const noAction=()=>assert.fail("Rendering must not mutate progress");
 async function load(file,name="default") {
@@ -56,7 +56,7 @@ test("saved dossiers restore the board, report and pinned custom scenario with o
   assert.match(html,/Request blocked/);assert.match(html,/Another crew record/);assert.match(html,/custom case supplied by CC/);
   r.data.gameState={mode:"report",cursor:2};r.data.draft={reason:"My saved reasoning about a custom permission failure."};
   const restored=render(C,{data:player(4,[r]),dayNumber:4,act:noAction,now:later(5)});
-  assert.match(restored,/My saved reasoning/);assert.match(restored,/55:00/);
+  assert.match(restored,/My saved reasoning/);assert.match(restored,/25:00/);
   const expired=render(C,{data:player(4,[r]),dayNumber:4,act:noAction,now:later(1000)});
   assert.match(expired,/readOnly|readonly/);assert.match(expired,/Transmit saved evidence/);
 });
@@ -93,6 +93,31 @@ test("the FIRE journey groups every required answer once and preserves both inve
     assert.deepEqual(stages.slice(0,4).map(stage=>stage.mark),["F","I","R","E"]);
     assert.equal(stages[1].title,"Integrate");
   }
+});
+
+test("the final discovery flight groups all evidence once and resumes using original saved field indices",()=>{
+  const activity=pack(5).activities[0],stages=finalFlightJourney(activity.fields);
+  assert.equal(stages.length,4);
+  assert.deepEqual(stages.flatMap(stage=>stage.fields).sort(),[...activity.fields].sort());
+  assert.equal(firstUnanswered(activity,{}),activity.fields.indexOf("scene"));
+  assert.equal(firstUnanswered(activity,{scene:"My original question",need:"What I need to check"}),activity.fields.indexOf("url"));
+});
+
+test("Level 5 discovery uses a research workbench and companion instead of the old stamp checklist",async()=>{
+  const C=await load("components/FlightFinale.js"),r=fixture(5,0,{}, {cursor:5});
+  r.data.variant={brief:"Our original fictional question remains pinned.",sourceUrl:"https://example.org/original"};
+  const html=render(C,{data:player(5,[r]),dayNumber:5,act:noAction,now:later(5)});
+  for(const text of ["Level 5 missions","Discovery flight","Research investigation workbench","Collect &amp; connect","Test the claim","Resolve the case","Kiko / Flight guidance","original fictional question"])assert.ok(html.includes(text),text);
+  assert.doesNotMatch(html,/PASSPORT STAMP|STAMP 01|RECORDED/);
+  assert.match(html,/Go to test bench/);
+});
+
+test("an incomplete saved quiz keeps its evidence available without obsolete staff-only replay advice",async()=>{
+  const Debrief=await load("components/FlightEvidenceConsole.js","AttemptDebrief"),r=fixture(5,1);
+  r.data.submissions=[{id:"saved-quiz",answers:{}}];
+  const html=render(Debrief,{game:{complete:false,sealed:true,expired:true,canWrite:true},record:r});
+  assert.match(html,/Your answers remain saved for review/);
+  assert.doesNotMatch(html,/Ask MC or CC to allow a replay/);
 });
 
 test("FIRE navigation follows the stage order while retaining saved answer field indices",async()=>{

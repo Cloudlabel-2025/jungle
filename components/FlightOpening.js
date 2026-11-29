@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Headphones, Compass } from "lucide-react";
 

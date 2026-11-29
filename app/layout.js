@@ -1,4 +1,6 @@
 import "./globals.css";
+import "./global-cc.css";
+import "./cohort-release.css";
 import "@fontsource-variable/geist";
 import "@fontsource/rajdhani/600.css";
 import "@fontsource/rajdhani/700.css";
@@ -70,6 +72,7 @@ import "./expedition-setup.css";
 import "./college-lifecycle.css";
 import "./player-password-reset.css";
 import "./investigation-deck.css";
+import "./final-flight-ui.css";
 import { brand } from "@/lib/brand.js";
 export const metadata = {
   title: brand.title,

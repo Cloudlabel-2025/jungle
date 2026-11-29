@@ -28,4 +28,4 @@ export default function DraftConflictDialog({ownerId,screen}) {
     </div>
   </Modal>;
 }
-const format=value=>Array.isArray(value)?value.join(" → "):value==null||value===""?"No answer recorded":String(value);
+const format=value=>Array.isArray(value)?value.map(format).join("\n\n"):value&&typeof value==="object"?Object.entries(value).map(([key,item])=>`${fieldLabels[key]||key}: ${format(item)}`).join("\n"):value==null||value===""?"No answer recorded":String(value);

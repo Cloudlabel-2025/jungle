@@ -1,7 +1,12 @@
 import { build } from "esbuild";
-import { mkdir, cp } from "node:fs/promises";
+import { mkdir, cp, readFile, writeFile } from "node:fs/promises";
+import { patchVisionRuntimeLog } from "./vision-runtime-log.mjs";
 await mkdir("public/vendor/face", { recursive: true });
 await cp("node_modules/@mediapipe/tasks-vision/wasm", "public/vendor/face/wasm", { recursive: true });
+for (const file of ["vision_wasm_internal.js", "vision_wasm_module_internal.js"]) {
+  const path = `public/vendor/face/wasm/${file}`;
+  await writeFile(path, patchVisionRuntimeLog(await readFile(path, "utf8")));
+}
 await mkdir("public/vendor", { recursive: true });
 await build({
   stdin: {

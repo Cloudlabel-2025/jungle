@@ -27,13 +27,25 @@ async function ssr(file, props = {}) {
   runInNewContext(result.outputFiles[0].text, {
     module,
     exports: module.exports,
-    require,
+    require: id => id === "next/navigation" ? { useRouter: () => ({ push() {}, replace() {}, prefetch() {} }) } : require(id),
     console,
+    URLSearchParams,
   });
   return renderToStaticMarkup(
     React.createElement(module.exports.default, props),
   );
 }
+
+test("college tools and global administration share one CMS shell and scoped navigation",async()=>{
+  const html=await ssr("components/CmsShell.js",{admin:{name:"Global CC",email:"cc@example.invalid"},scope:{collegeId:"college-a",cohortId:"winter",cohortName:"Winter"},college:{name:"College A",status:"ACTIVE"},screen:"attendance"});
+  assert.match(html,/aria-label="CMS navigation"/);
+  assert.match(html,/aria-label="College tools"/);
+  assert.match(html,/aria-label="Platform navigation"/);
+  assert.match(html,/One portal · All colleges/);
+  assert.match(html,/\/platform\/colleges\/college-a\/workspace\/winter\/attendance/);
+  assert.match(html,/\/platform\?view=administrators&amp;college=college-a&amp;cohort=winter/);
+  assert.doesNotMatch(html,/target="_blank"|Open CC workspace|href="\/centre-command\//);
+});
 for (const [label, file, props] of [
   ["player and staff login", "components/ExpeditionLogin.js", {}],
   ["platform login", "components/PlatformDashboard.js", {}],

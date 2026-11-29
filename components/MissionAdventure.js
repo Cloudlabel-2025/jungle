@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import { Compass, Check, Flag, ArrowRight } from "lucide-react";
 import AvatarPortrait from "./AvatarPortrait";
 export default function MissionAdventure({

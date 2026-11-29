@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import Link from "next/link";
+import Link from "./WorkspaceLink";
 import { Badge, Panel } from "./ui";
 import { defaultSetup } from "@/lib/day-one-rules.js";
 import {
@@ -258,7 +258,7 @@ function SetupForm({ data, act, report }) {
         </div>
         <p className="day-setup-note">
           Times use {base.timeZone || "Asia/Kolkata"}. Clock-in closes 30
-          minutes after the start. Research lasts 90 minutes; submissions and
+          minutes after the start. Each new level has 30 minutes total; submissions and
           reflections close at the finish time.
         </p>
         <label className="day-setup-mode">

@@ -646,7 +646,7 @@ test(
           }
           for (let index = 0; index < 2; index++) {
             const a = pack.activities[index],
-              start = index === 0 ? 60 : 180;
+              start = index === 0 ? 60 : (day===2&&g._id===gamers[1]._id?132:72);
             await call(
               g,
               "attempt-start",
@@ -692,7 +692,7 @@ test(
               "attempt-save",
               { attemptId: record._id, answers },
               day,
-              start + 10,
+              start + 2,
             );
             if (day === 2 && index === 0 && g._id === gamers[1]._id) {
               const deadline = record.data.deadline;
@@ -756,7 +756,7 @@ test(
               { attemptId: record._id, answers },
               day,
               start +
-                (day === 2 && index === 0 && g._id === gamers[1]._id ? 63 : 20),
+                (day === 2 && index === 0 && g._id === gamers[1]._id ? 63 : 5),
             );
             if (a.id === "D5-Q01")
               await assert.rejects(

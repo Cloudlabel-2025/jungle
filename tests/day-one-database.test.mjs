@@ -117,7 +117,7 @@ test(
           g,
           "submit",
           { url: `https://chat.example/share/${g._id}` },
-          g._id === "g3" ? "2026-11-02T06:00:00Z" : "2026-11-02T04:34:00Z",
+          g._id === "g3" ? "2026-11-02T06:00:00Z" : "2026-11-02T04:00:00Z",
         );
         await call(
           g,

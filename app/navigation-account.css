@@ -90,6 +90,30 @@ body :is(.sidebar, .pa-sidebar) .nav-logout:disabled {
   height: 0;
 }
 
+/* CMS groups share one scroll area; keep its brand and account footer outside. */
+.platform-admin.cms-portal .cms-sidebar {
+  height: 100dvh;
+  max-height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+.platform-admin.cms-portal .cms-sidebar > .cms-nav-scroll {
+  flex: 1 1 0%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.platform-admin.cms-portal .cms-nav-scroll > nav {
+  flex: none;
+  max-height: none;
+  overflow: visible;
+}
+.platform-admin.cms-portal .cms-sidebar > .pa-sidebar-foot {
+  flex: 0 0 auto;
+}
+
 @media (max-width: 760px) {
   .platform-admin .pa-sidebar {
     grid-template-rows: auto minmax(0, 1fr) auto;
