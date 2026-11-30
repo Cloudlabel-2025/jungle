@@ -19,9 +19,9 @@ import { foundationRoleLabels } from "@/lib/academy-foundation.js";
 import { mergeTeamFiles } from "@/lib/team-lab-merge.js";
 import { repairSubmissionStatus } from "@/lib/academy-submit-status.js";
 import CodeFieldErrors, { codeCheckErrors } from "./CodeFieldErrors";
-import MissionDialogue from "./MissionDialogue";
 import FoundationPanel from "./FoundationPanel";
-import FoundationCoach from "./FoundationCoach";
+import FoundationConversation from "./FoundationConversation";
+import { foundationFeedbackKey } from "@/lib/foundation-conversation.js";
 import {
   foundationHintFiles,
   foundationFileGroup,
@@ -29,6 +29,7 @@ import {
 } from "@/lib/foundation-guide.js";
 const Editor = dynamic(() => import("./TeamCodeEditor"), { ssr: false });
 const Runtime = dynamic(() => import("./FoundationRuntime"), { ssr: false });
+const walkthroughConversation = { kind: "walkthrough" };
 
 export default function FoundationMission({
   work,
@@ -50,10 +51,10 @@ export default function FoundationMission({
     [panel, setPanel] = useState(null),
     [allFiles, setAllFiles] = useState(false),
     [guideStep, setGuideStep] = useState(null),
-    [hint, setHint] = useState(0),
     [operation, setOperation] = useState(null),
     [runtimeEpoch, setRuntimeEpoch] = useState(0),
-    [conflicts, setConflicts] = useState([]);
+    [conflicts, setConflicts] = useState([]),
+    [conversation, setConversation] = useState(null);
   const key = collegeStorageKey(`academy-foundation:${work._id}`),
     latest = useRef(null),
     pending = useRef(false),
@@ -62,7 +63,8 @@ export default function FoundationMission({
   const baseVersion = useRef(work.version);
   const baseFiles = useRef(puzzle?.files || {});
   const debriefRef = useRef(null),
-    lastAction = useRef(null);
+    lastAction = useRef(null),
+    lastFeedback = useRef(null);
   const readOnly = staff || !work.canWork || work.state !== "WORKING";
   const submission = repairSubmissionStatus(result, explanation, busy);
   const introKey = collegeStorageKey(
@@ -83,9 +85,36 @@ export default function FoundationMission({
       localStorage.setItem(introKey, "done");
     } catch {}
   }
+  function talk(kind, outcome = result) {
+    finishGuide();
+    setPanel(null);
+    setConversation({
+      kind,
+      result: outcome,
+      files: latest.current?.files || files,
+    });
+  }
+  function closeConversation() {
+    finishGuide();
+    setConversation(null);
+  }
+  function showChecks() {
+    closeConversation();
+    setPanel("checks");
+  }
+  function showDebrief() {
+    closeConversation();
+    setPanel("debrief");
+  }
+  function beginWalkthrough() {
+    setConversation(null);
+    setPanel(null);
+    setGuideStep(0);
+  }
   function openFile(file) {
     setPath(file);
     setPanel(null);
+    closeConversation();
   }
   latest.current = {
     files,
@@ -102,6 +131,12 @@ export default function FoundationMission({
         "The saved task changed in another session. Your local draft is retained. Refresh and inspect the retained draft before merging; it will not overwrite a newer revision automatically.",
       );
   }, [work.version, busy]);
+  useEffect(() => {
+    if (cue?.targetWorkId === work._id && !staff) {
+      setGuideStep(null);
+      setConversation({ kind: "celebrate", reaction: cue });
+    }
+  }, [cue?.targetWorkId, work._id, staff]);
   useEffect(() => {
     if (staff || readOnly || work.level !== 1 || work.taskIndex !== 0) return;
     try {
@@ -182,12 +217,15 @@ export default function FoundationMission({
             }),
       });
       if (!response || !mounted.current) {
-        if (mounted.current)
+        if (mounted.current) {
           setNotice(
             action === "RESTORE_DEFAULTS"
               ? "Restore failed. Your current edits are still here. Check the connection or refresh to resolve a newer saved revision."
               : "The request could not finish. Your draft is retained; try again when the connection is ready.",
           );
+          if (["RUN_REPAIR", "SUBMIT"].includes(action))
+            talk("request-error", null);
+        }
         return;
       }
       baseVersion.current = response.work.version;
@@ -200,6 +238,8 @@ export default function FoundationMission({
         setResult(null);
         setDirty(false);
         setConflicts([]);
+        setConversation(null);
+        lastFeedback.current = null;
         setPath(
           response.work.puzzle.affectedFiles?.[0] || Object.keys(restored)[0],
         );
@@ -244,12 +284,38 @@ export default function FoundationMission({
           "Progress saved; your newer edits are still kept on this device.",
         );
       }
-      if (action === "RUN_REPAIR") setPanel("checks");
+      if (action === "RUN_REPAIR" && editRevision === revision.current) {
+        const outcome = response.result || response.work?.result;
+        const feedback = foundationFeedbackKey(outcome, snapshot.files);
+        if (outcome && feedback !== lastFeedback.current) {
+          lastFeedback.current = feedback;
+          talk(outcome.passed ? "passed" : "failed", outcome);
+        } else setPanel("checks");
+      }
       return response;
     } finally {
       pending.current = false;
       if (mounted.current) setOperation(null);
     }
+  }
+  async function completeTask() {
+    if (busy || operation || readOnly) return;
+    if (result && !result.passed) {
+      talk("failed", result);
+      return;
+    }
+    if (!result?.passed) {
+      await send("RUN_REPAIR");
+      return;
+    }
+    if (explanation.trim().length < 30) {
+      showDebrief();
+      setNotice(
+        "Tell us what you investigated and why the repair works before completing the task.",
+      );
+      return;
+    }
+    await send("SUBMIT");
   }
   const block = (e) => e.preventDefault();
   const blockShortcut = (e) => {
@@ -292,7 +358,10 @@ export default function FoundationMission({
       >
         <button
           className="lab-tool"
-          onClick={() => setPanel("info")}
+          onClick={() => {
+            closeConversation();
+            setPanel("info");
+          }}
           title="Mission information"
         >
           <Info size={17} />
@@ -302,8 +371,7 @@ export default function FoundationMission({
           <button
             className="lab-tool"
             onClick={() => {
-              setPanel("guide");
-              setHint(0);
+              talk(result?.passed ? "passed" : result ? "failed" : "welcome");
             }}
             title="Help me investigate"
           >
@@ -313,7 +381,7 @@ export default function FoundationMission({
         )}
         <button
           className="lab-tool"
-          onClick={() => setPanel("checks")}
+          onClick={showChecks}
           title="View validation results"
         >
           <ClipboardCheck size={17} />
@@ -345,7 +413,10 @@ export default function FoundationMission({
             </button>
             <button
               className="lab-tool"
-              onClick={() => setPanel("restore")}
+              onClick={() => {
+                closeConversation();
+                setPanel("restore");
+              }}
               disabled={busy || Boolean(operation)}
               title="Discard edits and restore this task's starter code"
             >
@@ -354,7 +425,7 @@ export default function FoundationMission({
             </button>
             <button
               className="lab-tool lab-primary"
-              onClick={() => setPanel("debrief")}
+              onClick={showDebrief}
               disabled={busy || Boolean(operation)}
             >
               <Send size={17} />
@@ -363,21 +434,32 @@ export default function FoundationMission({
           </>
         )}
       </div>
-      {guide && !staff && (
-        <FoundationCoach
+      {!staff && (
+        <FoundationConversation
           player={player}
           work={work}
+          conversation={
+            conversation || (guide ? walkthroughConversation : null)
+          }
+          result={conversation?.result || result}
+          stale={Boolean(conversation?.result && conversation.files !== files)}
           step={guideStep}
+          busy={busy || Boolean(operation)}
           onNext={() =>
             guideStep === foundationWalkthrough.length - 1
-              ? finishGuide()
+              ? closeConversation()
               : setGuideStep((value) => value + 1)
           }
-          onSkip={finishGuide}
+          onSkip={closeConversation}
+          onClose={closeConversation}
+          onTalk={() =>
+            talk(result?.passed ? "passed" : result ? "failed" : "welcome")
+          }
+          onChecks={showChecks}
+          onFile={openFile}
+          onDebrief={showDebrief}
+          onWalkthrough={beginWalkthrough}
         />
-      )}
-      {!guide && !staff && cue?.targetWorkId === work._id && (
-        <FoundationCoach player={player} work={work} reaction={cue} />
       )}
       {notice && <p role="status">{notice}</p>}
       {!readOnly && work.version !== baseVersion.current && (
@@ -614,7 +696,10 @@ export default function FoundationMission({
               </ul>
             </div>
           </section>
-          <div className="foundation-actual-slot" data-coach={guide?.target === "actual" || undefined}>
+          <div
+            className="foundation-actual-slot"
+            data-coach={guide?.target === "actual" || undefined}
+          >
             <Runtime
               key={work._id + ":" + runtimeEpoch}
               files={files}
@@ -671,58 +756,6 @@ export default function FoundationMission({
                 original unsolved starter files. Completed work and rewards stay
                 intact.
               </p>
-            </>
-          )}
-          {panel === "guide" && (
-            <>
-              <MissionDialogue
-                work={work}
-                player={player}
-                result={result}
-                busy={busy && lastAction.current !== "SAVE_REPAIR"}
-                explanation={explanation}
-                cue={cue}
-                onDebrief={() => setPanel("debrief")}
-              />
-              <h4>Files to investigate</h4>
-              <p>
-                {hint === 0
-                  ? "Start with one affected file. Read the surrounding code before changing it."
-                  : hint === 1
-                    ? "Compare the required output with what the app does. Trace the failing action through the code in these files."
-                    : "Follow the function's inputs, validation and returned value. Run checks for file-specific feedback; missing-line locations stay unmarked."}
-              </p>
-              <div className="foundation-hint-files">
-                {hintFiles.map((file) => (
-                  <button
-                    className="lab-tool"
-                    key={file}
-                    onClick={() => openFile(file)}
-                  >
-                    <FolderCode size={15} />
-                    {file}
-                  </button>
-                ))}
-              </div>
-              <div className="button-row">
-                <button
-                  className="lab-tool"
-                  disabled={hint >= 2}
-                  onClick={() => setHint((value) => value + 1)}
-                >
-                  <Compass size={16} />
-                  Another hint
-                </button>
-                <button
-                  className="lab-tool"
-                  onClick={() => {
-                    setPanel(null);
-                    setGuideStep(0);
-                  }}
-                >
-                  Replay walkthrough
-                </button>
-              </div>
             </>
           )}
           {panel === "checks" && (
@@ -840,9 +873,9 @@ export default function FoundationMission({
                 </button>
                 <button
                   className="lab-tool lab-primary"
-                  disabled={!submission.ready || Boolean(operation)}
+                  disabled={busy || Boolean(operation)}
                   aria-describedby="foundation-submit-status"
-                  onClick={() => send("SUBMIT")}
+                  onClick={completeTask}
                 >
                   <Send size={16} />
                   {operation === "SUBMIT"

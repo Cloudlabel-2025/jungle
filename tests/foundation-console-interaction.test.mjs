@@ -51,6 +51,8 @@ async function componentHarness(entry, plugins = []) {
     refCursor = 0;
   const react = {
     ...React,
+    useContext: () => null,
+    useMemo: (compute) => compute(),
     useEffect: () => {},
     useRef(initial) {
       const index = refCursor++;
@@ -75,21 +77,163 @@ async function componentHarness(entry, plugins = []) {
     (id) =>
       id === "react"
         ? react
-        : id === "next/dynamic"
-          ? () =>
-              function DynamicStub() {
-                return null;
-              }
-          : require(id),
+        : id === "react-dom"
+          ? { createPortal: (children) => children }
+          : id === "next/dynamic"
+            ? () =>
+                function DynamicStub() {
+                  return null;
+                }
+            : require(id),
     mod,
     mod.exports,
   );
-  return (props) => {
+  const render = (props) => {
     cursor = 0;
     refCursor = 0;
     return mod.exports.default(props);
   };
+  render.state = state;
+  return render;
 }
+
+test("unmet requirements open an avatar conversation, unchanged rechecks stay quiet and submission stays guarded", async () => {
+  const renderComponent = await componentHarness(
+    "components/FoundationMission.js",
+  );
+  const base = {
+    _id: "conversation-task",
+    userId: "player",
+    originalUserId: "player",
+    seed: "hints",
+    slot: 0,
+    level: 1,
+    taskIndex: 0,
+    missionRole: "DATABASE",
+    kind: "FOUNDATION",
+    state: "WORKING",
+    canWork: true,
+    version: 0,
+  };
+  let work = { ...base, puzzle: publicFoundation(base) };
+  const outcome = {
+      passed: false,
+      checks: [
+        {
+          label: "Schema",
+          passed: false,
+          errors: [{ file: "server/model.js", field: "Schema" }],
+        },
+      ],
+    },
+    calls = [];
+  const props = () => ({
+    work,
+    busy: false,
+    staff: false,
+    run: async (body) => {
+      calls.push(body.action);
+      work = { ...work, version: work.version + 1, result: outcome };
+      return { work, result: outcome };
+    },
+  });
+  const render = () => renderComponent(props());
+  const companion = (tree) =>
+    find(tree, (node) => node.props?.onTalk && node.props?.onChecks);
+  let tree = render();
+  await button(tree, "Check solution").props.onClick();
+  tree = render();
+  assert.equal(companion(tree).props.conversation.kind, "failed");
+  companion(tree).props.onClose();
+  tree = render();
+  await button(tree, "Check solution").props.onClick();
+  tree = render();
+  assert.equal(
+    companion(tree).props.conversation,
+    null,
+    "The same code and failed checks do not repeatedly pop up",
+  );
+  button(tree, "Submit task").props.onClick();
+  tree = render();
+  await button(tree, "Complete task 1").props.onClick();
+  tree = render();
+  assert.equal(companion(tree).props.conversation.kind, "failed");
+  assert.equal(
+    calls.includes("SUBMIT"),
+    false,
+    "Failed validation cannot publish or award a task",
+  );
+  find(tree, (node) => node.props?.assessed).props.onChange(
+    "// a new investigation",
+  );
+  tree = render();
+  assert.equal(
+    companion(tree).props.stale,
+    true,
+    "Earlier hints are marked stale after editing code",
+  );
+  companion(tree).props.onClose();
+  tree = render();
+  await button(tree, "Save").props.onClick();
+  tree = render();
+  assert.equal(
+    companion(tree).props.conversation,
+    null,
+    "Saving does not summon the avatar",
+  );
+});
+
+test("avatar replies reveal conceptual clues before file hints and retire stale advice", async () => {
+  const render = await componentHarness("components/FoundationConversation.js"),
+    oldDocument = globalThis.document;
+  globalThis.document = { body: {} };
+  try {
+    const files = { "server/model.js": "private unsolved code" },
+      opened = [];
+    const props = {
+      work: { puzzle: { files } },
+      conversation: { kind: "failed" },
+      result: {
+        passed: false,
+        checks: [
+          {
+            label: "Schema",
+            passed: false,
+            errors: [{ file: "server/model.js" }],
+          },
+        ],
+      },
+      onFile: (file) => opened.push(file),
+      onClose() {},
+      onChecks() {},
+      onTalk() {},
+    };
+    assert.equal(render(props), null, "No portal is rendered before hydration");
+    render.state[0] = true;
+    let tree = render(props);
+    button(tree, "Give me a small clue").props.onClick();
+    tree = render(props);
+    assert.match(label(tree), /storage layer should refuse/);
+    assert.doesNotMatch(label(tree), /server\/model\.js|private unsolved code/);
+    button(tree, "Another small clue").props.onClick();
+    tree = render(props);
+    assert.match(label(tree), /outside the allowed limits/);
+    button(tree, "Where should I look?").props.onClick();
+    tree = render(props);
+    button(tree, "Open server/model.js").props.onClick();
+    assert.deepEqual(opened, ["server/model.js"]);
+    tree = render({ ...props, stale: true });
+    assert.match(label(tree), /earlier version/);
+    assert.equal(button(tree, "Open server/model.js"), null);
+    assert.equal(
+      find(tree, (node) => node.props?.role === "dialog"),
+      null,
+      "Conversation does not block the editor with a modal",
+    );
+  } finally {
+    globalThis.document = oldDocument;
+  }
+});
 
 test("restore confirmation skips saving edits, resets the server draft, clears checks and preserves edits on failure", async () => {
   const renderComponent = await componentHarness(
@@ -164,7 +308,7 @@ test("restore confirmation skips saving edits, resets the server draft, clears c
     assert.equal(calls[0].files, undefined);
     assert.equal(calls[0].evidence, undefined);
     assert.equal(editor().props.value, original);
-    assert.equal(storage.size, 0);
+    assert.equal(storage.has("academy-foundation:test-own"), false);
     assert.equal(
       button(tree, "Discard edits and restore"),
       null,
