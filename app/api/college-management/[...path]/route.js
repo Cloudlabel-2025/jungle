@@ -3,7 +3,7 @@ import { collegeRoute } from "@/lib/college-request.js";
 import { collegeContext } from "@/lib/college-context.js";
 import { collegeError } from "@/lib/college-registry.js";
 import { collegeManagementActor, authorizeManagement } from "@/lib/management-actor.js";
-import { platformCollegeDetail, platformCohortCommand, platformTeamCommand, platformPersonUpdate } from "@/lib/platform-management.js";
+import { platformCollegeDetail, platformCohortCommand, platformTeamCommand, platformPersonUpdate,platformMembershipCommand } from "@/lib/platform-management.js";
 import { boundedJson } from "@/lib/request-body.js";
 import { allowedWriteOrigin } from "@/lib/request-origin.js";
 import { resetPlayerPassword } from "@/lib/player-password-reset.js";
@@ -24,7 +24,8 @@ async function handle(request, { params }) {
     if (path.length === 1 && path[0] === "state" && method === "GET") {
       result = await platformCollegeDetail(actor, collegeId);
       result.actor = { id: user._id, name: user.name, email: user.email, role: user.role };
-    } else if (path[0] === "cohorts") {
+    } else if(path.length===1&&path[0]==="membership"&&method==="POST")result=await platformMembershipCommand(actor,collegeId,body);
+    else if (path[0] === "cohorts") {
       // Route IDs override JSON, and the college always comes from the signed-in session.
       const fixed = { ...body, ...(path[1] ? { cohortId: path[1] } : {}), ...(path[3] ? { teamId: path[3] } : {}) };
       if (path.length === 1 && method === "POST") result = await platformCohortCommand(actor, collegeId, "create", fixed);

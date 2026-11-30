@@ -316,11 +316,7 @@ test(
       });
       f = await flow(cc);
       assert.equal(f.counts.reviewed, 1);
-      assert.equal(f.canPublish, false);
-      await assert.rejects(
-        action(cc, "flight-publish-results", { digest: f.publishDigest }),
-        (e) => e.status === 409,
-      );
+      assert.equal(f.canPublish, true,"one reviewed player can form a valid crew");
       assert.equal((await playerStage(late[0])).stage, "FLIGHT");
       await models.WeekOneLevel.updateOne(
         { userId: late[0]._id, day: 5 },
@@ -425,14 +421,7 @@ test(
       ).teams;
       await action(mc, "flight-hold", { userId: batch[3]._id, hold: false });
       f = await flow(cc);
-      assert.equal(f.canApprove, false);
-      await assert.rejects(
-        action(cc, "flight-approve-phase-two", {
-          requestId: randomUUID(),
-          digest: f.approvalDigest,
-        }),
-        (e) => e.status === 409,
-      );
+      assert.equal(f.canApprove, true,"a single eligible player can enter Phase 2 after cohort review");
       await models.WeekOneLevel.updateOne(
         { userId: batch[4]._id, day: 5 },
         { $set: { "data.automatic.completed": true } },

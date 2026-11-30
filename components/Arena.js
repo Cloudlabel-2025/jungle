@@ -1,4 +1,6 @@
 "use client";
+import {projectContributor} from "@/lib/shared-team-work.js";
+
 import { setActiveCollege, collegeStorageKey } from "@/lib/college-fetch.js";
 import fetch from "@/lib/college-fetch.js";
 
@@ -57,6 +59,8 @@ import AttendancePrompt from "./AttendancePrompt";
 import { WorkspaceContext } from "./WorkspaceContext";
 import TeamCompletionAnnouncements from "./LevelCompletion";
 import ExperienceCelebration from "./ExperienceCelebration";
+import FlightExperience from "./FlightExperience";
+import FlightAudioControl from "./FlightAudioControl";
 import CharacterPicker from "./CharacterPicker";
 import AvatarPortrait from "./AvatarPortrait";
 import { characterFor } from "@/lib/characters";
@@ -219,7 +223,7 @@ export default function Arena({
     if (!data || data.user.role !== "GAMER") return;
     const own = data.tasks.filter(
       (t) =>
-        (t.challengeId || t.projectAttemptId) && t.assigneeId === data.user._id,
+        (t.challengeId || t.projectAttemptId) && projectContributor(t,data.user),
     );
     const previous = challengeInbox.current;
     if (previous.userId === data.user._id) {
@@ -356,6 +360,7 @@ export default function Arena({
       if (event.detail?.source !== "workspace") refresh(true);
     };
     window.addEventListener("codewild:balance-changed", balanceChanged);
+    window.addEventListener("codewild:academy-progress", balanceChanged);
     // Mutations refresh immediately. Spread background reads across clients so
     // a class signing in together does not repeatedly hit the database in a burst.
     const interval = 10000 + Math.floor(Math.random() * 2000);
@@ -367,6 +372,7 @@ export default function Arena({
     return () => {
       clearInterval(timer);
       window.removeEventListener("codewild:balance-changed", balanceChanged);
+      window.removeEventListener("codewild:academy-progress", balanceChanged);
       document.removeEventListener("visibilitychange",resume);
     };
   }, [user?._id, user?.mustChangePassword, refresh]);
@@ -443,7 +449,10 @@ export default function Arena({
           detail: { source: "workspace" },
         }),
       );
-      if (message) notify(message);
+      if (message) {
+        const energyChange=result.attendanceEnergy?result.attendanceEnergy.energyAfter-result.attendanceEnergy.energyBefore:0;
+        notify(energyChange<0?`${message} Late attendance used ${-energyChange} energy. Your lives and progress are preserved.`:message);
+      }
       return result;
     } catch (e) {
       notify(e.message, "error");
@@ -792,7 +801,7 @@ export default function Arena({
                   </span>
                 )}
               </Link>
-              <button
+              {flightMode ? <FlightAudioControl key={`audio:${college?.id}:${user._id}`} playerId={user._id}/> : <button
                 className="icon-btn sound-toggle"
                 aria-label={
                   soundEnabled
@@ -829,7 +838,7 @@ export default function Arena({
                 }}
               >
                 {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
-              </button>
+              </button>}
               {demo && (
                 <button
                   className="persona-trigger"
@@ -925,7 +934,8 @@ export default function Arena({
       </div>
       {showEntryLoading && <GameLoadingScreen onCancel={logout} flight={flightMode} />}
       {playerMode && <DraftConflictDialog ownerId={user._id} screen={screen}/>}
-      {playerMode && user?._id && <><TrophyLeagueChange key={`league:${user._id}`} player={data?.user?._id === user._id ? data.user : user} ready={Boolean(data) && !rankCelebrating && !showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen} open={()=>setLeagueOpen(true)}/><ExperienceCelebration key={user._id} player={data?.user?._id === user._id ? data.user : user} ready={Boolean(data) && !showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen} onActiveChange={setRankCelebrating} /></>}
+      {playerMode && flightMode && data && <FlightExperience key={`flight:${college?.id}:${user._id}`} data={data} connected={!error} ready={!showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen}/> }
+      {playerMode && user?._id && <><TrophyLeagueChange managed={flightMode} key={`league:${user._id}`} player={data?.user?._id === user._id ? data.user : user} ready={Boolean(data) && !rankCelebrating && !showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen} open={()=>setLeagueOpen(true)}/><ExperienceCelebration managed={flightMode} key={user._id} player={data?.user?._id === user._id ? data.user : user} ready={Boolean(data) && !showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen} onActiveChange={setRankCelebrating} /></>}
       {leagueOpen && data && <Modal title="Trophy leagues" kicker="THE TROPHY HALL" close={()=>setLeagueOpen(false)} wide><TrophyLeague trophies={data.user.trophies}/></Modal>}
     </WorkspaceContext.Provider>
   );

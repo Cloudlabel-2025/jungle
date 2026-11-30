@@ -123,7 +123,7 @@ export default function CohortFlightRelease({ data, act, onInspect }) {
           </p>
           <small>
             {flow.eligibleCount ?? flow.counts.ready + flow.counts.reviewed}{" "}
-            eligible players · Crews of 3–5 · Earned stars stay unchanged
+            eligible players · Crews of 1–5 · Earned stars stay unchanged
           </small>
         </div>
         <button

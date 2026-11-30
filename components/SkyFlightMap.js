@@ -31,7 +31,7 @@ import {
   skyAircraftRest,
 } from "@/lib/sky-flight.js";
 import useFlightMapNavigation from "./useFlightMapNavigation";
-import PipGuide from "./PipGuide";
+import {gameAudio} from "@/lib/game-audio.js";
 import MissionStars from "./MissionStars";
 const missionLoading = () => <Busy label="Opening your mission…" />;
 const FlightFinale = dynamic(() => import("./FlightFinale"), { loading: missionLoading });
@@ -93,6 +93,14 @@ export default function SkyFlightMap({ data, act, now = new Date() }) {
   const [mission, setMission] = useState(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  useEffect(()=>{
+    gameAudio.travel(Boolean(travelling));
+    return ()=>gameAudio.travel(false);
+  },[Boolean(travelling)]);
+  useEffect(()=>{
+    window.dispatchEvent(new CustomEvent("vow:flight-scene",{detail:{level:mission||0}}));
+    return ()=>window.dispatchEvent(new CustomEvent("vow:flight-scene",{detail:{level:0}}));
+  },[mission]);
   const [hasDiscoveryTab, setHasDiscoveryTab] = useState(false);
   const missionPanel = useRef(null);
   const mapTab = useRef(null),
@@ -180,6 +188,9 @@ export default function SkyFlightMap({ data, act, now = new Date() }) {
       );
       return;
     }
+    // Unlock directly in the real travel gesture. Stored mute preferences
+    // still win; travel() starts the loop only while the aircraft is moving.
+    void gameAudio.unlock();
     navigation.stop();
     setEquipment(null);
     const from = positionRef.current;
@@ -744,24 +755,7 @@ export default function SkyFlightMap({ data, act, now = new Date() }) {
           </div>
         </MissionPane>
       )}
-      <PipGuide
-        key={data.user._id}
-        data={data}
-        missionOpen={mission === 1}
-        travelling={Boolean(travelling)}
-        now={now}
-        onMission={() => setSelectedDay(1)}
-        onMap={closeMission}
-        onNext={() => {
-          setSelectedDay(2);
-          if (viewport.current)
-            viewport.current.scrollLeft = Math.max(
-              0,
-              stations[1][0] - viewport.current.clientWidth / 2,
-            );
-          stationButtons.current[1]?.focus({ preventScroll: true });
-        }}
-      />
+
     </div>
   );
 }

@@ -39,6 +39,7 @@ export default function FlightLevelRetry({ data, act, day, now }) {
       try {
         const saved = await act("week1/program/level-retry", { day, attempt: level?.attempt || 1 }, "Kiko: Your fresh attempt is ready! 1 energy spent. Launch a mission when you’re ready.");
         if (!saved) throw Error("Retry was not started. Refresh and try again.");
+        window.dispatchEvent(new CustomEvent("vow:flight-feedback",{detail:{type:"retry",day,playerId:data.user._id}}));
         setConfirm(false);
       } catch (failure) { setError(failure.message); } finally { setBusy(false); }
     }}><RotateCcw size={17} aria-hidden="true"/>{busy ? "Preparing retry…" : "Retry · 1 energy"}</button><button type="button" className="btn" disabled={busy} onClick={()=>setConfirm(false)}>Not now</button>

@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { Plus, Users, UserPlus, Trash2, ShieldCheck } from "lucide-react";
 import { Panel, Badge, Avatar } from "./ui";
 import { fullStackTeamReady } from "@/lib/characters";
+import TeamMembershipDialog from "./TeamMembershipDialog";
 
 import { assignmentSlotFor } from '@/lib/team-slots';
 import { usernamePattern, usernameHint } from "@/lib/account-username.js";
@@ -20,7 +21,8 @@ export default function TeamManager({ data, act }) {
   });
   const [members, setMembers] = useState([]),
     [busy, setBusy] = useState(false);
-  const existing = data.roster.filter((p) => p.teamId === teamId);
+  const [membership,setMembership]=useState(null);
+  const existing = data.roster.filter((p) => p.teamId === teamId && p.active !== false);
   const maximum = teamId ? 5 - existing.length : 5;
   function open(team = null) {
     setTeamId(team?._id || null);
@@ -104,8 +106,7 @@ export default function TeamManager({ data, act }) {
             </label>
           )}
           <p className="support-copy">
-            Roles are assigned automatically after flight clearance. Players choose their own appearance. Teams with fewer than five members can sign in and
-            explore, and show as forming until ready for five-feature levels.
+            Roles are assigned automatically after flight clearance. Teams with 1–5 active members can play all levels, sharing responsibilities according to team size.
           </p>
           <div className="team-member-forms">
             {members.map((member, index) => {
@@ -230,7 +231,7 @@ export default function TeamManager({ data, act }) {
       )}
       <div className="managed-team-list">
         {data.teams.map((team) => {
-          const players = data.roster.filter((p) => p.teamId === team._id);
+          const players = data.roster.filter((p) => p.teamId === team._id && p.active !== false);
           return (
             <article key={team._id}>
               <header>
@@ -242,7 +243,7 @@ export default function TeamManager({ data, act }) {
                   {players.length}/5 ·{" "}
                   {fullStackTeamReady(data.roster, team._id)
                     ? "READY"
-                    : "FORMING"}
+                    : "PAUSED"}
                 </Badge>
               </header>
               <div className="managed-team-members">
@@ -258,6 +259,7 @@ export default function TeamManager({ data, act }) {
                         · {assignmentSlotFor(player)?.label || "Explorer"}
                       </small>
                       <small>{player.avatar ? "Personal avatar" : "Avatar not created yet"}</small>
+                      <button className="btn small" onClick={()=>setMembership({player,team})}>Discontinue from team</button>
                     </span>
                   </div>
                 ))}
@@ -276,6 +278,8 @@ export default function TeamManager({ data, act }) {
           );
         })}
       </div>
+      {data.roster.some(p=>!p.teamId&&p.previousTeamId)&&<section className="cm-former-members"><h3>Discontinued team members</h3>{data.roster.filter(p=>!p.teamId&&p.previousTeamId).map(player=>{const team=data.teams.find(t=>t._id===player.previousTeamId);return team?<div key={player._id}><strong>{player.name}</strong><button className="btn" disabled={player.active===false} onClick={()=>setMembership({player,team,action:"RESTORE"})}>Restore to {team.name}</button></div>:null;})}</section>}
+      {membership&&<TeamMembershipDialog {...membership} onClose={()=>setMembership(null)}/>}
     </Panel>
   );
 }

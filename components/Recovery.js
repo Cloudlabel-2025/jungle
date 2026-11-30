@@ -712,7 +712,7 @@ export function RecoveryStaff({ data, act, screen }) {
                 action="recovery-generate-teams"
                 act={act}
                 fields={[why]}
-                submit="Generate audited 3–5-member team proposal"
+                submit="Generate audited 1–5-member team proposal"
               />
             )}
             {proposal?.teams.map((t) => (

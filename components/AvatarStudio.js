@@ -10,6 +10,9 @@ import {
   UserRound,
   Undo2,
   Redo2,
+  CameraOff,
+  PersonStanding,
+  Image as ImageIcon,
 } from "lucide-react";
 import { Modal } from "./ui";
 import {
@@ -370,7 +373,8 @@ export default function AvatarStudio({ data, act, close }) {
             disabled={busy}
             onClick={() => update(key, defaultAvatar(avatar.style)[key])}
           >
-            Reset
+            <RotateCcw size={14} aria-hidden="true" />
+            <span>Reset</span>
           </button>
         </legend>
         <div>
@@ -426,7 +430,8 @@ export default function AvatarStudio({ data, act, close }) {
             disabled={busy}
             onClick={() => update(key, defaultAvatar(avatar.style)[key])}
           >
-            Reset
+            <RotateCcw size={14} aria-hidden="true" />
+            <span>Reset</span>
           </button>
         </legend>
         {key === "skin" && (
@@ -506,6 +511,7 @@ export default function AvatarStudio({ data, act, close }) {
                 aria-pressed={!compare}
                 onClick={() => setCompare(false)}
               >
+                <SlidersHorizontal size={14} aria-hidden="true" />
                 Your edits
               </button>
               <button
@@ -513,6 +519,7 @@ export default function AvatarStudio({ data, act, close }) {
                 aria-pressed={compare}
                 onClick={() => setCompare(true)}
               >
+                <Camera size={14} aria-hidden="true" />
                 Scan suggestion
               </button>
               {compare && (
@@ -521,6 +528,7 @@ export default function AvatarStudio({ data, act, close }) {
                   disabled={busy}
                   onClick={() => setAvatar({ ...generated })}
                 >
+                  <Check size={14} aria-hidden="true" />
                   Use suggestion
                 </button>
               )}
@@ -536,6 +544,7 @@ export default function AvatarStudio({ data, act, close }) {
               aria-pressed={view === "body"}
               onClick={() => setView("body")}
             >
+              <PersonStanding size={14} aria-hidden="true" />
               Full look
             </button>
             <button
@@ -543,6 +552,7 @@ export default function AvatarStudio({ data, act, close }) {
               aria-pressed={view === "face"}
               onClick={() => setView("face")}
             >
+              <UserRound size={14} aria-hidden="true" />
               Face detail
             </button>
           </div>
@@ -552,10 +562,10 @@ export default function AvatarStudio({ data, act, close }) {
             aria-label="Preview character reactions"
           >
             {[
-              ["ready", "Ready"],
-              ["celebrate", "Celebrate"],
-              ["sad", "Try again"],
-            ].map(([mood, label]) => (
+              ["ready", "Ready", Check],
+              ["celebrate", "Celebrate", Sparkles],
+              ["sad", "Try again", RotateCcw],
+            ].map(([mood, label, Icon]) => (
               <button
                 type="button"
                 key={mood}
@@ -565,6 +575,7 @@ export default function AvatarStudio({ data, act, close }) {
                   setView("body");
                 }}
               >
+                <Icon size={13} aria-hidden="true" />
                 {label}
               </button>
             ))}
@@ -817,6 +828,7 @@ export default function AvatarStudio({ data, act, close }) {
                     aria-pressed={profileCollection === "poses"}
                     onClick={() => setProfileCollection("poses")}
                   >
+                    <PersonStanding size={15} aria-hidden="true" />
                     Poses · 24
                   </button>
                   <button
@@ -825,6 +837,7 @@ export default function AvatarStudio({ data, act, close }) {
                     aria-pressed={profileCollection === "backgrounds"}
                     onClick={() => setProfileCollection("backgrounds")}
                   >
+                    <ImageIcon size={15} aria-hidden="true" />
                     Backgrounds · 12
                   </button>
                 </div>
@@ -907,9 +920,11 @@ export default function AvatarStudio({ data, act, close }) {
                       disabled={!ready || busy}
                       onClick={scan}
                     >
+                      <Camera size={16} aria-hidden="true" />
                       Capture & create
                     </button>
                     <button className="btn" type="button" onClick={stopCamera}>
+                      <CameraOff size={16} aria-hidden="true" />
                       Turn camera off
                     </button>
                   </div>
@@ -920,6 +935,7 @@ export default function AvatarStudio({ data, act, close }) {
                     onClick={openCamera}
                     disabled={busy || cameraPending}
                   >
+                    <Camera size={16} aria-hidden="true" />
                     {cameraPending
                       ? "Waiting for camera permission…"
                       : "Enable camera"}
@@ -950,6 +966,7 @@ export default function AvatarStudio({ data, act, close }) {
                   }}
                   disabled={busy}
                 >
+                  <SlidersHorizontal size={16} aria-hidden="true" />
                   Customize manually
                 </button>
               </section>

@@ -30,7 +30,7 @@ export default function AttendancePrompt({ data, act, now, open, close }) {
   const s = data?.playSession;
   const arrivalStep = s?.available ? "clock-in" : "attendance-unavailable", arrivalToken = `${tutorial.account}:${s?.day}:${arrivalStep}`;
   const arrivalKnown = [tutorial.seen, tutorial.dismissed, tutorial.completed].some((ids) => ids.includes(arrivalStep));
-  const arrivalCandidate = Boolean(s && s.attendanceRequired!==false && data.user.role === "GAMER" && data.story?.flight && needsClockInTutorial(s) && (open || dismissedEntry !== `${data.user._id}:${s.day}`));
+  const arrivalCandidate = Boolean(s && !s.gameplayUnrestricted && s.attendanceRequired!==false && data.user.role === "GAMER" && data.story?.flight && needsClockInTutorial(s) && (open || dismissedEntry !== `${data.user._id}:${s.day}`));
   const arrivalActive = arrivalCandidate && (arrivalVisit === arrivalToken || !arrivalKnown);
   useEffect(() => {
     if (arrivalActive && arrivalVisit !== arrivalToken) {
@@ -39,6 +39,7 @@ export default function AttendancePrompt({ data, act, now, open, close }) {
     }
   }, [arrivalActive, arrivalToken, arrivalStep, arrivalVisit]);
   if (!s || s.attendanceRequired===false || data.user.role !== "GAMER") return null;
+  if(s.gameplayUnrestricted&&!open)return null;
   const scope = `${data.user._id}:${s.day}`;
   const warningToken = `${scope}:${s.responseDeadline}`;
   const outToken = `${data.user._id}:${s.clockOutAt}`;
@@ -112,19 +113,21 @@ export default function AttendancePrompt({ data, act, now, open, close }) {
           : timedOut
             ? "You were clocked out"
             : s.state === "ACTIVE"
-              ? "Your play session"
+              ? s.gameplayUnrestricted?"Your attendance":"Your play session"
               : s.state === "EXTRA"
                 ? s.extraSession?.purpose === "UAT"
                   ? "UAT play session"
                   : "Extra play session"
                 : flightArrival
                   ? "Ready for take-off?"
-                  : "Clock in to play"
+                  : s.gameplayUnrestricted ? "Your attendance" : "Clock in to play"
       }
       kicker={flightArrival ? "YOUR FLIGHT STARTS HERE" : "PLAYER ATTENDANCE"}
       close={dismiss}
     >
       <div className="attendance-prompt" aria-busy={busy}>
+        {s.gameplayUnrestricted&&<p className="attendance-notice">Attendance tracks your shift. Your game stays available after clock-out. {s.schedule&&<span>{s.schedule.name}: {s.schedule.startTime}–{s.schedule.endTime} · grace {s.schedule.graceMinutes} min · auto clock-out +{s.schedule.autoOutMinutes} min. {s.schedule.energy?.enabled?`Late check-in costs ${s.schedule.energy.base} energy, capped at ${s.schedule.energy.cap}; lives are preserved.`:"Late energy loss is disabled."}</span>}</p>}
+        {s.attendanceEnergy&&<p className="attendance-notice">Attendance energy charged today: {s.attendanceEnergy.charged} · consecutive late check-ins: {s.attendanceEnergy.streak}.</p>}
         {!flightArrival &&
           s.officialAttendance &&
           (s.clockAt ||
@@ -256,7 +259,7 @@ export default function AttendancePrompt({ data, act, now, open, close }) {
           <>
             {!flightArrival && (
               <p>
-                {s.state === "OUT"
+                {s.gameplayUnrestricted ? "Record your attendance when your shift opens. You can keep playing at any time." : s.state === "OUT"
                   ? "Your last play session has ended. Clock in again to resume."
                   : "Welcome back. Clock in to start your play session."}
               </p>

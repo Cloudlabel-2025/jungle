@@ -3,14 +3,28 @@ import { useState } from "react";
 import { setActiveCollege } from "@/lib/college-fetch.js";
 import TeamCodeLab from "./TeamCodeLab.js";
 import StaffTeamLab from "./StaffTeamLab.js";
+import AcademyProjectStudio from "./AcademyProjectStudio.js";
 import { prefix } from "@/lib/catalog.js";
-export default function TeamCodeStudio({ user }) {
+export default function TeamCodeStudio({
+  user,
+  academy = false,
+  academyLevel = 5,
+  studioTeamId,
+}) {
   setActiveCollege(user.collegeId);
   const [notice, setNotice] = useState(null);
   return (
     <div className="team-studio-page">
       <div className="team-studio-top">
-        <a href={`/${prefix(user.role)}/ide`}>← Return to your expedition</a>
+        <a
+          href={
+            academy
+              ? `/${prefix(user.role)}/dashboard?phase2=fullstack&level=${academyLevel}`
+              : `/${prefix(user.role)}/ide`
+          }
+        >
+          ← Return to your expedition
+        </a>
         <span>{user.name} · Coding studio</span>
       </div>
       {notice && (
@@ -27,7 +41,14 @@ export default function TeamCodeStudio({ user }) {
           </button>
         </div>
       )}
-      {user.role === "GAMER" ? (
+      {academy ? (
+        <AcademyProjectStudio
+          teamId={studioTeamId || user.teamId}
+          userId={user._id}
+          staff={user.role !== "GAMER"}
+          level={academyLevel}
+        />
+      ) : user.role === "GAMER" ? (
         <TeamCodeLab
           data={{ user }}
           studio

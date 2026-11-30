@@ -299,7 +299,7 @@ function SetupForm({ data, act, report }) {
                 <section key={i} aria-label={`Research group ${i + 1}`}>
                   <h4>
                     Group {i + 1}
-                    <span className={g.members.length === 5 ? "" : "is-error"}>
+                    <span className={g.members.length >= 1 && g.members.length <= 5 ? "" : "is-error"}>
                       {g.members.length}/5
                     </span>
                   </h4>

@@ -12,7 +12,7 @@ import {
   Clock3,
 } from "lucide-react";
 import { Modal } from "./ui";
-import AttendanceShiftEditor from "./AttendanceShiftEditor";
+import AttendanceSetupPanel from "./AttendanceSetupPanel";
 
 const labels = {
   FULL_DAY: "Full day",
@@ -33,6 +33,7 @@ const adjacent = (day, offset) =>
     .toISOString()
     .slice(0, 10);
 export default function AttendanceRegister() {
+  const [tab,setTab]=useState("register"),[preview,setPreview]=useState(null);
   const [data, setData] = useState(null),
     [day, setDay] = useState(""),
     [reload, setReload] = useState(0);
@@ -44,6 +45,7 @@ export default function AttendanceRegister() {
     [status, setStatus] = useState("FULL_DAY"),
     [reason, setReason] = useState("");
   const [editTimes,setEditTimes]=useState(false),[clockIn,setClockIn]=useState(""),[clockOut,setClockOut]=useState("");
+  useEffect(()=>setPreview(null),[selected,status,reason,editTimes,clockIn,clockOut]);
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
@@ -82,16 +84,20 @@ export default function AttendanceRegister() {
           status,
           reason,
           version: selected.version,
+          preview:!preview,
+          ...(preview?{energyPreviewToken:preview.token}:{}),
           ...(editTimes?{clockTimes:{clockIn,clockOut},clockVersion:selected.clockVersion}:{}),
         }),
       });
       const value = await response.json();
       if (!response.ok)
         throw Error(value.error || "Could not save the correction.");
+      if(value.preview){setPreview(value.energy);return;}
       setMessage(`Attendance updated for ${selected.name}.`);
       setSelected(null);
       setReload((n) => n + 1);
     } catch (e) {
+      setPreview(null);
       setError(e.message);
     } finally {
       setSaving(false);
@@ -151,6 +157,11 @@ export default function AttendanceRegister() {
           <span>Attendance for this date</span>
         </div>
       </header>
+      <nav className="attendance-tabs" aria-label="Attendance sections">{[["register","Attendance register"],["shifts","Shifts & assignments"],["history","Rules & history"]].map(([id,label])=><button key={id} className="btn" aria-current={tab===id?"page":undefined} onClick={()=>setTab(id)}>{label}</button>)}</nav>
+      {tab!=="register"&&<AttendanceSetupPanel historyOnly={tab==="history"} onSaved={text=>{setMessage(text);setReload(n=>n+1);}}/>}
+      {tab==="history"&&data.shiftHistory.length>0&&<div className="attendance-history-table"><h3>Earlier cohort hours</h3><table><thead><tr><th>Effective date</th><th>Previous → new hours</th><th>Editor / reason</th></tr></thead><tbody>{data.shiftHistory.map((entry,i)=><tr key={i}><td>{entry.after.effectiveDay||entry.date}</td><td>{entry.before.startTime}–{entry.before.endTime} → {entry.after.startTime}–{entry.after.endTime}</td><td>{entry.actorName}<small>{entry.reason}</small></td></tr>)}</tbody></table></div>}
+      {tab!=="register"&&message&&<p className="calendar-feedback" role="status">{message}</p>}
+      {tab==="register"&&<>
       <p className="attendance-policy-note">
         <Clock3 size={17} /> Full day: at least{" "}
         {data.minimums.fullDayMinutes / 60} h. Half day: at least{" "}
@@ -186,7 +197,6 @@ export default function AttendanceRegister() {
           </div>
         ))}
       </div>
-      <AttendanceShiftEditor key={data.shiftVersion} data={data} onSaved={text=>{setMessage(text);setReload(n=>n+1);}}/>
       <div className="attendance-day-toolbar">
         <div>
           <CalendarDays size={20} />
@@ -260,6 +270,7 @@ export default function AttendanceRegister() {
                 {row.team}
                 {!row.active ? " · Inactive" : ""}
               </small>
+              {row.shift&&<small>{row.shift.name} · {row.shift.startTime}–{row.shift.endTime}</small>}
             </div>
             <div role="cell">
               <span
@@ -271,6 +282,7 @@ export default function AttendanceRegister() {
                 {row.source === "MANUAL" ? "Staff correction" : row.label}
               </small>
               {row.late && <small>Late clock-in recorded</small>}
+              {row.energy&&<small>{row.energy.late?`${row.energy.lateMinutes} min late · streak ${row.energy.streak} · ${row.energy.charged} energy charged`:"On time · late streak reset"}</small>}
             </div>
             <span role="cell">
               {time(row.clockAt)}
@@ -293,7 +305,7 @@ export default function AttendanceRegister() {
             </span>
             <div role="cell">
               {data.canEdit &&
-              (data.calendar.working || row.source === "MANUAL") ? (
+              (row.status!=="DAY_OFF" || row.source === "MANUAL") ? (
                 <button
                   className="btn"
                   disabled={loading}
@@ -393,7 +405,7 @@ export default function AttendanceRegister() {
             </label>
             <label className="attendance-time-toggle"><input type="checkbox" checked={editTimes} disabled={saving || selected.clockActive} onChange={e=>{setEditTimes(e.target.checked);if(e.target.checked)setStatus("DEFAULT");}}/> Correct recorded clock times</label>
             {selected.clockActive&&<p>The player must clock out before recorded times can be corrected.</p>}
-            {editTimes&&<><p>Times use {data.timeZone} on {data.day}. Recorded breaks are retained. The automatic result uses the corrected times; a manual result takes precedence.</p><label>Corrected clock-in<input type="time" required value={clockIn} disabled={saving} onChange={e=>setClockIn(e.target.value)}/></label><label>Corrected clock-out<input type="time" required min={clockIn} value={clockOut} disabled={saving} onChange={e=>setClockOut(e.target.value)}/></label></>}
+            {editTimes&&<><p>Times use {data.timeZone} on {data.day}. Overnight shift clock-out may fall on the following day. Recorded breaks are retained.</p><label>Corrected clock-in<input type="time" required value={clockIn} disabled={saving} onChange={e=>setClockIn(e.target.value)}/></label><label>Corrected clock-out<input type="time" required min={selected.shift?undefined:clockIn} value={clockOut} disabled={saving} onChange={e=>setClockOut(e.target.value)}/></label></>}
             <label>
               Reason for correction
               <textarea
@@ -421,13 +433,15 @@ export default function AttendanceRegister() {
                 </button>
               </p>
             )}
+            {preview&&<div className="attendance-correction-preview" role="status"><strong>Energy: {preview.energyBefore} → {preview.energyAfter}</strong><p>{preview.steps.length?"This correction updates the following daily decisions:":"No attendance energy change. Previous punches remain in history."}</p><ul>{preview.steps.map(step=><li key={step.id}>{step.day}: {step.change>0?"+":""}{step.change} energy · late streak {step.streak}</li>)}</ul><p>Lives, level timers and game progress stay intact.</p></div>}
             <button className="calendar-save" disabled={saving || loading}>
-              {saving ? "Saving…" : "Save correction"}
+              {saving ? "Processing…" : preview?"Apply correction":"Preview correction"}
               <Check size={17} />
             </button>
           </form>
         </Modal>
       )}
+      </>}
     </section>
   );
 }

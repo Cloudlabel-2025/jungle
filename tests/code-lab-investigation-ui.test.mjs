@@ -1,0 +1,20 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { build } from "esbuild";
+import { resolve } from "node:path";
+import { createRequire } from "node:module";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+async function load(file){const result=await build({entryPoints:[file],bundle:true,packages:"external",platform:"node",format:"cjs",write:false,alias:{"@":resolve(".")},loader:{".js":"jsx"},jsx:"automatic"});const module={exports:{}},require=createRequire(import.meta.url);new Function("require","module","exports",result.outputFiles[0].text)(id=>id==="next/navigation"?{...require(id),useRouter:()=>({push:()=>{}})}:require(id),module,module.exports);return module.exports.default;}
+test("Level 1 map dialog opens Code Lab and cannot complete a repair inside the modal",async()=>{
+ const Modal=await load("components/AcademyLevelMission.js");
+ const html=renderToStaticMarkup(React.createElement(Modal,{level:{_id:"academy-1",number:1,name:"Restore the camp"},user:{_id:"p",role:"GAMER",teamId:"t"},close:()=>{}}));
+ assert.match(html,/href="\/gamer\/ide\?level=1"/);assert.match(html,/Open Level 1 in Code Lab/);
+ assert.doesNotMatch(html,/Complete repair|Missing code at line|academy-repair-code/);
+});
+test("investigation workspace has a whole-file editor and sandboxed preview without missing-line inputs",async()=>{
+ const Mission=await load("components/InvestigationRepairMission.js");
+ const html=renderToStaticMarkup(React.createElement(Mission,{work:{_id:"w",version:0,state:"WORKING",canWork:true,puzzle:{mode:"INVESTIGATE",language:"html",title:"Camp screen",goal:"Restore the accessible screen",source:"<main><h1>Camp</h1></main>"}},busy:false,staff:false,run:async()=>{}}));
+ assert.match(html,/Investigate the file/);assert.match(html,/camp.html/);assert.match(html,/Complete repair/);assert.match(html,/Content-Security-Policy/);assert.match(html,/sandbox=""/);
+ assert.doesNotMatch(html,/Missing code at line|class="is-gap"|Fill the two highlighted/);
+});

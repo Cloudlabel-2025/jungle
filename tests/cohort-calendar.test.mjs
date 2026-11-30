@@ -444,7 +444,7 @@ test(
         (await attendanceSnapshot(player, at("2026-11-16", "10:00"))).cutoffAt,
         at("2026-11-16", "16:00"),
       );
-      // Today's pending check follows an edit; historical rows are not rewritten.
+      // A shorter shift never pulls an active player's cutoff forward.
       await calendarAction(
         cc,
         {
@@ -461,7 +461,7 @@ test(
             day: "2026-11-16",
           }).lean()
         ).checkDueAt,
-        at("2026-11-16", "15:00"),
+        at("2026-11-16", "16:00"),
       );
       await syncAttendance(at("2026-11-16", "14:59"));
       assert.equal(
@@ -470,11 +470,11 @@ test(
         null,
       );
       assert.deepEqual(
-        (await attendanceSnapshot(player, at("2026-11-16", "15:00")))
+        (await attendanceSnapshot(player, at("2026-11-16", "16:00")))
           .responseDeadline,
-        at("2026-11-16", "15:02"),
+        at("2026-11-16", "16:02"),
       );
-      await attendanceAction(player, "stay", {}, at("2026-11-16", "15:01"));
+      await attendanceAction(player, "stay", {}, at("2026-11-16", "16:01"));
       // Extra play stays separate when CC changes hours after official attendance closed.
       await calendarAction(
         cc,
@@ -483,7 +483,7 @@ test(
           hours: { startTime: "10:00", endTime: "18:00" },
           version: view.version + 3,
         },
-        at("2026-11-16", "15:01"),
+        at("2026-11-16", "16:01"),
       );
       assert.deepEqual(
         (
@@ -492,18 +492,18 @@ test(
             day: "2026-11-16",
           }).lean()
         ).checkDueAt,
-        at("2026-11-16", "15:00"),
+        at("2026-11-16", "16:00"),
       );
-      await syncAttendance(at("2026-11-16", "15:02"));
+      await syncAttendance(at("2026-11-16", "16:02"));
       assert.equal(
-        (await attendanceSnapshot(player, at("2026-11-16", "15:02"))).state,
+        (await attendanceSnapshot(player, at("2026-11-16", "16:02"))).state,
         "EXTRA",
       );
-      await syncAttendance(at("2026-11-16", "15:33"));
+      await syncAttendance(at("2026-11-16", "16:33"));
       assert.deepEqual(
-        (await attendanceSnapshot(player, at("2026-11-16", "15:33")))
+        (await attendanceSnapshot(player, at("2026-11-16", "16:33")))
           .clockOutAt,
-        at("2026-11-16", "15:00"),
+        at("2026-11-16", "16:00"),
       );
       assert.deepEqual(
         (await models.Attendance.findById("cal-past").lean()).clockOutAt,

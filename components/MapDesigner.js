@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Plus, Save, Pencil, MapPinned } from "lucide-react";
 import { Panel, Modal } from "./ui";
+import ExpeditionTrail from "./ExpeditionTrail";
 import LevelEmblem from "./LevelEmblem";
 import LevelManager from "./LevelManager";
 import WorkspaceSelect from "./WorkspaceSelect";
@@ -14,6 +15,7 @@ import {
 } from "@/lib/mission-map.js";
 
 export default function MapDesigner({ data, act }) {
+  const [track, setTrack] = useState("academy");
   const [positions, setPositions] = useState(data.mapLayout?.positions || {});
   const [revision, setRevision] = useState(data.mapLayout?.revision || 0);
   const [dirty, setDirty] = useState(false),
@@ -23,11 +25,17 @@ export default function MapDesigner({ data, act }) {
   const [horizontalInput, setHorizontalInput] = useState(null);
   const canvas = useRef(null),
     dragging = useRef(null);
-  const levels = playerMapLevels(data, { includeDrafts: true });
-  const missions = levels.filter(level => level.kind === "PROJECT");
+  const levels = playerMapLevels(data, { includeDrafts: true, track });
+  const allowedIds = new Set(
+    [
+      ...playerMapLevels(data, { includeDrafts: true, track: "academy" }),
+      ...playerMapLevels(data, { includeDrafts: true, track: "legacy" }),
+    ].map((l) => l._id),
+  );
+  const missions = levels.filter((level) => level.kind === "PROJECT");
   const active = levels.find((l) => l._id === selected) || levels[0];
   const index = levels.findIndex((l) => l._id === active._id);
-  const point = positions[active._id] || defaultMapPoint(index);
+  const point = positions[active._id] || defaultMapPoint(index, active);
   const width = missionMapWidth(levels, positions);
   useEffect(() => {
     if (!dirty) {
@@ -53,12 +61,17 @@ export default function MapDesigner({ data, act }) {
         "map/layout",
         {
           revision,
-          positions: Object.fromEntries(
-            levels.map((l, i) => [
-              l._id,
-              positions[l._id] || defaultMapPoint(i),
-            ]),
-          ),
+          positions: {
+            ...Object.fromEntries(
+              Object.entries(positions).filter(([id]) => allowedIds.has(id)),
+            ),
+            ...Object.fromEntries(
+              levels.map((l, i) => [
+                l._id,
+                positions[l._id] || defaultMapPoint(i, l),
+              ]),
+            ),
+          },
         },
         "Map layout published. Players will see the updated marker positions.",
       );
@@ -76,19 +89,38 @@ export default function MapDesigner({ data, act }) {
       kicker="CENTRE COMMAND / MISSION PLACEMENT"
     >
       <div className="map-designer">
+        <WorkspaceSelect
+          label="Map trail"
+          value={track}
+          options={[
+            { value: "academy", label: "Full-stack expedition · 10 levels" },
+            {
+              value: "legacy",
+              label: "Existing weekly expedition · 5 sprints",
+            },
+          ]}
+          onChange={(value) => {
+            setTrack(value);
+            setSelected(null);
+            setHorizontalInput(null);
+          }}
+        />
         <div className="map-designer-toolbar">
           <p>
-            These are the same five Alumni Connect levels shown in team progression,
-            followed by custom map missions. Drag a marker or use arrow keys to position it.
+            Arrange the same ten full-stack levels players see on the Phase 2
+            map. Existing sprints keep their own saved positions and progress.
+            Drag a marker or use arrow keys to position it.
           </p>
           <div className="button-row">
-            <button
-              className="btn"
-              disabled={busy}
-              onClick={() => setWorkshop({ create: true })}
-            >
-              <Plus size={17} /> Create mission
-            </button>
+            {track === "legacy" && (
+              <button
+                className="btn"
+                disabled={busy}
+                onClick={() => setWorkshop({ create: true })}
+              >
+                <Plus size={17} /> Create mission
+              </button>
+            )}
             <button
               className="btn"
               disabled={busy || !dirty}
@@ -120,6 +152,14 @@ export default function MapDesigner({ data, act }) {
             className="mission-map-world map-designer-canvas"
             style={{ width: `${width}px` }}
           >
+            {track === "academy" && (
+              <ExpeditionTrail
+                levels={levels}
+                positions={positions}
+                width={width}
+                height={500}
+              />
+            )}
             <span className="map-designer-safe-area">
               Player header and map title
             </span>
@@ -147,7 +187,7 @@ export default function MapDesigner({ data, act }) {
                       return;
                     e.preventDefault();
                     setSelected(l._id);
-                    const old = positions[l._id] || defaultMapPoint(i);
+                    const old = positions[l._id] || defaultMapPoint(i, l);
                     place(
                       l._id,
                       old.x +
@@ -198,7 +238,9 @@ export default function MapDesigner({ data, act }) {
                 >
                   <LevelEmblem level={l} />
                   <strong>
-                    {l.kind === "SPRINT" ? `Level ${l.number} · ` : "Custom mission · "}
+                    {l.kind === "SPRINT"
+                      ? `Level ${l.number} · `
+                      : "Custom mission · "}
                     {l.name}
                   </strong>
                   {l.privateDraft && <small>Private draft</small>}
@@ -209,7 +251,16 @@ export default function MapDesigner({ data, act }) {
           </div>
         </div>
         <div className="map-designer-properties">
-          <WorkspaceSelect label="Selected level" disabled={busy} value={active._id} onChange={setSelected} options={levels.map(level=>({value:level._id,label:`${level.kind==="SPRINT"?`Level ${level.number}`:"Custom mission"} · ${level.name}${level.privateDraft?" · Draft":""}`}))}/>
+          <WorkspaceSelect
+            label="Selected level"
+            disabled={busy}
+            value={active._id}
+            onChange={setSelected}
+            options={levels.map((level) => ({
+              value: level._id,
+              label: `${level.kind === "SPRINT" ? `Level ${level.number}` : "Custom mission"} · ${level.name}${level.privateDraft ? " · Draft" : ""}`,
+            }))}
+          />
           <label>
             Horizontal position
             <input

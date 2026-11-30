@@ -33,7 +33,7 @@ test("beginner projects cover five role deliverables at each incremental level",
   }
 });
 
-test("role assignment rejects missing, inactive, and duplicate holders without assigning substitutes", () => {
+test("role assignment redistributes smaller teams and rejects capacity overflow", () => {
   const players = teamRoles.map((r, i) => ({
     _id: `p${i}`,
     role: "GAMER",
@@ -43,9 +43,8 @@ test("role assignment rejects missing, inactive, and duplicate holders without a
     projectRecipients(projectLevels[0], players).map((r) => r.assigneeId),
     players.map((p) => p._id),
   );
-  assert.throws(
+  assert.doesNotThrow(
     () => projectRecipients(projectLevels[0], players.slice(1)),
-    /exactly one/,
   );
   assert.throws(
     () =>
@@ -53,15 +52,14 @@ test("role assignment rejects missing, inactive, and duplicate holders without a
         ...players,
         { ...players[0], _id: "duplicate" },
       ]),
-    /found 2/,
+    /1–5 active/,
   );
-  assert.throws(
+  assert.doesNotThrow(
     () =>
       projectRecipients(
         projectLevels[0],
         players.map((p, i) => (i === 0 ? { ...p, active: false } : p)),
       ),
-    /found 0/,
   );
   assert.equal(
     projectRecipients(
@@ -205,10 +203,7 @@ test(
         projectAction(lead, "start", { levelId: "project_2" }),
         /previous/,
       );
-      await assert.rejects(
-        projectAction(other, "start", { levelId: "project_1" }),
-        /exactly one/,
-      );
+      assert.doesNotThrow(()=>projectRecipients(projectLevels[0],[other]));
       assert.equal(await models.ProjectAttempt.countDocuments(), 0);
       await Promise.all(
         Array.from({ length: 3 }, () =>
@@ -427,7 +422,7 @@ test(
         });
         await assert.rejects(
           projectAction(guide, "review", { ...review, attemptId: id }),
-          /All five/,
+          /All submitted/,
         );
         for (const task of levelTasks)
           await projectAction(guide, "task", {

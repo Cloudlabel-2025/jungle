@@ -27,7 +27,7 @@ export function RankCelebration({ result, close, player }) {
   </RewardOverlay>;
 }
 
-export default function ExperienceCelebration({ player, ready = true, onActiveChange }) {
+export default function ExperienceCelebration({ player, ready = true, onActiveChange, managed = false }) {
   const previous = useRef(undefined), [current, setCurrent] = useState(null);
   useEffect(() => {
     if (player.role !== "GAMER" || !Number.isFinite(player.xp)) return;
@@ -37,10 +37,11 @@ export default function ExperienceCelebration({ player, ready = true, onActiveCh
       catch { previous.current = null; }
     }
     const state = trackExperience(previous.current, player.xp);
+    if (managed) state.pending = null;
     previous.current = state;
     try { sessionStorage.setItem(key, JSON.stringify(state)); } catch { /* In-memory tracking still works without storage. */ }
     setCurrent(state.pending);
-  }, [player._id, player.role, player.xp]);
+  }, [player._id, player.role, player.xp, managed]);
   useEffect(() => { onActiveChange?.(Boolean(current)); }, [current, onActiveChange]);
   const close = () => {
     previous.current = { ...previous.current, pending: null };

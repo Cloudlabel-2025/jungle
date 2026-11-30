@@ -1,3 +1,35 @@
+.attendance-tabs {display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;border-bottom:1px solid #354c3e;padding-bottom:14px}
+.attendance-tabs .btn[aria-current="page"] {background:#263e2e;color:#deebaf;border-color:#7f985a}
+.attendance-setup-heading {display:flex;justify-content:space-between;gap:16px;align-items:center;margin:20px 0}
+.attendance-setup-heading h2 {display:flex;gap:10px;align-items:center;font-size:22px;margin:0;color:#dbdfb2}
+.attendance-setup-heading p {color:#b6c7b2;margin:6px 0}
+.attendance-setup-form {display:grid;gap:24px;padding:4px 0 20px}
+.attendance-setup-form fieldset {min-width:0;margin:0;border:1px solid #3b5140;border-radius:12px;padding:22px;background:#142b20}
+.attendance-setup-form legend {display:flex;align-items:center;gap:8px;color:#d3dcaa;padding:0 8px;font-weight:600;font-size:15px}
+.attendance-setup-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px 16px;align-items:end}
+.attendance-setup-grid > label {min-width:0}
+.attendance-setup-grid.attendance-energy-grid {grid-template-columns:repeat(2,minmax(0,1fr));max-width:580px;margin:16px 0}
+.attendance-setup-form label {display:flex;flex-direction:column;gap:7px;font-size:14px;color:#c1cfb9}
+.attendance-setup-form input:not([type="checkbox"]),.attendance-setup-form select,.attendance-setup-form textarea {width:100%;min-height:42px;padding:10px;background:#0d2118;border:1px solid #4b614c;border-radius:7px;color:#e1e7c8;font:inherit;color-scheme:dark}
+.attendance-setup-form .attendance-time-toggle {flex-direction:row;align-items:center;gap:10px;margin:0;padding:10px 0;line-height:1.5;cursor:pointer}
+body .attendance-setup-form input[type="checkbox"],body .calendar-editor .attendance-time-toggle input[type="checkbox"] {appearance:auto;box-sizing:border-box;width:18px;height:18px;min-width:18px;max-width:18px;min-height:18px;max-height:18px;flex:0 0 18px;padding:0;margin:0;accent-color:#b7d58a;border-radius:4px;box-shadow:none;cursor:pointer;vertical-align:middle}
+body .attendance-setup-form input[type="checkbox"]:focus-visible,body .calendar-editor .attendance-time-toggle input[type="checkbox"]:focus-visible {outline:2px solid #d8dfb5;outline-offset:3px}
+.attendance-setup-form .attendance-field-caption {margin:20px 0 10px;font-size:13px;font-weight:600;color:#c1cfb9}
+.attendance-weekdays {display:flex;gap:8px;flex-wrap:wrap}
+.attendance-setup-form .attendance-weekdays label {flex-direction:row;align-items:center;justify-content:center;gap:8px;margin:0;padding:8px 12px;min-height:40px;border:1px solid #3b5140;border-radius:7px;background:#10251b;cursor:pointer}
+.attendance-setup-form .attendance-weekdays label:has(input:checked) {border-color:#708b55;background:#253d29;color:#dce9b9}
+.attendance-setup-form .attendance-policy-note {display:block;margin:16px 0 0;padding:12px 14px;border-left:2px solid #688157;border-radius:0 6px 6px 0;background:#10271c;font-size:13px;line-height:1.65}
+.attendance-setup-form .calendar-save {width:fit-content;min-height:42px;gap:10px;margin-top:18px;padding:10px 18px}
+.attendance-input-unit {display:flex;align-items:center;gap:8px;color:#a9bd9f;font-size:12px;white-space:nowrap}
+.attendance-input-unit input {min-width:0;flex:1}
+.attendance-history-table {overflow:auto;border:1px solid #3b5140;border-radius:10px}
+.attendance-history-table table {width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+.attendance-history-table th,.attendance-history-table td {padding:13px;vertical-align:top;border-bottom:1px solid #334b3b}
+.attendance-history-table th {color:#d8dfb5;background:#193224;white-space:nowrap}
+.attendance-history-table small {display:block;color:#b8c7b0;line-height:1.5;margin-top:4px}
+.attendance-correction-preview {padding:14px;border:1px solid #80995f;background:#1c3525;border-radius:8px;color:#d8e7bc}
+@media(max-width:1000px){.attendance-setup-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.attendance-setup-grid,.attendance-setup-grid.attendance-energy-grid{grid-template-columns:1fr;gap:16px}.attendance-setup-heading{align-items:flex-start;flex-direction:column}.attendance-tabs .btn{flex:1}.attendance-setup-form{gap:20px}.attendance-setup-form fieldset{padding:16px}.attendance-setup-form .attendance-weekdays label{padding:8px 10px}.attendance-setup-form .calendar-save{width:100%;justify-content:center}}
 .attendance-register .attendance-percentage {
   display: flex;
   flex-direction: column;

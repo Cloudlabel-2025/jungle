@@ -1,0 +1,326 @@
+{
+  "mode": "Built-in image_gen tool, one generation per asset",
+  "style": "Olive metal, graphite steel and aged brass; transparent isolated 3D inventory renders",
+  "assets": [
+    {
+      "id": "landing-skids",
+      "name": "Landing Skids",
+      "src": "/images/helicopter-parts/landing-skids.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 33990,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A paired helicopter landing-skid assembly: two long tubular skids joined by curved cross tubes. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "airframe",
+      "name": "Airframe",
+      "src": "/images/helicopter-parts/airframe.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 54214,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A stripped helicopter fuselage support frame with cabin ribs and tail boom attachment. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "cockpit-canopy",
+      "name": "Cockpit Canopy",
+      "src": "/images/helicopter-parts/cockpit-canopy.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 45534,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter cockpit canopy assembly with olive metal frame and smoky blue-green curved windows. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "cyclic-controls",
+      "name": "Cyclic Controls",
+      "src": "/images/helicopter-parts/cyclic-controls.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 29676,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter cyclic control stick with grip buttons and a mechanical base. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "fuel-tank",
+      "name": "Fuel Tank",
+      "src": "/images/helicopter-parts/fuel-tank.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 33872,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter aviation fuel tank, compact olive rectangular tank with filler cap, outlet and securing straps. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "turboshaft-engine",
+      "name": "Turboshaft Engine",
+      "src": "/images/helicopter-parts/turboshaft-engine.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 52242,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter turboshaft engine with compressor casing, exhaust and accessory fittings. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "transmission-gearbox",
+      "name": "Transmission Gearbox",
+      "src": "/images/helicopter-parts/transmission-gearbox.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 39402,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter main transmission gearbox with vertical output shaft and finned housing. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "main-rotor",
+      "name": "Main Rotor",
+      "src": "/images/helicopter-parts/main-rotor.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 40654,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A complete helicopter four-bladed main rotor assembly with central hub. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "tail-rotor",
+      "name": "Tail Rotor",
+      "src": "/images/helicopter-parts/tail-rotor.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 43420,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter tail rotor assembly with four short blades and central hub. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "avionics-panel",
+      "name": "Avionics Panel",
+      "src": "/images/helicopter-parts/avionics-panel.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 56130,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter instrument panel with unlettered analog dials and dark blank navigation screens. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "rotor-hub",
+      "name": "Rotor Hub",
+      "src": "/images/helicopter-parts/rotor-hub.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 52404,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter main rotor hub with blade attachment grips and mechanical linkages, no long blades. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "swashplate",
+      "name": "Swashplate",
+      "src": "/images/helicopter-parts/swashplate.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 43086,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter swashplate with two concentric rings, bearings and pitch linkage mounting points. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "pitch-link",
+      "name": "Pitch Link",
+      "src": "/images/helicopter-parts/pitch-link.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 21928,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter rotor pitch-control link rod with spherical bearing ends. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "rotor-mast",
+      "name": "Rotor Mast",
+      "src": "/images/helicopter-parts/rotor-mast.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 31906,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter rotor mast shaft with splined ends and mounting flanges. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "tail-boom",
+      "name": "Tail Boom",
+      "src": "/images/helicopter-parts/tail-boom.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 25990,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter long tapered tail boom assembly, without rotor. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "tail-drive-shaft",
+      "name": "Tail Drive Shaft",
+      "src": "/images/helicopter-parts/tail-drive-shaft.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 23906,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter segmented tail rotor drive shaft with coupling joints and bearing supports. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "tail-gearbox",
+      "name": "Tail Gearbox",
+      "src": "/images/helicopter-parts/tail-gearbox.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 39912,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter ninety-degree tail rotor gearbox with exposed output flange. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "hydraulic-pump",
+      "name": "Hydraulic Pump",
+      "src": "/images/helicopter-parts/hydraulic-pump.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 39332,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A compact helicopter hydraulic pump with fittings and a drive shaft. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "hydraulic-reservoir",
+      "name": "Hydraulic Reservoir",
+      "src": "/images/helicopter-parts/hydraulic-reservoir.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 42634,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter hydraulic reservoir with brass cap, sight glass and line fittings. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "servo-actuator",
+      "name": "Servo Actuator",
+      "src": "/images/helicopter-parts/servo-actuator.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 36594,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter hydraulic flight control servo actuator, cylinder, piston rod and fittings. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "fuel-pump",
+      "name": "Fuel Pump",
+      "src": "/images/helicopter-parts/fuel-pump.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 45416,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter electric aviation fuel pump with inlet, outlet and electrical connector. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "fuel-filter",
+      "name": "Fuel Filter",
+      "src": "/images/helicopter-parts/fuel-filter.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 47360,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter fuel filter housing with brass fittings and replaceable bowl. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "fuel-valve",
+      "name": "Fuel Valve",
+      "src": "/images/helicopter-parts/fuel-valve.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 38580,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter aviation fuel shutoff valve, red lever and brass line fittings. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "oil-cooler",
+      "name": "Oil Cooler",
+      "src": "/images/helicopter-parts/oil-cooler.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 58658,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter engine oil cooler heat exchanger with finned core and mounting brackets. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "starter-generator",
+      "name": "Starter Generator",
+      "src": "/images/helicopter-parts/starter-generator.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 44870,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter starter generator, compact cylindrical motor with terminal cap and mounting flange. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "battery",
+      "name": "Battery",
+      "src": "/images/helicopter-parts/battery.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 37252,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter aviation battery with olive casing, terminal posts and lifting handle. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "wiring-harness",
+      "name": "Wiring Harness",
+      "src": "/images/helicopter-parts/wiring-harness.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 58180,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter bundled wiring harness with several labelled-by-color unlettered connectors and protective sleeving. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "radio-unit",
+      "name": "Radio Unit",
+      "src": "/images/helicopter-parts/radio-unit.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 39006,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter communication radio unit with blank unlettered screen, knobs and aviation connector. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "navigation-antenna",
+      "name": "Navigation Antenna",
+      "src": "/images/helicopter-parts/navigation-antenna.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 26860,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter navigation antenna assembly with streamlined blade base and mounting bolts. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "pilot-seat",
+      "name": "Pilot Seat",
+      "src": "/images/helicopter-parts/pilot-seat.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 45408,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter pilot seat with olive canvas cushions, metal frame and four-point safety harness. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "cabin-door",
+      "name": "Cabin Door",
+      "src": "/images/helicopter-parts/cabin-door.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 33958,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter cabin side door with olive metal skin and blue-green window. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    },
+    {
+      "id": "exhaust-assembly",
+      "name": "Exhaust Assembly",
+      "src": "/images/helicopter-parts/exhaust-assembly.webp",
+      "width": 512,
+      "height": 512,
+      "bytes": 43812,
+      "transparent": true,
+      "prompt": "Use case: stylized-concept. Asset type: production helicopter repair collectible for a jungle expedition game. Generate exactly ONE standalone helicopter part. Subject: A helicopter turbine exhaust outlet assembly, curved heat-stained metal duct and mounting flange. Style: premium grounded 3D game inventory render, realistic mechanical shapes with subtly hand-painted materials, muted olive drab painted metal, graphite steel and small aged brass accents, restrained wear, no rust damage. Three-quarter isometric presentation, soft upper-left studio lighting, crisp readable silhouette, centered on square canvas with 12 percent empty padding on ALL sides. Fully isolated on genuinely transparent background with alpha. Entire object completely in frame. NO scenery, NO platform, NO frame, NO labels, NO lettering, NO logos, NO watermark, NO diagram, NO grid, NO other items, NO cast shadow outside the object. Harmonious consistent collectible asset set."
+    }
+  ]
+}

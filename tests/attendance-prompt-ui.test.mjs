@@ -104,3 +104,10 @@ test("players see official duration and full/half-day requirements separately fr
   assert.match(html, /4 h 15 m official time/);
   assert.match(html, /Extra play is excluded/);
 });
+
+test("configured attendance never interrupts gameplay and manual controls explain energy without gating play",()=>{
+  const session={gameplayUnrestricted:true,state:"OUT",endDecision:"EXPIRED",clockOutReason:"TIMEOUT",clockOutAt:"2026-11-16T11:30:00Z",available:true,schedule:{name:"Crew shift",startTime:"09:00",endTime:"17:00",graceMinutes:15,autoOutMinutes:15,energy:{enabled:true,base:1,cap:3}}};
+  assert.equal(render(session),"");
+  const html=render({...session,endDecision:"FINISHED",clockOutReason:"SCHEDULED_END"},true);
+  assert.match(html,/Your game stays available/);assert.match(html,/lives are preserved/);assert.doesNotMatch(html,/Clock in to play|Clock in again to resume/);
+});

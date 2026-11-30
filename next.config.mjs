@@ -1,11 +1,12 @@
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
+
 const config = {
-  // Isolated verification builds leave the running development app untouched.
-  ...(process.env.CODEWILD_BUILD_CHECK === "1" ? { distDir: ".next/level-one-check" } : {}),
   experimental: { cpus: 1, agentUpgrade: "security" },
   // Preserve the internal origin for rewrites; redirects explicitly use Host.
   skipProxyUrlNormalize: true,
   serverExternalPackages: ["mongoose"],
   outputFileTracingIncludes: {
+    "/api/academy": ["./node_modules/@fontsource/rajdhani/files/*-400-normal.woff"],
     "/api/pilot": ["./node_modules/@fontsource/rajdhani/files/*-400-normal.woff"],
     "/api/\\[...path\\]": ["./node_modules/@fontsource/rajdhani/files/*-400-normal.woff"],
   },
@@ -35,4 +36,13 @@ const config = {
     ];
   },
 };
-export default config;
+export default function nextConfig(phase) {
+  // Next owns and may clear distDir. Never nest a running preview inside a
+  // build's output directory, or building can remove its CSS and JS assets.
+  const verification = process.env.CODEWILD_BUILD_CHECK === "1";
+  const development = phase === PHASE_DEVELOPMENT_SERVER;
+  const distDir = development
+    ? verification ? ".next-preview" : ".next-dev"
+    : verification ? ".next-check" : ".next";
+  return { ...config, distDir };
+}

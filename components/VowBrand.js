@@ -11,8 +11,8 @@ export function VowEmblem({
       src={brand.logo}
       alt={decorative ? "" : brand.title}
       aria-hidden={decorative || undefined}
-      width={1024}
-      height={1024}
+      width={54}
+      height={54}
       loading={eager ? "eager" : undefined}
       decoding="async"
     />

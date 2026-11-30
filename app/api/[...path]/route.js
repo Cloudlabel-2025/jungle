@@ -8,6 +8,7 @@ import { NextResponse } from "next/server";
 import { boundedJson } from "@/lib/request-body.js";
 import { guardFlightApi, completeFlightIntro, completeCrashArrival, publicPlayer } from "@/lib/player-stage.js";
 import { attendanceAction } from "@/lib/attendance.js";
+import {attendanceSetup,publishAttendanceShift} from "@/lib/attendance-setup.js";
 import { submissionHistory } from "@/lib/submission-history.js";
 import { pipProgressSnapshot, savePipProgress } from "@/lib/pip-progress.js";
 import { attendanceRegister, correctAttendance } from "@/lib/attendance-register.js";
@@ -50,6 +51,9 @@ import { publishedLevels } from "@/lib/published-levels.js";
 import { levelAction } from "@/lib/level-authoring.js";
 import { chooseCharacter } from "@/lib/character-actions.js";
 import { teamAction } from "@/lib/team-management.js";
+import {teamMembershipChange} from "@/lib/team-membership.js";
+import {projectContributor} from "@/lib/shared-team-work.js";
+import {recordTeamContribution} from "@/lib/team-contributions.js";
 import { characters, characterKey } from "@/lib/characters.js";
 import { teamRoles, playerRole } from "@/lib/team-roles.js";
 import { award, deduct, id } from "@/lib/engine.js";
@@ -223,6 +227,10 @@ async function handle(request, { params }) {
       return NextResponse.json(await calendarSnapshot(user, new URL(request.url).searchParams.get("month")), { headers: { "Cache-Control": "private, no-store" } });
     if (route === "calendar" && request.method === "POST")
       return NextResponse.json(await calendarAction(user, body), { headers: { "Cache-Control": "private, no-store" } });
+    if(route === "attendance/setup" && ["GET","POST"].includes(request.method))
+      return NextResponse.json(request.method === "GET" ? await attendanceSetup(user) : await publishAttendanceShift(user,body),{headers:{"Cache-Control":"private, no-store"}});
+    if(route === "teams/membership" && request.method === "POST")return NextResponse.json(await teamMembershipChange(user,body),{headers:{"Cache-Control":"private, no-store"}});
+    if(route === "teams/tasks/contribute" && request.method === "POST")return NextResponse.json(await recordTeamContribution(user,body),{headers:{"Cache-Control":"private, no-store"}});
     if (route === "attendance/register" && request.method === "GET")
       return NextResponse.json(await attendanceRegister(user, new URL(request.url).searchParams.get("day")), { headers: { "Cache-Control": "private, no-store" } });
     if (route === "attendance/correct" && request.method === "POST")
@@ -615,10 +623,14 @@ async function handle(request, { params }) {
         assertRole(user, ["GAMER"]);
         const task = await models.Task.findOne({
           _id: body.taskId,
-          assigneeId: user._id,
           teamId: user.teamId,
         }).session(session);
-        if (!task) fail("This quest is not assigned to you.", 403);
+        if (!task || !projectContributor(task,user)) fail("This quest is not assigned to your team.",403);
+        if(task.sharedWithTeam){
+          if(body.workVersion!==(task.workVersion||0)) fail("The shared task changed. Refresh before saving.",409);
+          if(["Review","Done"].includes(task.status)||task.membershipPaused) fail("Submitted or paused work cannot be changed.",409);
+          task.workVersion=(task.workVersion||0)+1;
+        }
         if (body.preDeadlineStatus) {
           if (!allowedReports.includes(body.preDeadlineStatus))
             fail("Invalid report.");
@@ -662,6 +674,7 @@ async function handle(request, { params }) {
               text(value, "Evidence reference", 3, 1000),
             );
             task.submittedAt = now;
+            task.submittedBy=user._id;
             task.submissionVersion += 1;
             task.reviewFeedback = "";
             await taskAudit(

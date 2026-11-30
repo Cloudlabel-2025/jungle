@@ -1,4 +1,5 @@
 "use client";
+import {sprintContributor} from "@/lib/shared-team-work.js";
 import {WorkspaceAnchor} from "./WorkspaceLink";
 import fetch from "@/lib/college-fetch.js";
 
@@ -161,7 +162,7 @@ function PlayerStageTrail({ task, run }) {
                 run={run}
                 action="task"
                 initial={{ note: stage.note || "" }}
-                values={{ taskId: task._id, stage: index, complete: true }}
+                values={{ taskId: task._id, cardVersion: task.version, stage: index, complete: true }}
                 fields={[
                   field("note", "Corrected checkpoint reasoning and evidence"),
                 ]}
@@ -174,7 +175,7 @@ function PlayerStageTrail({ task, run }) {
             key={`${task._id}:${index}:${stage.at || "new"}`}
             run={run}
             action="task"
-            values={{ taskId: task._id, stage: index, complete: true }}
+            values={{ taskId: task._id, cardVersion: task.version, stage: index, complete: true }}
             initial={{ note: stage.note || "" }}
             fields={[
               field(
@@ -420,8 +421,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
           (card) =>
             card.teamId === activeTeam?.teamId &&
             (!mine ||
-              card.userId === user._id ||
-              card.data.coGamerId === user._id),
+              sprintContributor(card,user)),
         )
       : [];
   const opts = teams.map((t) => ({
@@ -787,7 +787,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                 </label>
                 {activeTeam && (
                   <ul className="programme-role-rotation" aria-label={`Sprint ${s.data.number} team roles`}>
-                    {(activeTeam.roleAssignments || sprintRoleAssignments(activeTeam.members, s.data.number)).map(role => <li key={role.userId}><strong>{names[role.userId] || role.userId}{role.userId === user._id ? " (you)" : ""}</strong><span>{role.label}</span></li>)}
+                    {(activeTeam.roleAssignments || sprintRoleAssignments(activeTeam.members, s.data.number)).map(role => <li key={role.userId}><strong>{names[role.userId] || role.userId}{role.userId === user._id ? " (you)" : ""}</strong><span>{role.responsibilityLabels?.join(" · ")||role.label}</span></li>)}
                   </ul>
                 )}
                 {activeTeam && (
@@ -1212,8 +1212,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                             .filter(
                               (t) =>
                                 t.teamId === activeTeam.teamId &&
-                                (t.userId === user._id ||
-                                  t.data.coGamerId === user._id),
+                                (sprintContributor(t,user)),
                             )
                             .map((t) => ({ value: t._id, label: t.data.code })),
                         ]),
@@ -2681,7 +2680,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
             {s?.data.number === 4 &&
               sprint4Discipline(task.data.code) &&
               user.role === "GAMER" &&
-              [task.userId, task.data.coGamerId].includes(user._id) && (
+              sprintContributor(task,user) && (
                 <section aria-label="Task-specific Sprint 4 help">
                   <h3>Task-specific Sprint 4 help</h3>
                   <p>
@@ -2693,7 +2692,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                     action="help"
                     inlineError
                     values={{
-                      taskId: task._id,
+                      taskId: task._id, cardVersion: task.version,
                       teamId: task.teamId,
                       category: "COGNITION",
                       frozenGuide: true,
@@ -2742,6 +2741,8 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                     )}
                 </section>
               )}
+            {task.data.sharedWithTeam && <p className="callout">Shared team task · Coordinator: {names[task.userId] || task.userId}. Every active teammate can build, add evidence and submit this task. Keep the team’s existing work; completion is recorded once.</p>}
+            {task.data.sharedWithTeam && task.data.stageHistory?.length>0 && <details className="challenge-record"><summary>Previous shared checkpoint notes</summary>{task.data.stageHistory.filter(entry=>entry.before?.note).map((entry,i)=><article key={i}><strong>{entry.before.name} · {names[entry.before.by] || entry.before.by || "Previous teammate"}</strong><p>{entry.before.note}</p></article>)}</details>}
             {task.data.evidence.map((e) => (
               <p key={e.id}>
                 <WorkspaceAnchor href={e.url} target="_blank" rel="noreferrer">
@@ -2750,7 +2751,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                 · {names[e.by] || e.by} · {e.warning}
               </p>
             ))}
-            {task.data.coGamerId === user._id &&
+            {!task.data.sharedWithTeam && task.data.coGamerId === user._id &&
               !["Accepted", "In Review"].includes(task.state) && (
                 <>
                   <p>
@@ -2760,7 +2761,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                   <Action
                     run={run}
                     action="task"
-                    values={{ taskId: task._id }}
+                    values={{ taskId: task._id, cardVersion: task.version }}
                     fields={[
                       field("evidence", "Your contribution URL", "url"),
                       field("summary", "Your actual contribution"),
@@ -2774,30 +2775,29 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                   />
                 </>
               )}
-            {task.userId === user._id &&
+            {(task.userId === user._id || task.data.sharedWithTeam && sprintContributor(task,user)) &&
               !["Accepted", "In Review"].includes(task.state) && (
                 <>
                   <Action
                     run={run}
                     action="task"
                     values={{
-                      taskId: task._id,
-                      cardVersion: task.version,
+                      taskId: task._id, cardVersion: task.version,
                       next: task.state === "Working" ? "In Review" : "Working",
                     }}
                     label={
                       task.state === "Working"
-                        ? "Send my feature for final review"
+                        ? (task.data.sharedWithTeam?"Submit shared task for review":"Send my feature for final review")
                         : task.state === "Rework"
-                          ? "Return to my feature"
-                          : "Start my mission"
+                          ? (task.data.sharedWithTeam?"Return to shared task":"Return to my feature")
+                          : (task.data.sharedWithTeam?"Start shared task":"Start my mission")
                     }
                   />
                   <PlayerStageTrail task={task} run={run} />
                   <Action
                     run={run}
                     action="task"
-                    values={{ taskId: task._id }}
+                    values={{ taskId: task._id, cardVersion: task.version }}
                     fields={[
                       field(
                         "evidence",
@@ -2821,7 +2821,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                     <Action
                       run={run}
                       action="forecast"
-                      values={{ taskId: task._id }}
+                      values={{ taskId: task._id, cardVersion: task.version }}
                       fields={[
                         choice("status", "Delivery forecast", [
                           "ON_TRACK",
@@ -2840,7 +2840,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                     <Action
                       run={run}
                       action="task"
-                      values={{ taskId: task._id }}
+                      values={{ taskId: task._id, cardVersion: task.version }}
                       fields={[
                         choice("blocked", "Blocker status", [
                           { value: "false", label: "No current blocker" },
@@ -2886,7 +2886,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                   />
                 </div>
               ))}
-            {(task.userId === user._id || staff) &&
+            {(sprintContributor(task,user) || staff) &&
               task.state === "Accepted" && (
                 <Action
                   run={run}
@@ -2915,7 +2915,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                   <Action
                     run={run}
                     action="assign-helper"
-                    values={{ taskId: task._id }}
+                    values={{ taskId: task._id, cardVersion: task.version }}
                     fields={[
                       choice(
                         "userId",
@@ -2935,7 +2935,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                 <Action
                   run={run}
                   action="deadline"
-                  values={{ taskId: task._id }}
+                  values={{ taskId: task._id, cardVersion: task.version }}
                   fields={[
                     field(
                       "dueAt",
@@ -2950,7 +2950,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                   <Action
                     run={run}
                     action="estimate"
-                    values={{ taskId: task._id }}
+                    values={{ taskId: task._id, cardVersion: task.version }}
                     fields={[
                       field("hours", "Approved working hours", "number"),
                       reason,

@@ -56,10 +56,10 @@ test("all eligible counts produce unique balanced 3–5 crews and fixed support 
     );
     for (const t of teams) assert.equal(t.credits, 5 - t.size);
   }
-  assert.throws(() =>
+  assert.doesNotThrow(() =>
     generateRecoveryTeams([{ userId: "only", score: 60 }], "seed"),
   );
-  assert.throws(() =>
+  assert.doesNotThrow(() =>
     validateRecoveryTeams(
       [{ members: ["a", "b"] }],
       [{ userId: "a" }, { userId: "b" }],

@@ -220,7 +220,7 @@ function DeckBoard({ record, technical, game }) {
           <span className="finale-eyebrow">
             PINNED EVIDENCE / {inspection + 1} OF {clues.length}
           </span>
-          <blockquote>{clues[inspection]}</blockquote>
+          <blockquote key={inspection}>{clues[inspection]}</blockquote>
           <div className="deck-clue-pins">
             {clues.map((c, i) => (
               <button
@@ -335,6 +335,7 @@ function DeckBoard({ record, technical, game }) {
             </button>
             {s.runs > 0 && (
               <div
+                key={s.runs}
                 className={`deck-test-feedback ${feedback.safe ? "is-safe" : "is-risk"}`}
                 role="status"
               >

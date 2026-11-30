@@ -75,7 +75,7 @@ test("working calendar excludes lunch, holidays and weekends in both directions"
     }),
   );
 });
-test("82.0 versus 82.2 cap uses complete five-person core marks only", () => {
+test("82.0 versus 82.2 cap uses complete marks for the actual active team size", () => {
   const ids = ["a", "b", "c", "d", "e"];
   assert.equal(
     cap(
@@ -97,8 +97,10 @@ test("82.0 versus 82.2 cap uses complete five-person core marks only", () => {
       ids.slice(0, 4),
       ids.map((userId) => ({ userId, score: 99 })),
     ),
-    3,
+    5,
   );
+  assert.equal(cap(["solo"],[{userId:"solo",score:82}]),3);
+  assert.equal(cap(["solo"],[{userId:"solo",score:82.2}]),5);
   assert.equal(hash({ b: 2, a: 1 }), hash({ a: 1, b: 2 }));
 });
 test("CSV quotes and XLSX literals preserve values; formulas are rejected", () => {

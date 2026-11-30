@@ -188,8 +188,8 @@ export default function LevelBriefing({
       <footer className="level-play-footer">
         {forming ? (
           <p>
-            This team is forming. Centre Command must fill all five character
-            slots before a full-stack level can start.
+            This team is paused. Centre Command must assign at least one active
+            player before a full-stack level can start.
           </p>
         ) : state === "LOCKED" ? (
           <p>
@@ -201,7 +201,7 @@ export default function LevelBriefing({
           <p>
             Play starts the team’s clock and assigns each member their{" "}
             {level.learningMode === "FULL_STACK"
-              ? "five full-stack tasks"
+              ? "share of the full-stack tasks"
               : "legacy role task"}
             .
           </p>
@@ -217,7 +217,7 @@ export default function LevelBriefing({
           <Play size={17} fill="currentColor" />
           <span>
             {forming
-              ? "Waiting for five explorers"
+              ? "Waiting for an active explorer"
               : busy
                 ? "Starting…"
                 : state === "AVAILABLE"

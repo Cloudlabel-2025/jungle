@@ -1,5 +1,6 @@
 "use client";
 import { companionText } from "@/lib/companion-name.js";
+import {gameAudio} from "@/lib/game-audio.js";
 import { useEffect, useState } from "react";
 import {
   Activity,
@@ -86,6 +87,7 @@ export default function SignalLabBoard({
   }, [signature]);
   useEffect(() => {
     if (signal < 0) return;
+    gameAudio.cue("select");
     const stop =
       route.mismatch >= 0
         ? route.mismatch

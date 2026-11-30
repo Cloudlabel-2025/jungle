@@ -1,0 +1,43 @@
+{
+  "htmlBytes": 293050,
+  "sounds": [
+    {
+      "name": "helicopter",
+      "duration": 3.5,
+      "peak": 0.011513128488388225,
+      "bytes": 336044
+    },
+    {
+      "name": "button",
+      "duration": 1.1,
+      "peak": 0.024490393028050783,
+      "bytes": 105644
+    },
+    {
+      "name": "reward",
+      "duration": 1,
+      "peak": 0.03583543534544096,
+      "bytes": 96044
+    },
+    {
+      "name": "arrival",
+      "duration": 1,
+      "peak": 0.037014437856663744,
+      "bytes": 96044
+    },
+    {
+      "name": "energy",
+      "duration": 1,
+      "peak": 0.03530540606918852,
+      "bytes": 96044
+    },
+    {
+      "name": "life",
+      "duration": 1,
+      "peak": 0.0345120304490699,
+      "bytes": 96044
+    }
+  ],
+  "audio": "Recorded from game synthesis parameters; WAV listening samples normalized to -10 dBFS peak. Widget uses original volume.",
+  "visuals": "Interactive, representative game-effect previews. Not production screenshots. No database or progress changes."
+}

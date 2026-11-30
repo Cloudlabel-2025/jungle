@@ -1,4 +1,5 @@
 "use client";
+import {projectContributor} from "@/lib/shared-team-work.js";
 import { Badge } from "./ui";
 import CharacterAbility from "./CharacterAbility";
 import {
@@ -32,8 +33,9 @@ export default function FullStackTasks({
         feature,
         assigned,
         member,
+        contributorNames:[...new Set(assigned.map(t=>t.assigneeId))].map(id=>data.roster.find(p=>p._id===id)?.name||"Previous contributor"),
         own: attempt
-          ? assigned.some((t) => t.assigneeId === data.user._id)
+          ? assigned.some((t) => projectContributor(t,data.user))
           : member?._id === data.user._id,
       };
     })
@@ -43,13 +45,13 @@ export default function FullStackTasks({
       className="full-stack-assignments"
       aria-label="Full-stack feature assignments"
     >
-      <h3>Five explorers. Five complete features.</h3>
+      <h3>Your crew. Five complete features.</h3>
       <p>
-        Every player completes frontend, backend, database, testing and
-        deployment for their own feature. All 25 tasks must be reviewed before
+        Teams of 1–5 active players share frontend, backend, database, testing and
+        deployment responsibilities. All 25 tasks must be reviewed before
         the shared project can clear.
       </p>
-      {groups.map(({ feature, assigned, member, own }) => {
+      {groups.map(({ feature, assigned, member, own,contributorNames }) => {
         const character = characterFor(
           member || { characterKey: feature.characterKey },
         );
@@ -65,10 +67,10 @@ export default function FullStackTasks({
               <span>
                 <strong>
                   {feature.name}
-                  {own && <Badge>YOUR FEATURE</Badge>}
+                  {own && <Badge>{assigned.some(t=>t.sharedWithTeam)?"SHARED TEAM FEATURE":"YOUR FEATURE"}</Badge>}
                 </strong>
                 <small>
-                  {member?.name || "Assigned when the team starts"}{" "}
+                  {contributorNames.join(", ")||member?.name || "Assigned when the team starts"}{" "}
                   · {complete}/5 approved
                 </small>
               </span>
@@ -114,8 +116,8 @@ export default function FullStackTasks({
                           className="btn"
                           onClick={() => onTask(task)}
                         >
-                          {task.assigneeId === data.user._id
-                            ? "Open my task"
+                          {projectContributor(task,data.user)
+                            ? (task.sharedWithTeam?"Open shared task":"Open my task")
                             : "View task"}
                         </button>
                       )}

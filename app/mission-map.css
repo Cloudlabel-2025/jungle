@@ -2,6 +2,44 @@
   background: #122b19 url("/images/uncharted-west.webp") left center / auto 100%
     repeat-x;
 }
+.expedition-trail { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+.expedition-region { position:absolute; top:0; bottom:0; width:2000px; background-size:auto 100%; background-position:center; mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent); }
+.game-stop.project-locked:disabled { opacity:1; cursor:not-allowed; }
+.game-stop.project-locked:hover .game-stop-marker { transform:none; filter:none; }
+.hazard-lock-icon { color:#b5c1a4; width:28px; height:28px; }
+.game-stop-label .academy-stars { justify-content:center; margin-top:3px; }
+.game-stop-label .academy-stars > small { display:none; }
+.helicopter-repair-bay {color:#c8d7b5;max-width:900px;margin:auto}
+.helicopter-repair-bay h3 {color:#dfcb91;font-size:clamp(22px,3vw,30px);margin:10px 0}
+.helicopter-repair-bay p {line-height:1.6}
+.helicopter-blueprint {display:grid;justify-items:center;gap:12px;border:1px solid #52684c;border-radius:14px;padding:18px;background:radial-gradient(ellipse at center,#29422c,#0c241c);margin:20px 0}
+.helicopter-blueprint svg {width:100%;max-width:600px;max-height:280px;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.helicopter-blueprint .is-missing {stroke:#71846b;fill:#172e23;opacity:.4;stroke-dasharray:5 5}
+.helicopter-blueprint .is-fitted {stroke:#d8c284;fill:#344b2d;transition:fill .4s,stroke .4s,opacity .4s}
+.is-repaired .helicopter-blueprint svg {filter:drop-shadow(0 0 12px #b1dc6f33)}
+.helicopter-blueprint progress {width:min(100%,360px);height:8px;accent-color:#badc87}
+.helicopter-next-part,.academy-part-reward {display:flex;align-items:center;gap:9px;color:#d5d4a8}
+.helicopter-parts {list-style:none;padding:0;margin:18px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.helicopter-parts li {display:flex;align-items:center;gap:12px;padding:14px;background:#122c21;border:1px solid #3d533c;border-radius:10px;min-width:0}
+.helicopter-parts li.is-earned {border-color:#80985a;background:#203c28}
+.helicopter-part-icon {display:grid;place-items:center;flex-shrink:0;width:35px;height:35px;border:1px solid #5b724e;border-radius:9px;color:#bacb99}
+.helicopter-parts li>div {display:grid;gap:4px;flex:1;min-width:0}
+.helicopter-parts small {font-size:10px;letter-spacing:1px;color:#a9b694}
+.helicopter-parts strong {color:#dfcb91;font-size:14px}
+.helicopter-parts li span:not(.helicopter-part-icon) {font-size:12px;line-height:1.5}
+.helicopter-parts .btn {font-size:12px;padding:8px}
+.helicopter-part-art {position:relative;flex:0 0 80px;width:80px;height:80px;display:grid;place-items:center;border-radius:10px;background:radial-gradient(ellipse,#2a412c,#0c2119);border:1px solid #4b603f}
+.helicopter-part-art img {width:76px;height:76px;object-fit:contain;filter:saturate(.55);opacity:.7}
+.is-earned .helicopter-part-art img {filter:none;opacity:1}
+.helicopter-part-art .helicopter-part-icon {position:absolute;right:-5px;bottom:-5px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#102b20;border:1px solid #6b8252;color:#c5de97}
+.helicopter-art-catalogue {margin:20px 0;border:1px solid #4b603f;border-radius:10px;padding:14px}
+.helicopter-art-catalogue summary {display:flex;align-items:center;gap:8px;cursor:pointer;color:#dfcb91}
+.helicopter-art-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:16px;max-height:440px;overflow:auto}
+.helicopter-art-grid figure {margin:0;padding:10px;text-align:center;background:#10271d;border-radius:9px}
+.helicopter-art-grid img {width:100%;height:110px;object-fit:contain}
+.helicopter-art-grid figcaption {color:#c8d7b5;font-size:12px;line-height:1.4;margin-top:7px}
+@media(max-width:480px){.helicopter-parts li{flex-wrap:wrap}.helicopter-parts li>div{min-width:130px}.helicopter-parts li>.btn{margin-left:auto}}
+@media(max-width:650px){.helicopter-parts{grid-template-columns:1fr}.helicopter-blueprint{padding:10px}}
 .map-designer {
   padding: 22px;
   display: grid;

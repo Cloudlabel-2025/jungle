@@ -1,4 +1,6 @@
 "use client";
+import SharedTaskWork from "./SharedTaskWork";
+import {projectContributor} from "@/lib/shared-team-work.js";
 import {WorkspaceAnchor} from "./WorkspaceLink";
 import { useState, useEffect, useRef } from "react";
 import Link from "./WorkspaceLink";
@@ -35,9 +37,10 @@ import {
   Columns3,
   FileBarChart,
   ArrowUpRight,
+  ArrowRight,
 } from "lucide-react";
 import { Panel, Badge, HP, Avatar, Modal, Empty, Form, Receipt, Busy } from "./ui";
-import { EncounterGrid } from "./Expedition";
+import PhaseTwoFieldGuidePage from "./PhaseTwoFieldGuidePage";
 const JungleGame=dynamic(()=>import("./JungleGame"),{loading:()=> <Busy label="Opening the game…"/>});
 import ProjectBoard, { ProjectTaskDetails } from "./Projects";
 import ExpeditionHeading from "./ExpeditionHeading";
@@ -153,7 +156,7 @@ function QuestCard({ task, data, onClick, now }) {
           ·{" "}
           {projectTaskLabel(task) ||
             teamRoles.find((r) => r.code === task.targetRole)?.label}
-          {task.assigneeId === data.user._id ? " · Assigned to you" : ""}
+          {task.sharedWithTeam ? " · Shared team task" : task.assigneeId === data.user._id ? " · Assigned to you" : ""}
         </p>
       )}
       <p>{task.description}</p>
@@ -208,6 +211,7 @@ function QuestDetail({ task, data, close, act, staff = false }) {
       <Badge tone="lime">{fresh.status}</Badge>
       <p className="detail-copy">{fresh.description}</p>
       <ChallengeTaskDetails task={fresh} data={data} act={act} staff={staff} />
+      {!fresh.challengeId && <SharedTaskWork task={fresh} data={data} act={act} staff={staff} />}
       <div className="detail-grid">
         <span>
           EXPLORER<strong>{getName(data, fresh.assigneeId)}</strong>
@@ -239,7 +243,7 @@ function QuestDetail({ task, data, close, act, staff = false }) {
                     if (
                       await act(
                         "commander/task",
-                        { taskId: fresh._id, action: "approve" },
+                        { taskId: fresh._id, workVersion: fresh.workVersion||0, action: "approve" },
                         "Quest approved; XP and trophies recorded.",
                       )
                     )
@@ -253,7 +257,7 @@ function QuestDetail({ task, data, close, act, staff = false }) {
                     className="btn"
                     onClick={() =>
                       act("commander/task", {
-                        taskId: fresh._id,
+                        taskId: fresh._id, workVersion: fresh.workVersion||0,
                         action: "return",
                       })
                     }
@@ -296,14 +300,14 @@ function QuestDetail({ task, data, close, act, staff = false }) {
               onSubmit={(values) =>
                 act("commander/task", {
                   ...values,
-                  taskId: fresh._id,
+                  taskId: fresh._id, workVersion: fresh.workVersion||0,
                   action: "reassign",
                 })
               }
             />
           )}
         </>
-      ) : fresh.assigneeId === data.user._id && fresh.status !== "Done" ? (
+      ) : projectContributor(fresh,data.user) && !["Review","Done"].includes(fresh.status) ? (
         <>
           <div className="callout">
             <Radio size={18} />
@@ -326,7 +330,7 @@ function QuestDetail({ task, data, close, act, staff = false }) {
             onSubmit={(v) =>
               act(
                 "gamer/task-status",
-                { ...v, taskId: fresh._id },
+                { ...v, taskId: fresh._id, workVersion: fresh.workVersion||0 },
                 "Status received with a server timestamp.",
               )
             }
@@ -345,7 +349,7 @@ function QuestDetail({ task, data, close, act, staff = false }) {
               initial={{ status: fresh.status }}
               submit="Update quest"
               onSubmit={(v) =>
-                act("gamer/task-status", { ...v, taskId: fresh._id })
+                act("gamer/task-status", { ...v, taskId: fresh._id, workVersion: fresh.workVersion||0 })
               }
             />
           )}
@@ -652,17 +656,8 @@ function GamerCore({ screen, data, act, now }) {
   if (screen === "rewards") return <Rewards data={data} />;
   return null;
 }
-function Foundations({ data, act }) {
-  return (
-    <>
-      <Heading
-        code="G02"
-        title="Field Guide"
-        subtitle="Optional lessons to help your team build its projects. These knowledge checks do not unlock map levels."
-      />
-      <EncounterGrid data={data} act={act} />
-    </>
-  );
+function Foundations({ data }) {
+  return <PhaseTwoFieldGuidePage data={data} />;
 }
 function Comms({ data, act, now }) {
   const [message, setMessage] = useState(""),

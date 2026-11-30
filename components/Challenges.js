@@ -1,4 +1,6 @@
 "use client";
+import SharedTaskWork from "./SharedTaskWork";
+import {projectContributor} from "@/lib/shared-team-work.js";
 import fetch from "@/lib/college-fetch.js";
 
 import { useState } from "react";
@@ -56,7 +58,7 @@ export function ChallengeProgress({ data, selected = "all", onSelect }) {
           const tasks = data.tasks.filter(
             (t) =>
               t.challengeId === c._id &&
-              (staff || t.assigneeId === data.user._id),
+              (staff || projectContributor(t,data.user)),
           );
           if (!tasks.length) return null;
           return (
@@ -113,7 +115,7 @@ export function ChallengeProgress({ data, selected = "all", onSelect }) {
 }
 export function ChallengeTaskDetails({ task, data, act, staff }) {
   if (!task.challengeId) return null;
-  const owner = task.assigneeId === data.user._id;
+  const owner = projectContributor(task,data.user);
   return (
     <section className="challenge-task-detail">
       <div className="callout">
@@ -139,6 +141,7 @@ export function ChallengeTaskDetails({ task, data, act, staff }) {
           <small>Submitted {time(task.submittedAt)}</small>
         </article>
       )}
+      <SharedTaskWork task={task} data={data} act={act} staff={staff} />
       {task.reviewFeedback && (
         <p className="callout support-copy">
           Commander feedback: {task.reviewFeedback}
@@ -156,7 +159,7 @@ export function ChallengeTaskDetails({ task, data, act, staff }) {
           ]}
           submit="Return with feedback"
           onSubmit={(v) =>
-            act("commander/task", { taskId: task._id, action: "return", ...v })
+            act("commander/task", { taskId: task._id, workVersion: task.workVersion || 0, action: "return", ...v })
           }
         />
       )}
@@ -184,7 +187,7 @@ export function ChallengeTaskDetails({ task, data, act, staff }) {
               initial={{ status: task.status }}
               submit="Update work status"
               onSubmit={(v) =>
-                act("gamer/task-status", { taskId: task._id, ...v })
+                act("gamer/task-status", { taskId: task._id, workVersion: task.workVersion || 0, ...v })
               }
             />
             <Form
@@ -212,7 +215,7 @@ export function ChallengeTaskDetails({ task, data, act, staff }) {
                 act(
                   "gamer/task-status",
                   {
-                    taskId: task._id,
+                    taskId: task._id, workVersion: task.workVersion || 0,
                     status: "Review",
                     submissionSummary: v.submissionSummary,
                     evidenceReferences: v.evidence

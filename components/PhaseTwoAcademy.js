@@ -1,0 +1,1314 @@
+"use client";
+import { useState, useEffect, useRef } from "react";
+import AcademyStars from "./AcademyStars";
+import PhaseTwoFieldGuide from "./PhaseTwoFieldGuide";
+import InvestigationRepairMission from "./InvestigationRepairMission";
+import AcademyRewardPanel from "./AcademyRewardPanel";
+import { preferredAcademyWork } from "@/lib/academy-navigation.js";
+import Link from "./WorkspaceLink";
+import dynamic from "next/dynamic";
+import fetch, { collegeStorageKey } from "@/lib/college-fetch.js";
+import {
+  Code2,
+  Play,
+  Check,
+  Lock,
+  ArrowRight,
+  BookOpen,
+  ShieldCheck,
+  Download,
+  RotateCcw,
+  Cog,
+} from "lucide-react";
+const Studio = dynamic(() => import("./AcademyProjectStudio"), {
+  loading: () => <p>Opening project studio…</p>,
+});
+const Editor = dynamic(() => import("./TeamCodeEditor"), { ssr: false });
+async function api(query = "", body) {
+  const r = await fetch(
+    `/api/academy${query}`,
+    body
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }
+      : { cache: "no-store" },
+  );
+  const result = await r.json();
+  if (!r.ok)
+    throw Error(result.error || "Could not load your learning journey.");
+  return result;
+}
+
+function SourceReview({ teamId, workId, eventId }) {
+  const [source, setSource] = useState(null),
+    [path, setPath] = useState(""),
+    [error, setError] = useState("");
+  async function load() {
+    try {
+      const r = await api(
+        `?view=submission&teamId=${encodeURIComponent(teamId)}&workId=${encodeURIComponent(workId)}${eventId ? `&eventId=${encodeURIComponent(eventId)}` : ""}`,
+      );
+      setSource(r);
+      setPath(Object.keys(r.evidence?.files || {})[0] || "");
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+  return (
+    <details
+      onToggle={(e) => {
+        if (e.currentTarget.open && !source) load();
+      }}
+    >
+      <summary>Inspect submitted source snapshot</summary>
+      {error && <p role="alert">{error}</p>}
+      {source?.evidence?.files && (
+        <>
+          <label>
+            File
+            <select value={path} onChange={(e) => setPath(e.target.value)}>
+              {Object.keys(source.evidence.files).map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </select>
+          </label>
+          <div className="academy-review-source">
+            <Editor
+              path={path}
+              value={source.evidence.files[path] || ""}
+              disabled
+              onChange={() => {}}
+              onSave={() => {}}
+            />
+          </div>
+        </>
+      )}
+    </details>
+  );
+}
+function WorkHistory({ teamId, workId }) {
+  const [rows, setRows] = useState([]),
+    [next, setNext] = useState(0),
+    [more, setMore] = useState(true),
+    [error, setError] = useState("");
+  async function load() {
+    try {
+      const r = await api(
+        `?view=history&teamId=${encodeURIComponent(teamId)}&workId=${encodeURIComponent(workId)}&offset=${next}`,
+      );
+      setRows((old) => [...old, ...r.events]);
+      setNext(r.nextOffset);
+      setMore(r.hasMore);
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+  return (
+    <details
+      onToggle={(e) => {
+        if (e.currentTarget.open && !rows.length && next === 0) load();
+      }}
+    >
+      <summary>Submission and staff review history</summary>
+      {error && <p role="alert">{error}</p>}
+      {rows.map((row) => (
+        <article key={row._id}>
+          <strong>
+            {row.kind === "SUBMITTED"
+              ? `Submission ${row.details.submissionVersion}`
+              : "Staff review"}
+          </strong>
+          <small>
+            {" "}
+            ·{" "}
+            {new Date(row.createdAt).toLocaleString("en-IN", {
+              timeZone: "Asia/Kolkata",
+            })}
+          </small>
+          <p>
+            {row.details.review?.reason ||
+              row.details.evidence?.summary ||
+              row.details.evidence?.explanation}
+          </p>
+          {row.details.review?.stars > 0 && (
+            <AcademyStars stars={row.details.review.stars} />
+          )}
+          {row.details.answers && (
+            <pre>
+              {Object.entries(row.details.answers)
+                .map(([i, line]) => `Line ${Number(i) + 1}: ${line}`)
+                .join("\n")}
+            </pre>
+          )}
+          {row.details.source && <pre>{row.details.source}</pre>}
+          {row.details.evidence?.testEvidence && (
+            <pre>{row.details.evidence.testEvidence}</pre>
+          )}
+          {row.details.evidence?.sourceAvailable &&
+            row.kind === "SUBMITTED" && (
+              <SourceReview teamId={teamId} workId={workId} eventId={row._id} />
+            )}
+        </article>
+      ))}
+      {more && rows.length > 0 && (
+        <button className="btn" onClick={load}>
+          Older revisions
+        </button>
+      )}
+    </details>
+  );
+}
+export function RepairMission({ work, run, busy, staff }) {
+  if (work.puzzle?.mode === "INVESTIGATE")
+    return (
+      <InvestigationRepairMission
+        work={work}
+        run={run}
+        busy={busy}
+        staff={staff}
+      />
+    );
+  return <GapRepairMission work={work} run={run} busy={busy} staff={staff} />;
+}
+function GapRepairMission({ work, run, busy, staff }) {
+  const [answers, setAnswers] = useState(() =>
+      Object.fromEntries(
+        work.puzzle.gaps.map((i) => [i, work.answers?.[i] || ""]),
+      ),
+    ),
+    [explanation, setExplanation] = useState(work.evidence?.explanation || ""),
+    [result, setResult] = useState(work.result),
+    [dirty, setDirty] = useState(false);
+  const sealed = work.state !== "WORKING" || staff || !work.canWork;
+  const draftKey = collegeStorageKey(`academy-repair:${work._id}`);
+  useEffect(() => {
+    if (sealed) return;
+    try {
+      const draft = JSON.parse(sessionStorage.getItem(draftKey) || "null");
+      if (draft?.version === work.version) {
+        setAnswers(draft.answers);
+        setExplanation(draft.explanation || "");
+        setDirty(true);
+        setResult(null);
+      }
+    } catch {}
+  }, []);
+  useEffect(() => {
+    if (!dirty || sealed) return;
+    try {
+      sessionStorage.setItem(
+        draftKey,
+        JSON.stringify({ version: work.version, answers, explanation }),
+      );
+    } catch {}
+  }, [answers, explanation, dirty, sealed, draftKey, work.version]);
+  const block = (e) => {
+    e.preventDefault();
+  };
+  function keys(e) {
+    if (
+      ((e.ctrlKey || e.metaKey) &&
+        ["c", "v", "x", "insert"].includes(e.key.toLowerCase())) ||
+      (e.shiftKey && e.key === "Insert")
+    )
+      e.preventDefault();
+  }
+  async function send(action) {
+    const response = await run({
+      action,
+      workId: work._id,
+      version: work.version,
+      answers,
+      evidence: { explanation },
+    });
+    if (response) {
+      sessionStorage.removeItem(draftKey);
+      setDirty(false);
+      setResult(response.result || response.work?.result);
+    }
+  }
+  const preview =
+    work.puzzle.language === "html"
+      ? work.puzzle.lines.map((line, i) => line ?? answers[i] ?? "").join("\n")
+      : null;
+  return (
+    <section className="academy-repair">
+      <h3>{work.puzzle.title}</h3>
+      <p>{work.puzzle.goal}</p>
+      {!sealed && (
+        <ol
+          className="academy-repair-steps"
+          aria-label="How to finish this repair"
+        >
+          <li>1. Fill the two highlighted code gaps</li>
+          <li>2. Run checks and fix any failures</li>
+          <li>3. Explain one repaired line</li>
+          <li>4. Complete repair</li>
+        </ol>
+      )}
+      <p className="muted">
+        Two gaps · typed code only · saved gaps stay the same when you return.
+        Clipboard and drag/drop are disabled for this assessed editor.
+      </p>
+      <div
+        className="academy-repair-code"
+        onCopy={block}
+        onCut={block}
+        onPaste={block}
+        onDragStart={block}
+        onDrop={block}
+        onDragOver={block}
+        onKeyDown={keys}
+        draggable={false}
+      >
+        {work.puzzle.lines.map((line, i) => (
+          <div className={line === null ? "is-gap" : ""} key={i}>
+            <span aria-hidden="true">{i + 1}</span>
+            {line === null ? (
+              <input
+                aria-label={`Missing code at line ${i + 1}`}
+                autoComplete="off"
+                spellCheck={false}
+                maxLength={400}
+                value={answers[i] || ""}
+                disabled={sealed || busy}
+                onChange={(e) => {
+                  setAnswers((old) => ({ ...old, [i]: e.target.value }));
+                  setDirty(true);
+                  setResult(null);
+                }}
+              />
+            ) : (
+              <code>{line}</code>
+            )}
+          </div>
+        ))}
+      </div>
+      {preview && (
+        <iframe
+          title="Your repaired camp screen"
+          sandbox=""
+          srcDoc={`<!doctype html><html><head><style>body{font:16px system-ui;color:#173b2a;background:#eff3e7;padding:20px}button,input{font:inherit;padding:8px;margin:8px}label,output{display:block}</style></head><body>${preview}</body></html>`}
+          className="academy-repair-preview"
+        />
+      )}
+      {result && (
+        <ul className="academy-checks">
+          {result.checks.map((check, i) => (
+            <li key={i} className={check.passed ? "passed" : "failed"}>
+              {check.passed ? <Check size={16} /> : <RotateCcw size={16} />}{" "}
+              {check.label}
+            </li>
+          ))}
+        </ul>
+      )}
+      {!sealed && (
+        <>
+          <label>
+            Explain one repaired line
+            <textarea
+              value={explanation}
+              onChange={(e) => setExplanation(e.target.value)}
+              rows={2}
+              minLength={30}
+              maxLength={2000}
+              placeholder="What does the line do, and why is it needed?"
+            />
+          </label>
+          <div className="button-row">
+            <button
+              className="btn"
+              disabled={busy}
+              onClick={() => send("SAVE_REPAIR")}
+            >
+              {dirty ? "Save my progress" : "Save progress"}
+            </button>
+            <button
+              className="btn"
+              disabled={busy}
+              onClick={() => send("RUN_REPAIR")}
+            >
+              <Play size={16} />
+              Run checks
+            </button>
+            <button
+              className="btn primary"
+              disabled={
+                busy || !result?.passed || explanation.trim().length < 30
+              }
+              onClick={() => send("SUBMIT")}
+            >
+              <ArrowRight size={16} />
+              Complete repair
+            </button>
+          </div>
+          <p className="academy-repair-hint" role="status">
+            {!work.puzzle.gaps.every((i) => answers[i]?.trim())
+              ? "Type code into both highlighted gaps to begin."
+              : !result?.passed
+                ? "Run checks, then fix any failed checks."
+                : explanation.trim().length < 30
+                  ? "Checks passed. Explain one repaired line in at least 30 characters to finish."
+                  : "Checks passed. Your repair is ready to complete."}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+function BuildMission({ work, level, run, busy, staff, teamId }) {
+  const [stars, setStars] = useState(3);
+  const [summary, setSummary] = useState(work.evidence?.summary || ""),
+    [tests, setTests] = useState(work.evidence?.testEvidence || ""),
+    [repository, setRepository] = useState(work.evidence?.repositoryUrl || ""),
+    [deployment, setDeployment] = useState(work.evidence?.deploymentUrl || ""),
+    [checks, setChecks] = useState([]),
+    [reason, setReason] = useState("");
+  const [edited, setEdited] = useState(false),
+    proofKey = collegeStorageKey(`academy-proof:${work._id}`);
+  useEffect(() => {
+    if (staff || work.state !== "WORKING") return;
+    try {
+      const d = JSON.parse(sessionStorage.getItem(proofKey) || "null");
+      if (d && d.version === work.version) {
+        setSummary(d.summary);
+        setTests(d.tests);
+        setRepository(d.repository);
+        setDeployment(d.deployment);
+        setEdited(true);
+      }
+    } catch {}
+  }, []);
+  useEffect(() => {
+    if (!edited || staff || work.state !== "WORKING") return;
+    try {
+      sessionStorage.setItem(
+        proofKey,
+        JSON.stringify({
+          version: work.version,
+          summary,
+          tests,
+          repository,
+          deployment,
+        }),
+      );
+    } catch {}
+  }, [
+    summary,
+    tests,
+    repository,
+    deployment,
+    edited,
+    staff,
+    work.state,
+    work.version,
+    proofKey,
+  ]);
+  return (
+    <section className="academy-build">
+      <h3>
+        {work.feature} · {level.skills}
+      </h3>
+      <p>{level.mission}</p>
+      <p>
+        {work.featureGoal} Build the layer taught in this level; the complete
+        feature is your capstone goal.
+      </p>
+      {work.evidence?.summary && (
+        <article>
+          <h4>Submitted evidence · revision {work.submissionVersion}</h4>
+          <p>{work.evidence.summary}</p>
+          <pre>{work.evidence.testEvidence}</pre>
+          <a
+            href={work.evidence.repositoryUrl}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Repository
+          </a>
+          {work.evidence.deploymentUrl && (
+            <>
+              {" "}
+              ·{" "}
+              <a
+                href={work.evidence.deploymentUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Deployed application
+              </a>
+            </>
+          )}
+          <p>Saved project snapshot: version {work.evidence.projectVersion}</p>
+          <SourceReview teamId={teamId} workId={work._id} />
+        </article>
+      )}
+      {work.canWork && !staff && work.state === "WORKING" && (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            await run({
+              action: "SUBMIT",
+              workId: work._id,
+              version: work.version,
+              evidence: {
+                summary,
+                testEvidence: tests,
+                repositoryUrl: repository,
+                deploymentUrl: deployment,
+              },
+            });
+          }}
+        >
+          <p>
+            Build and save your code in the project studio below. Submit real
+            evidence; your Guide will inspect the saved source and verify these
+            outcomes.
+          </p>
+          <label>
+            What did you build and verify?
+            <textarea
+              required
+              minLength={30}
+              maxLength={4000}
+              value={summary}
+              onChange={(e) => {
+                setSummary(e.target.value);
+                setEdited(true);
+              }}
+            />
+          </label>
+          <label>
+            Test results, boundary cases and how to reproduce them
+            <textarea
+              required
+              minLength={20}
+              maxLength={8000}
+              value={tests}
+              onChange={(e) => {
+                setTests(e.target.value);
+                setEdited(true);
+              }}
+            />
+          </label>
+          <div className="academy-form-row">
+            <label>
+              Repository URL
+              <input
+                required
+                type="url"
+                value={repository}
+                onChange={(e) => {
+                  setRepository(e.target.value);
+                  setEdited(true);
+                }}
+              />
+            </label>
+            {level.number >= 9 && (
+              <label>
+                Deployed application URL
+                <input
+                  required
+                  type="url"
+                  value={deployment}
+                  onChange={(e) => {
+                    setDeployment(e.target.value);
+                    setEdited(true);
+                  }}
+                />
+              </label>
+            )}
+          </div>
+          <button className="btn primary" disabled={busy}>
+            Submit saved feature for review <ArrowRight size={16} />
+          </button>
+        </form>
+      )}
+      {staff && work.state === "REVIEW" && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            run({
+              action: "REVIEW",
+              workId: work._id,
+              version: work.version,
+              decision: "ACCEPT",
+              stars,
+              checks: level.criteria.map((_, i) => checks.includes(i)),
+              reason,
+            });
+          }}
+        >
+          <h4>Verify individual competence</h4>
+          <StarGrade value={stars} onChange={setStars} />
+          {level.criteria.map((criterion, i) => (
+            <label className="academy-check-label" key={criterion}>
+              <input
+                type="checkbox"
+                checked={checks.includes(i)}
+                onChange={(e) =>
+                  setChecks((old) =>
+                    e.target.checked ? [...old, i] : old.filter((x) => x !== i),
+                  )
+                }
+              />
+              <span>{criterion}</span>
+            </label>
+          ))}
+          <label>
+            Evidence verified and feedback
+            <textarea
+              required
+              minLength={10}
+              maxLength={4000}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </label>
+          <div className="button-row">
+            <button
+              className="btn primary"
+              disabled={busy || checks.length !== level.criteria.length}
+            >
+              Accept verified work
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={busy || reason.trim().length < 10}
+              onClick={() =>
+                run({
+                  action: "REVIEW",
+                  workId: work._id,
+                  version: work.version,
+                  decision: "RETURN",
+                  reason,
+                })
+              }
+            >
+              Return with feedback
+            </button>
+          </div>
+        </form>
+      )}
+    </section>
+  );
+}
+export default function PhaseTwoAcademy({
+  user,
+  teamId: fixedTeam,
+  initialLevel,
+  embedded = true,
+  onNextLevel,
+  onProgress,
+}) {
+  const staff = user.role !== "GAMER",
+    [teams, setTeams] = useState([]),
+    [team, setTeam] = useState(fixedTeam || user.teamId || ""),
+    [data, setData] = useState(null),
+    [selected, setSelected] = useState(initialLevel || 1),
+    [workId, setWorkId] = useState(null),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [tab, setTab] = useState("mission"),
+    [refresh, setRefresh] = useState(0);
+  const generation = useRef(0);
+  const taskRef = useRef(null),
+    focusTask = useRef(false);
+  function showWork(id) {
+    focusTask.current = !staff;
+    setWorkId(id);
+    setTab("mission");
+  }
+  useEffect(() => {
+    if (
+      !focusTask.current ||
+      !workId ||
+      busy ||
+      tab !== "mission" ||
+      !taskRef.current
+    )
+      return;
+    focusTask.current = false;
+    const frame = requestAnimationFrame(() => {
+      taskRef.current?.scrollIntoView({
+        block: "start",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      });
+      taskRef.current?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [workId, data?.revision, busy, tab]);
+  const currentRevision = useRef(null),
+    saving = useRef(false);
+  currentRevision.current = data?.revision;
+  saving.current = busy;
+  useEffect(() => {
+    if (fixedTeam) setTeam(fixedTeam);
+  }, [fixedTeam]);
+  useEffect(() => {
+    if (staff && !fixedTeam) {
+      let live = true;
+      api("?view=teams")
+        .then((r) => {
+          if (live) {
+            setTeams(r.teams);
+            setTeam((old) =>
+              r.teams.some((t) => t.id === old) ? old : r.teams[0]?.id || "",
+            );
+          }
+        })
+        .catch((e) => {
+          if (live) setError(e.message);
+        });
+      return () => {
+        live = false;
+      };
+    }
+  }, [staff, fixedTeam]);
+  useEffect(() => {
+    if (!team) return;
+    let live = true;
+    const n = ++generation.current;
+    setBusy(false);
+    setData(null);
+    setWorkId(null);
+    setError("");
+    api(`?teamId=${encodeURIComponent(team)}`)
+      .then((r) => {
+        if (live && n === generation.current) {
+          setData(r);
+          if (embedded && initialLevel)
+            showWork(
+              preferredAcademyWork(r.works, initialLevel, user._id, staff)
+                ?._id || null,
+            );
+          setSelected(
+            initialLevel ||
+              r.levels.find((l) => l.unlocked && !l.complete)?.number ||
+              10,
+          );
+        }
+      })
+      .catch((e) => {
+        if (live) setError(e.message);
+      });
+    return () => {
+      live = false;
+    };
+  }, [team]);
+  useEffect(() => {
+    if (!team || !data?.enrolled) return;
+    let live = true,
+      pending = false;
+    async function tick() {
+      if (document.visibilityState !== "visible" || saving.current || pending)
+        return;
+      pending = true;
+      try {
+        const r = await api(
+          "?teamId=" +
+            encodeURIComponent(team) +
+            "&revision=" +
+            encodeURIComponent(currentRevision.current || ""),
+        );
+        if (live && !saving.current && !r.unchanged) {
+          setData(r);
+          setRefresh((x) => x + 1);
+        }
+      } catch {
+      } finally {
+        pending = false;
+      }
+    }
+    const timer = setInterval(tick, 15000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      live = false;
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [team, Boolean(data?.enrolled)]);
+  async function reload() {
+    if (busy || !team) return;
+    setBusy(true);
+    setError("");
+    try {
+      const r = await api("?teamId=" + encodeURIComponent(team));
+      setData(r);
+      setRefresh((x) => x + 1);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function run(body) {
+    if (busy) return;
+    const n = generation.current;
+    setBusy(true);
+    setError("");
+    try {
+      const r = await api("", { ...body, teamId: team });
+      const next = await api(`?teamId=${encodeURIComponent(team)}`);
+      if (n === generation.current) {
+        setData(next);
+        setRefresh((x) => x + 1);
+        if (body.action === "RETRY_LEVEL") showWork(r.workId);
+        if (["ENTER_LEVEL", "OPEN_LEVEL"].includes(body.action))
+          showWork(
+            preferredAcademyWork(next.works, body.level, user._id, staff)
+              ?._id || null,
+          );
+        if (
+          !staff &&
+          body.action === "SUBMIT" &&
+          r.work?.state === "ACCEPTED"
+        ) {
+          const following = preferredAcademyWork(
+            next.works,
+            r.work.level,
+            user._id,
+          );
+          if (following?.state === "WORKING" && following._id !== body.workId)
+            showWork(following._id);
+        }
+        if (
+          [
+            "ENTER_LEVEL",
+            "OPEN_LEVEL",
+            "SUBMIT",
+            "REVIEW",
+            "RATE_RESULT",
+            "RETRY_LEVEL",
+            "ISSUE_CERTIFICATE",
+          ].includes(body.action)
+        )
+          onProgress?.();
+      }
+      return r;
+    } catch (e) {
+      if (n === generation.current) setError(e.message);
+      return null;
+    } finally {
+      if (n === generation.current) setBusy(false);
+    }
+  }
+  async function download(id) {
+    try {
+      const r = await fetch(
+        `/api/academy?view=certificate&id=${encodeURIComponent(id)}`,
+      );
+      if (!r.ok) {
+        const e = await r.json();
+        throw Error(e.error);
+      }
+      const href = URL.createObjectURL(await r.blob()),
+        a = document.createElement("a");
+      a.href = href;
+      a.download = "full-stack-certificate.pdf";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(href), 1000);
+    } catch (e) {
+      setError(e.message);
+    }
+  }
+  const level = data?.levels.find((l) => l.number === selected),
+    work = data?.works.find((w) => w._id === workId),
+    levelWork = data?.works.filter((w) => w.level === selected) || [];
+  return (
+    <section className="academy" aria-label="Phase 2 level mission">
+      {!embedded && (
+        <header className="academy-heading">
+          <div>
+            <span className="eyebrow">
+              INTO THE WILD / FULL-STACK EXPEDITION
+            </span>
+            <h2>From first line to first launch.</h2>
+            <p>Learn, repair, build and ship Camp Hub together.</p>
+          </div>
+          <div className="academy-progress">
+            <Code2 size={22} />
+            <strong>
+              {data?.levels.filter((l) => l.complete).length || 0}
+              <small> / 10 levels</small>
+            </strong>
+          </div>
+        </header>
+      )}
+      {staff && !fixedTeam && (
+        <label>
+          Team
+          <select
+            value={team}
+            disabled={busy}
+            onChange={(e) => setTeam(e.target.value)}
+          >
+            {teams.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {error && (
+        <p className="academy-error" role="alert">
+          {error}
+        </p>
+      )}
+      {!team && (
+        <p>
+          Choose a team, or ask CC/MC to assign you to an active team before
+          beginning the journey.
+        </p>
+      )}
+      {team && (
+        <button className="btn" disabled={busy} onClick={reload}>
+          Refresh learning progress
+        </button>
+      )}
+      {!data && !error && team && <p role="status">Opening this level…</p>}
+      {data && (
+        <>
+          {!embedded && (
+            <p className="academy-stack">{data.stack.join(" · ")}</p>
+          )}
+          {!data.enrolled && !embedded ? (
+            <div className="academy-intro">
+              <h3>A new, versioned learning journey</h3>
+              <p>
+                Start ten beginner-to-full-stack levels with individual repair
+                missions, a shared React/Bootstrap and Express/MongoDB project,
+                and assessed programme certification. Existing games, timers and
+                Code Lab files stay intact.
+              </p>
+              <button
+                className="btn primary"
+                disabled={busy}
+                onClick={() => run({ action: "ENROLL" })}
+              >
+                Begin team learning journey <ArrowRight size={16} />
+              </button>
+            </div>
+          ) : (
+            <>
+              {!embedded && (
+                <nav className="academy-levels" aria-label="Full-stack levels">
+                  {data.levels.map((l) => (
+                    <button
+                      key={l.id}
+                      disabled={!l.unlocked || busy}
+                      aria-current={selected === l.number ? "step" : undefined}
+                      onClick={() => {
+                        setSelected(l.number);
+                        showWork(
+                          preferredAcademyWork(
+                            data.works,
+                            l.number,
+                            user._id,
+                            staff,
+                          )?._id || null,
+                        );
+                      }}
+                    >
+                      <span>
+                        {l.complete ? (
+                          <Check size={16} />
+                        ) : !l.unlocked ? (
+                          <Lock size={14} />
+                        ) : (
+                          String(l.number).padStart(2, "0")
+                        )}
+                      </span>
+                      <strong>{l.name}</strong>
+                      <small>{l.skills}</small>
+                    </button>
+                  ))}
+                </nav>
+              )}
+              <div className="academy-level-heading">
+                <div>
+                  <span className="eyebrow">
+                    LEVEL {String(selected).padStart(2, "0")} / {level.skills}
+                  </span>
+                  <h3>{level.name}</h3>
+                  <p>{level.mission}</p>
+                  {level.helicopterPart && (
+                    <p className="academy-part-reward">
+                      <Cog size={17} />
+                      <span>
+                        {level.helicopterPart.earned
+                          ? "Recovered & fitted"
+                          : "Level recovery reward"}
+                        : <strong>{level.helicopterPart.name}</strong>
+                      </span>
+                    </p>
+                  )}
+                  <AcademyStars
+                    stars={level.stars}
+                    pendingValidation={level.pendingValidation}
+                  />
+                </div>
+                <div className="button-row">
+                  {!staff && (
+                    <Link
+                      className="btn"
+                      href={`/gamer/objectives?level=${selected}`}
+                    >
+                      Level objectives
+                    </Link>
+                  )}
+                  <button
+                    className="btn"
+                    aria-pressed={tab === "lesson"}
+                    onClick={() =>
+                      setTab(tab === "lesson" ? "mission" : "lesson")
+                    }
+                  >
+                    <BookOpen size={16} />
+                    Field guide
+                  </button>
+                  {selected >= 3 && (
+                    <button
+                      className="btn"
+                      aria-pressed={tab === "studio"}
+                      disabled={!data.enrolled || !data.levels[1]?.complete}
+                      onClick={() =>
+                        setTab(tab === "studio" ? "mission" : "studio")
+                      }
+                    >
+                      <Code2 size={16} />
+                      Project studio
+                    </button>
+                  )}
+                </div>
+              </div>
+              {!staff && (
+                <details className="academy-reward-drawer">
+                  <summary>Level rewards and retry options</summary>
+                  <AcademyRewardPanel
+                    key={level.number}
+                    data={data}
+                    level={level}
+                    user={user}
+                    busy={busy}
+                    run={run}
+                  />
+                </details>
+              )}
+              {tab === "lesson" ? (
+                <PhaseTwoFieldGuide
+                  key={selected}
+                  levels={data.levels}
+                  initialLevel={selected}
+                  busy={busy}
+                  onOpenLevel={(number) => {
+                    if (
+                      !data.levels.find((level) => level.number === number)
+                        ?.unlocked
+                    )
+                      return;
+                    if (embedded && onNextLevel && number !== selected) {
+                      onNextLevel(number);
+                      return;
+                    }
+                    setSelected(number);
+                    showWork(
+                      preferredAcademyWork(data.works, number, user._id, staff)
+                        ?._id || null,
+                    );
+                  }}
+                />
+              ) : tab === "studio" ? (
+                <Studio
+                  key={`${team}:${user._id}`}
+                  teamId={team}
+                  userId={user._id}
+                  staff={staff}
+                  level={selected}
+                />
+              ) : (
+                <>
+                  <div className="academy-mission-top">
+                    <p>
+                      {level.kind === "REPAIR"
+                        ? "Each teammate receives a different saved repair task. Complete your own task; the whole crew clears this checkpoint together."
+                        : "Each player carries a feature through the learning journey. Everyone learns UI, API, database, testing and deployment."}
+                    </p>
+                    <button
+                      className="btn"
+                      disabled={busy || !level.unlocked}
+                      onClick={() =>
+                        run({
+                          action: embedded ? "ENTER_LEVEL" : "OPEN_LEVEL",
+                          level: selected,
+                        })
+                      }
+                    >
+                      <Play size={16} aria-hidden="true" />
+                      {levelWork.length
+                        ? `Continue Level ${selected}`
+                        : `Play Level ${selected}`}
+                    </button>
+                  </div>
+                  {!staff && levelWork.some((w) => w.userId === user._id) && (
+                    <div className="academy-personal-progress" role="status">
+                      <strong>
+                        My tasks:{" "}
+                        {
+                          levelWork.filter(
+                            (w) =>
+                              w.userId === user._id && w.state === "ACCEPTED",
+                          ).length
+                        }
+                        /{levelWork.filter((w) => w.userId === user._id).length}{" "}
+                        accepted
+                      </strong>
+                      <span>
+                        {!level.complete &&
+                        levelWork
+                          .filter((w) => w.userId === user._id)
+                          .every((w) => w.state === "ACCEPTED")
+                          ? "Your work is complete. Help your crew finish the remaining tasks; the next level unlocks when all five core tasks are accepted."
+                          : "Open your assigned repair below. Complete each task you own to keep the crew moving."}
+                      </span>
+                    </div>
+                  )}
+                  <div className="academy-work-list">
+                    {levelWork.map((w) => (
+                      <button
+                        key={w._id}
+                        aria-pressed={w._id === workId}
+                        disabled={busy || (!w.canWork && !staff)}
+                        onClick={() => showWork(w._id)}
+                      >
+                        <span>
+                          {data.members.find((p) => p._id === w.userId)?.name ||
+                            "Previous teammate"}
+                          {w.canWork ? " · You can continue" : ""}
+                        </span>
+                        <strong>
+                          {w.kind === "REPAIR"
+                            ? w.puzzle?.title || `Repair ${w.slot + 1}`
+                            : w.feature}
+                          {w.retryAttempt
+                            ? ` · Retry ${w.retryAttempt}`
+                            : w.core
+                              ? ""
+                              : " · Catch-up"}
+                        </strong>
+                        <small>
+                          {w.state === "ACCEPTED"
+                            ? "✓ Complete"
+                            : w.state === "REVIEW"
+                              ? "Awaiting Guide review"
+                              : "In progress"}
+                        </small>
+                        <AcademyStars stars={w.stars} />
+                      </button>
+                    ))}
+                  </div>
+                  {work && (
+                    <article
+                      ref={taskRef}
+                      tabIndex={-1}
+                      className="academy-task"
+                      key={`${work._id}:${work.version}`}
+                    >
+                      <header>
+                        <AcademyStars stars={work.stars} />
+                        <span className="eyebrow">
+                          {work.state.replaceAll("_", " ")}
+                        </span>
+                        {work.review?.reason && (
+                          <p className="callout">
+                            Guide feedback: {work.review.reason}
+                          </p>
+                        )}
+                      </header>
+                      {work.kind === "REPAIR" ? (
+                        <RepairMission
+                          work={work}
+                          run={run}
+                          busy={busy}
+                          staff={staff}
+                        />
+                      ) : (
+                        <BuildMission
+                          work={work}
+                          level={level}
+                          run={run}
+                          busy={busy}
+                          staff={staff}
+                          teamId={team}
+                        />
+                      )}
+                      {staff && work.state === "ACCEPTED" && (
+                        <ResultReview
+                          key={`${work._id}:${work.version}`}
+                          work={work}
+                          run={run}
+                          busy={busy}
+                        />
+                      )}
+                      <WorkHistory
+                        key={`${work._id}:${refresh}`}
+                        teamId={team}
+                        workId={work._id}
+                      />
+                    </article>
+                  )}
+                  {level.complete && (
+                    <div className="academy-cleared">
+                      <ShieldCheck size={23} />
+                      <div>
+                        <strong>Level {selected} complete.</strong>
+                        {level.helicopterPart && (
+                          <p>
+                            Your crew recovered the{" "}
+                            <strong>{level.helicopterPart.name}</strong>. It is
+                            now fitted to the helicopter.
+                          </p>
+                        )}
+                        <p>
+                          {selected === 10
+                            ? "The team capstone is complete. CC can publish certificates for individually qualified learners."
+                            : "Your crew is ready for the next trail."}
+                        </p>
+                      </div>
+                      {selected < 10 && (
+                        <button
+                          className="btn primary"
+                          onClick={() => {
+                            if (embedded && onNextLevel)
+                              onNextLevel(selected + 1);
+                            else {
+                              setSelected(selected + 1);
+                              setWorkId(null);
+                            }
+                          }}
+                        >
+                          Next level <ArrowRight size={16} />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+              {selected === 10 && (
+                <section className="academy-certificates">
+                  <h3>Your full-stack developer seal</h3>
+                  <p>
+                    Ten team checkpoints, ten individual outcomes, a deployed
+                    capstone and a verified walkthrough are required. MC/CC
+                    assess the evidence; CC publishes the programme certificate.
+                  </p>
+                  {data.canIssue &&
+                    data.members.map((p) => (
+                      <button
+                        className="btn"
+                        key={p._id}
+                        disabled={busy || !data.levels.every((l) => l.complete)}
+                        onClick={() =>
+                          run({ action: "ISSUE_CERTIFICATE", userId: p._id })
+                        }
+                      >
+                        Publish certificate · {p.name}
+                      </button>
+                    ))}
+                  {data.certificates
+                    .filter((c) => c.status === "ISSUED")
+                    .map((c) => (
+                      <article key={c._id}>
+                        <strong>{c.recipient} · Full-Stack Development</strong>
+                        <small>{c._id}</small>
+                        <button className="btn" onClick={() => download(c._id)}>
+                          <Download size={16} />
+                          Download certificate
+                        </button>
+                      </article>
+                    ))}
+                </section>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
+function StarGrade({ value, onChange }) {
+  return (
+    <fieldset className="academy-star-grade">
+      <legend>Validated stars</legend>
+      <div className="button-row">
+        {[1, 2, 3].map((stars) => (
+          <button
+            type="button"
+            key={stars}
+            className="btn"
+            aria-pressed={stars === value}
+            onClick={() => onChange(stars)}
+          >
+            {"★".repeat(stars)}{" "}
+            <span>
+              {stars} {stars === 1 ? "star" : "stars"}
+            </span>
+          </button>
+        ))}
+      </div>
+      <small>
+        1: meets the essentials · 2: clear, tested work · 3: thorough,
+        well-explained work. Verify every required criterion before accepting.
+      </small>
+    </fieldset>
+  );
+}
+function ResultReview({ work, run, busy }) {
+  const [stars, setStars] = useState(work.stars || 3),
+    [reason, setReason] = useState("");
+  return (
+    <form
+      className="academy-result-review"
+      onSubmit={(event) => {
+        event.preventDefault();
+        run({
+          action: "RATE_RESULT",
+          workId: work._id,
+          version: work.version,
+          stars,
+          reason,
+        });
+      }}
+    >
+      <h4>Validate or correct earned stars</h4>
+      <StarGrade value={stars} onChange={setStars} />
+      <label>
+        Reason for this result
+        <textarea
+          required
+          minLength={10}
+          maxLength={4000}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+        />
+      </label>
+      <button
+        className="btn primary"
+        disabled={busy || reason.trim().length < 10}
+      >
+        Save validated result
+      </button>
+      <p className="muted">
+        The reason is retained in submission history. Completed work and
+        unlocked levels stay available.
+      </p>
+    </form>
+  );
+}

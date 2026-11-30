@@ -1,5 +1,8 @@
 node_modules/
 .next/
+.next-dev/
+.next-preview/
+.next-check/
 .env*
 !.env.example
 .data/

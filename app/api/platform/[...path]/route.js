@@ -11,7 +11,7 @@ import { resetPlayerPassword } from "@/lib/player-password-reset.js";
 import { authenticatePlatform, publicAdmin, requirePlatformAdmin, changePlatformPassword } from "@/lib/platform-auth.js";
 import { currentPlatformAdmin, setPlatformSession, clearPlatformSession } from "@/lib/platform-session.js";
 import { platformColleges, platformCollegeDetail, platformCreateCollege, platformUpdateCollege,
-  platformCohortCommand, platformTeamCommand, platformActivity, platformPersonUpdate, platformCreateCC } from "@/lib/platform-management.js";
+  platformCohortCommand, platformTeamCommand, platformActivity, platformPersonUpdate, platformCreateCC,platformMembershipCommand } from "@/lib/platform-management.js";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -64,6 +64,8 @@ async function handle(request, { params }) {
       else if (method === "PATCH") result = await platformUpdateCollege(current._id, path[1], body);
       else if (method === "DELETE") result = await platformDeleteCollege(current._id,path[1],body);
       else throw collegeError("Method not allowed.", 405);
+    } else if(path[0]==="colleges"&&path.length===3&&path[2]==="membership"&&method==="POST"){
+      result=await platformMembershipCommand(current._id,path[1],body);
     } else if(path[0]==="colleges"&&path.length===3&&path[2]==="workspace"&&method==="GET"){
       result=await globalCCWorkspaceOptions(current._id,path[1]);
     } else if (path[0] === "colleges" && path.length === 3 && path[2] === "access" && method === "POST") {

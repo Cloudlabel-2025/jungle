@@ -11,3 +11,30 @@
   padding-bottom: 24px;
   border-bottom: 1px solid var(--pa-line);
 }
+.team-membership-dialog {display:grid;gap:16px;color:var(--text-primary);font-size:14px;line-height:1.6}
+.team-membership-dialog > p {margin:0}
+.team-membership-dialog label {display:grid;gap:8px}
+.team-membership-dialog textarea {width:100%;min-height:96px;padding:12px;border:1px solid #68825b;border-radius:8px;background:#0d251b;color:var(--text-primary);font:inherit;resize:vertical}
+.team-membership-preserved {display:flex;align-items:flex-start;gap:10px;background:#1a3626;padding:14px;border:1px solid #4b6544;border-radius:8px}
+.team-membership-preserved svg {flex-shrink:0;margin-top:3px}
+.team-membership-dialog footer {display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+.team-membership-preview {padding:16px;border:1px solid #68825b;border-radius:8px;background:#112b1d}
+.team-membership-preview ul {list-style:none;padding:0;margin:10px 0;max-height:240px;overflow:auto}
+.team-membership-preview li {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #334d37}
+.team-membership-preview li span {flex:1 1 180px}
+.team-membership-preview .team-handoff-list {max-height:420px}
+.team-membership-preview .team-handoff-list li {display:grid;gap:9px;padding:14px 0}
+.team-handoff-heading {display:flex;align-items:start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.team-handoff-heading span {display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary)}
+.team-membership-dialog input[type="datetime-local"] {width:100%;max-width:320px;min-height:40px;padding:9px 10px;background:#0d251b;color:var(--text-primary);border:1px solid #68825b;border-radius:7px;color-scheme:dark;font:inherit}
+.team-handoff-list small {color:var(--text-secondary);font-size:12px}
+.team-handoff-list .team-handoff-proposed {color:#cadd9d}
+.team-sharing-summary {padding:12px;background:#1c3827;border-radius:7px}
+.team-membership-preview h3,.team-membership-preview h4 {margin:0 0 10px;color:var(--text-heading)}
+.team-membership-preview h4 {margin-top:18px}
+.cm-former-members {margin-top:20px;padding:18px;border:1px solid #496044;border-radius:10px;background:#10271c}
+.cm-former-members .pa-member {justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cm-former-members small {display:block;color:var(--text-secondary)}
+.pa-account-actions .cm-discontinue {color:#e5a49c;font-size:12px;padding:7px 10px;border:1px solid #8c514b66;border-radius:7px;background:#50302d44;white-space:nowrap}
+.pa-member .pa-account-actions {flex-wrap:wrap;gap:6px;justify-content:flex-end}
+@media(max-width:600px){.pa-member .pa-account-actions{justify-content:flex-start}.team-membership-dialog footer>.btn{flex:1;justify-content:center}}

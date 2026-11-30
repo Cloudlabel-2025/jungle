@@ -16,7 +16,6 @@ import {
 } from "../lib/week-one-program-rules.js";
 import { starterFlightContent } from "../lib/flight-starter-content.js";
 import { hashPassword } from "../lib/password.js";
-import { spendMissionEnergy } from "../lib/mission-energy.js";
 
 const dir = resolve("artifacts/journey-browser");
 await mkdir(dir, { recursive: true });
@@ -140,15 +139,9 @@ await models.FlightOpening.create({
   cohortId: "alpha",
   completedAt: new Date(config.officialStart),
 });
-for (let n = 0; n < 15; n++)
-  await transaction((session) =>
-    spendMissionEnergy(
-      "journey-recovery",
-      `mission:qa-exhaustion:${n}`,
-      session,
-      new Date(config.officialStart),
-    ),
-  );
+// Normal mission starts are now free. Seed this separate recovery scenario
+// directly rather than invoking the removed gameplay-energy debit helper.
+await models.User.updateOne({_id:"journey-recovery"},{$set:{hp:0,energy:0}});
 await writeFile(
   resolve(dir, "fixture-disclosure.json"),
   JSON.stringify(

@@ -555,6 +555,53 @@ body .platform-admin .pa-field input::placeholder {
   font-size: 13px;
   font-weight: 600;
 }
+.pa-college-identity {
+  display: grid;
+  gap: 6px;
+  min-width: 190px;
+  max-width: 360px;
+}
+.platform-admin .pa-college-directory-url {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-left: 53px;
+  color: var(--pa-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.pa-college-directory-url span { overflow-wrap: anywhere; }
+.pa-college-directory-url svg { flex-shrink: 0; margin-top: 3px; }
+.platform-admin .pa-college-directory-url:hover { color: var(--pa-ink); }
+.pa-college-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.platform-admin.pa-connection-error {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 24px;
+}
+.pa-connection-error > section {
+  width: min(100%, 560px);
+  display: grid;
+  gap: 16px;
+  padding: clamp(24px, 5vw, 40px);
+  background: #10291f;
+  border: 1px solid var(--pa-line);
+  border-radius: 12px;
+}
+.pa-connection-error .pa-primary { justify-self: start; }
+.pa-college-actions > .pa-primary,
+.pa-college-actions > .pa-secondary {
+  min-height: 38px;
+  padding: 8px 12px;
+}
 .pa-college-avatar {
   display: grid;
   place-items: center;

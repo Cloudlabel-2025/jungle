@@ -1,0 +1,290 @@
+[
+  {
+    "id": "landing-skids",
+    "name": "Landing Skids",
+    "src": "/images/helicopter-parts/landing-skids.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 33990,
+    "transparent": true
+  },
+  {
+    "id": "airframe",
+    "name": "Airframe",
+    "src": "/images/helicopter-parts/airframe.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 54214,
+    "transparent": true
+  },
+  {
+    "id": "cockpit-canopy",
+    "name": "Cockpit Canopy",
+    "src": "/images/helicopter-parts/cockpit-canopy.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 45534,
+    "transparent": true
+  },
+  {
+    "id": "cyclic-controls",
+    "name": "Cyclic Controls",
+    "src": "/images/helicopter-parts/cyclic-controls.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 29676,
+    "transparent": true
+  },
+  {
+    "id": "fuel-tank",
+    "name": "Fuel Tank",
+    "src": "/images/helicopter-parts/fuel-tank.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 33872,
+    "transparent": true
+  },
+  {
+    "id": "turboshaft-engine",
+    "name": "Turboshaft Engine",
+    "src": "/images/helicopter-parts/turboshaft-engine.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 52242,
+    "transparent": true
+  },
+  {
+    "id": "transmission-gearbox",
+    "name": "Transmission Gearbox",
+    "src": "/images/helicopter-parts/transmission-gearbox.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 39402,
+    "transparent": true
+  },
+  {
+    "id": "main-rotor",
+    "name": "Main Rotor",
+    "src": "/images/helicopter-parts/main-rotor.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 40654,
+    "transparent": true
+  },
+  {
+    "id": "tail-rotor",
+    "name": "Tail Rotor",
+    "src": "/images/helicopter-parts/tail-rotor.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 43420,
+    "transparent": true
+  },
+  {
+    "id": "avionics-panel",
+    "name": "Avionics Panel",
+    "src": "/images/helicopter-parts/avionics-panel.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 56130,
+    "transparent": true
+  },
+  {
+    "id": "rotor-hub",
+    "name": "Rotor Hub",
+    "src": "/images/helicopter-parts/rotor-hub.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 52404,
+    "transparent": true
+  },
+  {
+    "id": "swashplate",
+    "name": "Swashplate",
+    "src": "/images/helicopter-parts/swashplate.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 43086,
+    "transparent": true
+  },
+  {
+    "id": "pitch-link",
+    "name": "Pitch Link",
+    "src": "/images/helicopter-parts/pitch-link.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 21928,
+    "transparent": true
+  },
+  {
+    "id": "rotor-mast",
+    "name": "Rotor Mast",
+    "src": "/images/helicopter-parts/rotor-mast.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 31906,
+    "transparent": true
+  },
+  {
+    "id": "tail-boom",
+    "name": "Tail Boom",
+    "src": "/images/helicopter-parts/tail-boom.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 25990,
+    "transparent": true
+  },
+  {
+    "id": "tail-drive-shaft",
+    "name": "Tail Drive Shaft",
+    "src": "/images/helicopter-parts/tail-drive-shaft.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 23906,
+    "transparent": true
+  },
+  {
+    "id": "tail-gearbox",
+    "name": "Tail Gearbox",
+    "src": "/images/helicopter-parts/tail-gearbox.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 39912,
+    "transparent": true
+  },
+  {
+    "id": "hydraulic-pump",
+    "name": "Hydraulic Pump",
+    "src": "/images/helicopter-parts/hydraulic-pump.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 39332,
+    "transparent": true
+  },
+  {
+    "id": "hydraulic-reservoir",
+    "name": "Hydraulic Reservoir",
+    "src": "/images/helicopter-parts/hydraulic-reservoir.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 42634,
+    "transparent": true
+  },
+  {
+    "id": "servo-actuator",
+    "name": "Servo Actuator",
+    "src": "/images/helicopter-parts/servo-actuator.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 36594,
+    "transparent": true
+  },
+  {
+    "id": "fuel-pump",
+    "name": "Fuel Pump",
+    "src": "/images/helicopter-parts/fuel-pump.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 45416,
+    "transparent": true
+  },
+  {
+    "id": "fuel-filter",
+    "name": "Fuel Filter",
+    "src": "/images/helicopter-parts/fuel-filter.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 47360,
+    "transparent": true
+  },
+  {
+    "id": "fuel-valve",
+    "name": "Fuel Valve",
+    "src": "/images/helicopter-parts/fuel-valve.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 38580,
+    "transparent": true
+  },
+  {
+    "id": "oil-cooler",
+    "name": "Oil Cooler",
+    "src": "/images/helicopter-parts/oil-cooler.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 58658,
+    "transparent": true
+  },
+  {
+    "id": "starter-generator",
+    "name": "Starter Generator",
+    "src": "/images/helicopter-parts/starter-generator.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 44870,
+    "transparent": true
+  },
+  {
+    "id": "battery",
+    "name": "Battery",
+    "src": "/images/helicopter-parts/battery.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 37252,
+    "transparent": true
+  },
+  {
+    "id": "wiring-harness",
+    "name": "Wiring Harness",
+    "src": "/images/helicopter-parts/wiring-harness.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 58180,
+    "transparent": true
+  },
+  {
+    "id": "radio-unit",
+    "name": "Radio Unit",
+    "src": "/images/helicopter-parts/radio-unit.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 39006,
+    "transparent": true
+  },
+  {
+    "id": "navigation-antenna",
+    "name": "Navigation Antenna",
+    "src": "/images/helicopter-parts/navigation-antenna.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 26860,
+    "transparent": true
+  },
+  {
+    "id": "pilot-seat",
+    "name": "Pilot Seat",
+    "src": "/images/helicopter-parts/pilot-seat.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 45408,
+    "transparent": true
+  },
+  {
+    "id": "cabin-door",
+    "name": "Cabin Door",
+    "src": "/images/helicopter-parts/cabin-door.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 33958,
+    "transparent": true
+  },
+  {
+    "id": "exhaust-assembly",
+    "name": "Exhaust Assembly",
+    "src": "/images/helicopter-parts/exhaust-assembly.webp",
+    "width": 512,
+    "height": 512,
+    "bytes": 43812,
+    "transparent": true
+  }
+]

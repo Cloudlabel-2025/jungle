@@ -1,14 +1,18 @@
 import mongoose from "mongoose";
+import { mongoNetworkOptions } from "../lib/mongo-network.js";
 
 // Use the native client so diagnostics never create collections or indexes.
 let client;
 try {
-  const uri = process.env.MONGODB_URI;
-  if (!uri) throw new Error("MONGODB_URI is required in .env.local.");
-  const databaseName = new URL(uri).pathname.slice(1);
+  const registry = process.argv.includes("--registry");
+  const uri = registry ? process.env.MASTER_MONGODB_URI || process.env.MONGODB_URI : process.env.MONGODB_URI;
+  if (!uri) throw new Error("MongoDB URI is required in .env.local.");
+  const databaseName = registry ? process.env.MASTER_DB_NAME || "jungle_platform" : new URL(uri).pathname.slice(1);
   if (!databaseName)
     throw new Error("Include the application database name in MONGODB_URI (for example /codewild).");
   client = new mongoose.mongo.MongoClient(uri, {
+    ...mongoNetworkOptions(),
+    dbName: databaseName,
     serverSelectionTimeoutMS: 8000,
     maxPoolSize: 1,
   });
@@ -21,12 +25,12 @@ try {
   const session = client.startSession();
   try {
     await session.withTransaction(async () => {
-      await db.collection("users").findOne({}, { session, projection: { _id: 1 } });
+      await db.collection(registry ? "platformsessions" : "users").findOne(registry ? {expiresAt:{$gt:new Date()}} : {}, { session, projection: { _id: 1 } });
     });
   } finally {
     await session.endSession();
   }
-  console.log(`MongoDB verified: ${db.databaseName}; ping and transactional read passed. No records changed.`);
+  console.log(`${registry ? "CMS registry" : "MongoDB"} verified: ${db.databaseName}; ping and transactional ${registry ? "session " : ""}read passed. No records changed.`);
 } catch (error) {
   // Driver errors can contain connection details. Report codes without secrets.
   const codes = new Set();

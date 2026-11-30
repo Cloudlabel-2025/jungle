@@ -1,8 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { buildAcademyMap, defaultPhaseTwoTrail } from "@/lib/academy-map.js";
+const AcademyLevelMission = dynamic(() => import("./AcademyLevelMission"));
 import Link from "./WorkspaceLink";
 import {
   Tent,
+  BookOpen,
   Users,
   Check,
   Footprints,
@@ -11,18 +15,27 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  KeyRound,
+  Cog,
 } from "lucide-react";
 import AlumniLevelBriefing from "./AlumniLevelBriefing";
 import { Modal, Receipt } from "./ui";
+import ExpeditionTrail from "./ExpeditionTrail";
+import ExpeditionMapStop from "./ExpeditionMapStop";
+import PhaseTwoFieldGuide from "./PhaseTwoFieldGuide";
+import PhaseTwoObjectives from "./PhaseTwoObjectives";
 import LevelEmblem from "./LevelEmblem";
-import { missionMapPoint, missionMapWidth } from "@/lib/mission-map.js";
+import {
+  consecutiveMapPositions,
+  missionMapPoint,
+  missionMapWidth,
+} from "@/lib/mission-map.js";
 import LevelBriefing from "./LevelBriefing";
 import { projectState as missionState } from "./Projects";
 import { alumniLevels } from "@/lib/alumni-map.js";
 import { playerMapLevels } from "@/lib/player-map-levels.js";
 import WorkflowOverview from "./WorkflowOverview";
-import MissionAdventure from "./MissionAdventure";
+import HelicopterRepairBay from "./HelicopterRepairBay";
+import { helicopterRepairProgress } from "@/lib/helicopter-repair.js";
 
 export default function JungleGame({
   data,
@@ -35,6 +48,16 @@ export default function JungleGame({
   discovery,
   dailyWork,
 }) {
+  const [trail, setTrail] = useState(() => defaultPhaseTwoTrail(data));
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("phase2") === "fullstack") {
+      setTrail("academy");
+      const n = Number(params.get("level"));
+      if (Number.isInteger(n) && n >= 1 && n <= 10)
+        setSelected({ _id: `academy-${n}` });
+    }
+  }, []);
   const [panel, setPanel] = useState(null),
     [selected, setSelected] = useState(null);
   const [mapSize, setMapSize] = useState({ width: 6000, height: 2000 / 3 });
@@ -130,16 +153,21 @@ export default function JungleGame({
     };
   }, [panel]);
   const sprintLevels =
-    data.alumniMap ||
-    alumniLevels.map((level) => ({
-      ...level,
-      state: "WAITING_RELEASE",
-      statusLabel: "Waiting for Commander release",
-      tasks: [],
-      acceptance: [],
-      acceptedTasks: 0,
-    }));
-  const customMissions = playerMapLevels(data, { teamId: data.user.teamId })
+    trail === "academy"
+      ? data.academyMap || buildAcademyMap(data.user, null)
+      : data.alumniMap ||
+        alumniLevels.map((level) => ({
+          ...level,
+          state: "WAITING_RELEASE",
+          statusLabel: "Waiting for Commander release",
+          tasks: [],
+          acceptance: [],
+          acceptedTasks: 0,
+        }));
+  const customMissions = playerMapLevels(data, {
+    teamId: data.user.teamId,
+    track: "legacy",
+  })
     .filter((level) => level.kind === "PROJECT")
     .map((level) => {
       const { state } = missionState(data, level);
@@ -165,26 +193,41 @@ export default function JungleGame({
           })),
       };
     });
-  const modules = [...sprintLevels, ...customMissions];
-  const positions = data.mapLayout?.positions || {};
+  const hasLegacy =
+    (data.alumniMap || []).some((l) => l.sprintId) ||
+    (data.projectAttempts || []).length > 0 ||
+    customMissions.length > 0;
+  const coreTotal = trail === "academy" ? 10 : 5;
+  const modules = [
+    ...sprintLevels,
+    ...(trail === "legacy" ? customMissions : []),
+  ];
+  if (trail === "academy") modules.sort((a, b) => a.number - b.number);
+  const positions =
+    trail === "academy"
+      ? consecutiveMapPositions(modules, data.mapLayout?.positions)
+      : data.mapLayout?.positions || {};
   const worldWidth = missionMapWidth(modules, positions);
-  const coreKeys = sprintLevels.filter(
-    (level) => level.state === "CLEARED",
-  ).length;
   const completed = modules
     .filter((level) => level.state === "CLEARED")
     .map((level) => level._id);
-  const projectState = (_data, level) => ({ state: level.state });
-  const selectedLevel = modules.find((level) => level._id === selected?._id);
+  const selectedLevel = modules.find(
+    (level) => level._id === selected?._id && level.state !== "LOCKED",
+  );
   const next =
-    modules.find((m) => ["ACTIVE", "REWORK", "AVAILABLE"].includes(m.state)) ||
-    modules.find((m) => !completed.includes(m._id));
-  const workLevel = next || modules.at(-1);
+    trail === "academy"
+      ? sprintLevels.find((m) => m.state !== "CLEARED" && m.state !== "LOCKED")
+      : modules.find((m) =>
+          ["ACTIVE", "REWORK", "AVAILABLE"].includes(m.state),
+        ) || modules.find((m) => !completed.includes(m._id));
+  const workLevel =
+    next || (trail === "academy" ? sprintLevels.at(-1) : modules.at(-1));
   const tasks = (workLevel?.tasks || []).filter((t) => t.mine);
   const rescue = data.rescues.some(
     (r) => r.userId === data.user._id && r.status !== "CLOSED",
   );
-  const ready = coreKeys === 5;
+  const repair = helicopterRepairProgress(sprintLevels, trail);
+  const ready = repair.ready;
   function locate() {
     const target = next || modules.at(-1);
     const stop =
@@ -251,17 +294,23 @@ export default function JungleGame({
   }
   const panels = {
     nextSteps: "Your next steps",
+    fieldguide: "Field guide / How to play",
     camp: "Base camp",
     party: "Your expedition party",
-    objectives: "My sprint work",
-    extraction: "Expedition clearance",
-    encounters: "Alumni Connect levels",
+    objectives: trail === "academy" ? "My level work" : "My sprint work",
+    extraction: "Helicopter repair & final clearance",
+    repair: "Helicopter repair bay",
+    encounters:
+      trail === "academy" ? "Full-stack levels" : "Existing expedition levels",
     leaderboard: "Trophy leaderboard",
     support: "Help Desk & growth",
     discovery: "Day 1 discovery mission",
   };
   return (
-    <section className="jungle-game" aria-label="Expedition game map">
+    <section
+      className={`jungle-game${hasLegacy ? " has-existing-trail" : ""}`}
+      aria-label="Expedition game map"
+    >
       <div
         className="game-map-window"
         ref={viewport}
@@ -307,43 +356,27 @@ export default function JungleGame({
           className="game-world mission-map-world"
           style={{ width: `${worldWidth}px`, minWidth: "100%" }}
         >
+          {trail === "academy" && (
+            <ExpeditionTrail
+              levels={modules}
+              positions={positions}
+              width={worldWidth}
+              height={mapSize.height}
+            />
+          )}
           {modules.map((m, index) => {
             const e = missionMapPoint(m, positions, index, mapSize.height),
               clear = completed.includes(m._id),
               active = next?._id === m._id;
-            const { state } = projectState(data, m);
             return (
-              <button
+              <ExpeditionMapStop
                 key={m._id}
-                className={`game-stop ${clear ? "cleared" : ""} ${active ? "current" : ""} ${state === "LOCKED" ? "project-locked" : ""}`}
-                style={{
-                  left: `${e.x}px`,
-                  top: `${e.y}px`,
-                }}
-                data-label-placement={e.labelPlacement}
-                title={`Level ${m.number} · ${m.name}`}
-                onClick={() => setSelected(m)}
-                aria-label={`Level ${m.number}: ${m.name}, ${m.statusLabel}`}
-              >
-                <span className="game-stop-marker hazard-marker">
-                  <LevelEmblem level={m} />
-                  <span className="hazard-level-number">
-                    {String(m.number).padStart(2, "0")}
-                  </span>
-                  {clear && (
-                    <span className="hazard-clear-seal">
-                      <Check size={13} />
-                    </span>
-                  )}
-                </span>
-                <span className="game-stop-label">
-                  <span className="hazard-level-caption">
-                    LEVEL {String(m.number).padStart(2, "0")}
-                  </span>
-                  <span className="hazard-title">{m.name}</span>
-                  <small>{m.statusLabel}</small>
-                </span>
-              </button>
+                level={m}
+                point={e}
+                clear={clear}
+                active={active}
+                onSelect={setSelected}
+              />
             );
           })}
         </div>
@@ -371,19 +404,48 @@ export default function JungleGame({
       <header className="game-map-heading">
         <span className="game-location">
           <span>
-            <small>ALUMNI CONNECT · {modules.length} LEVELS</small>
+            <small>
+              {trail === "academy"
+                ? "FULL-STACK EXPEDITION"
+                : "EXISTING EXPEDITION"}{" "}
+              · {modules.length} LEVELS
+            </small>
             <h1>The Verdant Wilds</h1>
           </span>
         </span>
+        {hasLegacy && (
+          <nav className="game-trail-switch" aria-label="Phase 2 expedition">
+            <button
+              aria-pressed={trail === "academy"}
+              onClick={() => {
+                setTrail("academy");
+                setSelected(null);
+                setPanel(null);
+              }}
+            >
+              Full-stack levels
+            </button>
+            <button
+              aria-pressed={trail === "legacy"}
+              onClick={() => {
+                setTrail("legacy");
+                setSelected(null);
+                setPanel(null);
+              }}
+            >
+              Existing expedition
+            </button>
+          </nav>
+        )}
         <button
           className="game-progress"
-          onClick={() => setPanel("encounters")}
-          aria-label="Open Alumni Connect levels"
+          onClick={() => setPanel("repair")}
+          aria-label={`Open helicopter repair bay: ${repair.recovered} of ${repair.total} parts recovered`}
         >
-          <KeyRound size={18} />
+          <Cog size={18} />
           <span>
-            {coreKeys}
-            <small> / 5 KEYS</small>
+            {repair.recovered}
+            <small> / {repair.total} PARTS</small>
           </span>
         </button>
       </header>
@@ -428,6 +490,7 @@ export default function JungleGame({
         </div>
         {[
           ["nextSteps", Footprints, "Next steps"],
+          ["fieldguide", BookOpen, "Field guide"],
           ["objectives", ListChecks, "My work"],
           ["party", Users, "Team"],
           ["support", LifeBuoy, "Help"],
@@ -448,17 +511,29 @@ export default function JungleGame({
           className="btn primary"
           onClick={() => (next ? setSelected(next) : setPanel("extraction"))}
         >
-          {next ? `Open team level ${next.number}` : "Review clearance"}
+          {next
+            ? `${next.state === "AVAILABLE" ? "Play" : "Continue"} Level ${next.number}`
+            : "Review clearance"}
         </button>
         <span>
           {next
             ? next.name
             : ready
-              ? "Your personal clearance is complete"
-              : "All five Alumni Connect keys earned"}
+              ? trail === "academy"
+                ? "Helicopter repaired · review individual certification"
+                : "Your crew has repaired the helicopter"
+              : `${coreTotal} core levels completed`}
         </span>
       </div>
-      {selectedLevel?.kind === "PROJECT" ? (
+      {selectedLevel?.kind === "ACADEMY" ? (
+        <AcademyLevelMission
+          key={selectedLevel._id}
+          level={selectedLevel}
+          user={data.user}
+          close={() => setSelected(null)}
+          onNextLevel={(number) => setSelected({ _id: `academy-${number}` })}
+        />
+      ) : selectedLevel?.kind === "PROJECT" ? (
         <LevelBriefing
           key={selectedLevel._id}
           level={selectedLevel.sourceLevel}
@@ -483,9 +558,55 @@ export default function JungleGame({
         <Modal
           title={panels[panel]}
           kicker="EXPEDITION / FIELD EQUIPMENT"
+          wide={panel === "fieldguide"}
           close={() => setPanel(null)}
         >
-          {panel === "nextSteps" && <WorkflowOverview data={data} now={now} />}
+          {panel === "fieldguide" && (
+            <PhaseTwoFieldGuide
+              levels={sprintLevels}
+              initialLevel={next?.number || 1}
+              trail={trail}
+              onOpenLevel={(number) => {
+                const level = sprintLevels.find(
+                  (item) =>
+                    item.number === number &&
+                    item.state !== "LOCKED" &&
+                    item.canOpen !== false,
+                );
+                if (level) {
+                  setPanel(null);
+                  setSelected(level);
+                }
+              }}
+            />
+          )}
+          {panel === "nextSteps" &&
+            (trail === "academy" ? (
+              <div className="game-objective-list">
+                <h3>
+                  {next
+                    ? `Level ${next.number} · ${next.name}`
+                    : "Full-stack expedition complete"}
+                </h3>
+                <p>
+                  {next?.goal ||
+                    "Open the final level to review individual assessment and your programme certificate."}
+                </p>
+                <button
+                  className="btn primary"
+                  onClick={() => {
+                    setPanel(null);
+                    setSelected(next || sprintLevels.at(-1));
+                  }}
+                >
+                  {next
+                    ? "Continue this level"
+                    : "Open capstone & certification"}
+                </button>
+              </div>
+            ) : (
+              <WorkflowOverview data={data} now={now} />
+            ))}
           {panel === "party" && party}
           {panel === "support" && support}
           {panel === "discovery" && discovery}
@@ -516,11 +637,36 @@ export default function JungleGame({
               </Link>
             </div>
           )}
-          {panel === "objectives" && (
+          {panel === "objectives" && trail === "academy" && (
+            <PhaseTwoObjectives
+              compact
+              data={{ ...data, academyMap: modules }}
+              onPlay={(level) => {
+                setPanel(null);
+                setSelected(level);
+              }}
+            />
+          )}
+          {panel === "objectives" && trail !== "academy" && (
             <div className="game-objective-list">
               {tasks.length ? (
                 tasks.map((t) =>
-                  workLevel.kind === "PROJECT" ? (
+                  workLevel.kind === "ACADEMY" ? (
+                    <button
+                      key={t._id}
+                      onClick={() => {
+                        setPanel(null);
+                        setSelected(workLevel);
+                      }}
+                    >
+                      <span>
+                        <strong>{t.title}</strong>
+                        <small>
+                          {t.state} · Level {workLevel.number}
+                        </small>
+                      </span>
+                    </button>
+                  ) : workLevel.kind === "PROJECT" ? (
                     <button
                       key={t._id}
                       onClick={() => {
@@ -554,21 +700,34 @@ export default function JungleGame({
                 )
               ) : (
                 <p className="lesson-copy">
-                  No Alumni Connect work assigned yet. Preview the next level or
-                  check Week 1 & recovery while you wait for release.
+                  {trail === "academy"
+                    ? "Open your next map level to start its mission or resume your saved work."
+                    : "No existing sprint work assigned yet. Preview the next level while you wait for release."}
                 </p>
               )}
-              <Link
-                href={
-                  workLevel.kind === "PROJECT"
-                    ? "/gamer/sprint-board"
-                    : "/gamer/sprint-board?board=programme"
-                }
-                className="btn"
-              >
-                Open my work board
-              </Link>
-              {dailyWork && (
+              {trail === "academy" ? (
+                <button
+                  className="btn"
+                  onClick={() => {
+                    setPanel(null);
+                    setSelected(workLevel);
+                  }}
+                >
+                  Open current level
+                </button>
+              ) : (
+                <Link
+                  href={
+                    workLevel.kind === "PROJECT"
+                      ? "/gamer/sprint-board"
+                      : "/gamer/sprint-board?board=programme"
+                  }
+                  className="btn"
+                >
+                  Open my work board
+                </Link>
+              )}
+              {trail === "legacy" && dailyWork && (
                 <details>
                   <summary>My Day and weekly sprint work</summary>
                   {dailyWork}
@@ -598,64 +757,50 @@ export default function JungleGame({
               ))}
             </div>
           )}
-          {panel === "extraction" && (
+          {(panel === "repair" || panel === "extraction") && (
             <>
-              {ready && (
-                <div className="expedition-finale">
-                  <MissionAdventure
-                    chapter="Expedition complete"
-                    title="You made it through the wilderness"
-                    brief="Five client acceptance keys. One shared project. Your team has earned all five keys."
-                    player={data.user}
-                    progress={{
-                      completed: 5,
-                      total: 5,
-                      cleared: true,
-                      next: "Your Alumni Connect journey is complete. Revisit your missions, show your project in Code Lab, or ask your Guide about the optional next expedition.",
-                    }}
-                  />
-                </div>
+              <HelicopterRepairBay
+                progress={repair}
+                onLevel={(id) => {
+                  const level = modules.find(
+                    (row) => row._id === id && row.state !== "LOCKED",
+                  );
+                  if (level) {
+                    setPanel(null);
+                    setSelected(level);
+                  }
+                }}
+              />
+              {trail === "academy" ? (
+                <p className="lesson-copy">
+                  Recover all ten parts by completing the full-stack levels.
+                  MC/CC validate project evidence; CC publishes each qualified
+                  player's certificate.
+                </p>
+              ) : (
+                <p className="lesson-copy">
+                  Recover all five assemblies by completing the approved Alumni
+                  Connect levels. CC verifies each sprint, the final release and
+                  individual demonstrations.
+                </p>
               )}
-              <p className="lesson-copy">
-                Complete Alumni Connect by earning all five client acceptance
-                keys. CC verifies each sprint and the final release,
-                demonstrations and individual defences.
-              </p>
-              <div className="extraction-checks">
-                <p>
-                  Alumni Connect keys
-                  <strong>{coreKeys}/5 earned</strong>
-                </p>
-                <p>
-                  My sprint contributions
-                  <strong>
-                    {tasks.filter((t) => t.state === "Accepted").length}/
-                    {tasks.length} approved
-                  </strong>
-                </p>
-                <p>
-                  Health<strong>{data.user.hp}/5 HP</strong>
-                </p>
-                <p>
-                  Rescue case
-                  <strong>
-                    {rescue ? "Support in progress" : "No open case"}
-                  </strong>
-                </p>
-              </div>
-              {ready && (
+              {ready && trail === "academy" && (
+                <button
+                  className="btn primary"
+                  onClick={() => {
+                    setPanel(null);
+                    setSelected(sprintLevels.at(-1));
+                  }}
+                >
+                  Review final project & certification
+                </button>
+              )}
+              {ready && trail === "legacy" && (
                 <Receipt>
-                  Your team has completed the core Alumni Connect journey.
+                  All five assemblies are fitted. Your crew has repaired the
+                  helicopter and completed the core Alumni Connect expedition.
                 </Receipt>
               )}
-              <Link href="/gamer/week-one" className="btn">
-                Week 1 & recovery
-              </Link>
-              <p className="muted">
-                After Key 5, CC can release the optional Phase 2 branch: Events
-                & API Integration, Paid Events & Payment Links, and Payment
-                Reconciliation & Recovery.
-              </p>
             </>
           )}
         </Modal>

@@ -68,13 +68,13 @@ export default function ProgrammeSetupForm({ format, setup, sprint, run }) {
         {config.number >= 3 && <label>Curriculum content approval<textarea required minLength={10} value={config.contentApproval || ""} onChange={e => update({ contentApproval: e.target.value })} /></label>}
       </>}
       {step === 1 && <>
-        <p className="muted">Choose an MC for each published team. Player roles rotate automatically each sprint; task owners follow the approved weekly rotation. The MC covers missing slots in teams with fewer than five players.</p>
+        <p className="muted">Choose an MC for each published team. Teams can have 1–5 active players. Responsibilities rotate each sprint, with smaller teams sharing the five roles. Every task stays assigned to an active player; the MC reviews their work.</p>
         {config.teams.map((row, index) => <section className="programme-setup-team" key={row.teamId}>
           <h5>{setup.source.find(source => source.id === row.teamId)?.name || `Team ${index + 1}`}</h5>
           <p>{row.members.map(id => names[id] || id).join(" · ")}</p>
           <label>Responsible MC<select required value={row.commanderId} onChange={e => team(index, { commanderId: e.target.value, owners: Object.fromEntries(Object.entries(row.owners).map(([id, owner]) => [id, row.members.includes(owner) ? owner : ""])) })}><option value="">Choose a Mission Commander</option>{commanders.map(person => <option key={person._id} value={person._id}>{person.name}</option>)}</select></label>
           <label>Why this allocation?<textarea required minLength={10} value={row.rationale} onChange={e => team(index, { rationale: e.target.value })} /></label>
-          <ul className="programme-role-rotation">{sprintRoleAssignments(row.members, config.number).map(role => <li key={role.userId}><strong>{names[role.userId] || role.userId}</strong><span>{role.label}</span></li>)}</ul>
+          <ul className="programme-role-rotation">{sprintRoleAssignments(row.members, config.number).map(role => <li key={role.userId}><strong>{names[role.userId] || role.userId}</strong><span>{role.responsibilityLabels.join(" · ")}</span></li>)}</ul>
           <details><summary>View automatic task assignments</summary><div className="programme-owner-list">{tasks.map(task => {
             const owner = sprintTaskOwners([task], row.members, row.commanderId)[task.id];
             return <div className="programme-owner-row" key={task.id}><span><strong>{task.id}</strong> {task.title}</span><span>{names[owner] || "Choose an MC for coverage"}</span></div>;

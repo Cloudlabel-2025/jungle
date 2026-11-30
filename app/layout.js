@@ -61,6 +61,8 @@ import "./college-portal.css";
 import "./game-stations.css";
 import "./league-medals.css";
 import "./team-lab.css";
+import "./academy.css";
+import "./flight-experience.css";
 import "./cc-dashboard.css";
 import "./support-console.css";
 import "./typography.css";
@@ -83,6 +85,10 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en">
+      <head>
+        {/* Keep the first paint usable while the main stylesheet downloads. */}
+        <style>{`:where(html){background:#071d14;color:#c1cfac}:where(body){margin:0;font-family:Arial,sans-serif}:where(.landscape-required){display:none}`}</style>
+      </head>
       <body className="jungle-world">
         <section
           className="landscape-required"

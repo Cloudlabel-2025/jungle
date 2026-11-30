@@ -35,15 +35,15 @@ test("multiple definitions produce independent per-team assignments", () => {
     10,
   );
 });
-test("missing, inactive and duplicate role holders block all-team publication", () => {
+test("vacant responsibilities use active members; duplicate role holders remain explicit errors", () => {
   const definition = [{ _id: "api", title: "API task", targetRole: "BACKEND" }];
   assert.equal(planRecipients(definition, [], gamers).canPublish, false);
   const inactive = gamers.map((p) =>
     p._id === "usr_g03" ? { ...p, active: false } : p,
   );
   const missing = planRecipients(definition, teams, inactive);
-  assert.equal(missing.canPublish, false);
-  assert.match(missing.errors.join(" "), /Viper Syndicate.*found 0/);
+  assert.equal(missing.canPublish, true);
+  assert.ok(missing.recipients.every(r=>r.userId!=="usr_g03"));
   const duplicate = gamers.map((p) =>
     p._id === "usr_g01" ? { ...p, teamRoleCode: "BACKEND" } : p,
   );

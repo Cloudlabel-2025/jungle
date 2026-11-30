@@ -23,13 +23,13 @@ test("five players each hold every role once in five sprints, with stable publis
   assert.throws(() => sprintRoleAssignments(["a", "a"], 1), /distinct/);
   assert.throws(() => sprintRoleAssignments(members, 0), /positive/);
 });
-test("small teams keep unique rotating roles and explicit MC coverage for vacant task seats", () => {
+test("small teams rotate roles and distribute vacant seats among their active players", () => {
   for (let sprint = 1; sprint <= 5; sprint++) {
     const roles = sprintRoleAssignments(members.slice(0, 3), sprint);
     assert.equal(new Set(roles.map(row => row.code)).size, 3);
   }
   const owners = sprintTaskOwners("ABCDE".split("").map(owner => ({ id: owner, owner })), members.slice(0, 3), "mc");
-  assert.deepEqual(owners, { A: members[0], B: members[1], C: members[2], D: "mc", E: "mc" });
+  assert.deepEqual(owners, { A: members[0], B: members[1], C: members[2], D: members[0], E: members[1] });
 });
 test("flight projections conceal historical roles and rotation metadata", () => {
   const person = { role: "GAMER", teamRoleCode: "BACKEND", assignment: "Backend Architect", roleRotation: { sprintNumber: 2 } };

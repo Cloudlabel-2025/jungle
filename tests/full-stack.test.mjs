@@ -44,17 +44,15 @@ test("ten full-stack projects assign five distinct end-to-end features and every
       25,
     );
   }
-  assert.throws(
+  assert.doesNotThrow(
     () => projectRecipients(fullStackLevel(projectLevels[0]), players.slice(1)),
-    /five active/,
   );
-  assert.throws(
+  assert.doesNotThrow(
     () =>
       projectRecipients(
         fullStackLevel(projectLevels[0]),
         players.map((p, i) => (i === 1 ? { ...p, characterKey: "blaze" } : p)),
       ),
-    /one .* team role/,
   );
   const malformed = fullStackLevel(projectLevels[0]);
   malformed.tasks[1] = malformed.tasks[0];
@@ -175,7 +173,7 @@ test(
           "Verified all five end-to-end features and their integration.",
         checks: attempt.definitionSnapshot.criteria.map(() => true),
       };
-      await assert.rejects(projectAction(guide, "review", review), /All five/);
+      await assert.rejects(projectAction(guide, "review", review), /All submitted/);
       for (const task of tasks) {
         const loss =
           disciplines.findIndex((d) => d.code === task.discipline) * 5;

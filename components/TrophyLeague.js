@@ -246,7 +246,7 @@ export default function TrophyLeague({ trophies = 0, compact = false }) {
     </section>
   );
 }
-export function TrophyLeagueChange({ player, ready = true }) {
+export function TrophyLeagueChange({ player, ready = true, managed = false }) {
   const previous = useRef(undefined),
     [change, setChange] = useState(null);
   useEffect(() => {
@@ -259,6 +259,7 @@ export function TrophyLeagueChange({ player, ready = true }) {
       }
     }
     const state = trackTrophyLeague(previous.current, player.trophies);
+    if (managed) state.pending = null;
     previous.current = state;
     try {
       localStorage.setItem(key, JSON.stringify(state));
@@ -266,7 +267,7 @@ export function TrophyLeagueChange({ player, ready = true }) {
       /* Balance-derived rank still works without storage. */
     }
     setChange(state.pending);
-  }, [player._id, player.trophies]);
+  }, [player._id, player.trophies, managed]);
   const close = () => {
     previous.current = { ...previous.current, pending: null };
     try { localStorage.setItem(collegeStorageKey(`vow:trophy-league:v1:${player._id}`), JSON.stringify(previous.current)); } catch {}

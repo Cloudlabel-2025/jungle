@@ -1,4 +1,9 @@
 "use client";
+import SharedTaskWork from "./SharedTaskWork";
+import dynamic from "next/dynamic";
+const AcademyCatalogue=dynamic(()=>import("./PhaseTwoLevelCatalogue"),{loading:()=> <p>Opening Phase 2 levels…</p>});
+import {projectContributor} from "@/lib/shared-team-work.js";
+import {defaultPhaseTwoTrail} from "@/lib/academy-map.js";
 import { useState } from "react";
 import Link from "./WorkspaceLink";
 import { playerMapLevels } from "@/lib/player-map-levels.js";
@@ -17,6 +22,7 @@ import { levelImage } from "@/lib/level-images";
 import {
   projectTaskLabel,
   characterKey,
+  characterKeysFor,
   fullStackTeamReady,
 } from "@/lib/characters";
 import { levelsForTeam, previousLevel } from "@/lib/level-definitions.js";
@@ -80,10 +86,10 @@ export function ProjectTaskDetails({
   act,
   staff = data.user.role !== "GAMER",
 }) {
-  const owner = task.assigneeId === data.user._id;
+  const owner = projectContributor(task,data.user);
   const grant = data.projectAttempts
     ?.find((a) => a._id === task.projectAttemptId)
-    ?.rewards?.find((r) => r.userId === task.assigneeId);
+    ?.rewards?.find((r) => r.userId === (staff?task.assigneeId:data.user._id));
   return (
     <section className="project-task-detail">
       <Badge>{task.status}</Badge>
@@ -113,7 +119,7 @@ export function ProjectTaskDetails({
         <Receipt>
           Level reward: {grant.xp} XP and {grant.trophies} trophies.
           {task.targetCharacter &&
-            " Awarded once using the average score across your five tasks."}
+            " Awarded once using the average score across your assigned tasks."}
         </Receipt>
       )}
       {(owner || staff) && task.submittedAt && (
@@ -128,6 +134,7 @@ export function ProjectTaskDetails({
           <small>{time(task.submittedAt)}</small>
         </article>
       )}
+      <SharedTaskWork task={task} data={data} act={act} staff={staff} />
       {task.reviewFeedback && (
         <p className="callout">Guide feedback: {task.reviewFeedback}</p>
       )}
@@ -148,7 +155,7 @@ export function ProjectTaskDetails({
               ]}
               submit="Send status report"
               onSubmit={(v) =>
-                act("gamer/task-status", { taskId: task._id, ...v })
+                act("gamer/task-status", { taskId: task._id, workVersion: task.workVersion || 0, ...v })
               }
             />
           </details>
@@ -157,21 +164,21 @@ export function ProjectTaskDetails({
               className="btn"
               onClick={() =>
                 act("gamer/task-status", {
-                  taskId: task._id,
+                  taskId: task._id, workVersion: task.workVersion || 0,
                   status: "In Progress",
                 })
               }
             >
-              Start my task
+              {task.sharedWithTeam ? "Start shared task" : "Start my task"}
             </button>
           )}
           <Form
             quest
             fields={submissionFields}
-            submit="Submit contribution for review"
+            submit={task.sharedWithTeam ? "Submit shared result for review" : "Submit contribution for review"}
             onSubmit={({ evidence, ...v }) =>
               act("gamer/task-status", {
-                taskId: task._id,
+                taskId: task._id, workVersion: task.workVersion || 0,
                 status: "Review",
                 ...v,
                 evidenceReferences: references(evidence),
@@ -222,7 +229,7 @@ export function ProjectTaskDetails({
             submit="Approve and score contribution"
             onSubmit={({ feedback, ...scores }) =>
               act("commander/task", {
-                taskId: task._id,
+                taskId: task._id, workVersion: task.workVersion || 0,
                 action: "approve",
                 feedback,
                 scores,
@@ -241,7 +248,7 @@ export function ProjectTaskDetails({
             submit="Return contribution"
             onSubmit={(v) =>
               act("commander/task", {
-                taskId: task._id,
+                taskId: task._id, workVersion: task.workVersion || 0,
                 action: "return",
                 ...v,
               })
@@ -261,7 +268,7 @@ export function ProjectTaskDetails({
           ]}
           submit="Reopen contribution for correction"
           onSubmit={(v) =>
-            act("commander/task", { taskId: task._id, action: "reopen", ...v })
+            act("commander/task", { taskId: task._id, workVersion: task.workVersion || 0, action: "reopen", ...v })
           }
         />
       )}
@@ -279,8 +286,8 @@ export function ProjectTaskDetails({
                     p.teamId === task.teamId &&
                     p.active !== false &&
                     (task.targetCharacter
-                      ? characterKey(p) === task.targetCharacter
-                      : p.teamRoleCode === task.targetRole ||
+                      ? characterKeysFor(p).includes(task.targetCharacter)
+                      : p.teamRoleCodes?.includes(task.targetRole)||p.teamRoleCode === task.targetRole ||
                         p.assignment === roleName(task.targetRole)),
                 )
                 .map((p) => ({ value: p._id, label: p.name })),
@@ -295,7 +302,7 @@ export function ProjectTaskDetails({
           submit="Reassign task"
           onSubmit={(v) =>
             act("commander/task", {
-              taskId: task._id,
+              taskId: task._id, workVersion: task.workVersion || 0,
               action: "reassign",
               ...v,
             })
@@ -421,7 +428,7 @@ export function ProjectDialog({
           {state === "AVAILABLE" &&
             (forming ? (
               <p className="callout">
-                This team is forming. Fill all five character slots before
+                This team is paused. Assign at least one active player before
                 starting this level.
               </p>
             ) : (
@@ -503,8 +510,8 @@ export function ProjectDialog({
                               data.roster.find((p) => p._id === t.assigneeId)
                                 ?.name
                             }
-                            {t.assigneeId === data.user._id
-                              ? " · Your task"
+                            {projectContributor(t,data.user)
+                              ? (t.sharedWithTeam?" · Shared team task":" · Your task")
                               : ""}
                           </small>
                         </span>
@@ -688,11 +695,15 @@ export function ProjectDialog({
   );
 }
 
-export default function ProjectBoard({ data, act, compact = false, selectedTeam, showPractice = true }) {
+export default function ProjectBoard(props){
+  const [view,setView]=useState(props.data.user.role==="GAMER"&&defaultPhaseTwoTrail(props.data)==="legacy"?"existing":"academy");
+  return <><nav className="academy-switch" aria-label="Phase 2 progression"><button className="btn" aria-pressed={view==="academy"} onClick={()=>setView("academy")}>Phase 2 game levels</button><button className="btn" aria-pressed={view==="existing"} onClick={()=>setView("existing")}>Existing sprints & projects</button></nav>{view==="academy"?<AcademyCatalogue data={props.data} selectedTeam={props.selectedTeam}/>:<LegacyProjectBoard {...props}/>}</>;
+}
+function LegacyProjectBoard({ data, act, compact = false, selectedTeam, showPractice = true }) {
   const [localTeam, setTeam] = useState(data.user.teamId || data.teams[0]?._id);
   const [selected, setSelected] = useState(null);
   const team = selectedTeam ?? localTeam;
-  const levels = playerMapLevels(data, { teamId: team });
+  const levels = playerMapLevels(data, { teamId: team,track:"legacy" });
   const active = levels.find(level => level._id === selected);
   const staff = data.user.role !== "GAMER";
   const sprintHref = data.user.role === "CENTRE_COMMAND" ? "/centre-command/setup?programme=setup#programme-setup"
