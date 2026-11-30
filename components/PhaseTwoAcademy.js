@@ -51,6 +51,7 @@ async function api(query = "", body) {
 function SourceReview({ teamId, workId, eventId, archived = false }) {
   const [source, setSource] = useState(null),
     [path, setPath] = useState(""),
+    [devicePath,setDevicePath]=useState(''),
     [error, setError] = useState("");
   async function load() {
     try {
@@ -58,6 +59,13 @@ function SourceReview({ teamId, workId, eventId, archived = false }) {
         `?view=submission&teamId=${encodeURIComponent(teamId)}&workId=${encodeURIComponent(workId)}${eventId ? `&eventId=${encodeURIComponent(eventId)}` : ""}`,
       );
       if (archived) {
+        try {
+          const local=JSON.parse(localStorage.getItem(collegeStorageKey(`academy-foundation:${workId}`))||'null');
+          if(local?.files&&typeof local.files==='object') {
+            r.deviceFiles=local.files;r.deviceExplanation=local.explanation;
+            setDevicePath(Object.keys(local.files)[0]||'');
+          }
+        } catch {}
         try {
           const draft = JSON.parse(
             sessionStorage.getItem(
@@ -110,6 +118,7 @@ function SourceReview({ teamId, workId, eventId, archived = false }) {
           </div>
         </section>
       )}
+      {source?.deviceFiles&&<section><h4>Previous curriculum draft on this device</h4><p>{source.deviceExplanation}</p><div className="foundation-hint-files">{Object.keys(source.deviceFiles).map(file=><button type="button" className="lab-tool" key={file} onClick={()=>setDevicePath(file)} aria-pressed={file===devicePath}><Code2 size={14}/>{file}</button>)}</div><div className="academy-review-source"><Editor path={devicePath} value={source.deviceFiles[devicePath]||''} disabled onChange={()=>{}} onSave={()=>{}}/></div></section>}
       {source?.evidence?.files && (
         <>
           <label>

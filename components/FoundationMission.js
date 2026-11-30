@@ -16,6 +16,12 @@ import {
 } from "lucide-react";
 import { collegeStorageKey } from "@/lib/college-fetch.js";
 import { foundationRoleLabels } from "@/lib/academy-foundation.js";
+import { isPrivateFoundation } from "@/lib/academy-foundation.js";
+import {
+  draftIdentity,
+  readFoundationDraft,
+  writeFoundationDraft,
+} from "@/lib/foundation-drafts.js";
 import { mergeTeamFiles } from "@/lib/team-lab-merge.js";
 import { repairSubmissionStatus } from "@/lib/academy-submit-status.js";
 import CodeFieldErrors, { codeCheckErrors } from "./CodeFieldErrors";
@@ -40,6 +46,7 @@ export default function FoundationMission({
   cue,
 }) {
   const puzzle = work.puzzle;
+  const localFirst = isPrivateFoundation(work.assignmentVersion);
   const [files, setFiles] = useState(puzzle?.files || {}),
     [path, setPath] = useState(
       puzzle?.affectedFiles?.[0] || "public/index.html",
@@ -54,8 +61,17 @@ export default function FoundationMission({
     [operation, setOperation] = useState(null),
     [runtimeEpoch, setRuntimeEpoch] = useState(0),
     [conflicts, setConflicts] = useState([]),
-    [conversation, setConversation] = useState(null);
-  const key = collegeStorageKey(`academy-foundation:${work._id}`),
+    [conversation, setConversation] = useState(null),
+    [localReady, setLocalReady] = useState(!localFirst),
+    [localConflict, setLocalConflict] = useState(false);
+  const key = localFirst
+      ? draftIdentity({
+          scope: collegeStorageKey("foundation"),
+          playerId: player?._id || work.userId,
+          version: work.assignmentVersion,
+          workId: work._id,
+        })
+      : collegeStorageKey(`academy-foundation:${work._id}`),
     latest = useRef(null),
     pending = useRef(false),
     mounted = useRef(true),
@@ -145,6 +161,41 @@ export default function FoundationMission({
   }, []);
   useEffect(() => {
     mounted.current = true;
+    if (localFirst) {
+      const initialRevision = revision.current;
+      readFoundationDraft(key)
+        .then((draft) => {
+          if (!mounted.current || readOnly || !draft?.files) return;
+          if (initialRevision !== revision.current) {
+            writeFoundationDraft(key + ":retained", draft).catch(() => {});
+            setNotice(
+              "Your earlier local draft was retained separately. Your new edits are active.",
+            );
+            return;
+          }
+          setFiles(draft.files);
+          setExplanation(draft.explanation || "");
+          setDirty(true);
+          setResult(null);
+          if (draft.version !== work.version) {
+            setLocalConflict(true);
+            setNotice(
+              "Your local draft is retained. Inspect the newer server checkpoint before saving.",
+            );
+          }
+        })
+        .catch(() =>
+          setNotice(
+            "Local storage is unavailable. Keep this tab open and use Save for a private server checkpoint.",
+          ),
+        )
+        .finally(() => {
+          if (mounted.current) setLocalReady(true);
+        });
+      return () => {
+        mounted.current = false;
+      };
+    }
     try {
       const draft = JSON.parse(localStorage.getItem(key) || "null");
       if (!readOnly && draft?.files) {
@@ -164,6 +215,20 @@ export default function FoundationMission({
     };
   }, []);
   useEffect(() => {
+    if (localFirst) {
+      if (readOnly || !localReady || operation === "RESTORE_DEFAULTS") return;
+      writeFoundationDraft(key, {
+        files,
+        explanation,
+        version: baseVersion.current,
+        base: baseFiles.current,
+      }).catch(() =>
+        setNotice(
+          "Local save failed. Use Save for a private server checkpoint before leaving.",
+        ),
+      );
+      return;
+    }
     if (!dirty || readOnly) return;
     try {
       localStorage.setItem(
@@ -190,7 +255,16 @@ export default function FoundationMission({
         send("SAVE_REPAIR");
     }, 8000);
     return () => clearTimeout(timer);
-  }, [files, explanation, dirty, readOnly, work.version, panel]);
+  }, [
+    files,
+    explanation,
+    dirty,
+    readOnly,
+    work.version,
+    panel,
+    localReady,
+    operation,
+  ]);
   function edit(source) {
     revision.current++;
     setFiles((previous) => ({ ...previous, [path]: source }));
@@ -200,11 +274,45 @@ export default function FoundationMission({
   async function send(action) {
     const snapshot = latest.current;
     if (snapshot.busy || pending.current || snapshot.readOnly) return;
+    if (localConflict && action !== "RESTORE_DEFAULTS") {
+      setNotice("Choose which draft to continue before saving or checking.");
+      return;
+    }
     pending.current = true;
     setOperation(action);
     lastAction.current = action;
     const editRevision = revision.current;
     try {
+      if (action === "RESTORE_DEFAULTS" && localFirst) {
+        revision.current++;
+        const restored = puzzle.starterFiles;
+        if (!restored)
+          throw Error(
+            "Starter code is unavailable. Refresh the task before restoring.",
+          );
+        await writeFoundationDraft(key, {
+          files: restored,
+          explanation: "",
+          version: baseVersion.current,
+          base: baseFiles.current,
+        });
+        if (!mounted.current) return;
+        revision.current++;
+        setFiles(restored);
+        setExplanation("");
+        setResult(null);
+        setDirty(true);
+        setConflicts([]);
+        setConversation(null);
+        lastFeedback.current = null;
+        setRuntimeEpoch((value) => value + 1);
+        setPanel(null);
+        setLocalConflict(false);
+        setNotice(
+          "Starter code restored on this device. Other players and saved results were not changed.",
+        );
+        return;
+      }
       const response = await snapshot.run({
         action,
         workId: work._id,
@@ -246,7 +354,7 @@ export default function FoundationMission({
         setRuntimeEpoch((value) => value + 1);
         setPanel(null);
         try {
-          localStorage.removeItem(key);
+          if (!localFirst) localStorage.removeItem(key);
           localStorage.removeItem(`${key}:before-merge`);
         } catch {}
         setNotice(
@@ -259,7 +367,7 @@ export default function FoundationMission({
         setDirty(false);
         setResult(response.result || response.work?.result || null);
         try {
-          localStorage.removeItem(key);
+          if (!localFirst) localStorage.removeItem(key);
         } catch {}
         setNotice(
           action === "SAVE_REPAIR"
@@ -270,15 +378,23 @@ export default function FoundationMission({
         );
       } else {
         try {
-          localStorage.setItem(
-            key,
-            JSON.stringify({
+          if (localFirst)
+            await writeFoundationDraft(key, {
               files: latest.current.files,
               explanation: latest.current.explanation,
               version: response.work.version,
               base: snapshot.files,
-            }),
-          );
+            });
+          else
+            localStorage.setItem(
+              key,
+              JSON.stringify({
+                files: latest.current.files,
+                explanation: latest.current.explanation,
+                version: response.work.version,
+                base: snapshot.files,
+              }),
+            );
         } catch {}
         setNotice(
           "Progress saved; your newer edits are still kept on this device.",
@@ -293,6 +409,9 @@ export default function FoundationMission({
         } else setPanel("checks");
       }
       return response;
+    } catch (error) {
+      if (mounted.current)
+        setNotice(`Your edits are retained. ${error.message}`);
     } finally {
       pending.current = false;
       if (mounted.current) setOperation(null);
@@ -340,15 +459,19 @@ export default function FoundationMission({
           </span>
           <h3>{puzzle.title}</h3>
           <span className="foundation-duty">
-            {foundationRoleLabels[work.missionRole]}
+            {puzzle.roleLabel || foundationRoleLabels[work.missionRole]}
           </span>
         </div>
         <span className="foundation-save-state" role="status">
           {operation === "SAVE_REPAIR"
             ? "Saving…"
-            : dirty
-              ? "Unsaved edits"
-              : "Saved"}
+            : localFirst
+              ? localReady
+                ? "Device draft"
+                : "Opening device draft…"
+              : dirty
+                ? "Unsaved edits"
+                : "Saved"}
         </span>
       </header>
       <div
@@ -462,6 +585,34 @@ export default function FoundationMission({
         />
       )}
       {notice && <p role="status">{notice}</p>}
+      {localConflict && (
+        <section className="callout" aria-label="Choose a saved draft">
+          <p>
+            A newer server checkpoint exists. Your device draft is retained
+            separately.
+          </p>
+          <button className="lab-tool" onClick={() => setLocalConflict(false)}>
+            Continue this device's draft
+          </button>
+          <button
+            className="lab-tool"
+            onClick={async () => {
+              await writeFoundationDraft(key + ":retained", {
+                files,
+                explanation,
+                version: baseVersion.current,
+              });
+              setFiles(puzzle.files);
+              setExplanation(work.evidence?.explanation || "");
+              setResult(null);
+              setLocalConflict(false);
+              setDirty(true);
+            }}
+          >
+            Load server checkpoint
+          </button>
+        </section>
+      )}
       {!readOnly && work.version !== baseVersion.current && (
         <section
           className="callout"
@@ -680,14 +831,23 @@ export default function FoundationMission({
             </header>
             <div className="foundation-required-body">
               <h4>{puzzle.output?.title || "Mission contract"}</h4>
-              {puzzle.output && (
+              {puzzle.output && Object.hasOwn(puzzle.output, "expected") ? (
                 <div className="foundation-output-contract">
-                  <code>POST / GET {puzzle.output.route}</code>
-                  <span>
-                    {puzzle.output.metric}: {puzzle.output.minimum}–
-                    {puzzle.output.maximum}
-                  </span>
+                  <span>Scenario input</span>
+                  <pre>{JSON.stringify(puzzle.output.input, null, 2)}</pre>
+                  <span>Required result</span>
+                  <pre>{JSON.stringify(puzzle.output.expected, null, 2)}</pre>
                 </div>
+              ) : (
+                puzzle.output && (
+                  <div className="foundation-output-contract">
+                    <code>POST / GET {puzzle.output.route}</code>
+                    <span>
+                      {puzzle.output.metric}: {puzzle.output.minimum}–
+                      {puzzle.output.maximum}
+                    </span>
+                  </div>
+                )
               )}
               <ul>
                 {puzzle.requirements.map((item) => (

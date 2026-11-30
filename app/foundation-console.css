@@ -269,6 +269,7 @@
   color: #d3c68f;
   overflow-wrap: anywhere;
 }
+.foundation-output-contract pre { margin:0; max-height:120px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:11px/1.7 "JetBrains Mono",monospace; }
 .foundation-runtime-status {
   display: inline-flex;
   align-items: center;

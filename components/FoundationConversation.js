@@ -118,7 +118,7 @@ export default function FoundationConversation({
     title = `${conversation.reaction?.taskName || "Our task"} cleared!`;
     text =
       conversation.reaction?.role !== work.missionRole
-        ? `We're switching to ${foundationRoleLabels[work.missionRole]}. Let's get our bearings in the next investigation.`
+        ? `We're switching to ${work.puzzle?.roleLabel || foundationRoleLabels[work.missionRole]}. Let's get our bearings in the next investigation.`
         : "Your repair is accepted. Ready to investigate the next task together?";
   } else if (kind === "request-error") {
     title = "Your work is still here.";

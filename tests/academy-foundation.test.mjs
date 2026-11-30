@@ -13,6 +13,7 @@ import {
   foundationRole,
   foundationRoles,
   foundationVersion,
+  foundationLevels,
 } from "../lib/academy-foundation.js";
 import {
   foundationReference,
@@ -109,6 +110,22 @@ test(
         teamId = teams[0].id;
       const act = (actor, action, body = {}) =>
         academyAction(actor, { teamId, action, ...body });
+      await pinLegacyAcademy(teamId);
+      const pinned = await models.AcademyEnrollment.findOne({
+        _id: `academy:${teamId}`,
+      }).lean();
+      await models.AcademyEnrollment.updateOne(
+        { _id: pinned._id },
+        {
+          $set: {
+            curriculumVersion: foundationVersion,
+            definition: {
+              ...pinned.definition,
+              levels: foundationLevels(pinned.definition.levels),
+            },
+          },
+        },
+      );
       const before = await models.User.findById(players[0]._id).lean();
       await act(players[0], "ENTER_LEVEL", { level: 1 });
       let snapshot = await academySnapshot(players[0]);

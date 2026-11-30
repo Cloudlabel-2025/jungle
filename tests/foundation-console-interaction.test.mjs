@@ -8,6 +8,11 @@ import {
   publicFoundation,
   foundationFiles,
 } from "../lib/academy-foundation-project.js";
+import { individualVersion } from "../lib/academy-foundation.js";
+import {
+  draftIdentity,
+  readFoundationDraft,
+} from "../lib/foundation-drafts.js";
 
 function find(node, predicate) {
   if (!node) return null;
@@ -325,6 +330,73 @@ test("restore confirmation skips saving edits, resets the server draft, clears c
     assert.match(label(tree), /Restore failed/);
   } finally {
     globalThis.localStorage = savedStorage;
+  }
+});
+
+test("v3 reset updates only the device copy, survives reload and never calls a shared save", async () => {
+  const render = await componentHarness("components/FoundationMission.js"),
+    old = globalThis.localStorage,
+    storage = new Map();
+  globalThis.localStorage = {
+    getItem: (key) => storage.get(key) || null,
+    setItem: (key, value) => storage.set(key, value),
+    removeItem: (key) => storage.delete(key),
+  };
+  try {
+    const work = {
+      _id: "local-task",
+      userId: "own",
+      enrollmentId: "team",
+      assignmentVersion: individualVersion,
+      slot: 0,
+      taskIndex: 0,
+      level: 1,
+      kind: "FOUNDATION",
+      state: "WORKING",
+      canWork: true,
+      version: 0,
+    };
+    work.puzzle = publicFoundation(work);
+    let calls = 0;
+    const props = {
+      work,
+      busy: false,
+      staff: false,
+      run: () => {
+        calls++;
+      },
+    };
+    let tree = render(props);
+    find(tree, (node) => node.props?.assessed).props.onChange("my local edit");
+    tree = render(props);
+    button(tree, "Restore default code").props.onClick();
+    tree = render(props);
+    await button(tree, "Discard edits and restore").props.onClick();
+    tree = render(props);
+    assert.equal(calls, 0);
+    assert.equal(
+      find(tree, (node) => node.props?.assessed).props.value,
+      work.puzzle.starterFiles[work.puzzle.affectedFiles[0]],
+    );
+    const key = draftIdentity({
+      scope: "foundation",
+      playerId: "own",
+      version: individualVersion,
+      workId: "local-task",
+    });
+    assert.deepEqual(
+      (await readFoundationDraft(key)).files,
+      work.puzzle.starterFiles,
+    );
+    assert.equal(
+      button(
+        render({ ...props, work: { ...work, state: "ACCEPTED" } }),
+        "Restore default code",
+      ),
+      null,
+    );
+  } finally {
+    globalThis.localStorage = old;
   }
 });
 
