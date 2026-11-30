@@ -1,16 +1,25 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { Play, Save, Send, Check, RotateCcw } from "lucide-react";
 import { collegeStorageKey } from "@/lib/college-fetch.js";
 import { repairSubmissionStatus } from "@/lib/academy-submit-status.js";
 import CodeFieldErrors, { codeCheckErrors } from "./CodeFieldErrors";
+import MissionDialogue from "./MissionDialogue";
 const Editor = dynamic(() => import("./TeamCodeEditor"), {
   ssr: false,
   loading: () => <p>Opening the Code Lab editor…</p>,
 });
 
-export default function InvestigationRepairMission({ work, run, busy, staff }) {
+export default function InvestigationRepairMission({
+  work,
+  run,
+  busy,
+  staff,
+  player,
+  cue,
+}) {
+  const debriefRef = useRef(null);
   const [source, setSource] = useState(work.puzzle.source || ""),
     [explanation, setExplanation] = useState(work.evidence?.explanation || ""),
     [result, setResult] = useState(work.result),
@@ -90,16 +99,29 @@ export default function InvestigationRepairMission({ work, run, busy, staff }) {
       className="academy-investigation-lab"
       aria-label="Level 1 Code Lab investigation"
     >
-      <header>
-        <span className="eyebrow">CODE LAB / FIND AND REPAIR</span>
-        <h3>{work.puzzle.title}</h3>
-        <p>{work.puzzle.goal}</p>
-        <p>
-          Inspect the whole file and its preview. Two lines were removed, and
-          their positions are not marked. Find what is broken and type your
-          repairs into the editor.
-        </p>
-      </header>
+      {!staff && (
+        <MissionDialogue
+          work={work}
+          player={player}
+          result={result}
+          busy={busy}
+          explanation={explanation}
+          cue={cue}
+          onDebrief={() => debriefRef.current?.focus()}
+        />
+      )}
+      {staff && (
+        <header>
+          <span className="eyebrow">CODE LAB / FIND AND REPAIR</span>
+          <h3>{work.puzzle.title}</h3>
+          <p>{work.puzzle.goal}</p>
+          <p>
+            Inspect the whole file and its preview. Two lines were removed, and
+            their positions are not marked. Find what is broken and type your
+            repairs into the editor.
+          </p>
+        </header>
+      )}
       <ol className="academy-repair-steps">
         <li>1. Investigate the file</li>
         <li>2. Repair and run checks</li>
@@ -190,6 +212,7 @@ export default function InvestigationRepairMission({ work, run, busy, staff }) {
           <label>
             Explain one repair
             <textarea
+              ref={debriefRef}
               disabled={busy}
               aria-invalid={Boolean(
                 result?.passed && explanation.trim().length < 30,

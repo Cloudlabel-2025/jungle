@@ -161,6 +161,58 @@ test(
             "A saved draft survives refresh without replacing this assignment.",
         },
       });
+      const edited = await act(players[0], "RUN_REPAIR", {
+        workId: first._id,
+        version: saved.work.version,
+        files: foundationReference(firstStored).files,
+        evidence: {
+          explanation:
+            "These edits should be discarded when starter code is restored.",
+        },
+      });
+      assert.equal(edited.result.passed, true);
+      await assert.rejects(
+        act(players[1], "RESTORE_DEFAULTS", {
+          workId: first._id,
+          version: edited.work.version,
+        }),
+        (error) => error.status === 403,
+      );
+      await assert.rejects(
+        act(players[0], "RESTORE_DEFAULTS", {
+          workId: first._id,
+          version: saved.work.version,
+        }),
+        (error) => error.status === 409,
+      );
+      const restore = await act(players[0], "RESTORE_DEFAULTS", {
+        workId: first._id,
+        version: edited.work.version,
+        files: foundationReference(firstStored).files,
+      });
+      assert.deepEqual(
+        restore.work.puzzle.files,
+        foundationFiles(firstStored),
+        "Reset uses unsolved server starter code, never submitted replacement files",
+      );
+      assert.equal(restore.work.result, undefined);
+      assert.equal(restore.work.evidence.explanation, "");
+      assert.equal(restore.reward, null);
+      const afterRestore = await models.User.findById(players[0]._id).lean();
+      for (const field of ["xp", "trophies", "energy", "lives"])
+        assert.equal(afterRestore[field], before[field]);
+      assert.deepEqual(
+        (await models.AcademyWork.findById(first._id).lean()).projectFiles,
+        foundationFiles(firstStored),
+        "Refresh keeps restored source",
+      );
+      assert.equal(
+        await models.AcademyEvent.countDocuments({
+          workId: first._id,
+          kind: "DEFAULTS_RESTORED",
+        }),
+        1,
+      );
       await assert.rejects(
         act(players[0], "SAVE_REPAIR", {
           workId: first._id,
@@ -209,6 +261,19 @@ test(
               },
             });
             assert.equal(response.work.state, "ACCEPTED");
+            if (
+              level === 1 &&
+              player._id === players[0]._id &&
+              taskIndex === 0
+            ) {
+              await assert.rejects(
+                act(player, "RESTORE_DEFAULTS", {
+                  workId: work._id,
+                  version: response.work.version,
+                }),
+                (error) => error.status === 409,
+              );
+            }
             assert.equal(
               Boolean(response.reward),
               taskIndex === 4,
@@ -226,6 +291,14 @@ test(
               const proof = await academySubmission(player, teamId, work._id);
               assert.ok(proof.evidence.files["server/model.js"]);
               assert.equal(proof.source, undefined);
+              await assert.rejects(
+                act(player, "RESTORE_DEFAULTS", {
+                  workId: work._id,
+                  version: response.work.version,
+                }),
+                (error) => error.status === 409,
+                "Accepted work cannot be reset",
+              );
             }
           }
         snapshot = await academySnapshot(players[0]);

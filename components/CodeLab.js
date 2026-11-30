@@ -8,7 +8,7 @@ const ExistingLab = dynamic(() => import("./TeamCodeLab"));
 const RepairLab = dynamic(() => import("./PhaseTwoAcademy"));
 export default function CodeLab(props) {
   const router = useWorkspaceRouter();
-  const [repairLevel,setRepairLevel] = useState(1);
+  const [repairLevel, setRepairLevel] = useState(1);
   const [tab, setTab] = useState(() =>
     defaultPhaseTwoTrail(props.data) === "legacy"
       ? "existing"
@@ -17,8 +17,13 @@ export default function CodeLab(props) {
         : "repair",
   );
   useEffect(() => {
-    const level = Number(new URLSearchParams(window.location.search).get("level"));
-    if ([1,2].includes(level)) {setTab("repair");setRepairLevel(level);}
+    const level = Number(
+      new URLSearchParams(window.location.search).get("level"),
+    );
+    if ([1, 2].includes(level)) {
+      setTab("repair");
+      setRepairLevel(level);
+    }
   }, []);
   const map = props.data.academyMap || [],
     ready = map[1]?.state === "CLEARED";
@@ -28,7 +33,19 @@ export default function CodeLab(props) {
   return (
     <>
       <nav className="academy-switch" aria-label="Coding workspaces">
-        {[1,2].map(number=><button key={number} className="btn" aria-pressed={tab === "repair" && repairLevel === number} onClick={()=>{setRepairLevel(number);setTab("repair");}}>Level {number} investigation</button>)}
+        {[1, 2].map((number) => (
+          <button
+            key={number}
+            className="btn"
+            aria-pressed={tab === "repair" && repairLevel === number}
+            onClick={() => {
+              setRepairLevel(number);
+              setTab("repair");
+            }}
+          >
+            Level {number} investigation
+          </button>
+        ))}
         <button
           className="btn"
           aria-pressed={tab === "academy"}
@@ -46,16 +63,13 @@ export default function CodeLab(props) {
       </nav>
       {tab === "repair" ? (
         <>
-          <p className="callout">
-            Investigate your assigned project files here. Find and restore the
-            missing code without highlighted gaps.
-          </p>
           <RepairLab
             user={props.data.user}
             teamId={props.data.user.teamId}
             key={repairLevel}
             initialLevel={repairLevel}
             embedded
+            codeLab
             onNextLevel={(number) =>
               router.push(`/gamer/dashboard?phase2=fullstack&level=${number}`)
             }

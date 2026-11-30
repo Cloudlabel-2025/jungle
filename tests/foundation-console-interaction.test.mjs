@@ -1,0 +1,439 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { build } from "esbuild";
+import { resolve } from "node:path";
+import { createRequire } from "node:module";
+import React from "react";
+import {
+  publicFoundation,
+  foundationFiles,
+} from "../lib/academy-foundation-project.js";
+
+function find(node, predicate) {
+  if (!node) return null;
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const match = find(child, predicate);
+      if (match) return match;
+    }
+    return null;
+  }
+  if (typeof node !== "object") return null;
+  return predicate(node) ? node : find(node.props?.children, predicate);
+}
+function label(node) {
+  return typeof node === "string" || typeof node === "number"
+    ? String(node)
+    : Array.isArray(node)
+      ? node.map(label).join("")
+      : node?.props
+        ? label(node.props.children)
+        : "";
+}
+const button = (tree, name) =>
+  find(tree, (node) => node.type === "button" && label(node) === name);
+async function componentHarness(entry, plugins = []) {
+  const output = await build({
+    entryPoints: [entry],
+    bundle: true,
+    packages: "external",
+    platform: "node",
+    format: "cjs",
+    write: false,
+    alias: { "@": resolve(".") },
+    loader: { ".js": "jsx" },
+    jsx: "automatic",
+    plugins,
+  });
+  const state = [],
+    refs = [];
+  let cursor = 0,
+    refCursor = 0;
+  const react = {
+    ...React,
+    useEffect: () => {},
+    useRef(initial) {
+      const index = refCursor++;
+      return (refs[index] ||= { current: initial });
+    },
+    useState(initial) {
+      const index = cursor++;
+      if (!(index in state))
+        state[index] = typeof initial === "function" ? initial() : initial;
+      return [
+        state[index],
+        (value) => {
+          state[index] =
+            typeof value === "function" ? value(state[index]) : value;
+        },
+      ];
+    },
+  };
+  const mod = { exports: {} },
+    require = createRequire(import.meta.url);
+  new Function("require", "module", "exports", output.outputFiles[0].text)(
+    (id) =>
+      id === "react"
+        ? react
+        : id === "next/dynamic"
+          ? () =>
+              function DynamicStub() {
+                return null;
+              }
+          : require(id),
+    mod,
+    mod.exports,
+  );
+  return (props) => {
+    cursor = 0;
+    refCursor = 0;
+    return mod.exports.default(props);
+  };
+}
+
+test("restore confirmation skips saving edits, resets the server draft, clears checks and preserves edits on failure", async () => {
+  const renderComponent = await componentHarness(
+      "components/FoundationMission.js",
+    ),
+    storage = new Map();
+  const savedStorage = globalThis.localStorage;
+  globalThis.localStorage = {
+    removeItem: (key) => storage.delete(key),
+    setItem: (key, value) => storage.set(key, value),
+    getItem: (key) => storage.get(key) || null,
+  };
+  try {
+    const base = {
+      _id: "test-own",
+      originalUserId: "test-player",
+      userId: "test-player",
+      seed: "console",
+      slot: 0,
+      level: 1,
+      taskIndex: 0,
+      missionRole: "FRONTEND",
+      kind: "FOUNDATION",
+      state: "WORKING",
+      canWork: true,
+      version: 0,
+    };
+    let work = { ...base, puzzle: publicFoundation(base) },
+      fail = false;
+    const calls = [];
+    const props = () => ({
+      work,
+      busy: false,
+      staff: false,
+      run: async (body) => {
+        calls.push(body);
+        if (fail) return null;
+        work = {
+          ...base,
+          version: work.version + 1,
+          puzzle: publicFoundation(base),
+          evidence: { explanation: "" },
+        };
+        return { work };
+      },
+    });
+    const render = () => renderComponent(props());
+    let tree = render();
+    const editor = () => find(tree, (node) => node.props?.assessed === true);
+    const startPath = editor().props.path,
+      original = foundationFiles(base)[startPath];
+    editor().props.onChange(original + "\n// my investigation");
+    tree = render();
+    const edited = editor().props.value;
+    button(tree, "Restore default code").props.onClick();
+    tree = render();
+    assert.equal(
+      calls.length,
+      0,
+      "Opening confirmation must not save or reset code",
+    );
+    button(tree, "Keep my edits").props.onClick();
+    tree = render();
+    assert.equal(editor().props.value, edited);
+    button(tree, "Restore default code").props.onClick();
+    tree = render();
+    storage.set("academy-foundation:test-own", "old local edits");
+    await button(tree, "Discard edits and restore").props.onClick();
+    tree = render();
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].action, "RESTORE_DEFAULTS");
+    assert.equal(calls[0].files, undefined);
+    assert.equal(calls[0].evidence, undefined);
+    assert.equal(editor().props.value, original);
+    assert.equal(storage.size, 0);
+    assert.equal(
+      button(tree, "Discard edits and restore"),
+      null,
+      "Confirmation closes after success",
+    );
+    editor().props.onChange(original + "\n// retained on failure");
+    tree = render();
+    fail = true;
+    button(tree, "Restore default code").props.onClick();
+    tree = render();
+    await button(tree, "Discard edits and restore").props.onClick();
+    tree = render();
+    assert.match(editor().props.value, /retained on failure/);
+    assert.match(label(tree), /Restore failed/);
+  } finally {
+    globalThis.localStorage = savedStorage;
+  }
+});
+
+test("runner waits for server readiness, keeps Stop available, reuses installed packages and does not claim validation", async () => {
+  let ready,
+    appExit,
+    installs = 0,
+    kills = 0;
+  globalThis.__foundationRuntimeProvider = {
+    async boot() {
+      return {
+        mount: async () => {},
+        on(name, handler) {
+          ready = handler;
+          return () => {};
+        },
+        teardown() {},
+        async spawn(command) {
+          if (command === "npm") {
+            installs++;
+            return {
+              output: new ReadableStream({
+                start(c) {
+                  c.close();
+                },
+              }),
+              exit: Promise.resolve(0),
+              kill() {},
+            };
+          }
+          return {
+            output: new ReadableStream({
+              start(c) {
+                c.close();
+              },
+            }),
+            exit: new Promise((resolve) => {
+              appExit = resolve;
+            }),
+            kill() {
+              kills++;
+              appExit(0);
+            },
+          };
+        },
+      };
+    },
+  };
+  const render = await componentHarness("components/FoundationRuntime.js", [
+    {
+      name: "fake-runtime",
+      setup(build) {
+        build.onResolve({ filter: /^@webcontainer\/api$/ }, () => ({
+          path: "provider",
+          namespace: "fixture",
+        }));
+        build.onLoad({ filter: /.*/, namespace: "fixture" }, () => ({
+          contents:
+            "export const WebContainer=globalThis.__foundationRuntimeProvider;",
+          loader: "js",
+        }));
+      },
+    },
+  ]);
+  const oldWindow = globalThis.window,
+    oldLocation = globalThis.location;
+  globalThis.window = { crossOriginIsolated: true };
+  globalThis.location = { origin: "http://localhost" };
+  try {
+    const props = {
+      files: { "package.json": "{}", "server/index.js": "starter" },
+      level: 1,
+    };
+    let tree = render(props);
+    const first = button(tree, "Run app").props.onClick();
+    for (let i = 0; i < 20 && !appExit; i++)
+      await new Promise((resolve) => setImmediate(resolve));
+    tree = render(props);
+    assert.match(label(tree), /Starting app/);
+    assert.ok(button(tree, "Stop"));
+    assert.equal(button(tree, "Run app").props.disabled, true);
+    assert.equal(
+      find(tree, (node) => node.type === "iframe"),
+      null,
+      "No ready preview until the runtime reports its URL",
+    );
+    ready(3000, "https://fictional-preview.example/");
+    await first;
+    tree = render(props);
+    assert.equal(
+      find(tree, (node) => node.type === "iframe").props.src,
+      "https://fictional-preview.example/",
+    );
+    assert.ok(button(tree, "Stop"));
+    const changed = {
+      ...props,
+      files: { ...props.files, "server/index.js": "edited" },
+    };
+    assert.match(label(render(changed)), /Code changed/);
+    button(tree, "Stop").props.onClick();
+    tree = render(changed);
+    assert.equal(kills, 1);
+    assert.match(label(tree), /Runner stopped/);
+    appExit = null;
+    const second = button(tree, "Run app").props.onClick();
+    for (let i = 0; i < 20 && !appExit; i++)
+      await new Promise((resolve) => setImmediate(resolve));
+    ready(3000, "https://fictional-preview.example/updated");
+    await second;
+    tree = render(changed);
+    assert.equal(
+      installs,
+      1,
+      "Code edits do not reinstall identical dependencies",
+    );
+    assert.doesNotMatch(label(tree), /All structural checks passed/);
+    button(tree, "Stop").props.onClick();
+  } finally {
+    globalThis.window = oldWindow;
+    globalThis.location = oldLocation;
+    delete globalThis.__foundationRuntimeProvider;
+  }
+});
+
+test("Code Lab hides the long surrounding journey, preserves task identity and keeps future tasks locked", async () => {
+  const output = await build({
+    entryPoints: ["components/PhaseTwoAcademy.js"],
+    bundle: true,
+    packages: "external",
+    platform: "node",
+    format: "cjs",
+    write: false,
+    alias: { "@": resolve(".") },
+    loader: { ".js": "jsx" },
+    jsx: "automatic",
+  });
+  const slots = [],
+    refs = [];
+  let cursor = 0,
+    refCursor = 0;
+  const hooks = {
+    ...React,
+    useEffect: () => {},
+    useState(initial) {
+      const n = cursor++;
+      if (!(n in slots))
+        slots[n] = typeof initial === "function" ? initial() : initial;
+      return [
+        slots[n],
+        (value) => {
+          slots[n] = typeof value === "function" ? value(slots[n]) : value;
+        },
+      ];
+    },
+    useRef(initial) {
+      const n = refCursor++;
+      return (refs[n] ??= { current: initial });
+    },
+  };
+  const mod = { exports: {} },
+    require = createRequire(import.meta.url);
+  new Function("require", "module", "exports", output.outputFiles[0].text)(
+    (id) =>
+      id === "react"
+        ? hooks
+        : id === "next/dynamic"
+          ? () => () => null
+          : require(id),
+    mod,
+    mod.exports,
+  );
+  const player = { _id: "player", teamId: "team", role: "GAMER" };
+  const render = () => {
+    cursor = 0;
+    refCursor = 0;
+    return mod.exports.default({
+      user: player,
+      teamId: "team",
+      initialLevel: 1,
+      embedded: true,
+      codeLab: true,
+    });
+  };
+  render();
+  const work = {
+      _id: "own",
+      userId: "player",
+      level: 1,
+      kind: "FOUNDATION",
+      state: "WORKING",
+      canWork: true,
+      taskIndex: 0,
+      version: 2,
+      puzzle: { files: { "public/index.html": "starter" }, requirements: [] },
+    },
+    future = {
+      _id: "future",
+      userId: "player",
+      level: 1,
+      kind: "FOUNDATION",
+      state: "WORKING",
+      canWork: false,
+      locked: true,
+      taskIndex: 1,
+    };
+  slots[2] = {
+    enrolled: true,
+    levels: [
+      {
+        number: 1,
+        kind: "FOUNDATION",
+        name: "Restore camp",
+        unlocked: true,
+        stars: 0,
+      },
+    ],
+    works: [work, future],
+    members: [{ _id: "player", name: "Explorer" }],
+  };
+  slots[4] = "own";
+  let tree = render();
+  assert.equal(tree.props.className, "foundation-code-lab");
+  assert.equal(
+    find(tree, (node) => node.type === "details"),
+    null,
+  );
+  const mission = find(
+    tree,
+    (node) => node.props?.work?._id === "own" && node.props?.run,
+  );
+  assert.equal(mission.props.player, player);
+  const originalKey = find(tree, (node) => node.key === "own").key;
+  slots[2] = { ...slots[2], works: [{ ...work, version: 3 }, future] };
+  tree = render();
+  assert.equal(
+    find(tree, (node) => node.key === "own").key,
+    originalKey,
+    "Saving keeps the editor mounted",
+  );
+  find(
+    tree,
+    (node) =>
+      node.type === "button" &&
+      JSON.stringify(node.props.children).includes("Tasks"),
+  ).props.onClick();
+  tree = render();
+  const futureButton = find(
+    tree,
+    (node) => node.type === "button" && node.key === "future",
+  );
+  assert.equal(futureButton.props.disabled, true);
+  assert.match(
+    JSON.stringify(futureButton.props.children),
+    /Complete the previous task/,
+  );
+});

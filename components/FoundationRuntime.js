@@ -1,53 +1,124 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import {
+  Play,
+  Square,
+  Terminal,
+  FlaskConical,
+  ExternalLink,
+  Monitor,
+  LoaderCircle,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
 import { fileTree } from "@/lib/team-lab-project.js";
 import Link from "./WorkspaceLink";
+import FoundationPanel from "./FoundationPanel";
 import { awaitRuntimeStartup } from "@/lib/runtime-startup.js";
+import {
+  cleanRuntimeLog,
+  runtimeTestSummary,
+} from "@/lib/foundation-runtime-status.js";
 
-// No editable terminal, credentials, server evaluator or production DB access.
-export default function FoundationRuntime({ files, level = 1 }) {
+const stages = {
+  idle: "Ready to investigate",
+  preparing: "Preparing environment",
+  installing: "Installing packages",
+  starting: "Starting app",
+  running: "App ready",
+  testing: "Running runtime tests",
+  passed: "Runtime tests passed",
+  failed: "Needs attention",
+  stopped: "Runner stopped",
+};
+
+// Learner code executes only in a private browser sandbox, never on the college server.
+export default function FoundationRuntime({
+  files,
+  level = 1,
+  coached = false,
+}) {
   const runtime = useRef(null),
     job = useRef(null),
     alive = useRef(true),
     controller = useRef(null),
-    unsubscribe = useRef(null);
-  const [busy, setBusy] = useState(false),
+    unsubscribe = useRef(null),
+    active = useRef(0),
+    lock = useRef(false),
+    waiter = useRef(null),
+    installed = useRef(null),
+    lastFiles = useRef(null);
+  const [stage, setStage] = useState("idle"),
     [log, setLog] = useState(""),
     [error, setError] = useState(""),
-    [preview, setPreview] = useState("");
+    [preview, setPreview] = useState(""),
+    [logsOpen, setLogsOpen] = useState(false);
+  const busy = ["preparing", "installing", "starting", "testing"].includes(
+    stage,
+  );
+  const summary = runtimeTestSummary(log);
   useEffect(() => {
     alive.current = true;
     return () => {
       alive.current = false;
+      active.current++;
       controller.current?.abort();
+      waiter.current = null;
       unsubscribe.current?.();
       job.current?.kill();
       runtime.current?.teardown();
       runtime.current = null;
     };
   }, []);
-  const append = (text) => {
-    if (alive.current) setLog((previous) => (previous + text).slice(-14000));
-  };
-  async function run(mode = "test") {
-    if (busy) return;
-    setBusy(true);
-    setLog("");
-    setError("");
+  function stop() {
+    active.current++;
+    controller.current?.abort();
+    waiter.current = null;
     job.current?.kill();
+    job.current = null;
+    lock.current = false;
+    setStage("stopped");
     setPreview("");
+  }
+  async function run(mode) {
+    if (lock.current) return;
+    lock.current = true;
+    const id = ++active.current,
+      current = () => alive.current && active.current === id;
     const abort = new AbortController();
     controller.current = abort;
-    const wait = (promise) =>
-      awaitRuntimeStartup(promise, { signal: abort.signal, timeoutMs: 120000 });
+    const wait = (promise, releaseLate) =>
+      awaitRuntimeStartup(promise, {
+        signal: abort.signal,
+        timeoutMs: 120000,
+        releaseLate,
+      });
+    const update = (value) => {
+      if (current()) setStage(value);
+    };
+    const append = (text) => {
+      if (current())
+        setLog((previous) => (previous + cleanRuntimeLog(text)).slice(-24000));
+    };
+    setStage("preparing");
+    setError("");
+    setLog("");
+    setPreview("");
+    lastFiles.current = files;
     try {
+      const previous = job.current;
+      job.current = null;
+      if (previous) {
+        previous.kill();
+        await wait(previous.exit);
+      }
       if (!window.crossOriginIsolated)
         throw Error(
-          "Open Code Lab in a separate tab to enable the isolated Node runner. Saved progress and structural checks remain available here.",
+          "This view cannot start the private runner. Choose Open standalone Code Lab, then Run app. Your saved code and Check solution remain available here.",
         );
       if (!runtime.current) {
         const { WebContainer } = await import("@webcontainer/api");
-        runtime.current = await awaitRuntimeStartup(
+        const instance = await awaitRuntimeStartup(
           WebContainer.boot({
             coep: "credentialless",
             workdirName: "private-investigation",
@@ -58,96 +129,175 @@ export default function FoundationRuntime({ files, level = 1 }) {
             releaseLate: (late) => late.teardown(),
           },
         );
-        unsubscribe.current = runtime.current.on(
-          "server-ready",
-          (port, url) => {
-            try {
-              const parsed = new URL(url);
-              if (
-                alive.current &&
-                port === 3000 &&
-                ["https:", "http:"].includes(parsed.protocol) &&
-                parsed.origin !== location.origin
-              )
-                setPreview(parsed.href);
-            } catch {}
-          },
-        );
+        if (!current()) {
+          instance.teardown();
+          return;
+        }
+        runtime.current = instance;
+        unsubscribe.current = instance.on("server-ready", (port, url) => {
+          try {
+            const parsed = new URL(url),
+              pending = waiter.current;
+            if (
+              port === 3000 &&
+              pending?.id === active.current &&
+              alive.current &&
+              ["https:", "http:"].includes(parsed.protocol) &&
+              parsed.origin !== location.origin
+            )
+              pending.resolve(parsed.href);
+          } catch {}
+        });
       }
       await wait(runtime.current.mount(fileTree(files)));
-      for (const [command, args] of [
-        ["npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund"]],
-        mode === "preview" ? ["node", ["server/index.js"]] : ["npm", ["test"]],
-      ]) {
-        append(`\n> ${command} ${args.join(" ")}\n`);
-        const process = await wait(runtime.current.spawn(command, args));
+      // Reuse packages inside this private sandbox when only application files changed.
+      if (installed.current !== files["package.json"]) {
+        update("installing");
+        append("> npm install --ignore-scripts --no-audit --no-fund\n");
+        const process = await wait(
+          runtime.current.spawn("npm", [
+            "install",
+            "--ignore-scripts",
+            "--no-audit",
+            "--no-fund",
+          ]),
+          (process) => process.kill(),
+        );
         job.current = process;
         process.output
           .pipeTo(new WritableStream({ write: append }))
           .catch(() => {});
-        if (mode === "preview" && command === "node") {
-          append(
-            "\nStarting your private application. Close the runner to stop it.\n",
-          );
-          process.exit.then((code) => {
-            if (alive.current && code !== 0)
-              setError(
-                "The application stopped. Inspect its output and repair the startup failure.",
-              );
-          });
-          return;
-        }
-        const exit = await wait(process.exit);
-        job.current = null;
-        if (exit !== 0)
+        if ((await wait(process.exit)) !== 0)
           throw Error(
-            "The practice command failed. Inspect the output, repair your files and run it again.",
+            "Package installation failed. Open Logs for the package error, check your connection and try Run app again.",
           );
+        installed.current = files["package.json"];
+        job.current = null;
       }
-      append(
-        "\nIsolated Node tests passed. Use Run checks and Complete task to save the official result.\n",
+      update(mode === "app" ? "starting" : "testing");
+      let ready;
+      if (mode === "app")
+        ready = new Promise((resolve) => {
+          waiter.current = { id, resolve };
+        });
+      const command =
+        mode === "app" ? ["node", ["server/index.js"]] : ["npm", ["test"]];
+      append(`\n> ${command[0]} ${command[1].join(" ")}\n`);
+      const process = await wait(runtime.current.spawn(...command), (late) =>
+        late.kill(),
       );
-    } catch (e) {
-      job.current?.kill();
-      job.current = null;
-      if (alive.current) setError(e.message);
+      job.current = process;
+      process.output
+        .pipeTo(new WritableStream({ write: append }))
+        .catch(() => {});
+      if (mode === "app") {
+        const exitBeforeReady = process.exit.then((code) => {
+          throw Error(
+            `The app stopped before it was ready (exit ${code}). Open Logs, inspect the startup error and repair the affected file.`,
+          );
+        });
+        const url = await wait(Promise.race([ready, exitBeforeReady]));
+        if (!current()) return;
+        waiter.current = null;
+        setPreview(url);
+        setStage("running");
+        process.exit.then((code) => {
+          if (current()) {
+            job.current = null;
+            setPreview("");
+            setStage(code === 0 ? "stopped" : "failed");
+            if (code !== 0)
+              setError(
+                "The app stopped unexpectedly. Open Logs to find the error, repair the code and run it again.",
+              );
+          }
+        });
+      } else {
+        const code = await wait(process.exit);
+        if (!current()) return;
+        job.current = null;
+        if (code !== 0)
+          throw Error(
+            "Some runtime tests failed. Open Logs for the failing test and observed result, repair the code, then test again.",
+          );
+        update("passed");
+        append(
+          "\nRuntime tests passed. Use Check solution for official validation before submitting.\n",
+        );
+      }
+    } catch (cause) {
+      if (current()) {
+        job.current?.kill();
+        job.current = null;
+        setError(cause.message);
+        setStage("failed");
+      }
     } finally {
-      if (alive.current) setBusy(false);
+      if (current()) {
+        lock.current = false;
+        waiter.current = null;
+      }
     }
   }
   return (
     <section
-      className="foundation-runtime"
-      aria-label="Isolated Node practice runner"
+      className="foundation-runtime foundation-actual"
+      aria-label="Actual output"
+      data-coach={coached || undefined}
     >
-      <p>
-        Runs Node.js, Express HTTP requests and Mongoose schema validation.
-        Persistence tests use a private in-memory repository; they do not
-        certify a live MongoDB deployment.
-      </p>
-      <button className="btn" disabled={busy} onClick={() => run("test")}>
-        {busy ? "Running private tests…" : "Run Node integration tests"}
-      </button>
-      <button className="btn" disabled={busy} onClick={() => run("preview")}>
-        Run application
-      </button>
-      {busy && (
+      <header>
+        <Monitor size={17} />
+        <h4>Actual output</h4>
+        <span className="foundation-runtime-status" role="status">
+          {busy ? (
+            <LoaderCircle className="lab-spin" size={14} />
+          ) : stage === "running" || stage === "passed" ? (
+            <CheckCircle2 size={14} />
+          ) : null}
+          {stages[stage]}
+        </span>
+      </header>
+      <div className="foundation-runtime-tools">
         <button
-          className="btn"
-          onClick={() => {
-            controller.current?.abort();
-            job.current?.kill();
-          }}
+          className="lab-tool lab-primary"
+          disabled={busy}
+          onClick={() => run("app")}
         >
-          Stop runner
+          <Play size={15} />
+          {preview ? "Run again" : "Run app"}
         </button>
+        <button
+          className="lab-tool"
+          disabled={busy}
+          onClick={() => run("test")}
+          title="Run Node.js, Express and schema tests"
+        >
+          <FlaskConical size={15} />
+          Test runtime
+        </button>
+        {(busy || stage === "running") && (
+          <button className="lab-tool" onClick={stop}>
+            <Square size={14} />
+            Stop
+          </button>
+        )}
+        <button className="lab-tool" onClick={() => setLogsOpen(true)}>
+          <Terminal size={15} />
+          Logs
+        </button>
+      </div>
+      {error && (
+        <div className="foundation-runtime-error" role="alert">
+          <AlertCircle size={17} />
+          <p>{error}</p>
+        </div>
       )}
-      {error && <p role="alert">{error}</p>}
-      <Link href={`/gamer/ide?level=${level}`} target="_blank" className="btn">
-        Open standalone Code Lab
-      </Link>
-      <pre aria-live="polite">{log || "No process started."}</pre>
-      {preview && (
+      {lastFiles.current && lastFiles.current !== files && (
+        <p className="foundation-runtime-stale">
+          Code changed. Run again to update this output.
+        </p>
+      )}
+      {preview ? (
         <iframe
           className="academy-repair-preview"
           title="Private running full-stack application"
@@ -155,6 +305,55 @@ export default function FoundationRuntime({ files, level = 1 }) {
           src={preview}
           allow="cross-origin-isolated"
         />
+      ) : (
+        <div className="foundation-output-empty">
+          {busy ? (
+            <LoaderCircle className="lab-spin" size={30} />
+          ) : stage === "passed" ? (
+            <CheckCircle2 size={32} />
+          ) : (
+            <Monitor size={32} />
+          )}
+          <strong>{stages[stage]}</strong>
+          <p>
+            {stage === "idle"
+              ? "Run your private app, try its controls and compare the result with the required output."
+              : stage === "passed"
+                ? "Runtime tests passed. Check solution validates your task for submission."
+                : busy
+                  ? "Your code stays editable. The first start may take longer while packages install."
+                  : "Repair the code and run your app again."}
+          </p>
+          {summary.total > 0 && (
+            <span>
+              {summary.passed} passed · {summary.failed} failed ·{" "}
+              {summary.total} tests
+            </span>
+          )}
+        </div>
+      )}
+      <Link
+        className="foundation-standalone"
+        href={`/gamer/ide?level=${level}`}
+        target="_blank"
+      >
+        <ExternalLink size={14} />
+        Open standalone Code Lab
+      </Link>
+      {logsOpen && (
+        <FoundationPanel
+          title="Runtime logs"
+          onClose={() => setLogsOpen(false)}
+        >
+          <p>
+            Node.js, Express and Mongoose tests run in private disposable
+            memory. They do not verify a live MongoDB deployment. These logs are
+            separate from official solution checks.
+          </p>
+          <pre className="foundation-terminal" tabIndex={0}>
+            {log || "No process started. Choose Run app or Test runtime."}
+          </pre>
+        </FoundationPanel>
       )}
     </section>
   );

@@ -7,7 +7,7 @@ import { readFile } from "node:fs/promises";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { publicFoundation } from "../lib/academy-foundation-project.js";
-test("full-stack mission presents five-task role, file tree, honest sandbox status and sealed staff view", async () => {
+test("full-stack mission focuses on code and output, with explicit tools and sealed staff view", async () => {
   const built = await build({
     entryPoints: ["components/FoundationMission.js"],
     bundle: true,
@@ -55,19 +55,21 @@ test("full-stack mission presents five-task role, file tree, honest sandbox stat
   for (const text of [
     "TASK ",
     "OF 5",
-    "server/app.js",
-    "server/model.js",
-    "public/index.html",
-    "Open isolated Node runner",
-    "Run checks",
-    "Complete task",
-    'sandbox=""',
-    "No college database",
+    ...work.puzzle.affectedFiles,
+    "Required output",
+    "All files",
+    "Info",
+    "Guide",
+    "Checks",
+    "Check solution",
+    "Submit task",
+    "Restore default code",
   ]) {
-    if (text === "No college database") continue;
     assert.ok(html.includes(text), text);
   }
-  assert.ok(html.includes("does not connect to a college database"));
+  assert.ok(!html.includes("<details"));
+  assert.ok(!html.includes("<textarea"), "Debrief is behind the submit button");
+  assert.ok(!html.includes("Conversation with your avatar"), "The long guide is behind a button");
   const staff = renderToStaticMarkup(
     React.createElement(Component, {
       work,
@@ -76,7 +78,8 @@ test("full-stack mission presents five-task role, file tree, honest sandbox stat
       staff: true,
     }),
   );
-  assert.ok(!staff.includes("Complete task"));
+  assert.ok(!staff.includes("Submit task"));
+  assert.ok(!staff.includes("Restore default code"));
 });
 test("assessed CodeMirror rejects clipboard and drag edits without disabling typing or changing the shared editor default", async () => {
   const editor = await readFile("components/TeamCodeEditor.js", "utf8");

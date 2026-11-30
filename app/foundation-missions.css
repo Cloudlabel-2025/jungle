@@ -13,13 +13,16 @@
 .foundation-workspace {
   display: grid;
   grid-template-columns: 230px minmax(0, 1fr);
-  min-height: 510px;
+  height: 550px;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
   border: 1px solid #486143;
   border-radius: 14px;
   overflow: hidden;
   background: #0b180f;
 }
 .foundation-files {
+  min-height: 0;
   display: flex;
   flex-direction: column;
   padding: 10px;
@@ -52,10 +55,12 @@
 }
 .foundation-source {
   min-width: 0;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
 .foundation-source h4 {
+  flex-shrink: 0;
   margin: 0;
   padding: 12px 16px;
   border-bottom: 1px solid #344a35;
@@ -63,7 +68,8 @@
   font-size: 13px;
 }
 .foundation-source .team-code-editor {
-  height: 500px;
+  height: 0;
+  flex: 1 1 0;
   min-height: 0;
 }
 .foundation-source .cm-editor {
@@ -107,6 +113,8 @@
 @media (max-width: 800px) {
   .foundation-workspace {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 100px minmax(0, 1fr);
+    height: 560px;
   }
   .foundation-files {
     flex-direction: row;
@@ -117,9 +125,6 @@
   }
   .foundation-files button {
     font-size: 11px;
-  }
-  .foundation-source .team-code-editor {
-    height: 380px;
   }
 }
 .foundation-crew {

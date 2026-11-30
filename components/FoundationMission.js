@@ -1,24 +1,58 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { Play, Save, Send, Check, RotateCcw, FolderCode } from "lucide-react";
+import {
+  Play,
+  Save,
+  Send,
+  Check,
+  RotateCcw,
+  FolderCode,
+  Info,
+  Compass,
+  ClipboardCheck,
+  Files,
+  AlertCircle,
+} from "lucide-react";
 import { collegeStorageKey } from "@/lib/college-fetch.js";
 import { foundationRoleLabels } from "@/lib/academy-foundation.js";
 import { mergeTeamFiles } from "@/lib/team-lab-merge.js";
 import { repairSubmissionStatus } from "@/lib/academy-submit-status.js";
 import CodeFieldErrors, { codeCheckErrors } from "./CodeFieldErrors";
+import MissionDialogue from "./MissionDialogue";
+import FoundationPanel from "./FoundationPanel";
+import FoundationCoach from "./FoundationCoach";
+import {
+  foundationHintFiles,
+  foundationFileGroup,
+  foundationWalkthrough,
+} from "@/lib/foundation-guide.js";
 const Editor = dynamic(() => import("./TeamCodeEditor"), { ssr: false });
 const Runtime = dynamic(() => import("./FoundationRuntime"), { ssr: false });
 
-export default function FoundationMission({ work, run, busy, staff }) {
+export default function FoundationMission({
+  work,
+  run,
+  busy,
+  staff,
+  player,
+  cue,
+}) {
   const puzzle = work.puzzle;
   const [files, setFiles] = useState(puzzle?.files || {}),
-    [path, setPath] = useState("public/index.html"),
+    [path, setPath] = useState(
+      puzzle?.affectedFiles?.[0] || "public/index.html",
+    ),
     [explanation, setExplanation] = useState(work.evidence?.explanation || ""),
     [result, setResult] = useState(work.result),
     [dirty, setDirty] = useState(false),
     [notice, setNotice] = useState(""),
-    [runtime, setRuntime] = useState(false),
+    [panel, setPanel] = useState(null),
+    [allFiles, setAllFiles] = useState(false),
+    [guideStep, setGuideStep] = useState(null),
+    [hint, setHint] = useState(0),
+    [operation, setOperation] = useState(null),
+    [runtimeEpoch, setRuntimeEpoch] = useState(0),
     [conflicts, setConflicts] = useState([]);
   const key = collegeStorageKey(`academy-foundation:${work._id}`),
     latest = useRef(null),
@@ -27,8 +61,32 @@ export default function FoundationMission({ work, run, busy, staff }) {
     revision = useRef(0);
   const baseVersion = useRef(work.version);
   const baseFiles = useRef(puzzle?.files || {});
+  const debriefRef = useRef(null),
+    lastAction = useRef(null);
   const readOnly = staff || !work.canWork || work.state !== "WORKING";
   const submission = repairSubmissionStatus(result, explanation, busy);
+  const introKey = collegeStorageKey(
+    `foundation-intro:${player?._id || work.userId}:level1`,
+  );
+  const hintFiles = foundationHintFiles(work, result);
+  const guide = guideStep === null ? null : foundationWalkthrough[guideStep];
+  const visibleFiles = Object.keys(files).filter(
+    (file) =>
+      allFiles ||
+      !hintFiles.length ||
+      hintFiles.includes(file) ||
+      file === path,
+  );
+  function finishGuide() {
+    setGuideStep(null);
+    try {
+      localStorage.setItem(introKey, "done");
+    } catch {}
+  }
+  function openFile(file) {
+    setPath(file);
+    setPanel(null);
+  }
   latest.current = {
     files,
     explanation,
@@ -44,6 +102,12 @@ export default function FoundationMission({ work, run, busy, staff }) {
         "The saved task changed in another session. Your local draft is retained. Refresh and inspect the retained draft before merging; it will not overwrite a newer revision automatically.",
       );
   }, [work.version, busy]);
+  useEffect(() => {
+    if (staff || readOnly || work.level !== 1 || work.taskIndex !== 0) return;
+    try {
+      if (!localStorage.getItem(introKey)) setGuideStep(0);
+    } catch {}
+  }, []);
   useEffect(() => {
     mounted.current = true;
     try {
@@ -81,6 +145,7 @@ export default function FoundationMission({ work, run, busy, staff }) {
         "Device storage is unavailable. Use Save progress before leaving.",
       );
     }
+    if (panel === "restore") return;
     const timer = setTimeout(() => {
       if (
         !latest.current.busy &&
@@ -90,7 +155,7 @@ export default function FoundationMission({ work, run, busy, staff }) {
         send("SAVE_REPAIR");
     }, 8000);
     return () => clearTimeout(timer);
-  }, [files, explanation, dirty, readOnly, work.version]);
+  }, [files, explanation, dirty, readOnly, work.version, panel]);
   function edit(source) {
     revision.current++;
     setFiles((previous) => ({ ...previous, [path]: source }));
@@ -101,17 +166,54 @@ export default function FoundationMission({ work, run, busy, staff }) {
     const snapshot = latest.current;
     if (snapshot.busy || pending.current || snapshot.readOnly) return;
     pending.current = true;
+    setOperation(action);
+    lastAction.current = action;
     const editRevision = revision.current;
     try {
       const response = await snapshot.run({
         action,
         workId: work._id,
         version: snapshot.version,
-        files: snapshot.files,
-        evidence: { explanation: snapshot.explanation },
+        ...(action === "RESTORE_DEFAULTS"
+          ? {}
+          : {
+              files: snapshot.files,
+              evidence: { explanation: snapshot.explanation },
+            }),
       });
-      if (!response || !mounted.current) return;
+      if (!response || !mounted.current) {
+        if (mounted.current)
+          setNotice(
+            action === "RESTORE_DEFAULTS"
+              ? "Restore failed. Your current edits are still here. Check the connection or refresh to resolve a newer saved revision."
+              : "The request could not finish. Your draft is retained; try again when the connection is ready.",
+          );
+        return;
+      }
       baseVersion.current = response.work.version;
+      if (action === "RESTORE_DEFAULTS") {
+        revision.current++;
+        const restored = response.work.puzzle.files;
+        baseFiles.current = restored;
+        setFiles(restored);
+        setExplanation("");
+        setResult(null);
+        setDirty(false);
+        setConflicts([]);
+        setPath(
+          response.work.puzzle.affectedFiles?.[0] || Object.keys(restored)[0],
+        );
+        setRuntimeEpoch((value) => value + 1);
+        setPanel(null);
+        try {
+          localStorage.removeItem(key);
+          localStorage.removeItem(`${key}:before-merge`);
+        } catch {}
+        setNotice(
+          "Starter code restored for this task. Previous edits were discarded. Run fresh checks after your repair.",
+        );
+        return response;
+      }
       baseFiles.current = snapshot.files;
       if (editRevision === revision.current) {
         setDirty(false);
@@ -142,8 +244,11 @@ export default function FoundationMission({ work, run, busy, staff }) {
           "Progress saved; your newer edits are still kept on this device.",
         );
       }
+      if (action === "RUN_REPAIR") setPanel("checks");
+      return response;
     } finally {
       pending.current = false;
+      if (mounted.current) setOperation(null);
     }
   }
   const block = (e) => e.preventDefault();
@@ -155,10 +260,6 @@ export default function FoundationMission({ work, run, busy, staff }) {
     )
       e.preventDefault();
   };
-  const previewHtml = (files["public/index.html"] || "")
-    .replace(/<script[^>]*>[\s\S]*?<\/script>/gi, "")
-    .replace(/<link[^>]+>/gi, "");
-  const preview = `<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'"><style>body{background:#10271d;color:#d7e4bc;font:15px system-ui}.row{display:flex;gap:1rem;flex-wrap:wrap}.container{padding:1rem}input,button{font:inherit;padding:.5rem}label{display:block}${files["public/styles.css"] || ""}</style>${previewHtml}`;
   if (!puzzle)
     return <p>Finish the previous task to open this investigation.</p>;
   return (
@@ -166,26 +267,118 @@ export default function FoundationMission({ work, run, busy, staff }) {
       className="foundation-mission"
       aria-label="Individual full-stack investigation"
     >
-      <header>
-        <span className="eyebrow">
-          LEVEL {work.level} / TASK {work.taskIndex + 1} OF 5
+      <header className="foundation-mission-top">
+        <div>
+          <span className="eyebrow">
+            LEVEL {work.level} / TASK {work.taskIndex + 1} OF 5
+          </span>
+          <h3>{puzzle.title}</h3>
+          <span className="foundation-duty">
+            {foundationRoleLabels[work.missionRole]}
+          </span>
+        </div>
+        <span className="foundation-save-state" role="status">
+          {operation === "SAVE_REPAIR"
+            ? "Saving…"
+            : dirty
+              ? "Unsaved edits"
+              : "Saved"}
         </span>
-        <h3>{puzzle.title}</h3>
-        <p className="foundation-role">
-          {foundationRoleLabels[work.missionRole]}
-        </p>
-        <p>{puzzle.goal}</p>
-        <p>
-          Inspect the complete project and reproduce the symptoms. Fault
-          locations are not marked. Keep the supplied architecture and test
-          contracts.
-        </p>
       </header>
-      <ul className="academy-checks">
-        {puzzle.requirements.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
+      <div
+        className="foundation-tools"
+        role="toolbar"
+        aria-label="Mission tools"
+      >
+        <button
+          className="lab-tool"
+          onClick={() => setPanel("info")}
+          title="Mission information"
+        >
+          <Info size={17} />
+          Info
+        </button>
+        {!staff && (
+          <button
+            className="lab-tool"
+            onClick={() => {
+              setPanel("guide");
+              setHint(0);
+            }}
+            title="Help me investigate"
+          >
+            <Compass size={17} />
+            Guide
+          </button>
+        )}
+        <button
+          className="lab-tool"
+          onClick={() => setPanel("checks")}
+          title="View validation results"
+        >
+          <ClipboardCheck size={17} />
+          Checks
+          {result && (
+            <span className={result.passed ? "lab-pass" : "lab-fail"}>
+              {result.passed ? "Passed" : "Needs repair"}
+            </span>
+          )}
+        </button>
+        {!readOnly && (
+          <>
+            <button
+              className="lab-tool"
+              onClick={() => send("SAVE_REPAIR")}
+              disabled={busy || Boolean(operation)}
+            >
+              <Save size={17} />
+              Save
+            </button>
+            <button
+              className="lab-tool"
+              data-coach={guide?.target === "check" || undefined}
+              onClick={() => send("RUN_REPAIR")}
+              disabled={busy || Boolean(operation)}
+            >
+              <Play size={17} />
+              {operation === "RUN_REPAIR" ? "Checking…" : "Check solution"}
+            </button>
+            <button
+              className="lab-tool"
+              onClick={() => setPanel("restore")}
+              disabled={busy || Boolean(operation)}
+              title="Discard edits and restore this task's starter code"
+            >
+              <RotateCcw size={17} />
+              Restore default code
+            </button>
+            <button
+              className="lab-tool lab-primary"
+              onClick={() => setPanel("debrief")}
+              disabled={busy || Boolean(operation)}
+            >
+              <Send size={17} />
+              Submit task
+            </button>
+          </>
+        )}
+      </div>
+      {guide && !staff && (
+        <FoundationCoach
+          player={player}
+          work={work}
+          step={guideStep}
+          onNext={() =>
+            guideStep === foundationWalkthrough.length - 1
+              ? finishGuide()
+              : setGuideStep((value) => value + 1)
+          }
+          onSkip={finishGuide}
+        />
+      )}
+      {!guide && !staff && cue?.targetWorkId === work._id && (
+        <FoundationCoach player={player} work={work} reaction={cue} />
+      )}
       {notice && <p role="status">{notice}</p>}
       {!readOnly && work.version !== baseVersion.current && (
         <section
@@ -224,14 +417,14 @@ export default function FoundationMission({ work, run, busy, staff }) {
             Merge latest saved changes
           </button>
           {conflicts.map((file) => (
-            <details
+            <section
               key={file}
               onCopyCapture={block}
               onDragStartCapture={block}
             >
-              <summary>Saved version: {file}</summary>
+              <h4>Saved version: {file}</h4>
               <pre>{puzzle.files[file]}</pre>
-            </details>
+            </section>
           ))}
           {conflicts.length > 0 && (
             <button
@@ -286,169 +479,383 @@ export default function FoundationMission({ work, run, busy, staff }) {
           Inspect retained draft
         </button>
       )}
-      <div
-        className="foundation-workspace"
-        onCopyCapture={block}
-        onCutCapture={block}
-        onPasteCapture={block}
-        onDragStartCapture={block}
-        onDragOverCapture={block}
-        onDropCapture={block}
-        onKeyDownCapture={blockShortcut}
-        draggable={false}
-      >
-        <nav
-          className="foundation-files"
-          aria-label="Investigation project files"
+      <div className="foundation-console">
+        <div
+          className="foundation-workspace"
+          onCopyCapture={block}
+          onCutCapture={block}
+          onPasteCapture={block}
+          onDragStartCapture={block}
+          onDragOverCapture={block}
+          onDropCapture={block}
+          onKeyDownCapture={blockShortcut}
+          draggable={false}
         >
-          {Object.keys(files).map((file) => (
-            <button
-              type="button"
-              key={file}
-              aria-current={file === path ? "page" : undefined}
-              className={
+          <nav
+            className="foundation-files"
+            aria-label="Investigation project files"
+          >
+            <div
+              className="foundation-file-heading"
+              data-coach={guide?.target === "files" || undefined}
+            >
+              <strong>
+                {allFiles ? "Project files" : "Investigation files"}
+              </strong>
+              <button
+                className="lab-tool"
+                onClick={() => setAllFiles((value) => !value)}
+                aria-pressed={allFiles}
+              >
+                <Files size={15} />
+                {allFiles ? "Relevant files" : "All files"}
+              </button>
+            </div>
+            {[...new Set(visibleFiles.map(foundationFileGroup))].map(
+              (group) => (
+                <section key={group} aria-label={group}>
+                  <h5>{group}</h5>
+                  {visibleFiles
+                    .filter((file) => foundationFileGroup(file) === group)
+                    .map((file) => (
+                      <button
+                        type="button"
+                        key={file}
+                        aria-current={file === path ? "page" : undefined}
+                        className={
+                          codeCheckErrors(result?.checks).some(
+                            (error) => error.file === file,
+                          )
+                            ? "has-code-error"
+                            : ""
+                        }
+                        onClick={() => setPath(file)}
+                      >
+                        <FolderCode size={14} />
+                        <span>{file}</span>
+                        {hintFiles.includes(file) && (
+                          <span
+                            className="foundation-file-clue"
+                            title="File to investigate"
+                            aria-label="File to investigate"
+                          >
+                            •
+                          </span>
+                        )}
+                      </button>
+                    ))}
+                </section>
+              ),
+            )}
+          </nav>
+          <div
+            className="foundation-source"
+            data-coach={guide?.target === "editor" || undefined}
+          >
+            <h4>{path}</h4>
+            {codeCheckErrors(result?.checks).some(
+              (error) => error.file === path,
+            ) && (
+              <button
+                id="foundation-inline-error"
+                className="foundation-inline-error"
+                onClick={() => setPanel("checks")}
+              >
+                <AlertCircle size={15} />
+                This file has an unmet requirement. Open Checks for details.
+              </button>
+            )}
+            <Editor
+              assessed
+              invalid={codeCheckErrors(result?.checks).some(
+                (error) => error.file === path,
+              )}
+              describedBy={
                 codeCheckErrors(result?.checks).some(
-                  (error) => error.file === file,
+                  (error) => error.file === path,
                 )
-                  ? "has-code-error"
+                  ? "foundation-inline-error"
                   : undefined
               }
-              onClick={() => setPath(file)}
-            >
-              <FolderCode size={14} />
-              {file}
-            </button>
-          ))}
-        </nav>
-        <div className="foundation-source">
-          <h4>{path}</h4>
-          <CodeFieldErrors
-            checks={result?.checks}
-            file={path}
-            id="foundation-code-errors"
-            onSelectFile={setPath}
-          />
-          <Editor
-            assessed
-            invalid={codeCheckErrors(result?.checks).some(
-              (error) => error.file === path,
-            )}
-            describedBy={
-              codeCheckErrors(result?.checks).length > 0
-                ? "foundation-code-errors"
-                : undefined
-            }
-            path={path}
-            value={files[path] || ""}
-            onChange={edit}
-            onSave={() => send("SAVE_REPAIR")}
-            disabled={readOnly}
-          />
-        </div>
-      </div>
-      <details>
-        <summary>Screen preview · scripts and network disabled</summary>
-        <iframe
-          title="Private investigation screen preview"
-          sandbox=""
-          srcDoc={preview}
-          className="academy-repair-preview"
-        />
-      </details>
-      <p>
-        Structural checks run safely on saved code. The optional isolated Node
-        runner executes the Express API and Mongoose schema tests in your
-        browser with disposable memory records. It does not connect to a college
-        database.
-      </p>
-      <button
-        className="btn"
-        onClick={() => setRuntime((value) => !value)}
-        disabled={busy}
-      >
-        {runtime ? "Close isolated runner" : "Open isolated Node runner"}
-      </button>
-      {runtime && <Runtime key={work._id} files={files} level={work.level} />}
-      {result?.passed && (
-        <ul className="academy-checks">
-          {result.checks.map((check) => (
-            <li
-              key={check.label}
-              className={check.passed ? "passed" : "failed"}
-            >
-              {check.passed ? <Check size={16} /> : <RotateCcw size={16} />}{" "}
-              <span>
-                {check.label}
-                {!check.passed && check.message && (
-                  <small style={{ display: "block" }}>{check.message}</small>
-                )}
-              </span>
-            </li>
-          ))}
-        </ul>
-      )}
-      {!readOnly && (
-        <>
-          <label>
-            What did you investigate and repair?
-            <textarea
-              aria-invalid={Boolean(
-                result?.passed && explanation.trim().length < 30,
-              )}
-              aria-describedby="foundation-explanation-error"
-              rows={3}
-              maxLength={2000}
-              value={explanation}
-              onChange={(e) => {
-                revision.current++;
-                setExplanation(e.target.value);
-                setDirty(true);
-              }}
+              path={path}
+              value={files[path] || ""}
+              onChange={edit}
+              onSave={() => send("SAVE_REPAIR")}
+              disabled={readOnly || operation === "RESTORE_DEFAULTS"}
             />
-          </label>
-          <small
-            id="foundation-explanation-error"
-            className={
-              result?.passed && explanation.trim().length < 30
-                ? "field-validation-error"
-                : "muted"
-            }
-          >
-            {explanation.trim().length < 30
-              ? `Explain your investigation and the repair. ${30 - explanation.trim().length} more characters needed (30 minimum).`
-              : "Explanation requirement met."}
-          </small>
-          <div className="button-row">
-            <button
-              className="btn"
-              disabled={busy}
-              onClick={() => send("SAVE_REPAIR")}
-            >
-              <Save size={16} />
-              {dirty ? "Save my progress" : "Save progress"}
-            </button>
-            <button
-              className="btn"
-              disabled={busy}
-              onClick={() => send("RUN_REPAIR")}
-            >
-              <Play size={16} />
-              Run checks
-            </button>
-            <button
-              className="btn primary"
-              disabled={!submission.ready}
-              aria-describedby="foundation-submit-status"
-              onClick={() => send("SUBMIT")}
-            >
-              <Send size={16} />
-              Complete task {work.taskIndex + 1}
-            </button>
           </div>
-          <p id="foundation-submit-status" role="status">
-            {submission.message}
-          </p>
-        </>
+        </div>
+        <aside className="foundation-output-column">
+          <section
+            className="foundation-required"
+            data-coach={guide?.target === "required" || undefined}
+            aria-label="Required output"
+          >
+            <header>
+              <ClipboardCheck size={17} />
+              <h4>Required output</h4>
+              <span>Target behaviour</span>
+            </header>
+            <div className="foundation-required-body">
+              <h4>{puzzle.output?.title || "Mission contract"}</h4>
+              {puzzle.output && (
+                <div className="foundation-output-contract">
+                  <code>POST / GET {puzzle.output.route}</code>
+                  <span>
+                    {puzzle.output.metric}: {puzzle.output.minimum}–
+                    {puzzle.output.maximum}
+                  </span>
+                </div>
+              )}
+              <ul>
+                {puzzle.requirements.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </section>
+          <div className="foundation-actual-slot" data-coach={guide?.target === "actual" || undefined}>
+            <Runtime
+              key={work._id + ":" + runtimeEpoch}
+              files={files}
+              level={work.level}
+            />
+          </div>
+        </aside>
+      </div>
+      {panel && (
+        <FoundationPanel
+          title={
+            {
+              info: "Mission information",
+              guide: "Your investigation guide",
+              checks: "Solution checks",
+              restore: "Restore default code",
+              debrief: "Submit your investigation",
+            }[panel]
+          }
+          onClose={() => {
+            if (!operation) setPanel(null);
+          }}
+        >
+          {panel === "info" && (
+            <>
+              <p>{puzzle.goal}</p>
+              <h4>Mission requirements</h4>
+              <ul>
+                {puzzle.requirements.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <h4>How to play</h4>
+              <ol>
+                <li>Inspect the files and required output.</li>
+                <li>
+                  Run the app to observe its behaviour, then type your repair.
+                </li>
+                <li>
+                  Check solution validates the current code. Editing code
+                  requires fresh checks.
+                </li>
+                <li>
+                  Submit task opens your explanation and final confirmation.
+                </li>
+              </ol>
+              <p>
+                Runtime tests use isolated disposable memory records and
+                Mongoose schema validation. This task does not connect to a
+                college database.
+              </p>
+              <p>
+                Restore default code discards this task's edits and restores the
+                original unsolved starter files. Completed work and rewards stay
+                intact.
+              </p>
+            </>
+          )}
+          {panel === "guide" && (
+            <>
+              <MissionDialogue
+                work={work}
+                player={player}
+                result={result}
+                busy={busy && lastAction.current !== "SAVE_REPAIR"}
+                explanation={explanation}
+                cue={cue}
+                onDebrief={() => setPanel("debrief")}
+              />
+              <h4>Files to investigate</h4>
+              <p>
+                {hint === 0
+                  ? "Start with one affected file. Read the surrounding code before changing it."
+                  : hint === 1
+                    ? "Compare the required output with what the app does. Trace the failing action through the code in these files."
+                    : "Follow the function's inputs, validation and returned value. Run checks for file-specific feedback; missing-line locations stay unmarked."}
+              </p>
+              <div className="foundation-hint-files">
+                {hintFiles.map((file) => (
+                  <button
+                    className="lab-tool"
+                    key={file}
+                    onClick={() => openFile(file)}
+                  >
+                    <FolderCode size={15} />
+                    {file}
+                  </button>
+                ))}
+              </div>
+              <div className="button-row">
+                <button
+                  className="lab-tool"
+                  disabled={hint >= 2}
+                  onClick={() => setHint((value) => value + 1)}
+                >
+                  <Compass size={16} />
+                  Another hint
+                </button>
+                <button
+                  className="lab-tool"
+                  onClick={() => {
+                    setPanel(null);
+                    setGuideStep(0);
+                  }}
+                >
+                  Replay walkthrough
+                </button>
+              </div>
+            </>
+          )}
+          {panel === "checks" && (
+            <>
+              <p role="status">
+                {!result
+                  ? "No current checks. Use Check solution after editing your files."
+                  : result.passed
+                    ? "All structural checks passed. Explain your repair and submit the task."
+                    : "Repair the unmet requirements below, then check again."}
+              </p>
+              <CodeFieldErrors
+                checks={result?.checks}
+                id="foundation-code-errors"
+                onSelectFile={openFile}
+              />
+              {result?.checks?.map((check) => (
+                <div
+                  key={check.label}
+                  className={
+                    check.passed
+                      ? "foundation-check-pass"
+                      : "foundation-check-fail"
+                  }
+                >
+                  <span>
+                    {check.passed ? (
+                      <Check size={16} />
+                    ) : (
+                      <AlertCircle size={16} />
+                    )}
+                    <strong>{check.label}</strong>
+                  </span>
+                  <p>{check.passed ? "Passed" : check.message}</p>
+                </div>
+              ))}
+              {!readOnly && (
+                <button
+                  className="lab-tool lab-primary"
+                  disabled={busy}
+                  onClick={() => send("RUN_REPAIR")}
+                >
+                  <Play size={16} />
+                  Check solution
+                </button>
+              )}
+            </>
+          )}
+          {panel === "restore" && (
+            <>
+              <p>Discard your changes and restore the starter code?</p>
+              <p>
+                All files in this task will return to their original unsolved
+                state. Your current edits and explanation will be discarded
+                without saving them first. This also updates the saved draft.
+              </p>
+              <div className="button-row">
+                <button
+                  className="lab-tool"
+                  disabled={Boolean(operation)}
+                  onClick={() => setPanel(null)}
+                >
+                  Keep my edits
+                </button>
+                <button
+                  className="lab-tool lab-danger"
+                  disabled={busy || Boolean(operation) || readOnly}
+                  onClick={() => send("RESTORE_DEFAULTS")}
+                >
+                  <RotateCcw size={16} />
+                  {operation === "RESTORE_DEFAULTS"
+                    ? "Restoring…"
+                    : "Discard edits and restore"}
+                </button>
+              </div>
+              {notice && <p role="status">{notice}</p>}
+            </>
+          )}
+          {panel === "debrief" && !readOnly && (
+            <>
+              <label>
+                What did you investigate and repair?
+                <textarea
+                  ref={debriefRef}
+                  aria-invalid={Boolean(
+                    result?.passed && explanation.trim().length < 30,
+                  )}
+                  aria-describedby="foundation-explanation-error"
+                  rows={3}
+                  maxLength={2000}
+                  value={explanation}
+                  onChange={(e) => {
+                    revision.current++;
+                    setExplanation(e.target.value);
+                    setDirty(true);
+                  }}
+                />
+              </label>
+              <small
+                id="foundation-explanation-error"
+                className={
+                  result?.passed && explanation.trim().length < 30
+                    ? "field-validation-error"
+                    : "muted"
+                }
+              >
+                {explanation.trim().length < 30
+                  ? `Explain your investigation and the repair. ${30 - explanation.trim().length} more characters needed (30 minimum).`
+                  : "Explanation requirement met."}
+              </small>
+              <div className="button-row">
+                <button className="lab-tool" onClick={() => setPanel("checks")}>
+                  <ClipboardCheck size={16} />
+                  View checks
+                </button>
+                <button
+                  className="lab-tool lab-primary"
+                  disabled={!submission.ready || Boolean(operation)}
+                  aria-describedby="foundation-submit-status"
+                  onClick={() => send("SUBMIT")}
+                >
+                  <Send size={16} />
+                  {operation === "SUBMIT"
+                    ? "Submitting…"
+                    : "Complete task " + (work.taskIndex + 1)}
+                </button>
+              </div>
+              <p id="foundation-submit-status" role="status">
+                {submission.message}
+              </p>
+            </>
+          )}
+        </FoundationPanel>
       )}
     </section>
   );

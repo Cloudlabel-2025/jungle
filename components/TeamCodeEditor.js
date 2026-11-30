@@ -40,6 +40,8 @@ const theme = EditorView.theme(
   {
     "&": {
       height: "100%",
+      minHeight: "0",
+      minWidth: "0",
       backgroundColor: "#101d17",
       color: "#dce7d5",
       fontSize: "13px",
@@ -47,7 +49,19 @@ const theme = EditorView.theme(
     ".cm-scroller": {
       fontFamily: '"JetBrains Mono",monospace',
       overflow: "auto",
+      minHeight: "0",
+      maxHeight: "100%",
+      scrollbarWidth: "thin",
+      scrollbarColor: "#617b54 #101d17",
     },
+    ".cm-scroller::-webkit-scrollbar": { width: "6px", height: "6px" },
+    ".cm-scroller::-webkit-scrollbar-track": { backgroundColor: "#101d17" },
+    ".cm-scroller::-webkit-scrollbar-thumb": {
+      backgroundColor: "#617b54",
+      borderRadius: "6px",
+    },
+    ".cm-scroller::-webkit-scrollbar-thumb:hover": { backgroundColor: "#8da773" },
+    ".cm-scroller::-webkit-scrollbar-corner": { backgroundColor: "#101d17" },
     ".cm-content": { padding: "18px 0", caretColor: "#e8cb88" },
     ".cm-gutters": {
       backgroundColor: "#101d17",

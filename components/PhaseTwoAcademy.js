@@ -4,6 +4,8 @@ import AcademyStars from "./AcademyStars";
 import PhaseTwoFieldGuide from "./PhaseTwoFieldGuide";
 import InvestigationRepairMission from "./InvestigationRepairMission";
 import FoundationMission from "./FoundationMission";
+import FoundationPanel from "./FoundationPanel";
+import MissionDialogue from "./MissionDialogue";
 import AcademyRewardPanel from "./AcademyRewardPanel";
 import { preferredAcademyWork } from "@/lib/academy-navigation.js";
 import Link from "./WorkspaceLink";
@@ -20,6 +22,10 @@ import {
   Download,
   RotateCcw,
   Cog,
+  ListChecks,
+  Users,
+  History,
+  Trophy,
 } from "lucide-react";
 const Studio = dynamic(() => import("./AcademyProjectStudio"), {
   loading: () => <p>Opening project studio…</p>,
@@ -51,10 +57,16 @@ function SourceReview({ teamId, workId, eventId, archived = false }) {
       const r = await api(
         `?view=submission&teamId=${encodeURIComponent(teamId)}&workId=${encodeURIComponent(workId)}${eventId ? `&eventId=${encodeURIComponent(eventId)}` : ""}`,
       );
-      if(archived){
-        try{const draft=JSON.parse(sessionStorage.getItem(collegeStorageKey(`academy-investigation:${workId}`))||"null");
-          if(typeof draft?.source==="string"&&draft.source!==r.source)r.localDraft=draft.source;
-        }catch{}
+      if (archived) {
+        try {
+          const draft = JSON.parse(
+            sessionStorage.getItem(
+              collegeStorageKey(`academy-investigation:${workId}`),
+            ) || "null",
+          );
+          if (typeof draft?.source === "string" && draft.source !== r.source)
+            r.localDraft = draft.source;
+        } catch {}
       }
       setSource(r);
       setPath(Object.keys(r.evidence?.files || {})[0] || "");
@@ -70,9 +82,34 @@ function SourceReview({ teamId, workId, eventId, archived = false }) {
     >
       <summary>Inspect saved source snapshot</summary>
       {error && <p role="alert">{error}</p>}
-      {source?.evidence?.explanation&&<p>{source.evidence.explanation}</p>}
-      {typeof source?.source==="string"&&<div className="academy-review-source"><Editor path={source.source.includes("<section")?"camp.html":"repair.js"} value={source.source} disabled onChange={()=>{}} onSave={()=>{}}/></div>}
-      {typeof source?.localDraft==="string"&&<section><h4>Unsaved draft retained on this device</h4><div className="academy-review-source"><Editor path="device-draft.html" value={source.localDraft} disabled onChange={()=>{}} onSave={()=>{}}/></div></section>}
+      {source?.evidence?.explanation && <p>{source.evidence.explanation}</p>}
+      {typeof source?.source === "string" && (
+        <div className="academy-review-source">
+          <Editor
+            path={
+              source.source.includes("<section") ? "camp.html" : "repair.js"
+            }
+            value={source.source}
+            disabled
+            onChange={() => {}}
+            onSave={() => {}}
+          />
+        </div>
+      )}
+      {typeof source?.localDraft === "string" && (
+        <section>
+          <h4>Unsaved draft retained on this device</h4>
+          <div className="academy-review-source">
+            <Editor
+              path="device-draft.html"
+              value={source.localDraft}
+              disabled
+              onChange={() => {}}
+              onSave={() => {}}
+            />
+          </div>
+        </section>
+      )}
       {source?.evidence?.files && (
         <>
           <label>
@@ -94,11 +131,16 @@ function SourceReview({ teamId, workId, eventId, archived = false }) {
           </div>
         </>
       )}
-      {archived&&<p className="muted">This is retained work from the previous curriculum. It does not replace or reset your new tasks.</p>}
+      {archived && (
+        <p className="muted">
+          This is retained work from the previous curriculum. It does not
+          replace or reset your new tasks.
+        </p>
+      )}
     </details>
   );
 }
-function WorkHistory({ teamId, workId }) {
+function WorkHistory({ teamId, workId, expanded = false }) {
   const [rows, setRows] = useState([]),
     [next, setNext] = useState(0),
     [more, setMore] = useState(true),
@@ -115,13 +157,11 @@ function WorkHistory({ teamId, workId }) {
       setError(e.message);
     }
   }
-  return (
-    <details
-      onToggle={(e) => {
-        if (e.currentTarget.open && !rows.length && next === 0) load();
-      }}
-    >
-      <summary>Submission and staff review history</summary>
+  useEffect(() => {
+    if (expanded) load();
+  }, [expanded]);
+  const content = (
+    <>
       {error && <p role="alert">{error}</p>}
       {rows.map((row) => (
         <article key={row._id}>
@@ -167,10 +207,27 @@ function WorkHistory({ teamId, workId }) {
           Older revisions
         </button>
       )}
+    </>
+  );
+  return expanded ? (
+    <section aria-label="Submission and staff review history">
+      {!rows.length && !error && (
+        <p>No submissions or reviews recorded for this task yet.</p>
+      )}
+      {content}
+    </section>
+  ) : (
+    <details
+      onToggle={(event) => {
+        if (event.currentTarget.open && !rows.length && next === 0) load();
+      }}
+    >
+      <summary>Submission and staff review history</summary>
+      {content}
     </details>
   );
 }
-export function RepairMission({ work, run, busy, staff }) {
+export function RepairMission({ work, run, busy, staff, player, cue }) {
   if (work.puzzle?.mode === "INVESTIGATE")
     return (
       <InvestigationRepairMission
@@ -178,11 +235,22 @@ export function RepairMission({ work, run, busy, staff }) {
         run={run}
         busy={busy}
         staff={staff}
+        player={player}
+        cue={cue}
       />
     );
-  return <GapRepairMission work={work} run={run} busy={busy} staff={staff} />;
+  return (
+    <GapRepairMission
+      work={work}
+      run={run}
+      busy={busy}
+      staff={staff}
+      player={player}
+      cue={cue}
+    />
+  );
 }
-function GapRepairMission({ work, run, busy, staff }) {
+function GapRepairMission({ work, run, busy, staff, player, cue }) {
   const [answers, setAnswers] = useState(() =>
       Object.fromEntries(
         work.puzzle.gaps.map((i) => [i, work.answers?.[i] || ""]),
@@ -245,8 +313,21 @@ function GapRepairMission({ work, run, busy, staff }) {
       : null;
   return (
     <section className="academy-repair">
-      <h3>{work.puzzle.title}</h3>
-      <p>{work.puzzle.goal}</p>
+      {!staff ? (
+        <MissionDialogue
+          work={work}
+          player={player}
+          result={result}
+          busy={busy}
+          explanation={explanation}
+          cue={cue}
+        />
+      ) : (
+        <>
+          <h3>{work.puzzle.title}</h3>
+          <p>{work.puzzle.goal}</p>
+        </>
+      )}
       {!sealed && (
         <ol
           className="academy-repair-steps"
@@ -368,7 +449,7 @@ function GapRepairMission({ work, run, busy, staff }) {
     </section>
   );
 }
-function BuildMission({ work, level, run, busy, staff, teamId }) {
+function BuildMission({ work, level, run, busy, staff, teamId, player, cue }) {
   const [stars, setStars] = useState(3);
   const [summary, setSummary] = useState(work.evidence?.summary || ""),
     [tests, setTests] = useState(work.evidence?.testEvidence || ""),
@@ -418,6 +499,16 @@ function BuildMission({ work, level, run, busy, staff, teamId }) {
   ]);
   return (
     <section className="academy-build">
+      {!staff && (
+        <MissionDialogue
+          work={work}
+          level={level}
+          player={player}
+          busy={busy}
+          explanation={summary}
+          cue={cue}
+        />
+      )}
       <h3>
         {work.feature} · {level.skills}
       </h3>
@@ -611,6 +702,7 @@ export default function PhaseTwoAcademy({
   teamId: fixedTeam,
   initialLevel,
   embedded = true,
+  codeLab = false,
   onNextLevel,
   onProgress,
 }) {
@@ -623,7 +715,14 @@ export default function PhaseTwoAcademy({
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [tab, setTab] = useState("mission"),
-    [refresh, setRefresh] = useState(0);
+    [refresh, setRefresh] = useState(0),
+    [missionCue, setMissionCue] = useState(null),
+    [labPanel, setLabPanel] = useState(null);
+  useEffect(() => {
+    if (!missionCue) return;
+    const timer = setTimeout(() => setMissionCue(null), 1800);
+    return () => clearTimeout(timer);
+  }, [missionCue]);
   const generation = useRef(0);
   const taskRef = useRef(null),
     focusTask = useRef(false);
@@ -784,8 +883,18 @@ export default function PhaseTwoAcademy({
             r.work.level,
             user._id,
           );
-          if (following?.state === "WORKING" && following._id !== body.workId)
+          if (following?.state === "WORKING" && following._id !== body.workId) {
+            setMissionCue({
+              targetWorkId: following._id,
+              taskName:
+                r.work.taskIndex !== undefined
+                  ? `task ${r.work.taskIndex + 1}`
+                  : "our repair",
+              role: r.work.missionRole,
+              reward: r.reward,
+            });
             showWork(following._id);
+          }
         }
         if (
           [
@@ -830,10 +939,233 @@ export default function PhaseTwoAcademy({
   const level = data?.levels.find((l) => l.number === selected),
     work = data?.works.find((w) => w._id === workId),
     levelWork = data?.works.filter((w) => w.level === selected) || [];
-  useEffect(()=>{
-    if(!data||!workId||data.works.some(work=>work._id===workId)||!data.archivedWorks?.some(work=>work._id===workId))return;
-    showWork(preferredAcademyWork(data.works,selected,user._id,staff)?._id||null);
-  },[data?.revision,workId,selected]);
+  useEffect(() => {
+    if (
+      !data ||
+      !workId ||
+      data.works.some((work) => work._id === workId) ||
+      !data.archivedWorks?.some((work) => work._id === workId)
+    )
+      return;
+    showWork(
+      preferredAcademyWork(data.works, selected, user._id, staff)?._id || null,
+    );
+  }, [data?.revision, workId, selected]);
+  if (codeLab && !staff && level?.kind === "FOUNDATION" && data.enrolled) {
+    const own = levelWork.filter(
+      (item) => item.userId === user._id || item.canWork,
+    );
+    return (
+      <section className="foundation-code-lab" aria-label="Phase 2 Code Lab">
+        <header className="foundation-lab-heading">
+          <div>
+            <span className="eyebrow">INTO THE WILD / LEVEL {selected}</span>
+            <h3>{level.name}</h3>
+          </div>
+          <AcademyStars stars={level.stars} />
+        </header>
+        <nav
+          className="foundation-lab-navigation"
+          aria-label="Expedition tools"
+        >
+          <button className="lab-tool" onClick={() => setLabPanel("tasks")}>
+            <ListChecks size={16} />
+            Tasks · {own.filter((item) => item.state === "ACCEPTED").length}/
+            {own.length || 5}
+          </button>
+          <button className="lab-tool" onClick={() => setLabPanel("crew")}>
+            <Users size={16} />
+            Crew
+          </button>
+          <button
+            className="lab-tool"
+            onClick={() => setLabPanel("history")}
+            disabled={!work}
+          >
+            <History size={16} />
+            History
+          </button>
+          <button className="lab-tool" onClick={() => setLabPanel("rewards")}>
+            <Trophy size={16} />
+            Rewards
+          </button>
+          <button
+            className="lab-tool"
+            onClick={() => setLabPanel("field-guide")}
+          >
+            <BookOpen size={16} />
+            Field guide
+          </button>
+        </nav>
+        {error && (
+          <p role="alert" className="callout">
+            {error}
+          </p>
+        )}
+        {work?.puzzle ? (
+          <div key={work._id} ref={taskRef} tabIndex={-1}>
+            <FoundationMission
+              work={work}
+              run={run}
+              busy={busy}
+              staff={false}
+              player={user}
+              cue={missionCue}
+            />
+          </div>
+        ) : (
+          <div className="foundation-start">
+            <h4>
+              {level.unlocked
+                ? "Ready for your investigation?"
+                : "This level is locked"}
+            </h4>
+            <p>
+              {level.unlocked
+                ? "Open your own saved task to begin. Your avatar will show you where to start."
+                : "Complete the preceding level with your crew to unlock this investigation."}
+            </p>
+            <button
+              className="lab-tool lab-primary"
+              disabled={busy || !level.unlocked}
+              onClick={() => run({ action: "ENTER_LEVEL", level: selected })}
+            >
+              <Play size={16} />
+              {busy ? "Opening task…" : `Play Level ${selected}`}
+            </button>
+          </div>
+        )}
+        {level.complete && (
+          <div className="foundation-complete">
+            <Check size={17} />
+            <span>
+              Level {selected} complete.{" "}
+              {level.helicopterPart?.name &&
+                `${level.helicopterPart.name} recovered.`}
+            </span>
+            <button
+              className="lab-tool lab-primary"
+              onClick={() => onNextLevel?.(selected + 1)}
+            >
+              Next level
+              <ArrowRight size={16} />
+            </button>
+          </div>
+        )}
+        {labPanel && (
+          <FoundationPanel
+            title={
+              {
+                tasks: "Your assigned tasks",
+                crew: "Crew progress",
+                history: "Submission history",
+                rewards: "Level rewards and retries",
+                "field-guide": "Field guide",
+              }[labPanel]
+            }
+            onClose={() => setLabPanel(null)}
+          >
+            {labPanel === "tasks" && (
+              <>
+                <p>
+                  Complete your five tasks in sequence. Responsibilities rotate
+                  every two tasks across Levels 1 and 2.
+                </p>
+                <div className="foundation-task-picker">
+                  {own.map((item) => (
+                    <button
+                      key={item._id}
+                      className="lab-tool"
+                      disabled={
+                        busy || (!item.canWork && item.state !== "ACCEPTED")
+                      }
+                      onClick={() => {
+                        showWork(item._id);
+                        setLabPanel(null);
+                      }}
+                    >
+                      {item.state === "ACCEPTED" ? (
+                        <Check size={17} />
+                      ) : item.locked ? (
+                        <Lock size={17} />
+                      ) : (
+                        <Code2 size={17} />
+                      )}
+                      <span>
+                        Task {item.taskIndex + 1} · {item.missionRole}
+                        <small>
+                          {item.state === "ACCEPTED"
+                            ? "Complete"
+                            : item.locked
+                              ? "Complete the previous task"
+                              : "Ready to investigate"}
+                        </small>
+                      </span>
+                      <AcademyStars stars={item.stars} />
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {labPanel === "crew" && (
+              <>
+                <p>
+                  The next level opens when the crew's required individual tasks
+                  are complete.
+                </p>
+                {data.members.map((member) => (
+                  <div className="foundation-crew-row" key={member._id}>
+                    <strong>{member.name}</strong>
+                    <span>
+                      {
+                        levelWork.filter(
+                          (item) =>
+                            item.userId === member._id &&
+                            item.state === "ACCEPTED",
+                        ).length
+                      }
+                      /
+                      {levelWork.filter((item) => item.userId === member._id)
+                        .length || 5}{" "}
+                      tasks complete
+                    </span>
+                  </div>
+                ))}
+              </>
+            )}
+            {labPanel === "history" && work && (
+              <WorkHistory teamId={team} workId={work._id} expanded />
+            )}
+            {labPanel === "rewards" && (
+              <AcademyRewardPanel
+                data={data}
+                level={level}
+                user={user}
+                busy={busy}
+                run={run}
+              />
+            )}
+            {labPanel === "field-guide" && (
+              <PhaseTwoFieldGuide
+                levels={data.levels}
+                initialLevel={selected}
+                busy={busy}
+                onOpenLevel={(number) => {
+                  if (
+                    !data.levels.find((item) => item.number === number)
+                      ?.unlocked
+                  )
+                    return;
+                  setLabPanel(null);
+                  if (number !== selected) onNextLevel?.(number);
+                }}
+              />
+            )}
+          </FoundationPanel>
+        )}
+      </section>
+    );
+  }
   return (
     <section className="academy" aria-label="Phase 2 level mission">
       {!embedded && (
@@ -889,7 +1221,29 @@ export default function PhaseTwoAcademy({
       {!data && !error && team && <p role="status">Opening this level…</p>}
       {data && (
         <>
-          {data.archivedWorks?.length>0&&<details className="academy-reward-drawer"><summary>Previous curriculum work · retained history</summary><p>Your earlier work is preserved here. Continue the new curriculum using the tasks below.</p>{data.archivedWorks.map(previous=><article key={previous._id}><strong>Previous Level {previous.level} · Task {previous.slot+1} · {previous.state.replaceAll("_"," ")}</strong><AcademyStars stars={previous.stars} pendingValidation={previous.stars===null}/><SourceReview teamId={team} workId={previous._id} archived/><WorkHistory teamId={team} workId={previous._id}/></article>)}</details>}
+          {data.archivedWorks?.length > 0 && (
+            <details className="academy-reward-drawer">
+              <summary>Previous curriculum work · retained history</summary>
+              <p>
+                Your earlier work is preserved here. Continue the new curriculum
+                using the tasks below.
+              </p>
+              {data.archivedWorks.map((previous) => (
+                <article key={previous._id}>
+                  <strong>
+                    Previous Level {previous.level} · Task {previous.slot + 1} ·{" "}
+                    {previous.state.replaceAll("_", " ")}
+                  </strong>
+                  <AcademyStars
+                    stars={previous.stars}
+                    pendingValidation={previous.stars === null}
+                  />
+                  <SourceReview teamId={team} workId={previous._id} archived />
+                  <WorkHistory teamId={team} workId={previous._id} />
+                </article>
+              ))}
+            </details>
+          )}
           {!embedded && (
             <p className="academy-stack">{data.stack.join(" · ")}</p>
           )}
@@ -1051,9 +1405,11 @@ export default function PhaseTwoAcademy({
                 <>
                   <div className="academy-mission-top">
                     <p>
-                      {level.kind === "FOUNDATION" ? "Complete five individual investigations in your own project. Responsibilities switch every two tasks across Levels 1 and 2." : level.kind === "REPAIR"
-                        ? "Each teammate receives a different saved repair task. Complete your own task; the whole crew clears this checkpoint together."
-                        : "Each player carries a feature through the learning journey. Everyone learns UI, API, database, testing and deployment."}
+                      {level.kind === "FOUNDATION"
+                        ? "Complete five individual investigations in your own project. Responsibilities switch every two tasks across Levels 1 and 2."
+                        : level.kind === "REPAIR"
+                          ? "Each teammate receives a different saved repair task. Complete your own task; the whole crew clears this checkpoint together."
+                          : "Each player carries a feature through the learning journey. Everyone learns UI, API, database, testing and deployment."}
                     </p>
                     <button
                       className="btn"
@@ -1095,49 +1451,82 @@ export default function PhaseTwoAcademy({
                     </div>
                   )}
                   <div className="academy-work-list">
-                    {levelWork.filter(w => staff || level.kind !== "FOUNDATION" || w.userId === user._id || w.canWork).map((w) => (
-                      <button
-                        key={w._id}
-                        aria-pressed={w._id === workId}
-                        disabled={busy || (!w.canWork && !staff && w.state !== "ACCEPTED") || (!staff && w.userId !== user._id && !w.canWork)}
-                        onClick={() => showWork(w._id)}
-                      >
-                        <span>
-                          {data.members.find((p) => p._id === w.userId)?.name ||
-                            "Previous teammate"}
-                          {w.canWork ? " · You can continue" : ""}
-                        </span>
-                        <strong>
-                          {w.kind === "FOUNDATION" ? `Task ${w.taskIndex + 1} · ${w.missionRole}${w.locked ? " · Complete the previous task" : ""}` : w.kind === "REPAIR"
-                            ? w.puzzle?.title || `Repair ${w.slot + 1}`
-                            : w.feature}
-                          {w.retryAttempt
-                            ? ` · Retry ${w.retryAttempt}`
-                            : w.core
-                              ? ""
-                              : " · Catch-up"}
-                        </strong>
-                        <small>
-                          {w.state === "ACCEPTED"
-                            ? "✓ Complete"
-                            : w.state === "REVIEW"
-                              ? "Awaiting Guide review"
-                              : "In progress"}
-                        </small>
-                        <AcademyStars stars={w.stars} />
-                      </button>
-                    ))}
+                    {levelWork
+                      .filter(
+                        (w) =>
+                          staff ||
+                          level.kind !== "FOUNDATION" ||
+                          w.userId === user._id ||
+                          w.canWork,
+                      )
+                      .map((w) => (
+                        <button
+                          key={w._id}
+                          aria-pressed={w._id === workId}
+                          disabled={
+                            busy ||
+                            (!w.canWork && !staff && w.state !== "ACCEPTED") ||
+                            (!staff && w.userId !== user._id && !w.canWork)
+                          }
+                          onClick={() => showWork(w._id)}
+                        >
+                          <span>
+                            {data.members.find((p) => p._id === w.userId)
+                              ?.name || "Previous teammate"}
+                            {w.canWork ? " · You can continue" : ""}
+                          </span>
+                          <strong>
+                            {w.kind === "FOUNDATION"
+                              ? `Task ${w.taskIndex + 1} · ${w.missionRole}${w.locked ? " · Complete the previous task" : ""}`
+                              : w.kind === "REPAIR"
+                                ? w.puzzle?.title || `Repair ${w.slot + 1}`
+                                : w.feature}
+                            {w.retryAttempt
+                              ? ` · Retry ${w.retryAttempt}`
+                              : w.core
+                                ? ""
+                                : " · Catch-up"}
+                          </strong>
+                          <small>
+                            {w.state === "ACCEPTED"
+                              ? "✓ Complete"
+                              : w.state === "REVIEW"
+                                ? "Awaiting Guide review"
+                                : "In progress"}
+                          </small>
+                          <AcademyStars stars={w.stars} />
+                        </button>
+                      ))}
                   </div>
-                  {level.kind === "FOUNDATION" && !staff && <div className="foundation-crew" aria-label="Crew investigation progress">{data.members.map(member=>{
-                    const tasks=levelWork.filter(w=>w.userId===member._id&&!w.retryAttempt);
-                    return <span key={member._id}><strong>{member.name}</strong> {tasks.filter(w=>w.state==="ACCEPTED").length}/{tasks.length||5} tasks</span>;
-                  })}</div>}
+                  {level.kind === "FOUNDATION" && !staff && (
+                    <div
+                      className="foundation-crew"
+                      aria-label="Crew investigation progress"
+                    >
+                      {data.members.map((member) => {
+                        const tasks = levelWork.filter(
+                          (w) => w.userId === member._id && !w.retryAttempt,
+                        );
+                        return (
+                          <span key={member._id}>
+                            <strong>{member.name}</strong>{" "}
+                            {tasks.filter((w) => w.state === "ACCEPTED").length}
+                            /{tasks.length || 5} tasks
+                          </span>
+                        );
+                      })}
+                    </div>
+                  )}
                   {work && (
                     <article
                       ref={taskRef}
                       tabIndex={-1}
                       className="academy-task"
-                      key={work.kind === "FOUNDATION" ? work._id : `${work._id}:${work.version}`}
+                      key={
+                        work.kind === "FOUNDATION"
+                          ? work._id
+                          : `${work._id}:${work.version}`
+                      }
                     >
                       <header>
                         <AcademyStars stars={work.stars} />
@@ -1151,13 +1540,22 @@ export default function PhaseTwoAcademy({
                         )}
                       </header>
                       {work.kind === "FOUNDATION" ? (
-                        <FoundationMission work={work} run={run} busy={busy} staff={staff} />
+                        <FoundationMission
+                          work={work}
+                          run={run}
+                          busy={busy}
+                          staff={staff}
+                          player={user}
+                          cue={missionCue}
+                        />
                       ) : work.kind === "REPAIR" ? (
                         <RepairMission
                           work={work}
                           run={run}
                           busy={busy}
                           staff={staff}
+                          player={user}
+                          cue={missionCue}
                         />
                       ) : (
                         <BuildMission
@@ -1167,6 +1565,8 @@ export default function PhaseTwoAcademy({
                           busy={busy}
                           staff={staff}
                           teamId={team}
+                          player={user}
+                          cue={missionCue}
                         />
                       )}
                       {staff && work.state === "ACCEPTED" && (

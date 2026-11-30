@@ -64,6 +64,8 @@ import "./team-lab.css";
 import "./academy.css";
 import "./foundation-missions.css";
 import "./code-field-errors.css";
+import "./mission-comms.css";
+import "./foundation-console.css";
 import "./flight-experience.css";
 import "./cc-dashboard.css";
 import "./support-console.css";

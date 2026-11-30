@@ -1,0 +1,388 @@
+.mission-comms {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr);
+  border: 1px solid #69855266;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #10261d;
+  box-shadow: 0 14px 34px #0002;
+  isolation: isolate;
+}
+.mission-comms-scene {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 310px;
+  padding: 16px 10px 12px;
+  background:
+    linear-gradient(0deg, #0b2019f2, #152c2270),
+    url("/images/expedition-camp.webp") center/cover;
+  border-right: 1px solid #65774b55;
+  overflow: hidden;
+}
+.mission-signal {
+  position: absolute;
+  inset: 14px 12px auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: #cbdaa8;
+}
+.mission-signal i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #b4db89;
+  box-shadow: 0 0 10px #b4db8933;
+}
+.mission-player-avatar {
+  display: block;
+  width: 168px;
+  height: 245px;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 8px 8px #0005);
+  animation: mission-avatar-enter 0.35s ease-out both;
+}
+.mission-avatar-name {
+  display: block;
+  color: #e3d69c;
+  max-width: 170px;
+  text-align: center;
+  font-size: 12px;
+  margin-top: 6px;
+}
+.mission-neutral-avatar {
+  margin: auto;
+  color: #b6cc99;
+}
+.mission-comms-dialogue {
+  padding: 22px 24px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.mission-comms-dialogue > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+}
+.mission-comms-dialogue h3 {
+  font-family: var(--font-game, var(--font-ui));
+  font-size: 26px;
+  line-height: 1.15;
+  color: #e3d69c;
+  margin: 7px 0 4px;
+}
+.mission-comms-dialogue .eyebrow {
+  font-size: 10px;
+  color: #b6c997;
+}
+.mission-duty {
+  color: #c0d3a5;
+  font-size: 11px;
+  text-align: right;
+  max-width: 170px;
+  border-left: 2px solid #6a8554;
+  padding-left: 9px;
+}
+.mission-task-track {
+  display: flex;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin: 13px 0 4px;
+}
+.mission-task-track li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: 54px;
+  height: 23px;
+  color: #809678;
+  border-bottom: 2px solid #426040;
+  font-size: 10px;
+}
+.mission-task-track li > span {
+  font-size: 9px;
+}
+.mission-task-track li[aria-current="step"] {
+  color: #e6d28a;
+  border-color: #dfcb82;
+}
+.mission-task-track .is-past {
+  color: #a9c88b;
+  border-color: #7ca268;
+}
+.mission-speech {
+  margin: 16px 0 10px;
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  animation: mission-speech-enter 0.18s ease-out both;
+}
+.mission-speech p {
+  font-size: 16px;
+  line-height: 1.65;
+  color: #d5dfbd;
+  max-width: 80ch;
+  margin: 0;
+}
+.mission-dialogue-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  gap: 12px;
+  color: #a1b48c;
+  font-size: 11px;
+}
+.mission-dialogue-controls > div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.mission-dialogue-controls button,
+.mission-conversation-choices button,
+.mission-open-debrief {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 6px 10px;
+  font: inherit;
+  color: #d4dfb5;
+  background: #213c2b;
+  border: 1px solid #65815270;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.mission-dialogue-controls button:disabled,
+.mission-conversation-choices button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.mission-conversation-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  border-top: 1px solid #4c644333;
+  margin-top: 14px;
+  padding-top: 13px;
+}
+.mission-conversation-choices button {
+  font-size: 11px;
+  background: transparent;
+  border-color: #63774e44;
+  color: #b7c99f;
+}
+.mission-conversation-choices button[aria-pressed="true"] {
+  color: #e2d49b;
+  background: #3b4b2e;
+  border-color: #a39c6577;
+}
+.mission-open-debrief {
+  align-self: flex-start;
+  margin-top: 10px;
+  font-size: 12px;
+}
+.mission-comms button:focus-visible {
+  outline: 2px solid #d8cc8b;
+  outline-offset: 3px;
+}
+.mission-comms.mood-sad .mission-speech {
+  border-left: 2px solid #b08e64;
+  padding-left: 12px;
+}
+.mission-comms.mood-celebrate .mission-player-avatar {
+  animation: mission-avatar-win 0.6s ease-out both;
+}
+.mission-comms.mood-cheer .mission-duty {
+  border-color: #c7ce7f;
+}
+.foundation-mission {
+  padding: 16px;
+  background:
+    linear-gradient(#0e241ce8, #10261df5),
+    url("/images/verdant-wilds.webp") center/cover;
+  border: 1px solid #4d6946;
+  border-radius: 20px;
+}
+.foundation-mission > .mission-comms {
+  margin: -16px -16px 0;
+  border-width: 0 0 1px;
+  border-radius: 20px 20px 0 0;
+  box-shadow: none;
+}
+.mission-field-notes {
+  border: 1px solid #536b4244;
+  border-radius: 9px;
+  padding: 11px 14px;
+  color: #b7c99f;
+  font-size: 12px;
+}
+.mission-field-notes summary {
+  color: #d4d9ab;
+  cursor: pointer;
+}
+.mission-field-notes ul {
+  display: grid;
+  gap: 7px;
+  padding-left: 18px;
+  margin: 12px 0 3px;
+}
+.foundation-workspace {
+  border-color: #6a7d5066;
+  border-radius: 12px;
+  box-shadow: 0 8px 18px #0002;
+}
+.foundation-source h4:before {
+  content: "●";
+  font-size: 8px;
+  color: #bdd38e;
+  margin-right: 9px;
+}
+.foundation-mission > label {
+  background: #12291e;
+  border: 1px solid #4d694655;
+  border-radius: 12px;
+  padding: 14px;
+}
+.foundation-mission > .button-row {
+  position: sticky;
+  bottom: 10px;
+  z-index: 2;
+  padding: 11px 13px;
+  background: #10271df5;
+  border: 1px solid #667f4d77;
+  border-radius: 12px;
+}
+.academy-investigation-lab > .mission-comms,
+.academy-repair > .mission-comms,
+.academy-build > .mission-comms {
+  margin-bottom: 18px;
+}
+.mission-comms ~ .academy-repair-steps {
+  display: none;
+}
+@keyframes mission-avatar-enter {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes mission-speech-enter {
+  from {
+    opacity: 0.6;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes mission-avatar-win {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(-7px);
+  }
+}
+@media (max-width: 800px) {
+  .mission-comms {
+    grid-template-columns: 120px minmax(0, 1fr);
+  }
+  .mission-comms-scene {
+    min-height: 310px;
+    padding: 10px 4px;
+  }
+  .mission-player-avatar {
+    width: 116px;
+    height: 190px;
+  }
+  .mission-comms-dialogue {
+    padding: 16px;
+  }
+  .mission-comms-dialogue h3 {
+    font-size: 21px;
+  }
+  .mission-duty {
+    font-size: 10px;
+    max-width: 125px;
+  }
+  .mission-speech p {
+    font-size: 14px;
+  }
+  .mission-signal {
+    font-size: 8px;
+    inset: 12px 5px auto;
+    letter-spacing: 0.04em;
+  }
+  .mission-avatar-name {
+    font-size: 10px;
+  }
+  .mission-task-track li {
+    width: 30px;
+  }
+  .mission-task-track li > span {
+    display: none;
+  }
+  .mission-conversation-choices button {
+    font-size: 10px;
+  }
+  .mission-dialogue-controls > div {
+    gap: 4px;
+  }
+}
+@media (max-width: 500px) {
+  .mission-comms {
+    grid-template-columns: 85px minmax(0, 1fr);
+  }
+  .mission-player-avatar {
+    width: 88px;
+    height: 160px;
+  }
+  .mission-comms-dialogue {
+    padding: 13px;
+  }
+  .mission-comms-dialogue > header {
+    display: block;
+  }
+  .mission-duty {
+    display: block;
+    max-width: none;
+    text-align: left;
+    margin-top: 6px;
+  }
+  .mission-signal > svg {
+    display: none;
+  }
+  .mission-conversation-choices {
+    gap: 4px;
+  }
+  .mission-dialogue-controls {
+    flex-wrap: wrap;
+  }
+  .mission-speech {
+    min-height: 110px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mission-comms * {
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}
