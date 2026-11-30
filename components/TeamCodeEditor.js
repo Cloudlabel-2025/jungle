@@ -71,19 +71,29 @@ export default function TeamCodeEditor({
   onChange,
   onSave,
   disabled,
+  assessed = false,
+  invalid = false,
+  describedBy,
 }) {
   const host = useRef(),
     view = useRef(),
-    current = useRef({ path, value, onChange, onSave, disabled }),
+    current = useRef({ path, value, onChange, onSave, disabled, assessed }),
     configs = useRef({ lang: new Compartment(), edit: new Compartment() }),
     docs = useRef(new Map());
-  current.current = { path, value, onChange, onSave, disabled };
+  current.current = { path, value, onChange, onSave, disabled, assessed };
   useEffect(() => {
     const makeState = (p, text, off) =>
       EditorState.create({
         doc: text,
         extensions: [
           basicSetup,
+          EditorState.transactionFilter.of(transaction =>
+            current.current.assessed && ["input.paste", "input.drop", "delete.cut", "move.drop"].some(event => transaction.isUserEvent(event)) ? [] : transaction),
+          EditorView.domEventHandlers(Object.fromEntries(["copy", "cut", "paste", "dragstart", "dragover", "drop", "beforeinput"].map(name => [name, event => {
+            if (!current.current.assessed) return false;
+            if (name === "beforeinput" && !["insertFromPaste", "insertFromDrop", "deleteByDrag", "deleteByCut"].includes(event.inputType)) return false;
+            event.preventDefault(); return true;
+          }]))),
           theme,
           syntax,
           keymap.of([
@@ -91,14 +101,14 @@ export default function TeamCodeEditor({
             {
               key: "Mod-s",
               run: () => {
-                current.current.onSave();
+                current.current.onSave?.();
                 return true;
               },
             },
           ]),
           configs.current.lang.of(language(p)),
           configs.current.edit.of(EditorView.editable.of(!off)),
-          EditorView.contentAttributes.of({ "aria-label": `Edit ${p}` }),
+          EditorView.contentAttributes.of({ "aria-label": `Edit ${p}`, draggable: "false", ...(assessed ? { style: "-webkit-user-drag:none;" } : {}) }),
           EditorView.updateListener.of((update) => {
             if (
               update.docChanged &&
@@ -166,6 +176,9 @@ export default function TeamCodeEditor({
       ],
     });
     instance.contentDOM.setAttribute("aria-label", `Edit ${path}`);
-  }, [path, value, disabled]);
+    instance.contentDOM.setAttribute("aria-invalid", String(invalid));
+    if(describedBy)instance.contentDOM.setAttribute("aria-describedby",describedBy);
+    else instance.contentDOM.removeAttribute("aria-describedby");
+  }, [path, value, disabled, invalid, describedBy]);
   return <div className="team-code-editor" ref={host} />;
 }

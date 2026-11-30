@@ -21,17 +21,15 @@ export default function AcademyLevelMission({
       close={close}
     >
       <div className="academy-in-game">
-        {level.number === 1 && user.role === "GAMER" ? (
+        {level.number <= 2 && user.role === "GAMER" ? (
           <section className="academy">
-            <span className="eyebrow">LEVEL 1 / CODE LAB INVESTIGATION</span>
-            <h3>Investigate the damaged camp screen</h3>
+            <span className="eyebrow">LEVEL {level.number} / CODE LAB INVESTIGATION</span>
+            <h3>Investigate your assigned application</h3>
             <p>
-              Open your assigned file in Code Lab. Two lines have been removed
-              without markers. Inspect the code and preview, identify the
-              missing pieces, repair the file and run checks before submitting.
+              {level.tasksPerPlayer === 5 ? "Complete five unique tasks in your own full-stack project. Your responsibility switches after every two tasks across Levels 1 and 2. Inspect the files, repair unmarked faults, run checks and explain each change." : "Open your saved repair in Code Lab. Inspect the code, identify the missing pieces and run checks before submitting. Your existing work is preserved."}
             </p>
-            <Link className="btn primary" href="/gamer/ide?level=1">
-              Open Level 1 in Code Lab
+            <Link className="btn primary" href={`/gamer/ide?level=${level.number}`}>
+              Open Level {level.number} in Code Lab
             </Link>
             <Link className="btn" href="/gamer/before-you-board">
               Read the Field Guide

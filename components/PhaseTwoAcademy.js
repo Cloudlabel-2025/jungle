@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import AcademyStars from "./AcademyStars";
 import PhaseTwoFieldGuide from "./PhaseTwoFieldGuide";
 import InvestigationRepairMission from "./InvestigationRepairMission";
+import FoundationMission from "./FoundationMission";
 import AcademyRewardPanel from "./AcademyRewardPanel";
 import { preferredAcademyWork } from "@/lib/academy-navigation.js";
 import Link from "./WorkspaceLink";
@@ -1036,7 +1037,7 @@ export default function PhaseTwoAcademy({
                 <>
                   <div className="academy-mission-top">
                     <p>
-                      {level.kind === "REPAIR"
+                      {level.kind === "FOUNDATION" ? "Complete five individual investigations in your own project. Responsibilities switch every two tasks across Levels 1 and 2." : level.kind === "REPAIR"
                         ? "Each teammate receives a different saved repair task. Complete your own task; the whole crew clears this checkpoint together."
                         : "Each player carries a feature through the learning journey. Everyone learns UI, API, database, testing and deployment."}
                     </p>
@@ -1074,17 +1075,17 @@ export default function PhaseTwoAcademy({
                         levelWork
                           .filter((w) => w.userId === user._id)
                           .every((w) => w.state === "ACCEPTED")
-                          ? "Your work is complete. Help your crew finish the remaining tasks; the next level unlocks when all five core tasks are accepted."
+                          ? "Your work is complete. The next level unlocks when the crew's required individual tasks are accepted."
                           : "Open your assigned repair below. Complete each task you own to keep the crew moving."}
                       </span>
                     </div>
                   )}
                   <div className="academy-work-list">
-                    {levelWork.map((w) => (
+                    {levelWork.filter(w => staff || level.kind !== "FOUNDATION" || w.userId === user._id || w.canWork).map((w) => (
                       <button
                         key={w._id}
                         aria-pressed={w._id === workId}
-                        disabled={busy || (!w.canWork && !staff)}
+                        disabled={busy || (!w.canWork && !staff && w.state !== "ACCEPTED") || (!staff && w.userId !== user._id && !w.canWork)}
                         onClick={() => showWork(w._id)}
                       >
                         <span>
@@ -1093,7 +1094,7 @@ export default function PhaseTwoAcademy({
                           {w.canWork ? " · You can continue" : ""}
                         </span>
                         <strong>
-                          {w.kind === "REPAIR"
+                          {w.kind === "FOUNDATION" ? `Task ${w.taskIndex + 1} · ${w.missionRole}${w.locked ? " · Complete the previous task" : ""}` : w.kind === "REPAIR"
                             ? w.puzzle?.title || `Repair ${w.slot + 1}`
                             : w.feature}
                           {w.retryAttempt
@@ -1113,12 +1114,16 @@ export default function PhaseTwoAcademy({
                       </button>
                     ))}
                   </div>
+                  {level.kind === "FOUNDATION" && !staff && <div className="foundation-crew" aria-label="Crew investigation progress">{data.members.map(member=>{
+                    const tasks=levelWork.filter(w=>w.userId===member._id&&!w.retryAttempt);
+                    return <span key={member._id}><strong>{member.name}</strong> {tasks.filter(w=>w.state==="ACCEPTED").length}/{tasks.length||5} tasks</span>;
+                  })}</div>}
                   {work && (
                     <article
                       ref={taskRef}
                       tabIndex={-1}
                       className="academy-task"
-                      key={`${work._id}:${work.version}`}
+                      key={work.kind === "FOUNDATION" ? work._id : `${work._id}:${work.version}`}
                     >
                       <header>
                         <AcademyStars stars={work.stars} />
@@ -1131,7 +1136,9 @@ export default function PhaseTwoAcademy({
                           </p>
                         )}
                       </header>
-                      {work.kind === "REPAIR" ? (
+                      {work.kind === "FOUNDATION" ? (
+                        <FoundationMission work={work} run={run} busy={busy} staff={staff} />
+                      ) : work.kind === "REPAIR" ? (
                         <RepairMission
                           work={work}
                           run={run}

@@ -44,7 +44,10 @@ test("CMS accounts: safe staff/learner edits, session revocation, concurrent adm
     detail = await platformCollegeDetail(actor, college.id); person = detail.people.find(p => p.id === learner.id);
     await platformPersonUpdate(actor, college.id, { ...update(person), active: true });
     const retained = await ctx.models.User.findById(learner.id).lean();
-    assert.deepEqual([retained.xp, retained.trophies, retained.hp, retained.energy, retained.teamId], [321, 77, 4, 2, team.id]);
+    assert.deepEqual([retained.xp, retained.trophies, retained.hp, retained.energy], [321, 77, 4, 2]);
+    assert.equal(retained.teamId, undefined, "Reactivating an account must not silently rejoin a discontinued team");
+    assert.equal(retained.previousTeamId, team.id, "The former team remains available for history and explicit reinstatement");
+    assert.equal(retained.teamMembershipStatus, "DISCONTINUED");
     const coordinator = detail.people.find(p => p.role === "CENTRE_COMMAND");
     await assert.rejects(platformPersonUpdate(actor, college.id, { ...update(coordinator), active: false }), /Manage this global CC/);
     const linkedCC = await ctx.models.User.findById(coordinator.id).lean();

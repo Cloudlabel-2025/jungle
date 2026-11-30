@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { connect, models } from "../lib/db.js";
 import { pilotFixture } from "./pilot-fixture.mjs";
+import { pinLegacyAcademy } from "./academy-legacy-fixture.mjs";
 import {
   academyVersion,
   academyLevels,
@@ -175,6 +176,7 @@ test(
         (e) => e.status === 409,
       );
       await act(cc, "ENROLL");
+      await pinLegacyAcademy(teamId);
       await act(cc, "ENROLL");
       assert.equal(await models.AcademyEnrollment.countDocuments(), 1);
       assert.equal(

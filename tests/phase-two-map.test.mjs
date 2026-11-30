@@ -9,6 +9,7 @@ import {
   scopedAcademyMap,
 } from "../lib/academy-map-store.js";
 import { academyAction } from "../lib/academy.js";
+import { foundationReference } from "../lib/academy-foundation-project.js";
 import { chooseGaps, referencePuzzle } from "../lib/academy-puzzles.js";
 import { pilotFixture } from "./pilot-fixture.mjs";
 import { saveMapLayout, mapLayoutSnapshot } from "../lib/mission-map-store.js";
@@ -156,21 +157,20 @@ test(
       assert.equal(await models.AcademyEnrollment.countDocuments(), 1);
       assert.equal(
         await models.AcademyWork.countDocuments({ teamId, level: 1 }),
-        5,
+        25,
       );
       let work = await models.AcademyWork.findOne({
         teamId,
         level: 1,
         userId: gamers[0]._id,
       }).lean();
-      const ref = referencePuzzle(1, work.slot),
-        answers = Object.fromEntries(work.gaps.map((i) => [i, ref.lines[i]]));
+      const files = foundationReference(work).files;
       await academyAction(gamers[0], {
         action: "SAVE_REPAIR",
         teamId,
         workId: work._id,
         version: work.version,
-        answers,
+        files,
       });
       const saved = JSON.stringify(
         await models.AcademyWork.findById(work._id).lean(),
@@ -183,7 +183,7 @@ test(
       assert.equal(
         JSON.stringify(await models.AcademyWork.findById(work._id).lean()),
         saved,
-        "Resume must keep the same seed, gaps, answers and version",
+        "Resume must keep the same individual source, seed, role and version",
       );
       assert.equal(
         (await scopedAcademyMap(mc, teamId)).levels[0].state,
@@ -196,16 +196,14 @@ test(
       for (const row of await models.AcademyWork.find({
         teamId,
         level: 1,
-      }).lean()) {
-        const r = referencePuzzle(1, row.slot),
-          a = Object.fromEntries(row.gaps.map((i) => [i, r.lines[i]])),
-          player = gamers.find((g) => g._id === row.userId);
+      }).sort({taskIndex:1,slot:1}).lean()) {
+        const player = gamers.find((g) => g._id === row.userId);
         await academyAction(player, {
           action: "SUBMIT",
           teamId,
           workId: row._id,
           version: row.version,
-          answers: a,
+          files: foundationReference(row).files,
           evidence: {
             explanation:
               "This line restores the labelled input and correct accessible screen structure.",

@@ -1,0 +1,85 @@
+.code-field-errors {
+  padding: 10px 14px;
+  background: #56352a33;
+  border-left: 3px solid #cf927a;
+  color: #e4b5a3;
+  font-size: 13px;
+  line-height: 1.5;
+  max-height: 190px;
+  overflow: auto;
+}
+.code-field-errors ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.code-field-errors li {
+  display: grid;
+  gap: 2px;
+}
+.code-field-errors strong {
+  font-size: 13px;
+  color: #edc3b2;
+}
+.code-field-errors span {
+  color: #d1b4a5;
+}
+.code-error-files {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+.code-error-files button {
+  font: inherit;
+  border: 1px solid #a3766466;
+  background: #352c2344;
+  color: #e4b5a3;
+  border-radius: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.foundation-files .has-code-error {
+  box-shadow: inset 3px 0 #cf927a;
+  color: #e4b5a3;
+}
+.team-code-editor [aria-invalid="true"] {
+  outline: 1px solid #cf927a77;
+  outline-offset: -1px;
+}
+.field-validation-error {
+  display: block;
+  color: #e4b5a3;
+  margin-top: 4px;
+}
+.foundation-mission > .field-validation-error {
+  margin-top: -10px;
+}
+.code-field-errors dl {
+  margin: 3px 0;
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 4px 8px;
+}
+.code-field-errors dt {
+  font-weight: 600;
+  color: #dcb09c;
+}
+.code-field-errors dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: #d1b4a5;
+}
+.code-field-errors details {
+  font-size: 12px;
+}
+.code-field-errors details p {
+  margin: 5px 0;
+}
+.code-field-errors summary {
+  cursor: pointer;
+  color: #e4b5a3;
+}

@@ -6,6 +6,7 @@ import { academyAction, academySnapshot } from "../lib/academy.js";
 import { playerStage } from "../lib/player-stage.js";
 import { referencePuzzle } from "../lib/academy-puzzles.js";
 import { pilotFixture } from "./pilot-fixture.mjs";
+import { pinLegacyAcademy } from "./academy-legacy-fixture.mjs";
 
 test("approved player starts Level 1 while released teammates await arrival; personal and approval gates stay enforced",{skip:!process.env.TEST_MONGODB_URI,timeout:120000},async()=>{
   const uri=new URL(process.env.TEST_MONGODB_URI);uri.pathname=`academy_arrival_${Date.now()}`;process.env.MONGODB_URI=uri.toString();await connect();
@@ -18,6 +19,7 @@ test("approved player starts Level 1 while released teammates await arrival; per
     assert.equal((await playerStage(gamers[1])).crashReady,true);
     await assert.rejects(academySnapshot(gamers[1]),error=>error.status===403);
     await assert.rejects(academyAction(gamers[1],{action:"ENTER_LEVEL",level:1}),error=>error.status===403);
+    await pinLegacyAcademy(teams[0].id);
     const before=JSON.stringify(await models.User.find({role:"GAMER"}).sort({_id:1}).lean());
     await academyAction(gamers[0],{action:"ENTER_LEVEL",level:1});
     const works=await models.AcademyWork.find({teamId:teams[0].id,level:1}).sort({slot:1}).lean();

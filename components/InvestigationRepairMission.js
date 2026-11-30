@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Play, Save, Send, Check, RotateCcw } from "lucide-react";
 import { collegeStorageKey } from "@/lib/college-fetch.js";
+import { repairSubmissionStatus } from "@/lib/academy-submit-status.js";
+import CodeFieldErrors, { codeCheckErrors } from "./CodeFieldErrors";
 const Editor = dynamic(() => import("./TeamCodeEditor"), {
   ssr: false,
   loading: () => <p>Opening the Code Lab editor…</p>,
@@ -15,6 +17,7 @@ export default function InvestigationRepairMission({ work, run, busy, staff }) {
     [dirty, setDirty] = useState(false),
     [notice, setNotice] = useState("");
   const sealed = staff || !work.canWork || work.state !== "WORKING";
+  const submission = repairSubmissionStatus(result, explanation, busy);
   const draftKey = collegeStorageKey(`academy-investigation:${work._id}`);
   useEffect(() => {
     if (sealed) return;
@@ -103,11 +106,25 @@ export default function InvestigationRepairMission({ work, run, busy, staff }) {
         <li>3. Explain your change</li>
         <li>4. Submit repair</li>
       </ol>
-      {work.puzzle.requirements?.length > 0 && <details className="field-guide-basics"><summary>Expected screen specification</summary><ul>{work.puzzle.requirements.map(item => <li key={item}>{item}</li>)}</ul></details>}
+      {work.puzzle.requirements?.length > 0 && (
+        <details className="field-guide-basics">
+          <summary>Expected screen specification</summary>
+          <ul>
+            {work.puzzle.requirements.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </details>
+      )}
       {notice && <p role="status">{notice}</p>}
       <div className="academy-investigation-panels">
         <section aria-label="Investigation source file">
           <h4>camp.html</h4>
+          <CodeFieldErrors
+            checks={result?.checks}
+            file="camp.html"
+            id="investigation-code-errors"
+          />
           <div
             className="academy-investigation-editor"
             draggable={false}
@@ -120,6 +137,13 @@ export default function InvestigationRepairMission({ work, run, busy, staff }) {
             onKeyDownCapture={key}
           >
             <Editor
+              assessed
+              invalid={codeCheckErrors(result?.checks).length > 0}
+              describedBy={
+                codeCheckErrors(result?.checks).length > 0
+                  ? "investigation-code-errors"
+                  : undefined
+              }
               path="camp.html"
               value={source}
               disabled={sealed || busy}
@@ -146,12 +170,17 @@ export default function InvestigationRepairMission({ work, run, busy, staff }) {
           />
         </section>
       </div>
-      {result && (
+      {result?.passed && (
         <ul className="academy-checks">
           {result.checks.map((check, index) => (
             <li key={index} className={check.passed ? "passed" : "failed"}>
               {check.passed ? <Check size={16} /> : <RotateCcw size={16} />}{" "}
-              {check.label}
+              <span>
+                {check.label}
+                {!check.passed && check.message && (
+                  <small style={{ display: "block" }}>{check.message}</small>
+                )}
+              </span>
             </li>
           ))}
         </ul>
@@ -161,6 +190,11 @@ export default function InvestigationRepairMission({ work, run, busy, staff }) {
           <label>
             Explain one repair
             <textarea
+              disabled={busy}
+              aria-invalid={Boolean(
+                result?.passed && explanation.trim().length < 30,
+              )}
+              aria-describedby="investigation-explanation-error"
               rows={3}
               value={explanation}
               maxLength={2000}
@@ -171,6 +205,18 @@ export default function InvestigationRepairMission({ work, run, busy, staff }) {
               placeholder="What was missing, how did you find it, and what does your repair change?"
             />
           </label>
+          <small
+            id="investigation-explanation-error"
+            className={
+              result?.passed && explanation.trim().length < 30
+                ? "field-validation-error"
+                : "muted"
+            }
+          >
+            {explanation.trim().length < 30
+              ? `Explain what you repaired and why. ${30 - explanation.trim().length} more characters needed (30 minimum).`
+              : "Explanation requirement met."}
+          </small>
           <div className="button-row">
             <button
               className="btn"
@@ -190,21 +236,20 @@ export default function InvestigationRepairMission({ work, run, busy, staff }) {
             </button>
             <button
               className="btn primary"
-              disabled={
-                busy || !result?.passed || explanation.trim().length < 30
-              }
+              disabled={!submission.ready}
+              aria-describedby="investigation-submit-status"
               onClick={() => send("SUBMIT")}
             >
               <Send size={16} />
               Complete repair
             </button>
           </div>
-          <p className="academy-repair-hint" role="status">
-            {!result?.passed
-              ? "Inspect the code, make your repairs and run checks. Checks do not reveal the missing positions."
-              : explanation.trim().length < 30
-                ? "Checks passed. Explain one repair in at least 30 characters to submit."
-                : "Checks passed. Your investigation is ready to submit."}
+          <p
+            id="investigation-submit-status"
+            className="academy-repair-hint"
+            role="status"
+          >
+            {submission.message}
           </p>
         </>
       )}

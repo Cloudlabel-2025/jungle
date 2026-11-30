@@ -3,9 +3,10 @@ import { useState } from "react";
 import { BookOpen, LockKeyhole, ArrowRight, Cog } from "lucide-react";
 import { academyLevels } from "@/lib/academy-curriculum.js";
 import { playerLevelGuide } from "@/lib/academy-player-guide.js";
+import { foundationLevels } from "@/lib/academy-foundation.js";
 
 export default function PhaseTwoFieldGuide({
-  levels = academyLevels,
+  levels = foundationLevels(academyLevels),
   initialLevel = 1,
   trail = "academy",
   onOpenLevel,
@@ -21,7 +22,7 @@ export default function PhaseTwoFieldGuide({
           ...academyLevels.find((item) => item.number === supplied.number),
           ...supplied,
         };
-  const guide = playerLevelGuide(level.number, trail);
+  const guide = playerLevelGuide(level.number, trail, level.version || level.curriculumVersion);
   if (!guide)
     return (
       <p>

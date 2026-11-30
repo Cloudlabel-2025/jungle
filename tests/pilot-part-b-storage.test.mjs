@@ -77,7 +77,7 @@ test("Part B private evidence: all 25 learners, five teams, immutable uploads, f
     await assert.rejects(storePrivateUpload(owner, bad.evidenceId, request()), /expired/);
     assert.equal(await models.PrivateReportFile.countDocuments({ _id: bad.evidenceId }), 0);
     await intent(owner, taskIds[0]); await intent(owner, taskIds[0]);
-    await assert.rejects(intent(owner, taskIds[0]), /Three total evidence/);
+    await assert.rejects(intent(owner, taskIds[0]), { status: 409, message: "Evidence capacity reached (three per contributor)." });
     await models.PilotBatch.create({ _id: "marks-upload", cohortId, sprintId: "evidence-sprint", userId: mc._id,
       state: "EXPORTED", createdAt: now, data: {} });
     const returned = await uploadIntent(mc, { requestId: randomUUID(), batchId: "marks-upload", filename: "return.csv" });

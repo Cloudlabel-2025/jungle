@@ -1,0 +1,142 @@
+.foundation-mission {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+.foundation-mission header h3 {
+  margin: 8px 0;
+}
+.foundation-role {
+  color: var(--accent, #c4d89d);
+  font-weight: 600;
+}
+.foundation-workspace {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  min-height: 510px;
+  border: 1px solid #486143;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #0b180f;
+}
+.foundation-files {
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  gap: 5px;
+  border-right: 1px solid #344a35;
+  overflow: auto;
+}
+.foundation-files button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #b9cca7;
+  text-align: left;
+  padding: 8px;
+  font: inherit;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.foundation-files button[aria-current="page"] {
+  background: #2d4833;
+  color: #eadca6;
+}
+.foundation-files button:focus-visible {
+  outline: 2px solid #c4d89d;
+}
+.foundation-source {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.foundation-source h4 {
+  margin: 0;
+  padding: 12px 16px;
+  border-bottom: 1px solid #344a35;
+  color: #c4d89d;
+  font-size: 13px;
+}
+.foundation-source .team-code-editor {
+  height: 500px;
+  min-height: 0;
+}
+.foundation-source .cm-editor {
+  height: 100%;
+}
+.foundation-workspace,
+.foundation-workspace * {
+  -webkit-user-drag: none;
+}
+.foundation-runtime {
+  padding: 16px;
+  border: 1px solid #486143;
+  border-radius: 12px;
+  background: #10271d;
+}
+.foundation-runtime pre {
+  max-height: 300px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font-size: 12px;
+  color: #c4d89d;
+}
+.foundation-mission > details {
+  padding: 12px;
+  border: 1px solid #344a35;
+  border-radius: 10px;
+}
+.foundation-mission textarea {
+  width: 100%;
+  margin-top: 8px;
+}
+.foundation-mission .academy-checks {
+  margin: 0;
+}
+.foundation-mission .academy-checks li {
+  padding: 5px;
+}
+.foundation-runtime .btn {
+  margin: 4px;
+}
+@media (max-width: 800px) {
+  .foundation-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .foundation-files {
+    flex-direction: row;
+    max-height: 130px;
+    flex-wrap: wrap;
+    border-right: 0;
+    border-bottom: 1px solid #344a35;
+  }
+  .foundation-files button {
+    font-size: 11px;
+  }
+  .foundation-source .team-code-editor {
+    height: 380px;
+  }
+}
+.foundation-crew {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.foundation-crew > span {
+  padding: 8px 12px;
+  border: 1px solid #344a35;
+  border-radius: 8px;
+  color: #b9cca7;
+  font-size: 12px;
+}
+.foundation-crew strong {
+  display: block;
+  color: #d7e4bc;
+  font-weight: 600;
+}

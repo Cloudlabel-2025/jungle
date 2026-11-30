@@ -5,6 +5,7 @@ import { connect,models } from "../lib/db.js";
 import { academyAction,academySnapshot,academyHistory } from "../lib/academy.js";
 import { referencePuzzle,chooseGaps,publicInvestigation,checkInvestigation } from "../lib/academy-puzzles.js";
 import { pilotFixture } from "./pilot-fixture.mjs";
+import { pinLegacyAcademy } from "./academy-legacy-fixture.mjs";
 
 test("investigation provides a continuous damaged file without revealing missing positions and preserves old saved answers",()=>{
   for(let slot=0;slot<5;slot++){
@@ -25,6 +26,7 @@ test("full-file investigation saves, checks and submits through the existing gra
   try{
     const {gamers,teams}=await pilotFixture(1),player=gamers[0],teamId=teams[0].id;
     const act=(who,action,body={})=>academyAction(who,{action,teamId,...body});
+    await pinLegacyAcademy(teamId);
     await act(player,"ENTER_LEVEL",{level:1});
     let snapshot=await academySnapshot(player),work=snapshot.works.find(w=>w.userId===player._id);
     assert.equal(work.answers,undefined);assert.equal(work.puzzle.gaps,undefined);assert.equal(work.puzzle.lines,undefined);
@@ -40,15 +42,18 @@ test("full-file investigation saves, checks and submits through the existing gra
     assert.equal(response.work.puzzle.source,"<section>Saved draft</section>");
     response=await act(player,"RUN_REPAIR",{workId:work._id,version:response.work.version,source});
     assert.equal(response.result.passed,true);assert.equal(response.work.puzzle.gaps,undefined);
-    const complete=await act(player,"SUBMIT",{workId:work._id,version:response.work.version,source,evidence:{explanation:"I inspected the screen, restored its missing HTML structure and checked the accessible controls."}});
+    const equivalentSource=source.replace('<input ','<input\n name="response" ').replace(' required>',' required />');
+    response=await act(player,"SAVE_REPAIR",{workId:work._id,version:response.work.version,source:equivalentSource,evidence:{explanation:"I inspected the screen, restored its missing HTML structure and checked the accessible controls."}});
+    assert.equal(response.work.result.passed,true,"Saving an explanation and equivalent HTML must preserve a passing result");
+    const complete=await act(player,"SUBMIT",{workId:work._id,version:response.work.version,source:equivalentSource,evidence:{explanation:"I inspected the screen, restored its missing HTML structure and checked the accessible controls."}});
     assert.equal(complete.work.state,"ACCEPTED");assert.equal(complete.work.stars,3);assert.deepEqual(complete.reward,{xp:180,trophies:36});
     const history=await academyHistory(player,teamId,work._id);
-    const submitted=history.events.find(e=>e.kind==="SUBMITTED");assert.equal(submitted.details.source,source);assert.equal(submitted.details.answers,undefined);
-    const after=await models.AcademyWork.findById(work._id).lean();assert.deepEqual(after.gaps,stored.gaps);assert.equal(after.seed,stored.seed);assert.equal(after.repairSource,source);
+    const submitted=history.events.find(e=>e.kind==="SUBMITTED");assert.equal(submitted.details.source,equivalentSource);assert.equal(submitted.details.answers,undefined);
+    const after=await models.AcademyWork.findById(work._id).lean();assert.deepEqual(after.gaps,stored.gaps);assert.equal(after.seed,stored.seed);assert.equal(after.repairSource,equivalentSource);
     snapshot=await academySnapshot(player);
     await act(player,"RETRY_LEVEL",{level:1,version:snapshot.enrollmentVersion});
     snapshot=await academySnapshot(player);const retry=snapshot.works.find(w=>w.userId===player._id&&w.retryAttempt===1);
     assert.notEqual(retry.puzzle.source,source);assert.equal(retry.puzzle.gaps,undefined);
-    assert.equal((await models.AcademyWork.findById(work._id).lean()).repairSource,source);
+    assert.equal((await models.AcademyWork.findById(work._id).lean()).repairSource,equivalentSource);
   }finally{await mongoose.disconnect();}
 });

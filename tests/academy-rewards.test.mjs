@@ -10,6 +10,7 @@ import { connect, models } from "../lib/db.js";
 import { academyAction, academySnapshot } from "../lib/academy.js";
 import { referencePuzzle } from "../lib/academy-puzzles.js";
 import { pilotFixture } from "./pilot-fixture.mjs";
+import { pinLegacyAcademy } from "./academy-legacy-fixture.mjs";
 import { levelReward } from "../lib/week-one-level-rules.js";
 
 test("Phase 2 rewards exceed equivalent Phase 1 rewards by 20%, with reduced XP and bounded trophy improvement", () => {
@@ -95,6 +96,7 @@ test(
           },
         });
       };
+      await pinLegacyAcademy(teamId);
       await act(player, "ENTER_LEVEL", { level: 1 });
       const originals = await models.AcademyWork.find({
         level: 1,

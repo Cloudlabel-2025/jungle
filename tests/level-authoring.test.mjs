@@ -258,7 +258,7 @@ test(
         5,
         "Repeated clearance must not duplicate assignments",
       );
-      // Missing role blocks the entire publication, including other healthy teams.
+      // A smaller active crew shares all five tasks without assigning inactive players.
       await models.User.updateOne(
         { _id: "b_DEVOPS" },
         { $set: { active: false } },
@@ -266,6 +266,14 @@ test(
       const blocked = await levelAction(cc, "save", {
         definition: definition(),
       });
+      const smallerCrew = await levelAction(cc, "preview", blocked);
+      assert.equal(smallerCrew.canPublish, true);
+      const recipients = smallerCrew.rows.find(row => row.teamId === "b").recipients;
+      assert.equal(recipients.length, 5);
+      assert.equal(new Set(recipients.map(row => row.userId)).size, 4);
+      assert.ok(recipients.every(row => row.userId !== "b_DEVOPS"));
+      // An empty crew still blocks the entire publication atomically.
+      await models.User.updateMany({ teamId: "b" }, { $set: { active: false } });
       const invalid = await levelAction(cc, "preview", blocked);
       assert.equal(invalid.canPublish, false);
       await assert.rejects(
