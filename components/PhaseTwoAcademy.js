@@ -42,7 +42,7 @@ async function api(query = "", body) {
   return result;
 }
 
-function SourceReview({ teamId, workId, eventId }) {
+function SourceReview({ teamId, workId, eventId, archived = false }) {
   const [source, setSource] = useState(null),
     [path, setPath] = useState(""),
     [error, setError] = useState("");
@@ -51,6 +51,11 @@ function SourceReview({ teamId, workId, eventId }) {
       const r = await api(
         `?view=submission&teamId=${encodeURIComponent(teamId)}&workId=${encodeURIComponent(workId)}${eventId ? `&eventId=${encodeURIComponent(eventId)}` : ""}`,
       );
+      if(archived){
+        try{const draft=JSON.parse(sessionStorage.getItem(collegeStorageKey(`academy-investigation:${workId}`))||"null");
+          if(typeof draft?.source==="string"&&draft.source!==r.source)r.localDraft=draft.source;
+        }catch{}
+      }
       setSource(r);
       setPath(Object.keys(r.evidence?.files || {})[0] || "");
     } catch (e) {
@@ -63,8 +68,11 @@ function SourceReview({ teamId, workId, eventId }) {
         if (e.currentTarget.open && !source) load();
       }}
     >
-      <summary>Inspect submitted source snapshot</summary>
+      <summary>Inspect saved source snapshot</summary>
       {error && <p role="alert">{error}</p>}
+      {source?.evidence?.explanation&&<p>{source.evidence.explanation}</p>}
+      {typeof source?.source==="string"&&<div className="academy-review-source"><Editor path={source.source.includes("<section")?"camp.html":"repair.js"} value={source.source} disabled onChange={()=>{}} onSave={()=>{}}/></div>}
+      {typeof source?.localDraft==="string"&&<section><h4>Unsaved draft retained on this device</h4><div className="academy-review-source"><Editor path="device-draft.html" value={source.localDraft} disabled onChange={()=>{}} onSave={()=>{}}/></div></section>}
       {source?.evidence?.files && (
         <>
           <label>
@@ -86,6 +94,7 @@ function SourceReview({ teamId, workId, eventId }) {
           </div>
         </>
       )}
+      {archived&&<p className="muted">This is retained work from the previous curriculum. It does not replace or reset your new tasks.</p>}
     </details>
   );
 }
@@ -821,6 +830,10 @@ export default function PhaseTwoAcademy({
   const level = data?.levels.find((l) => l.number === selected),
     work = data?.works.find((w) => w._id === workId),
     levelWork = data?.works.filter((w) => w.level === selected) || [];
+  useEffect(()=>{
+    if(!data||!workId||data.works.some(work=>work._id===workId)||!data.archivedWorks?.some(work=>work._id===workId))return;
+    showWork(preferredAcademyWork(data.works,selected,user._id,staff)?._id||null);
+  },[data?.revision,workId,selected]);
   return (
     <section className="academy" aria-label="Phase 2 level mission">
       {!embedded && (
@@ -876,6 +889,7 @@ export default function PhaseTwoAcademy({
       {!data && !error && team && <p role="status">Opening this level…</p>}
       {data && (
         <>
+          {data.archivedWorks?.length>0&&<details className="academy-reward-drawer"><summary>Previous curriculum work · retained history</summary><p>Your earlier work is preserved here. Continue the new curriculum using the tasks below.</p>{data.archivedWorks.map(previous=><article key={previous._id}><strong>Previous Level {previous.level} · Task {previous.slot+1} · {previous.state.replaceAll("_"," ")}</strong><AcademyStars stars={previous.stars} pendingValidation={previous.stars===null}/><SourceReview teamId={team} workId={previous._id} archived/><WorkHistory teamId={team} workId={previous._id}/></article>)}</details>}
           {!embedded && (
             <p className="academy-stack">{data.stack.join(" · ")}</p>
           )}
