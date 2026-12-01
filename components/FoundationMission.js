@@ -26,6 +26,12 @@ import { mergeTeamFiles } from "@/lib/team-lab-merge.js";
 import { repairSubmissionStatus } from "@/lib/academy-submit-status.js";
 import CodeFieldErrors, { codeCheckErrors } from "./CodeFieldErrors";
 import FoundationPanel from "./FoundationPanel";
+import FoundationBrief from "./FoundationBrief";
+import fetch from "@/lib/college-fetch.js";
+import {
+  guidedStarterMode,
+  isLearningFoundation,
+} from "@/lib/academy-foundation.js";
 import FoundationConversation from "./FoundationConversation";
 import { foundationFeedbackKey } from "@/lib/foundation-conversation.js";
 import useAcademyInputSignals from "./useAcademyInputSignals";
@@ -48,10 +54,13 @@ export default function FoundationMission({
   teamId,
 }) {
   const puzzle = work.puzzle;
+  const assignedFile = puzzle?.investigation?.files.find(
+    (file) => file.role === "repair",
+  )?.path;
   const localFirst = isPrivateFoundation(work.assignmentVersion);
   const [files, setFiles] = useState(puzzle?.files || {}),
     [path, setPath] = useState(
-      puzzle?.affectedFiles?.[0] || "public/index.html",
+      assignedFile || puzzle?.affectedFiles?.[0] || "public/index.html",
     ),
     [explanation, setExplanation] = useState(work.evidence?.explanation || ""),
     [result, setResult] = useState(work.result),
@@ -83,13 +92,16 @@ export default function FoundationMission({
   const debriefRef = useRef(null),
     lastAction = useRef(null),
     lastFeedback = useRef(null);
+  const guidedBackupRef = useRef(work.guidedBackupId);
+  guidedBackupRef.current = work.guidedBackupId || guidedBackupRef.current;
   const readOnly = staff || !work.canWork || work.state !== "WORKING";
+  const contextOnly = Boolean(assignedFile && path !== assignedFile);
   const reportInput = useAcademyInputSignals(work, !readOnly, () => {
     if (!conversation && guideStep === null && !panel) talk("input-policy");
   });
   const submission = repairSubmissionStatus(result, explanation, busy);
   const introKey = collegeStorageKey(
-    `foundation-intro:${player?._id || work.userId}:level1`,
+    `foundation-intro:${player?._id || work.userId}:level${work.level}`,
   );
   const hintFiles = foundationHintFiles(work, result);
   const guide = guideStep === null ? null : foundationWalkthrough[guideStep];
@@ -159,7 +171,13 @@ export default function FoundationMission({
     }
   }, [cue?.targetWorkId, work._id, staff]);
   useEffect(() => {
-    if (staff || readOnly || work.level !== 1 || work.taskIndex !== 0) return;
+    if (
+      staff ||
+      readOnly ||
+      ![1, 2].includes(work.level) ||
+      work.taskIndex !== 0
+    )
+      return;
     try {
       if (!localStorage.getItem(introKey)) setGuideStep(0);
     } catch {}
@@ -279,6 +297,12 @@ export default function FoundationMission({
   async function send(action) {
     const snapshot = latest.current;
     if (snapshot.busy || pending.current || snapshot.readOnly) return;
+    if (action === "ENABLE_GUIDED_STARTER" && !localReady) {
+      setNotice(
+        "Wait for your device draft to load before choosing a lighter starter.",
+      );
+      return;
+    }
     if (localConflict && action !== "RESTORE_DEFAULTS") {
       setNotice("Choose which draft to continue before saving or checking.");
       return;
@@ -288,6 +312,12 @@ export default function FoundationMission({
     lastAction.current = action;
     const editRevision = revision.current;
     try {
+      if (action === "ENABLE_GUIDED_STARTER")
+        await writeFoundationDraft(key + ":before-guided", {
+          files: snapshot.files,
+          explanation: snapshot.explanation,
+          version: snapshot.version,
+        });
       if (action === "RESTORE_DEFAULTS" && localFirst) {
         revision.current++;
         const restored = puzzle.starterFiles;
@@ -342,6 +372,42 @@ export default function FoundationMission({
         return;
       }
       baseVersion.current = response.work.version;
+      if (action === "ENABLE_GUIDED_STARTER") {
+        guidedBackupRef.current = response.work.guidedBackupId;
+        const restored = response.work.puzzle.files;
+        baseFiles.current = restored;
+        revision.current++;
+        // Preserve edits typed while the request was in flight. The server
+        // starter is a checkpoint, never authority to erase a newer draft.
+        const active =
+          editRevision === revision.current - 1
+            ? restored
+            : latest.current.files;
+        await writeFoundationDraft(key, {
+          files: active,
+          explanation: latest.current.explanation,
+          version: response.work.version,
+          base: restored,
+        });
+        setFiles(active);
+        setResult(null);
+        setDirty(active !== restored);
+        setPanel(null);
+        setConversation(null);
+        setConflicts([]);
+        setLocalConflict(false);
+        lastFeedback.current = null;
+        setRuntimeEpoch((v) => v + 1);
+        setPath(
+          response.work.puzzle.investigation?.files.find(
+            (file) => file.role === "repair",
+          )?.path || response.work.puzzle.affectedFiles[0],
+        );
+        setNotice(
+          "Lighter starter enabled for this task. Your earlier draft is retained; you can reopen it from Info.",
+        );
+        return response;
+      }
       if (action === "RESTORE_DEFAULTS") {
         revision.current++;
         const restored = response.work.puzzle.files;
@@ -444,6 +510,51 @@ export default function FoundationMission({
   const block = (e) => {
     if (!e.target.closest?.(".team-code-editor")) e.preventDefault();
   };
+  async function restoreGuidedDraft() {
+    if (busy || operation || readOnly || !localReady) return;
+    setOperation("RESTORE_GUIDED_DRAFT");
+    try {
+      let backup = await readFoundationDraft(key + ":before-guided");
+      if (!backup?.files && guidedBackupRef.current) {
+        const response = await fetch(
+          `/api/academy?view=submission&teamId=${encodeURIComponent(teamId || player?.teamId || "")}&workId=${encodeURIComponent(work._id)}&eventId=${encodeURIComponent(guidedBackupRef.current)}`,
+          { cache: "no-store" },
+        );
+        const saved = await response.json();
+        if (!response.ok)
+          throw Error(saved.error || "The retained draft could not be loaded.");
+        backup = saved.evidence;
+      }
+      if (!backup?.files)
+        throw Error(
+          "No earlier draft is available on this device or in the saved task history.",
+        );
+      await writeFoundationDraft(key + ":retained", {
+        files,
+        explanation,
+        version: baseVersion.current,
+      });
+      await writeFoundationDraft(key, {
+        files: backup.files,
+        explanation: backup.explanation || "",
+        version: baseVersion.current,
+        base: baseFiles.current,
+      });
+      revision.current++;
+      setFiles(backup.files);
+      setExplanation(backup.explanation || "");
+      setResult(null);
+      setDirty(true);
+      setPanel(null);
+      setNotice(
+        "Your earlier draft is open. The lighter draft was retained separately on this device.",
+      );
+    } catch (error) {
+      setNotice(error.message);
+    } finally {
+      setOperation(null);
+    }
+  }
   const blockShortcut = (e) => {
     if (e.target.closest?.(".team-code-editor")) return;
     if (
@@ -774,7 +885,12 @@ export default function FoundationMission({
                       >
                         <FolderCode size={14} />
                         <span>{file}</span>
-                        {hintFiles.includes(file) && (
+                        {assignedFile && (
+                          <small>
+                            {file === assignedFile ? "Repair" : "Read only"}
+                          </small>
+                        )}
+                        {!puzzle.investigation && hintFiles.includes(file) && (
                           <span
                             className="foundation-file-clue"
                             title="File to investigate"
@@ -794,6 +910,38 @@ export default function FoundationMission({
             data-coach={guide?.target === "editor" || undefined}
           >
             <h4>{path}</h4>
+            {contextOnly && (
+              <p className="foundation-context-note">
+                Read for context · your repair belongs in{" "}
+                <button
+                  type="button"
+                  className="lab-tool"
+                  onClick={() => openFile(assignedFile)}
+                >
+                  {assignedFile}
+                </button>
+                {!readOnly &&
+                  files[path] !== puzzle.starterFiles?.[path] &&
+                  puzzle.starterFiles?.[path] !== undefined && (
+                    <button
+                      type="button"
+                      className="lab-tool"
+                      onClick={() => {
+                        revision.current++;
+                        setFiles((previous) => ({
+                          ...previous,
+                          [path]: puzzle.starterFiles[path],
+                        }));
+                        setDirty(true);
+                        setResult(null);
+                      }}
+                    >
+                      <RotateCcw size={14} /> Restore this context file in my
+                      draft
+                    </button>
+                  )}
+              </p>
+            )}
             {codeCheckErrors(result?.checks).some(
               (error) => error.file === path,
             ) && (
@@ -823,7 +971,7 @@ export default function FoundationMission({
               value={files[path] || ""}
               onChange={edit}
               onSave={() => send("SAVE_REPAIR")}
-              disabled={readOnly || operation === "RESTORE_DEFAULTS"}
+              disabled={readOnly || contextOnly || Boolean(operation)}
             />
           </div>
         </div>
@@ -895,6 +1043,7 @@ export default function FoundationMission({
               guide: "Your investigation guide",
               checks: "Solution checks",
               restore: "Restore default code",
+              lighter: "Use a lighter starter",
               debrief: "Submit your investigation",
             }[panel]
           }
@@ -905,6 +1054,10 @@ export default function FoundationMission({
           {panel === "info" && (
             <>
               <p>{puzzle.goal}</p>
+              <FoundationBrief
+                investigation={puzzle.investigation}
+                onFile={openFile}
+              />
               <h4>Mission requirements</h4>
               <ul>
                 {puzzle.requirements.map((item) => (
@@ -912,6 +1065,33 @@ export default function FoundationMission({
                 ))}
               </ul>
               <h4>How to play</h4>
+              {!readOnly &&
+                isLearningFoundation(work.assignmentVersion) &&
+                work.starterMode !== guidedStarterMode && (
+                  <button
+                    type="button"
+                    className="lab-tool"
+                    onClick={() => setPanel("lighter")}
+                  >
+                    <Compass size={17} /> Use a lighter starter
+                  </button>
+                )}
+              {!readOnly && work.guidedBackupId && (
+                <button
+                  type="button"
+                  className="lab-tool"
+                  disabled={Boolean(operation)}
+                  onClick={restoreGuidedDraft}
+                >
+                  <RotateCcw size={17} /> Reopen draft from before lighter
+                  starter
+                </button>
+              )}
+              <p className="foundation-observation">
+                Use Run to observe your application and its terminal output.
+                Check solution separately verifies the repair requirements. Keep
+                unrelated crew files and supplied tests intact.
+              </p>
               <ol>
                 <li>Inspect the files and required output.</li>
                 <li>
@@ -944,7 +1124,9 @@ export default function FoundationMission({
                   ? "No current checks. Use Check solution after editing your files."
                   : result.passed
                     ? "All structural checks passed. Explain your repair and submit the task."
-                    : "Repair the unmet requirements below, then check again."}
+                    : result.verification === "SOURCE_CONTRACT"
+                      ? "Automatic verification is incomplete. Read the specific file/field below; this result does not prove the running output is wrong."
+                      : "Repair the unmet requirements below, then check again."}
               </p>
               <CodeFieldErrors
                 checks={result?.checks}
@@ -981,6 +1163,45 @@ export default function FoundationMission({
                   Check solution
                 </button>
               )}
+            </>
+          )}
+          {panel === "lighter" && (
+            <>
+              <p>
+                This keeps the same task and expected behaviour, with{" "}
+                {work.level === 1 ? "one focused fault" : "two related faults"}{" "}
+                to investigate. The faulty lines will not be marked.
+              </p>
+              <p>
+                Only your assigned file returns to a lighter unsolved starter.
+                Your current device draft and saved checkpoint are retained in
+                task history for you and your commanders, and you can reopen the
+                earlier draft from Info. Teammates' code and completed work are
+                unaffected. No energy or stars are deducted.
+              </p>
+              <div className="button-row">
+                <button
+                  type="button"
+                  className="lab-tool"
+                  disabled={Boolean(operation)}
+                  onClick={() => setPanel("info")}
+                >
+                  Keep my current draft
+                </button>
+                <button
+                  type="button"
+                  className="lab-tool lab-primary"
+                  disabled={
+                    busy || Boolean(operation) || localConflict || !localReady
+                  }
+                  onClick={() => send("ENABLE_GUIDED_STARTER")}
+                >
+                  <Compass size={17} />{" "}
+                  {operation
+                    ? "Preparing…"
+                    : "Retain draft and use lighter starter"}
+                </button>
+              </div>
             </>
           )}
           {panel === "restore" && (

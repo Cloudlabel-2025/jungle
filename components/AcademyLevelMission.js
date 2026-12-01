@@ -12,6 +12,7 @@ export default function AcademyLevelMission({
   teamId,
   close,
   onNextLevel,
+  initialPlayerId,
 }) {
   return (
     <Modal
@@ -52,6 +53,7 @@ export default function AcademyLevelMission({
             teamId={teamId || user.teamId}
             initialLevel={level.number}
             embedded
+            initialPlayerId={initialPlayerId}
             onNextLevel={onNextLevel}
             onProgress={() =>
               window.dispatchEvent(new CustomEvent("codewild:academy-progress"))

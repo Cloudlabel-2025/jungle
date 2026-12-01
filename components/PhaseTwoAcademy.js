@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import AcademyStars from "./AcademyStars";
+import CrewStatus from "./CrewStatus";
 import PhaseTwoFieldGuide from "./PhaseTwoFieldGuide";
 import InvestigationRepairMission from "./InvestigationRepairMission";
 import FoundationMission from "./FoundationMission";
@@ -247,7 +248,9 @@ function WorkHistory({ teamId, workId, expanded = false, staff = false }) {
           <strong>
             {row.kind === "SUBMITTED"
               ? `Submission ${row.details.submissionVersion}`
-              : "Staff review"}
+              : row.kind === "GUIDED_STARTER_ENABLED"
+                ? "Draft retained before lighter starter"
+                : "Staff review"}
           </strong>
           <small>
             {" "}
@@ -276,7 +279,7 @@ function WorkHistory({ teamId, workId, expanded = false, staff = false }) {
             <pre>{row.details.evidence.testEvidence}</pre>
           )}
           {row.details.evidence?.sourceAvailable &&
-            row.kind === "SUBMITTED" && (
+            ["SUBMITTED", "GUIDED_STARTER_ENABLED"].includes(row.kind) && (
               <SourceReview teamId={teamId} workId={workId} eventId={row._id} />
             )}
         </article>
@@ -805,6 +808,7 @@ export default function PhaseTwoAcademy({
   codeLab = false,
   onNextLevel,
   onProgress,
+  initialPlayerId,
 }) {
   const staff = user.role !== "GAMER",
     [teams, setTeams] = useState([]),
@@ -893,8 +897,14 @@ export default function PhaseTwoAcademy({
           setData(r);
           if (embedded && initialLevel)
             showWork(
-              preferredAcademyWork(r.works, initialLevel, user._id, staff)
-                ?._id || null,
+              preferredAcademyWork(
+                initialPlayerId
+                  ? r.works.filter((w) => w.userId === initialPlayerId)
+                  : r.works,
+                initialLevel,
+                initialPlayerId || user._id,
+                staff,
+              )?._id || null,
             );
           setSelected(
             initialLevel ||
@@ -1039,6 +1049,14 @@ export default function PhaseTwoAcademy({
   const level = data?.levels.find((l) => l.number === selected),
     work = data?.works.find((w) => w._id === workId),
     levelWork = data?.works.filter((w) => w.level === selected) || [];
+  useEffect(() => {
+    if (!staff)
+      window.dispatchEvent(
+        new CustomEvent("vow-monitor-task", {
+          detail: { workId: work?._id, level: work?.level },
+        }),
+      );
+  }, [staff, work?._id, work?.level]);
   useEffect(() => {
     if (
       !data ||
@@ -1210,30 +1228,14 @@ export default function PhaseTwoAcademy({
               </>
             )}
             {labPanel === "crew" && (
-              <>
-                <p>
-                  The next level opens when the crew's required individual tasks
-                  are complete.
-                </p>
-                {data.members.map((member) => (
-                  <div className="foundation-crew-row" key={member._id}>
-                    <strong>{member.name}</strong>
-                    <span>
-                      {
-                        levelWork.filter(
-                          (item) =>
-                            item.userId === member._id &&
-                            item.state === "ACCEPTED",
-                        ).length
-                      }
-                      /
-                      {levelWork.filter((item) => item.userId === member._id)
-                        .length || 5}{" "}
-                      tasks complete
-                    </span>
-                  </div>
-                ))}
-              </>
+              <CrewStatus
+                onBuild={() => {
+                  setLabPanel(null);
+                  window.dispatchEvent(
+                    new CustomEvent("vow-monitor-open-build"),
+                  );
+                }}
+              />
             )}
             {labPanel === "history" && work && (
               <WorkHistory

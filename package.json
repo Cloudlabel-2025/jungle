@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "cc:migrate":"node --use-system-ca --env-file-if-exists=.env.local scripts/migrate-global-cc.mjs",
-    "test:cc:http":"node scripts/check-global-cc-http.mjs",
+    "cc:migrate": "node --use-system-ca --env-file-if-exists=.env.local scripts/migrate-global-cc.mjs",
+    "test:cc:http": "node scripts/check-global-cc-http.mjs",
     "dev": "node --use-system-ca scripts/dev.mjs",
     "dev:next": "next dev --webpack --hostname 127.0.0.1",
     "prepare": "node scripts/prepare-lab.mjs",
@@ -34,6 +34,8 @@
     "pilot:process": "node --env-file-if-exists=.env.local scripts/process-pilot.mjs"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1182.0",
+    "@aws-sdk/s3-request-presigner": "^3.1182.0",
     "@babel/standalone": "^7.28.0",
     "@codemirror/commands": "^6.11.1",
     "@codemirror/lang-css": "^6.3.1",
@@ -59,6 +61,8 @@
     "diff": "^9.0.0",
     "esbuild": "^0.28.2",
     "fflate": "^0.8.3",
+    "livekit-client": "^2.26.0",
+    "livekit-server-sdk": "^2.20.1",
     "lucide-react": "^0.468.0",
     "mongoose": "^8.19.0",
     "next": "16.4.6",

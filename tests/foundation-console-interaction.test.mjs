@@ -8,7 +8,12 @@ import {
   publicFoundation,
   foundationFiles,
 } from "../lib/academy-foundation-project.js";
-import { individualVersion } from "../lib/academy-foundation.js";
+import {
+  individualVersion,
+  teamFoundationVersion,
+  guidedStarterMode,
+  assignmentRole,
+} from "../lib/academy-foundation.js";
 import { academyTaskGuides } from "../lib/academy-task-guidance.js";
 import {
   draftIdentity,
@@ -38,6 +43,198 @@ function label(node) {
 }
 const button = (tree, name) =>
   find(tree, (node) => node.type === "button" && label(node) === name);
+
+test("guided file navigation opens contextual code read-only without pointing at a faulty line", async () => {
+  const base = {
+    _id: "guided-files",
+    enrollmentId: "crew",
+    assignmentVersion: teamFoundationVersion,
+    level: 1,
+    slot: 0,
+    taskIndex: 0,
+    seed: "guide",
+    kind: "FOUNDATION",
+    state: "WORKING",
+    canWork: true,
+    userId: "own",
+    version: 0,
+  };
+  const work = {
+    ...base,
+    missionRole: assignmentRole(base),
+    puzzle: publicFoundation(base),
+  };
+  const render = await componentHarness("components/FoundationMission.js");
+  const props = {
+    work,
+    staff: false,
+    busy: false,
+    player: { _id: "own" },
+    run: async () => {
+      throw Error("file navigation must not save code");
+    },
+  };
+  let tree = render(props);
+  const editor = () =>
+    find(
+      tree,
+      (node) =>
+        typeof node.props?.onChange === "function" &&
+        typeof node.props?.value === "string" &&
+        node.props?.path,
+    );
+  assert.equal(editor().props.path, work.puzzle.investigation.files[0].path);
+  const context = work.puzzle.investigation.files.find(
+    (file) => file.role === "context",
+  );
+  find(
+    tree,
+    (node) => node.type === "button" && label(node).includes(context.path),
+  ).props.onClick();
+  tree = render(props);
+  assert.equal(editor().props.path, context.path);
+  assert.equal(editor().props.disabled, true);
+  assert.equal(editor().props.line, undefined);
+  assert.equal(editor().props.selection, undefined);
+  assert.equal(editor().props.revealLine, undefined);
+  find(
+    tree,
+    (node) =>
+      node.type === "button" &&
+      label(node).includes(work.puzzle.investigation.files[0].path),
+  ).props.onClick();
+  tree = render(props);
+  assert.equal(editor().props.disabled, false);
+  assert.ok(label(tree).includes("All files"));
+});
+
+test("voluntary lighter starter keeps an unsaved local draft and can reopen it without saving over teammates", async () => {
+  const previous = {
+      storage: globalThis.localStorage,
+      window: globalThis.window,
+    },
+    storage = new Map(),
+    calls = [],
+    cleanups = [];
+  globalThis.localStorage = {
+    getItem: (key) => storage.get(key) || null,
+    setItem: (key, value) => storage.set(key, value),
+    removeItem: (key) => storage.delete(key),
+  };
+  globalThis.window = new EventTarget();
+  globalThis.window.location = { pathname: "/gamer/ide" };
+  try {
+    const base = {
+      _id: "guided-local",
+      enrollmentId: "crew",
+      assignmentVersion: teamFoundationVersion,
+      level: 1,
+      slot: 0,
+      taskIndex: 0,
+      seed: "guide",
+      kind: "FOUNDATION",
+      state: "WORKING",
+      canWork: true,
+      userId: "own",
+      version: 0,
+    };
+    let work = {
+      ...base,
+      missionRole: assignmentRole(base),
+      puzzle: publicFoundation(base),
+    };
+    const path = work.puzzle.investigation.files[0].path,
+      device = {
+        ...work.puzzle.files,
+        [path]: work.puzzle.files[path] + "\n/* local investigation */",
+      };
+    const key = draftIdentity({
+      scope: "foundation",
+      playerId: "own",
+      version: teamFoundationVersion,
+      workId: work._id,
+    });
+    storage.set(
+      key,
+      JSON.stringify({
+        files: device,
+        explanation: "My private investigation notes",
+        version: 0,
+      }),
+    );
+    const render = await componentHarness(
+      "components/FoundationMission.js",
+      [],
+      true,
+    );
+    const props = () => ({
+      work,
+      staff: false,
+      busy: false,
+      player: { _id: "own", teamId: "crew" },
+      teamId: "crew",
+      run: async (body) => {
+        calls.push(body);
+        assert.equal(body.action, "ENABLE_GUIDED_STARTER");
+        const next = {
+          ...work,
+          starterMode: guidedStarterMode,
+          version: 1,
+          guidedBackupId: "retained-event",
+        };
+        work = { ...next, puzzle: publicFoundation(next) };
+        return { work, reward: null };
+      },
+    });
+    render(props());
+    for (const effect of render.effects.slice()) {
+      const cleanup = effect();
+      if (cleanup) cleanups.push(cleanup);
+    }
+    await new Promise((resolve) => setImmediate(resolve));
+    await new Promise((resolve) => setImmediate(resolve));
+    let tree = render(props());
+    button(tree, "Info").props.onClick();
+    tree = render(props());
+    const click = (tree, text) => {
+      const target = find(
+        tree,
+        (node) => node.type === "button" && label(node).trim() === text,
+      );
+      assert.ok(target, text);
+      return target.props.onClick();
+    };
+    click(tree, "Use a lighter starter");
+    tree = render(props());
+    await click(tree, "Retain draft and use lighter starter");
+    tree = render(props());
+    assert.equal(calls.length, 1);
+    assert.deepEqual(calls[0].files, device);
+    assert.deepEqual(
+      (await readFoundationDraft(key + ":before-guided")).files,
+      device,
+    );
+    assert.deepEqual((await readFoundationDraft(key)).files, work.puzzle.files);
+    button(tree, "Info").props.onClick();
+    tree = render(props());
+    await click(tree, "Reopen draft from before lighter starter");
+    tree = render(props());
+    assert.deepEqual((await readFoundationDraft(key)).files, device);
+    assert.equal(
+      (await readFoundationDraft(key)).explanation,
+      "My private investigation notes",
+    );
+    assert.equal(
+      calls.length,
+      1,
+      "reopening the retained draft is local until an explicit save/check",
+    );
+  } finally {
+    for (const cleanup of cleanups) cleanup();
+    globalThis.localStorage = previous.storage;
+    globalThis.window = previous.window;
+  }
+});
 async function componentHarness(entry, plugins = [], collectEffects = false) {
   const output = await build({
     entryPoints: [entry],

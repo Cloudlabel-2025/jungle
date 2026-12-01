@@ -1,14 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "./WorkspaceLink";
-import { Activity, Bell, BookOpen, Building2, CalendarDays, ChevronRight, Columns3, FileBarChart, KeyRound, Mail, Menu, Network, Radar, ShieldCheck, SquareTerminal, X, Zap } from "lucide-react";
+import { Activity, Bell, BookOpen, Building2, CalendarDays, ChevronRight, Columns3, FileBarChart, KeyRound, Mail, Menu, Network, Radar, Radio, ShieldCheck, SquareTerminal, X, Zap } from "lucide-react";
 import { brand } from "@/lib/brand.js";
 import { cmsCollegeNavigation, cmsHomeHref } from "@/lib/cms-navigation.js";
 import { globalCCPath } from "@/lib/global-cc-path.js";
 import NavLogoutButton from "./NavLogoutButton";
 import GlobalCCScopeBar from "./GlobalCCScopeBar";
 import { platformApi } from "@/lib/platform-client.js";
-const icons = {Radar, Network, ShieldCheck, Zap, FileBarChart, SquareTerminal, BookOpen, CalendarDays, Bell, Columns3};
+const icons = {Radar, Radio, Network, ShieldCheck, Zap, FileBarChart, SquareTerminal, BookOpen, CalendarDays, Bell, Columns3};
 const globalPages = [["colleges",Building2,"All colleges"],["administrators",ShieldCheck,"CC accounts"],["recovery",Mail,"Recovery"],["activity",Activity,"Activity"],["account",KeyRound,"Account"]];
 export default function CmsShell({admin, scope, college, screen, view = "colleges", onGlobalNavigate, onCollegeChange, onCohortChange, onLogout, signingOut, title, actions, children, dialogs}) {
   const [mobile,setMobile]=useState(false);

@@ -61,6 +61,7 @@ import TeamCompletionAnnouncements from "./LevelCompletion";
 import ExperienceCelebration from "./ExperienceCelebration";
 import FlightExperience from "./FlightExperience";
 import FlightAudioControl from "./FlightAudioControl";
+import PlayerMonitorAgent from "./PlayerMonitorAgent";
 import CharacterPicker from "./CharacterPicker";
 import AvatarPortrait from "./AvatarPortrait";
 import { characterFor } from "@/lib/characters";
@@ -933,6 +934,7 @@ export default function Arena({
         )}
       </div>
       {showEntryLoading && <GameLoadingScreen onCancel={logout} flight={flightMode} />}
+      {playerMode && data && !flightMode && <PlayerMonitorAgent key={`monitor:${college?.id}:${user._id}`} user={data.user} screen={screen}/>}
       {playerMode && <DraftConflictDialog ownerId={user._id} screen={screen}/>}
       {playerMode && flightMode && data && <FlightExperience key={`flight:${college?.id}:${user._id}`} data={data} connected={!error} ready={!showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen}/> }
       {playerMode && user?._id && <><TrophyLeagueChange managed={flightMode} key={`league:${user._id}`} player={data?.user?._id === user._id ? data.user : user} ready={Boolean(data) && !rankCelebrating && !showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen} open={()=>setLeagueOpen(true)}/><ExperienceCelebration managed={flightMode} key={user._id} player={data?.user?._id === user._id ? data.user : user} ready={Boolean(data) && !showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen} onActiveChange={setRankCelebrating} /></>}

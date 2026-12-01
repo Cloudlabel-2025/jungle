@@ -113,13 +113,21 @@ export default function FoundationConversation({
     text = foundationWalkthrough[step].text;
     if (taskGuide && step === 0)
       text = `We're investigating ${taskGuide.title}. Start with ${taskGuide.file}. Our goal: ${taskGuide.requirements[0]}`;
+    if (taskGuide && step === 0 && work.puzzle?.investigation) {
+      const context = work.puzzle.investigation.files
+        .filter((file) => file.role === "context")
+        .map((file) => file.path);
+      text += ` Read ${context.join(" and ")} to understand how it connects. Locate the problem yourself; I won't mark a line for you.`;
+    }
     if (taskGuide && step === 1) text = taskGuide.requirements.join(" ");
     if (taskGuide && step === 2) text = taskGuide.observe;
   } else if (kind === "failed") {
     title = "Close. Let's follow the clue.";
     text =
-      "One or more requirements still need attention. A nearly right screen can hide a broken connection. Want a small clue before trying again?";
-    if (taskGuide)
+      result?.verification === "SOURCE_CONTRACT"
+        ? "I couldn't verify every part of this repair automatically. Open Checks for the exact file and requirement, or Info for the detailed input and expected result. Want a small clue?"
+        : "One or more requirements still need attention. Want a small clue before trying again?";
+    if (taskGuide && result?.verification !== "SOURCE_CONTRACT")
       text = `We're investigating ${taskGuide.title}. ${clue.label ? `The check “${clue.label}” still needs attention. ` : ""}Want a small clue for the behaviour we're checking?`;
   } else if (kind === "passed") {
     title = "That repair holds!";

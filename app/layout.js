@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./player-monitor.css";
 import "./global-cc.css";
 import "./cohort-release.css";
 import "@fontsource-variable/geist";
