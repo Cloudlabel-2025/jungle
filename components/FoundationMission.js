@@ -159,9 +159,9 @@ export default function FoundationMission({
     run,
   };
   useEffect(() => {
-    if (work.version !== baseVersion.current && !busy)
+    if (work.version !== baseVersion.current && !busy && !pending.current)
       setNotice(
-        "The saved task changed in another session. Your local draft is retained. Refresh and inspect the retained draft before merging; it will not overwrite a newer revision automatically.",
+        "The saved task revision changed. Your local draft is retained. Refresh saved status and inspect the retained draft before merging; your code will not overwrite a newer checkpoint automatically.",
       );
   }, [work.version, busy]);
   useEffect(() => {
@@ -296,10 +296,21 @@ export default function FoundationMission({
   }
   async function send(action) {
     const snapshot = latest.current;
-    if (snapshot.busy || pending.current || snapshot.readOnly) return;
-    if (action === "ENABLE_GUIDED_STARTER" && !localReady) {
+    if (snapshot.busy || pending.current) {
       setNotice(
-        "Wait for your device draft to load before choosing a lighter starter.",
+        "Another task request is in progress. Wait for its result before checking or submitting again.",
+      );
+      return;
+    }
+    if (snapshot.readOnly) {
+      setNotice(
+        "This task is locked or already submitted. Open your current unfinished task to continue.",
+      );
+      return;
+    }
+    if (localFirst && !localReady && action !== "RESTORE_DEFAULTS") {
+      setNotice(
+        "Your device draft is still loading. Wait for it to finish before saving, checking or submitting.",
       );
       return;
     }
@@ -309,6 +320,15 @@ export default function FoundationMission({
     }
     pending.current = true;
     setOperation(action);
+    setNotice(
+      action === "RUN_REPAIR"
+        ? "Checking your current repair…"
+        : action === "SUBMIT"
+          ? "Submitting your current repair…"
+          : action === "SAVE_REPAIR"
+            ? "Saving your private checkpoint…"
+            : "Preparing your task…",
+    );
     lastAction.current = action;
     const editRevision = revision.current;
     try {
@@ -434,8 +454,8 @@ export default function FoundationMission({
         return response;
       }
       baseFiles.current = snapshot.files;
-      if (editRevision === revision.current) {
-        setDirty(false);
+      if (snapshot.files === latest.current.files) {
+        setDirty(snapshot.explanation !== latest.current.explanation);
         setResult(response.result || response.work?.result || null);
         try {
           if (!localFirst) localStorage.removeItem(key);
@@ -471,7 +491,7 @@ export default function FoundationMission({
           "Progress saved; your newer edits are still kept on this device.",
         );
       }
-      if (action === "RUN_REPAIR" && editRevision === revision.current) {
+      if (action === "RUN_REPAIR" && snapshot.files === latest.current.files) {
         const outcome = response.result || response.work?.result;
         const feedback = foundationFeedbackKey(outcome, snapshot.files);
         if (outcome && feedback !== lastFeedback.current) {
@@ -489,7 +509,18 @@ export default function FoundationMission({
     }
   }
   async function completeTask() {
-    if (busy || operation || readOnly) return;
+    if (busy || operation) {
+      setNotice(
+        "A task request is already in progress. Wait for its result before submitting.",
+      );
+      return;
+    }
+    if (readOnly) {
+      setNotice(
+        "This task is locked or already submitted. Open your current unfinished task to continue.",
+      );
+      return;
+    }
     if (result && !result.passed) {
       talk("failed", result);
       return;
@@ -639,6 +670,7 @@ export default function FoundationMission({
             <button
               className="lab-tool"
               onClick={() => send("SAVE_REPAIR")}
+              type="button"
               disabled={busy || Boolean(operation)}
             >
               <Save size={17} />
@@ -646,6 +678,7 @@ export default function FoundationMission({
             </button>
             <button
               className="lab-tool"
+              type="button"
               data-coach={guide?.target === "check" || undefined}
               onClick={() => send("RUN_REPAIR")}
               disabled={busy || Boolean(operation)}
@@ -661,12 +694,14 @@ export default function FoundationMission({
               }}
               disabled={busy || Boolean(operation)}
               title="Discard edits and restore this task's starter code"
+              type="button"
             >
               <RotateCcw size={17} />
               Restore default code
             </button>
             <button
               className="lab-tool lab-primary"
+              type="button"
               onClick={showDebrief}
               disabled={busy || Boolean(operation)}
             >
@@ -703,7 +738,15 @@ export default function FoundationMission({
           onWalkthrough={beginWalkthrough}
         />
       )}
-      {notice && <p role="status">{notice}</p>}
+      {notice && !panel && (
+        <p
+          className="foundation-action-status"
+          role="status"
+          aria-live="polite"
+        >
+          {notice}
+        </p>
+      )}
       {localConflict && (
         <section className="callout" aria-label="Choose a saved draft">
           <p>
@@ -1051,6 +1094,15 @@ export default function FoundationMission({
             if (!operation) setPanel(null);
           }}
         >
+          {notice && (
+            <p
+              className="foundation-action-status"
+              role="status"
+              aria-live="polite"
+            >
+              {notice}
+            </p>
+          )}
           {panel === "info" && (
             <>
               <p>{puzzle.goal}</p>
@@ -1123,7 +1175,7 @@ export default function FoundationMission({
                 {!result
                   ? "No current checks. Use Check solution after editing your files."
                   : result.passed
-                    ? "All structural checks passed. Explain your repair and submit the task."
+                    ? "All task checks passed. Explain your repair and submit the task."
                     : result.verification === "SOURCE_CONTRACT"
                       ? "Automatic verification is incomplete. Read the specific file/field below; this result does not prove the running output is wrong."
                       : "Repair the unmet requirements below, then check again."}
@@ -1158,6 +1210,7 @@ export default function FoundationMission({
                   className="lab-tool lab-primary"
                   disabled={busy}
                   onClick={() => send("RUN_REPAIR")}
+                  type="button"
                 >
                   <Play size={16} />
                   Check solution
@@ -1267,12 +1320,17 @@ export default function FoundationMission({
                   : "Explanation requirement met."}
               </small>
               <div className="button-row">
-                <button className="lab-tool" onClick={() => setPanel("checks")}>
+                <button
+                  type="button"
+                  className="lab-tool"
+                  onClick={() => setPanel("checks")}
+                >
                   <ClipboardCheck size={16} />
                   View checks
                 </button>
                 <button
                   className="lab-tool lab-primary"
+                  type="button"
                   disabled={busy || Boolean(operation)}
                   aria-describedby="foundation-submit-status"
                   onClick={completeTask}

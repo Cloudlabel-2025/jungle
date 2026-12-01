@@ -4,8 +4,10 @@ const config = {
   experimental: { cpus: 1, agentUpgrade: "security" },
   // Preserve the internal origin for rewrites; redirects explicitly use Host.
   skipProxyUrlNormalize: true,
-  serverExternalPackages: ["mongoose"],
+  serverExternalPackages: ["mongoose", "quickjs-emscripten"],
   outputFileTracingIncludes: {
+    // Shared server modules also load the practice checker for snapshots/pages.
+    "/*": ["./node_modules/@jitl/quickjs-wasmfile-release-sync/dist/*.wasm"],
     "/api/academy": ["./node_modules/@fontsource/rajdhani/files/*-400-normal.woff"],
     "/api/pilot": ["./node_modules/@fontsource/rajdhani/files/*-400-normal.woff"],
     "/api/\\[...path\\]": ["./node_modules/@fontsource/rajdhani/files/*-400-normal.woff"],

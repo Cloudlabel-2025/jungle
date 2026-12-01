@@ -132,7 +132,7 @@ export default function FoundationConversation({
   } else if (kind === "passed") {
     title = "That repair holds!";
     text =
-      "Your structural checks passed. Tell me what you changed and why, then we can finish this task.";
+      "Your task checks passed. Tell me what you changed and why, then we can finish this task.";
   } else if (kind === "celebrate") {
     title = `${conversation.reaction?.taskName || "Our task"} cleared!`;
     text =

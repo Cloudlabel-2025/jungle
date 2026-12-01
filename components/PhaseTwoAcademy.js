@@ -21,6 +21,12 @@ import Link from "./WorkspaceLink";
 import dynamic from "next/dynamic";
 import fetch, { collegeStorageKey } from "@/lib/college-fetch.js";
 import {
+  academyApi,
+  acknowledgeAcademyWork,
+  freshAcademySnapshot,
+  refreshAfterAcademyAction,
+} from "@/lib/academy-client.js";
+import {
   Code2,
   Play,
   Check,
@@ -41,20 +47,7 @@ const Studio = dynamic(() => import("./AcademyProjectStudio"), {
 });
 const Editor = dynamic(() => import("./TeamCodeEditor"), { ssr: false });
 async function api(query = "", body) {
-  const r = await fetch(
-    `/api/academy${query}`,
-    body
-      ? {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
-        }
-      : { cache: "no-store" },
-  );
-  const result = await r.json();
-  if (!r.ok)
-    throw Error(result.error || "Could not load your learning journey.");
-  return result;
+  return academyApi(query, body);
 }
 
 function SourceReview({ teamId, workId, eventId, archived = false }) {
@@ -828,6 +821,14 @@ export default function PhaseTwoAcademy({
     return () => clearTimeout(timer);
   }, [missionCue]);
   const generation = useRef(0);
+  const actionSequence = useRef(0);
+  useEffect(
+    () => () => {
+      generation.current++;
+      actionSequence.current++;
+    },
+    [],
+  );
   const taskRef = useRef(null),
     focusTask = useRef(false);
   function showWork(id) {
@@ -894,7 +895,7 @@ export default function PhaseTwoAcademy({
     api(`?teamId=${encodeURIComponent(team)}`)
       .then((r) => {
         if (live && n === generation.current) {
-          setData(r);
+          setData((previous) => freshAcademySnapshot(previous, r));
           if (embedded && initialLevel)
             showWork(
               preferredAcademyWork(
@@ -936,7 +937,7 @@ export default function PhaseTwoAcademy({
             encodeURIComponent(currentRevision.current || ""),
         );
         if (live && !saving.current && !r.unchanged) {
-          setData(r);
+          setData((previous) => freshAcademySnapshot(previous, r));
           setRefresh((x) => x + 1);
         }
       } catch {
@@ -958,7 +959,20 @@ export default function PhaseTwoAcademy({
     setError("");
     try {
       const r = await api("?teamId=" + encodeURIComponent(team));
-      setData(r);
+      setData((previous) => freshAcademySnapshot(previous, r));
+      if (
+        !staff &&
+        r.works?.find((w) => w._id === workId)?.state === "ACCEPTED"
+      ) {
+        const following = preferredAcademyWork(
+          r.works,
+          selected,
+          user._id,
+          staff,
+        );
+        if (following?.state === "WORKING" && !following.locked)
+          showWork(following._id);
+      }
       setRefresh((x) => x + 1);
     } catch (e) {
       setError(e.message);
@@ -969,13 +983,77 @@ export default function PhaseTwoAcademy({
   async function run(body) {
     if (busy) return;
     const n = generation.current;
+    const sequence = ++actionSequence.current;
     setBusy(true);
     setError("");
     try {
       const r = await api("", { ...body, teamId: team });
+      if (
+        body.files &&
+        r.work &&
+        [
+          "SAVE_REPAIR",
+          "RUN_REPAIR",
+          "SUBMIT",
+          "ENABLE_GUIDED_STARTER",
+        ].includes(body.action)
+      ) {
+        if (n === generation.current) {
+          setData((previous) => acknowledgeAcademyWork(previous, r.work));
+          // Checking/saving changes only this private work item. Its response
+          // already contains the authoritative checkpoint and validation.
+          // Only a submission needs an immediate crew/next-task refresh.
+          if (body.action !== "SUBMIT") return r;
+          if (body.action === "SUBMIT" && r.work.state === "ACCEPTED")
+            try {
+              onProgress?.();
+            } catch {}
+          refreshAfterAcademyAction({
+            load: () => api(`?teamId=${encodeURIComponent(team)}`),
+            isCurrent: () =>
+              n === generation.current && sequence === actionSequence.current,
+            onData: (next) => {
+              setData((previous) => freshAcademySnapshot(previous, next));
+              setRefresh((value) => value + 1);
+              if (
+                !staff &&
+                body.action === "SUBMIT" &&
+                r.work.state === "ACCEPTED"
+              ) {
+                const following = preferredAcademyWork(
+                  next.works,
+                  r.work.level,
+                  user._id,
+                  staff,
+                );
+                if (
+                  following?.state === "WORKING" &&
+                  !following.locked &&
+                  following._id !== body.workId
+                ) {
+                  setMissionCue({
+                    targetWorkId: following._id,
+                    taskName: `task ${r.work.taskIndex + 1}`,
+                    role: r.work.missionRole,
+                    reward: r.reward,
+                  });
+                  showWork(following._id);
+                }
+              }
+            },
+            onError: () =>
+              setError(
+                body.action === "SUBMIT" && r.work.state === "ACCEPTED"
+                  ? "Your task was submitted successfully. Crew progress could not refresh yet; your accepted work is saved."
+                  : "Your action completed successfully. Crew progress could not refresh yet; your code and check result are retained.",
+              ),
+          });
+        }
+        return r;
+      }
       const next = await api(`?teamId=${encodeURIComponent(team)}`);
       if (n === generation.current) {
-        setData(next);
+        setData((previous) => freshAcademySnapshot(previous, next));
         setRefresh((x) => x + 1);
         if (body.action === "RETRY_LEVEL") showWork(r.workId);
         if (["ENTER_LEVEL", "OPEN_LEVEL"].includes(body.action))
@@ -1022,6 +1100,7 @@ export default function PhaseTwoAcademy({
       return r;
     } catch (e) {
       if (n === generation.current) setError(e.message);
+      if (body.files && body.workId) throw e;
       return null;
     } finally {
       if (n === generation.current) setBusy(false);
@@ -1086,6 +1165,14 @@ export default function PhaseTwoAcademy({
           className="foundation-lab-navigation"
           aria-label="Expedition tools"
         >
+          <button
+            type="button"
+            className="lab-tool"
+            onClick={reload}
+            disabled={busy}
+          >
+            <RotateCcw size={17} /> Refresh saved status
+          </button>
           <button className="lab-tool" onClick={() => setLabPanel("tasks")}>
             <ListChecks size={16} />
             Tasks · {own.filter((item) => item.state === "ACCEPTED").length}/

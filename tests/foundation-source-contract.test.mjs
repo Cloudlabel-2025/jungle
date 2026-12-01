@@ -134,6 +134,96 @@ test("CSS formatting/order is accepted without ignoring cascade, important flags
     canonical("a.json", '{"b":2,"a":1}'),
   );
 });
+
+test("Premothan's correct inline schema-default return and equivalent JSON record styles pass", () => {
+  const { work, reference } = task("schema-defaults"),
+    path = reference.task.file;
+  const variants = [
+    `export default function solve(input) { return { ...input, archived: input.archived ?? false, status: input.status ?? "open" }; }`,
+    `export default (record) => ({...record,status:record.status ?? 'open',archived:record.archived ?? false});`,
+    `export default function repair(document) { const source = document; const result = {...source, status: source.status ?? 'open', archived: source.archived ?? false}; return result; }`,
+    `export default function solve(input) { const archived=input['archived'] ?? false, status=input['status'] ?? 'open'; return {...input,archived,status}; }`,
+  ];
+  for (const source of variants) {
+    const files = { ...reference.files, [path]: source },
+      before = JSON.stringify(files);
+    const result = checkFoundation(work, files);
+    assert.equal(
+      result.passed,
+      true,
+      source + JSON.stringify(result.checks.filter((c) => !c.passed)),
+    );
+    assert.equal(
+      JSON.stringify(files),
+      before,
+      "grading never rewrites a student's code",
+    );
+  }
+  const other = task("express-params");
+  assert.equal(
+    checkFoundation(other.work, {
+      ...other.reference.files,
+      [path]: variants[0],
+    }).passed,
+    true,
+    "an equivalent schema repair must not break another task's shared regression check",
+  );
+  // Trusted, hand-written fixture demonstrates the required plain-document
+  // behaviour without executing downloaded learner code in the application.
+  const solve = (input) => ({
+    ...input,
+    archived: input.archived ?? false,
+    status: input.status ?? "open",
+  });
+  for (const input of [
+    {},
+    { archived: false },
+    { archived: true, status: "closed", name: "Tent" },
+    { archived: null, status: null },
+    { archived: false, status: "" },
+  ]) {
+    const before = structuredClone(input),
+      result = solve(Object.freeze(input));
+    assert.deepEqual(input, before);
+    assert.notEqual(result, input);
+    assert.deepEqual(result, {
+      ...before,
+      archived: before.archived ?? false,
+      status: before.status ?? "open",
+    });
+  }
+});
+
+test("schema-default equivalence does not accept wrong defaults, input mutation, lost fields or executable side effects", () => {
+  const { work, reference } = task("schema-defaults"),
+    path = reference.task.file;
+  const invalid = [
+    "export default function solve(input){return {...input,archived:input.archived||false,status:input.status||'open'};}",
+    "export default function solve(input){return {archived:input.archived??false,status:input.status??'open'};}",
+    "export default function solve(input){return {archived:input.archived??false,status:input.status??'open',...input};}",
+    "export default function solve(input){input.archived??=false;input.status??='open';return input;}",
+    "export default function solve(input){globalThis.__schemaLearnerRan=true;return {...input,archived:input.archived??false,status:input.status??'open'};}",
+    "export default function solve(input){return {...input,archived:input.archived??true,status:input.status??'closed'};}",
+  ];
+  for (const source of invalid)
+    assert.equal(
+      checkFoundation(work, { ...reference.files, [path]: source }).passed,
+      false,
+      source,
+    );
+  assert.equal(globalThis.__schemaLearnerRan, undefined);
+  const copy =
+    "export default function solve(input){const result={...input};result.archived??=false;result.status??='open';return result;}";
+  const errors = checkFoundation(work, {
+    ...reference.files,
+    [path]: copy,
+  }).checks.flatMap((c) => c.errors);
+  assert.equal(errors.length, 0, 'a correct repair made on a new copy is valid');
+  assert.ok(
+    errors.every((error) => error.field !== "Input document immutability"),
+    "do not falsely accuse a new copy of mutating the original input",
+  );
+});
 test("real CHC error patterns explain the exact field, syntax failure and unrelated module", () => {
   const { work, reference } = task("express-params"),
     path = reference.task.file;
@@ -148,9 +238,9 @@ test("real CHC error patterns explain the exact field, syntax failure and unrela
   let error = result.checks
     .flatMap((c) => c.errors)
     .find((e) => e.file === path);
-  assert.equal(error.field, "JSON response method");
-  assert.match(error.details.found, /instead of sending/);
-  assert.match(error.details.expected, /surrounding spaces/);
+  assert.match(error.field, /HTTP response/);
+  assert.match(error.details.found, /"sent":false/);
+  assert.match(error.details.expected, /"welcome":"Crew"/);
   files[path] =
     "export default function solve(input) { const type = typeof input === 'string' ? input; Const ok = true; }";
   error = checkFoundation(work, files)
@@ -164,7 +254,7 @@ test("real CHC error patterns explain the exact field, syntax failure and unrela
   error = checkFoundation(work, files)
     .checks.flatMap((c) => c.errors)
     .find((e) => e.file !== path);
-  assert.equal(error.field, "Unrelated project file");
-  assert.match(error.details.fix, /Undo unrelated edits/);
-  assert.equal(result.verification, "SOURCE_CONTRACT");
+  assert.equal(error.field, "Task execution");
+  assert.match(error.details.found, /break unrelated task/);
+  assert.equal(result.verification, "BEHAVIOR_AND_INTEGRITY");
 });

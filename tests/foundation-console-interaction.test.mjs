@@ -44,6 +44,218 @@ function label(node) {
 const button = (tree, name) =>
   find(tree, (node) => node.type === "button" && label(node) === name);
 
+test("typing explanation notes during a check keeps the valid result and leaves the notes unsaved", async () => {
+  const render = await componentHarness("components/FoundationMission.js");
+  const files = { "camp.js": "const repair = 'kept';" };
+  const work = {
+    _id: "notes-check",
+    userId: "own",
+    level: 1,
+    taskIndex: 0,
+    kind: "FOUNDATION",
+    state: "WORKING",
+    canWork: true,
+    version: 0,
+    puzzle: { files, requirements: [], affectedFiles: ["camp.js"] },
+  };
+  let resolve;
+  const props = {
+    work,
+    staff: false,
+    busy: false,
+    player: { _id: "own" },
+    run: () => new Promise((done) => (resolve = done)),
+  };
+  let tree = render(props);
+  button(tree, "Submit task").props.onClick();
+  tree = render(props);
+  const complete = find(
+    tree,
+    (node) => node.type === "button" && label(node).includes("Complete task"),
+  );
+  const pending = complete.props.onClick();
+  const textarea = find(tree, (node) => node.type === "textarea");
+  textarea.props.onChange({
+    target: {
+      value:
+        "I traced the input and repaired the behaviour while the check was running.",
+    },
+  });
+  tree = render(props);
+  resolve({
+    work: { ...work, version: 1, result: { passed: true, checks: [] } },
+    result: { passed: true, checks: [] },
+  });
+  await pending;
+  tree = render(props);
+  assert.equal(render.state[3].passed, true);
+  assert.equal(
+    render.state[4],
+    true,
+    "new notes still need their own server save/submission",
+  );
+  assert.match(render.state[2], /check was running/);
+});
+
+test("Code Lab delivers check and submit acknowledgements before a stalled refresh and retains them after refresh failure", async () => {
+  const oldFetch = globalThis.fetch;
+  for (const action of ["RUN_REPAIR", "SUBMIT"]) {
+    let rejectRefresh;
+    const player = { _id: "player", teamId: "team", role: "GAMER" },
+      work = {
+        _id: "own",
+        userId: "player",
+        level: 1,
+        kind: "FOUNDATION",
+        state: "WORKING",
+        canWork: true,
+        taskIndex: 0,
+        version: 0,
+        puzzle: { files: { "camp.js": "unchanged source" }, requirements: [] },
+      };
+    const response = {
+      work: {
+        ...work,
+        version: 1,
+        state: action === "SUBMIT" ? "ACCEPTED" : "WORKING",
+        result: { passed: true, checks: [] },
+      },
+      result: { passed: true, checks: [] },
+    };
+    const requests = [];
+    globalThis.fetch = async (_url, init) => {
+      requests.push(init.method || "GET");
+      if (init.method === "POST") return Response.json(response);
+      return new Promise((_resolve, reject) => {
+        rejectRefresh = reject;
+      });
+    };
+    try {
+      const render = await componentHarness("components/PhaseTwoAcademy.js");
+      const props = {
+        user: player,
+        teamId: "team",
+        initialLevel: 1,
+        embedded: true,
+        codeLab: true,
+      };
+      render(props);
+      render.state[2] = {
+        enrolled: true,
+        levels: [
+          { number: 1, kind: "FOUNDATION", name: "Camp", unlocked: true },
+        ],
+        works: [work],
+        members: [player],
+      };
+      render.state[4] = "own";
+      const mission = find(
+        render(props),
+        (node) => node.props?.work?._id === "own" && node.props?.run,
+      );
+      let timer;
+      const timeout = new Promise((_resolve, reject) => {
+        timer = setTimeout(
+          () => reject(Error("action incorrectly waited for refresh")),
+          1000,
+        );
+      });
+      const acknowledged = await Promise.race([
+        mission.props.run({
+          action,
+          workId: "own",
+          version: 0,
+          files: work.puzzle.files,
+        }),
+        timeout,
+      ]).finally(() => clearTimeout(timer));
+      assert.equal(acknowledged.work.version, 1);
+      assert.equal(
+        render.state[5],
+        false,
+        "background read must not disable Check/Submit",
+      );
+      assert.equal(render.state[2].works[0].state, response.work.state);
+      assert.equal(render.state[2].works[0].result.passed, true);
+      if (action === "SUBMIT") {
+        rejectRefresh(Error("project read unavailable"));
+        await new Promise((resolve) => setImmediate(resolve));
+        assert.match(render.state[6], /submitted successfully/);
+      }
+      assert.equal(render.state[2].works[0].version, 1);
+      assert.deepEqual(
+        requests,
+        action === "SUBMIT" ? ["POST", "GET"] : ["POST"],
+      );
+    } finally {
+      rejectRefresh?.(Error("test finished"));
+      globalThis.fetch = oldFetch;
+    }
+  }
+});
+
+test("submission errors are visible inside the open dialog and release its controls without discarding code", async () => {
+  const render = await componentHarness("components/FoundationMission.js");
+  const files = { "camp.js": "const repair = 'kept';" };
+  const work = {
+    _id: "dialog-error",
+    userId: "own",
+    level: 1,
+    taskIndex: 0,
+    kind: "FOUNDATION",
+    state: "WORKING",
+    canWork: true,
+    version: 0,
+    result: { passed: true, checks: [] },
+    evidence: {
+      explanation: "I traced the input and verified the result of my repair.",
+    },
+    puzzle: { files, requirements: [], affectedFiles: ["camp.js"] },
+  };
+  const calls = [],
+    props = {
+      work,
+      staff: false,
+      busy: false,
+      player: { _id: "own" },
+      run: async (body) => {
+        calls.push(body);
+        throw Object.assign(
+          Error("This work changed. Refresh before saving."),
+          { status: 409 },
+        );
+      },
+    };
+  let tree = render(props);
+  button(tree, "Submit task").props.onClick();
+  tree = render(props);
+  const complete = find(
+    tree,
+    (node) => node.type === "button" && label(node).includes("Complete task"),
+  );
+  await complete.props.onClick();
+  tree = render(props);
+  const dialog = find(
+    tree,
+    (node) => node.props?.title === "Submit your investigation",
+  );
+  assert.ok(dialog);
+  assert.match(label(dialog), /This work changed\. Refresh before saving/);
+  assert.equal(
+    find(tree, (node) => node.props?.path === "camp.js" && node.props?.onChange)
+      .props.value,
+    files["camp.js"],
+  );
+  assert.equal(
+    find(
+      tree,
+      (node) => node.type === "button" && label(node).includes("Complete task"),
+    ).props.disabled,
+    false,
+  );
+  assert.equal(calls.length, 1);
+});
+
 test("guided file navigation opens contextual code read-only without pointing at a faulty line", async () => {
   const base = {
     _id: "guided-files",
