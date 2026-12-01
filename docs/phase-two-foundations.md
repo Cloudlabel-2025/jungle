@@ -23,3 +23,23 @@ Official automatic acceptance uses bounded structural comparisons of parsed sour
 The optional browser WebContainer runs real Node.js, Express HTTP integration tests, browser-event tests and Mongoose schema validation. Run application opens the actual private application for interaction. Default persistence is a disposable in-memory repository and explicitly does not claim to verify a live MongoDB deployment. Connection and owner-scoped MongoDB code is included; actual MongoDB integration can be checked against a disposable local replica set using `PRACTICE_MONGO_URI` and a database named `vow_practice_…`, never production credentials. Unsupported devices retain source editing and structural checks. Open Code Lab as a standalone browser tab if cross-origin isolation is needed. Startup and test processes have bounded waits; closing the runner tears down the application and its private runtime.
 
 Team completion requires the exact saved core-task count. Personal XP/trophies are awarded once after all assigned tasks pass. Retries cost one energy, regenerate only retry copies, grant reduced XP and award the existing small trophy bonus only for improved stars. Old completion gates retain their original five-task semantics. Certification also requires every personal catch-up task to be accepted.
+
+## Explicit CHC restart from Level 1
+
+Use this mode only for an owner-requested fresh start, rather than a progress-preserving curriculum upgrade. It archives all existing Level 1/2 work, including accepted tasks and retries, and snapshots existing shared foundation builds and reward receipts. Each active Phase 2 team member receives five fresh Level 1 tasks with distinct task IDs and private-draft keys. Level 2 stays locked and generates the updated tasks only after the crew clears Level 1 again. Archived submissions and device drafts remain inspectable; they do not fill the new tasks.
+
+Phase 1, user profiles, balances and the later project studio remain intact. Previously credited base-level rewards cannot pay twice after a restart. Repeated application of an old reviewed plan is rejected. The operation refuses teams beyond the foundations or with issued certificates.
+
+Deploy the updated curriculum first. Preview against the configured production database:
+
+```powershell
+node --use-system-ca --env-file-if-exists=.env.local scripts/upgrade-chc-individuals.mjs --restart-level-one
+```
+
+Review `.data/chc-foundation-restart-plan.json`, then apply the same intent after deployment:
+
+```powershell
+node --use-system-ca --env-file-if-exists=.env.local scripts/upgrade-chc-individuals.mjs --restart-level-one --apply --deployment-ready
+```
+
+The script resolves CHC from the college registry and checks its database identity. The transaction checks that the reviewed enrollment, work, shared builds, roster and reward receipts have not changed. If players save or submit in between, preview again. The deployment-ready flag is an operator assertion, not an automatic deployment check.

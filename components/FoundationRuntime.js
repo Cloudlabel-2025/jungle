@@ -14,6 +14,7 @@ import {
 import { fileTree } from "@/lib/team-lab-project.js";
 import Link from "./WorkspaceLink";
 import FoundationPanel from "./FoundationPanel";
+import LabFullscreenButton from "./LabFullscreenButton";
 import { awaitRuntimeStartup } from "@/lib/runtime-startup.js";
 import {
   cleanRuntimeLog,
@@ -37,6 +38,7 @@ export default function FoundationRuntime({
   files,
   level = 1,
   coached = false,
+  sourceLabel = "Private device draft",
 }) {
   const runtime = useRef(null),
     job = useRef(null),
@@ -47,7 +49,8 @@ export default function FoundationRuntime({
     lock = useRef(false),
     waiter = useRef(null),
     installed = useRef(null),
-    lastFiles = useRef(null);
+    lastFiles = useRef(null),
+    lastSource = useRef(null);
   const [stage, setStage] = useState("idle"),
     [log, setLog] = useState(""),
     [error, setError] = useState(""),
@@ -105,6 +108,7 @@ export default function FoundationRuntime({
     setLog("");
     setPreview("");
     lastFiles.current = files;
+    lastSource.current = sourceLabel;
     try {
       const previous = job.current;
       job.current = null;
@@ -248,6 +252,10 @@ export default function FoundationRuntime({
       <header>
         <Monitor size={17} />
         <h4>Actual output</h4>
+        <LabFullscreenButton
+          selector=".foundation-runtime"
+          label="frontend output"
+        />
         <span className="foundation-runtime-status" role="status">
           {busy ? (
             <LoaderCircle className="lab-spin" size={14} />
@@ -257,6 +265,9 @@ export default function FoundationRuntime({
           {stages[stage]}
         </span>
       </header>
+      <p className="foundation-output-source">
+        {lastSource.current || sourceLabel} · isolated browser runner
+      </p>
       <div className="foundation-runtime-tools">
         <button
           className="lab-tool lab-primary"
@@ -350,9 +361,21 @@ export default function FoundationRuntime({
             memory. They do not verify a live MongoDB deployment. These logs are
             separate from official solution checks.
           </p>
-          <pre className="foundation-terminal" tabIndex={0}>
-            {log || "No process started. Choose Run app or Test runtime."}
-          </pre>
+          <section
+            className="foundation-terminal-pane"
+            aria-label="Terminal output"
+          >
+            <header>
+              <strong>{lastSource.current || sourceLabel}</strong>
+              <LabFullscreenButton
+                selector=".foundation-terminal-pane"
+                label="terminal output"
+              />
+            </header>
+            <pre className="foundation-terminal" tabIndex={0}>
+              {log || "No process started. Choose Run app or Test runtime."}
+            </pre>
+          </section>
         </FoundationPanel>
       )}
     </section>

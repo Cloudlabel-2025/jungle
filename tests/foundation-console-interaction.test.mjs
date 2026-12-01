@@ -37,7 +37,7 @@ function label(node) {
 }
 const button = (tree, name) =>
   find(tree, (node) => node.type === "button" && label(node) === name);
-async function componentHarness(entry, plugins = []) {
+async function componentHarness(entry, plugins = [], collectEffects = false) {
   const output = await build({
     entryPoints: [entry],
     bundle: true,
@@ -50,7 +50,8 @@ async function componentHarness(entry, plugins = []) {
     jsx: "automatic",
     plugins,
   });
-  const state = [],
+  const effects = [],
+    state = [],
     refs = [];
   let cursor = 0,
     refCursor = 0;
@@ -58,7 +59,9 @@ async function componentHarness(entry, plugins = []) {
     ...React,
     useContext: () => null,
     useMemo: (compute) => compute(),
-    useEffect: () => {},
+    useEffect: (effect) => {
+      if (collectEffects) effects.push(effect);
+    },
     useRef(initial) {
       const index = refCursor++;
       return (refs[index] ||= { current: initial });
@@ -99,8 +102,100 @@ async function componentHarness(entry, plugins = []) {
     return mod.exports.default(props);
   };
   render.state = state;
+  render.effects = effects;
   return render;
 }
+
+test("fullscreen and Escape preserve the frontend node, terminal contents and scroll position", async () => {
+  const savedDocument = globalThis.document,
+    savedWindow = globalThis.window;
+  for (const native of [true, false]) {
+    const doc = new EventTarget(),
+      win = new EventTarget(),
+      classes = new Set();
+    const pane = {
+      child: { iframe: { src: "sandbox://running" }, log: "kept log" },
+      scrollTop: 37,
+      classList: {
+        contains: (name) => classes.has(name),
+        add: (name) => classes.add(name),
+        remove: (name) => classes.delete(name),
+      },
+    };
+    doc.querySelectorAll = () => (classes.has("lab-expanded") ? [pane] : []);
+    doc.exitFullscreen = async () => {
+      doc.fullscreenElement = null;
+      doc.dispatchEvent(new Event("fullscreenchange"));
+    };
+    if (native)
+      pane.requestFullscreen = async () => {
+        doc.fullscreenElement = pane;
+        doc.dispatchEvent(new Event("fullscreenchange"));
+      };
+    globalThis.document = doc;
+    globalThis.window = win;
+    let cleanup;
+    try {
+      const render = await componentHarness(
+        "components/LabFullscreenButton.js",
+        [],
+        true,
+      );
+      const props = { selector: ".pane", label: "output" };
+      let tree = render(props);
+      tree.props.ref.current = { closest: () => pane };
+      cleanup = render.effects[0]();
+      const content = pane.child;
+      await tree.props.onClick();
+      tree = render(props);
+      assert.equal(tree.props["aria-pressed"], true);
+      assert.equal(pane.child, content);
+      assert.equal(pane.scrollTop, 37);
+      if (native) await doc.exitFullscreen();
+      else {
+        const event = new Event("keydown");
+        Object.defineProperty(event, "key", { value: "Escape" });
+        win.dispatchEvent(event);
+      }
+      tree = render(props);
+      assert.equal(tree.props["aria-pressed"], false);
+      assert.equal(pane.child, content);
+      assert.equal(pane.child.log, "kept log");
+      assert.equal(pane.scrollTop, 37);
+    } finally {
+      cleanup?.();
+      globalThis.document = savedDocument;
+      globalThis.window = savedWindow;
+    }
+  }
+});
+
+test("blocked input explains the policy once through the player's avatar without saving or changing the draft", async () => {
+  const previous = globalThis.sessionStorage, store = new Map();
+  globalThis.sessionStorage = { getItem: key => store.get(key), setItem: (key, value) => store.set(key, value) };
+  try {
+    const render = await componentHarness("components/FoundationMission.js");
+    const work = { _id: "policy-task", userId: "own-player", originalUserId: "own-player", seed: "policy", slot: 0,
+      level: 1, taskIndex: 0, missionRole: "FRONTEND", kind: "FOUNDATION", state: "WORKING", canWork: true, version: 0 };
+    work.puzzle = publicFoundation(work);
+    let saves = 0;
+    const props = { work, busy: false, staff: false, player: { _id: "own-player", name: "Player" }, run: () => { saves++; } };
+    let tree = render(props);
+    const editor = find(tree, node => node.props?.assessed === true), original = editor.props.value;
+    editor.props.onAssessmentSignal("PASTE_BLOCKED");
+    tree = render(props);
+    let conversation = find(tree, node => node.props?.conversation?.kind === "input-policy");
+    assert.ok(conversation);
+    assert.equal(conversation.props.player._id, "own-player");
+    assert.equal(find(tree, node => node.props?.assessed === true).props.value, original);
+    conversation.props.onClose();
+    tree = render(props);
+    find(tree, node => node.props?.assessed === true).props.onAssessmentSignal("COPY_BLOCKED");
+    tree = render(props);
+    assert.equal(find(tree, node => node.props?.conversation?.kind === "input-policy"), null);
+    assert.equal(saves, 0);
+  } finally { if (previous === undefined) delete globalThis.sessionStorage; else globalThis.sessionStorage = previous; }
+});
 
 test("unmet requirements open an avatar conversation, unchanged rechecks stay quiet and submission stays guarded", async () => {
   const renderComponent = await componentHarness(

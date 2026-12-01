@@ -6,6 +6,7 @@ import { collegeStorageKey } from "@/lib/college-fetch.js";
 import { repairSubmissionStatus } from "@/lib/academy-submit-status.js";
 import CodeFieldErrors, { codeCheckErrors } from "./CodeFieldErrors";
 import MissionDialogue from "./MissionDialogue";
+import useAcademyInputSignals from "./useAcademyInputSignals";
 const Editor = dynamic(() => import("./TeamCodeEditor"), {
   ssr: false,
   loading: () => <p>Opening the Code Lab editor…</p>,
@@ -26,6 +27,7 @@ export default function InvestigationRepairMission({
     [dirty, setDirty] = useState(false),
     [notice, setNotice] = useState("");
   const sealed = staff || !work.canWork || work.state !== "WORKING";
+  const reportInput = useAcademyInputSignals(work, !sealed);
   const submission = repairSubmissionStatus(result, explanation, busy);
   const draftKey = collegeStorageKey(`academy-investigation:${work._id}`);
   useEffect(() => {
@@ -84,8 +86,11 @@ export default function InvestigationRepairMission({
       setResult(response.result || response.work?.result);
     }
   }
-  const block = (event) => event.preventDefault();
+  const block = (event) => {
+    if (!event.target.closest?.(".team-code-editor")) event.preventDefault();
+  };
   const key = (event) => {
+    if (event.target.closest?.(".team-code-editor")) return;
     if (
       ((event.ctrlKey || event.metaKey) &&
         ["c", "v", "x", "insert"].includes(event.key.toLowerCase())) ||
@@ -160,6 +165,7 @@ export default function InvestigationRepairMission({
           >
             <Editor
               assessed
+              onAssessmentSignal={reportInput}
               invalid={codeCheckErrors(result?.checks).length > 0}
               describedBy={
                 codeCheckErrors(result?.checks).length > 0

@@ -1,0 +1,7 @@
+{
+  "*": {
+    "runtime_blocked_hosts": [
+      "https://voyageofwilderness-vow.vercel.app"
+    ]
+  }
+}

@@ -7,6 +7,9 @@ import {
   academySnapshot,
   academyAction,
   academyProject,
+  academyFoundationProject,
+  recordAcademyInputSignal,
+  academyInputSignals,
   academyTeams,
   academyHistory,
   academySubmission,
@@ -33,11 +36,29 @@ async function handle(request) {
         status: 401,
       });
     let result;
-    if (request.method === "POST")
+    if (request.method === "POST" && q.get("view") === "input-signals")
+      result = await recordAcademyInputSignal(
+        actor,
+        await boundedJson(request, 2048),
+      );
+    else if (request.method === "GET" && q.get("view") === "input-signals")
+      result = await academyInputSignals(
+        actor,
+        q.get("teamId"),
+        q.get("workId"),
+      );
+    else if (request.method === "POST")
       result = await academyAction(actor, await boundedJson(request, 1250000));
     else if (q.get("view") === "teams") result = await academyTeams(actor);
     else if (q.get("view") === "map")
       result = await scopedAcademyMap(actor, q.get("teamId") || undefined);
+    else if (q.get("view") === "foundation-project")
+      result = await academyFoundationProject(
+        actor,
+        q.get("teamId"),
+        Number(q.get("level")),
+        q.has("version") ? q.get("version") : undefined,
+      );
     else if (q.get("view") === "project")
       result = await academyProject(
         actor,

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EditorView, basicSetup } from "codemirror";
 import { EditorState, Compartment, Transaction } from "@codemirror/state";
 import { keymap } from "@codemirror/view";
@@ -11,6 +11,12 @@ import { html } from "@codemirror/lang-html";
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language";
 import { tags } from "@lezer/highlight";
 import { diffChars } from "diff";
+import {
+  assessedEditorProtection,
+  assessedContentAttributes,
+  applicationCodeLoad,
+} from "@/lib/assessed-editor.js";
+import { inputPolicyMessage } from "@/lib/assessed-input-policy.js";
 
 const language = (path) =>
   path.endsWith(".css")
@@ -60,7 +66,9 @@ const theme = EditorView.theme(
       backgroundColor: "#617b54",
       borderRadius: "6px",
     },
-    ".cm-scroller::-webkit-scrollbar-thumb:hover": { backgroundColor: "#8da773" },
+    ".cm-scroller::-webkit-scrollbar-thumb:hover": {
+      backgroundColor: "#8da773",
+    },
     ".cm-scroller::-webkit-scrollbar-corner": { backgroundColor: "#101d17" },
     ".cm-content": { padding: "18px 0", caretColor: "#e8cb88" },
     ".cm-gutters": {
@@ -88,26 +96,38 @@ export default function TeamCodeEditor({
   assessed = false,
   invalid = false,
   describedBy,
+  onAssessmentSignal,
 }) {
   const host = useRef(),
     view = useRef(),
     current = useRef({ path, value, onChange, onSave, disabled, assessed }),
     configs = useRef({ lang: new Compartment(), edit: new Compartment() }),
     docs = useRef(new Map());
-  current.current = { path, value, onChange, onSave, disabled, assessed };
+  const [inputNotice, setInputNotice] = useState("");
+  const lastSignal = useRef({});
+  current.current = {
+    path,
+    value,
+    onChange,
+    onSave,
+    disabled,
+    assessed,
+    onAssessmentSignal,
+  };
+  function report(kind) {
+    const now = Date.now();
+    if (now - (lastSignal.current[kind] || 0) < 600) return;
+    lastSignal.current[kind] = now;
+    if (kind !== "LARGE_EDIT") setInputNotice(inputPolicyMessage(kind));
+    if (!current.current.disabled) current.current.onAssessmentSignal?.(kind);
+  }
   useEffect(() => {
     const makeState = (p, text, off) =>
       EditorState.create({
         doc: text,
         extensions: [
           basicSetup,
-          EditorState.transactionFilter.of(transaction =>
-            current.current.assessed && ["input.paste", "input.drop", "delete.cut", "move.drop"].some(event => transaction.isUserEvent(event)) ? [] : transaction),
-          EditorView.domEventHandlers(Object.fromEntries(["copy", "cut", "paste", "dragstart", "dragover", "drop", "beforeinput"].map(name => [name, event => {
-            if (!current.current.assessed) return false;
-            if (name === "beforeinput" && !["insertFromPaste", "insertFromDrop", "deleteByDrag", "deleteByCut"].includes(event.inputType)) return false;
-            event.preventDefault(); return true;
-          }]))),
+          assessedEditorProtection(() => current.current, report),
           theme,
           syntax,
           keymap.of([
@@ -121,8 +141,16 @@ export default function TeamCodeEditor({
             },
           ]),
           configs.current.lang.of(language(p)),
-          configs.current.edit.of(EditorView.editable.of(!off)),
-          EditorView.contentAttributes.of({ "aria-label": `Edit ${p}`, draggable: "false", ...(assessed ? { style: "-webkit-user-drag:none;" } : {}) }),
+          configs.current.edit.of([
+            EditorView.editable.of(!off),
+            EditorState.readOnly.of(Boolean(off)),
+          ]),
+          EditorView.contentAttributes.of(() =>
+            assessedContentAttributes(
+              current.current.assessed,
+              current.current.path,
+            ),
+          ),
           EditorView.updateListener.of((update) => {
             if (
               update.docChanged &&
@@ -180,19 +208,45 @@ export default function TeamCodeEditor({
         changes: parts
           ? changes
           : { from: 0, to: previous.length, insert: value },
-        annotations: Transaction.remote.of(true),
+        annotations: [
+          Transaction.remote.of(true),
+          applicationCodeLoad.of(true),
+        ],
       });
     }
     instance.dispatch({
       effects: [
         configs.current.lang.reconfigure(language(path)),
-        configs.current.edit.reconfigure(EditorView.editable.of(!disabled)),
+        configs.current.edit.reconfigure([
+          EditorView.editable.of(!disabled),
+          EditorState.readOnly.of(Boolean(disabled)),
+        ]),
       ],
     });
     instance.contentDOM.setAttribute("aria-label", `Edit ${path}`);
     instance.contentDOM.setAttribute("aria-invalid", String(invalid));
-    if(describedBy)instance.contentDOM.setAttribute("aria-describedby",describedBy);
+    if (describedBy)
+      instance.contentDOM.setAttribute("aria-describedby", describedBy);
     else instance.contentDOM.removeAttribute("aria-describedby");
-  }, [path, value, disabled, invalid, describedBy]);
-  return <div className="team-code-editor" ref={host} />;
+  }, [path, value, disabled, assessed, invalid, describedBy]);
+  return (
+    <div className="team-code-editor-shell">
+      <div className="team-code-editor" ref={host} />
+      {assessed && inputNotice && (
+        <div className="code-input-notice" role="status" aria-live="polite">
+          <span>{inputNotice}</span>
+          <button
+            type="button"
+            aria-label="Dismiss editor notice"
+            onClick={() => {
+              setInputNotice("");
+              view.current?.instance.focus();
+            }}
+          >
+            OK
+          </button>
+        </div>
+      )}
+    </div>
+  );
 }

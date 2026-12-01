@@ -187,9 +187,109 @@
   display: grid;
   gap: 14px;
   height: 650px;
-  grid-template-rows: minmax(0, .4fr) minmax(0, .6fr);
+  grid-template-rows: minmax(0, 0.4fr) minmax(0, 0.6fr);
 }
-.foundation-actual-slot { min-height: 0; }
+.foundation-actual-slot {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.foundation-output-mode {
+  flex-shrink: 0;
+  padding: 8px 10px;
+  border: 1px solid #516e444f;
+  border-radius: 10px;
+  background: #12291e;
+}
+.foundation-output-mode [role="group"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.foundation-output-mode p {
+  margin: 6px 0;
+  color: #afc69e;
+  font:
+    11px/1.5 "Geist Variable",
+    system-ui,
+    sans-serif;
+}
+.foundation-output-mode button[aria-pressed="true"] {
+  color: #dceabf;
+  border-color: #a9c77d;
+  background: #abc97c1a;
+}
+.foundation-actual-slot > .foundation-runtime {
+  flex: 1;
+  height: auto;
+  min-height: 140px;
+}
+.foundation-output-source {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 5px 12px;
+  font:
+    10px/1.5 "Geist Variable",
+    system-ui,
+    sans-serif;
+  color: #adc499;
+}
+.foundation-team-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  max-height: 130px;
+  overflow: auto;
+  margin-bottom: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #617b54 transparent;
+}
+.foundation-team-source {
+  height: 50dvh;
+  min-height: 260px;
+  overflow: hidden;
+}
+.foundation-terminal-pane header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.foundation-runtime:is(.lab-expanded, :fullscreen),
+.foundation-terminal-pane:is(.lab-expanded, :fullscreen) {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100dvh;
+  padding: 14px;
+  background: #102319;
+  color: #d4dfba;
+  overflow: auto;
+  border-radius: 0;
+}
+.foundation-runtime:is(.lab-expanded, :fullscreen) iframe {
+  flex: 1;
+  min-height: 150px;
+  width: 100%;
+  height: auto;
+}
+.foundation-terminal-pane:is(.lab-expanded, :fullscreen) .foundation-terminal {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  white-space: pre;
+  overflow: auto;
+  padding: 14px;
+  color: #c0d5a9;
+  background: #091910;
+  font:
+    12px/1.8 "JetBrains Mono",
+    monospace;
+  scrollbar-width: thin;
+  scrollbar-color: #617b54 #091910;
+}
 .foundation-console .foundation-required,
 .foundation-console .foundation-actual {
   display: flex;
@@ -200,10 +300,18 @@
 .foundation-console .foundation-required > header,
 .foundation-console .foundation-actual > header,
 .foundation-runtime-tools,
-.foundation-standalone { flex-shrink: 0; }
-.foundation-console .foundation-required-body { flex: 1; min-height: 0; }
+.foundation-standalone {
+  flex-shrink: 0;
+}
+.foundation-console .foundation-required-body {
+  flex: 1;
+  min-height: 0;
+}
 .foundation-console .foundation-actual iframe,
-.foundation-console .foundation-output-empty { flex: 1; min-height: 0; }
+.foundation-console .foundation-output-empty {
+  flex: 1;
+  min-height: 0;
+}
 .foundation-required,
 .foundation-console .foundation-runtime {
   border: 1px solid #516e444f;
@@ -269,7 +377,16 @@
   color: #d3c68f;
   overflow-wrap: anywhere;
 }
-.foundation-output-contract pre { margin:0; max-height:120px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font:11px/1.7 "JetBrains Mono",monospace; }
+.foundation-output-contract pre {
+  margin: 0;
+  max-height: 120px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    11px/1.7 "JetBrains Mono",
+    monospace;
+}
 .foundation-runtime-status {
   display: inline-flex;
   align-items: center;

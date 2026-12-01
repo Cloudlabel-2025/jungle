@@ -5,6 +5,7 @@ export default function LabFullscreenButton({ selector, label }) {
   const button = useRef(),
     [active, setActive] = useState(false);
   useEffect(() => {
+    const mountedTarget = button.current?.closest(selector);
     const update = () => {
       const target = button.current?.closest(selector);
       setActive(
@@ -27,16 +28,18 @@ export default function LabFullscreenButton({ selector, label }) {
     window.addEventListener("vow:lab-fullscreen", update);
     window.addEventListener("keydown", escape);
     return () => {
+      mountedTarget?.classList.remove("lab-expanded");
       document.removeEventListener("fullscreenchange", update);
       window.removeEventListener("vow:lab-fullscreen", update);
       window.removeEventListener("keydown", escape);
     };
   }, [selector]);
   async function toggle() {
-    const target = button.current.closest(selector);
+    const target = button.current?.closest(selector);
+    if (!target) return;
     if (active) {
       if (document.fullscreenElement === target)
-        await document.exitFullscreen();
+        await document.exitFullscreen().catch(() => {});
       target.classList.remove("lab-expanded");
     } else {
       document

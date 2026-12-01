@@ -4,15 +4,20 @@ if (
   !process.argv.includes("--deployment-ready")
 )
   throw Error(
-    "Deploy the v3-capable code first. Then preview again and apply with --deployment-ready.",
+    "Deploy the shared-project curriculum code first. Then preview again and apply with --deployment-ready.",
   );
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { mongoNetworkOptions } from "../lib/mongo-network.js";
 import { upgradeIndividualFoundations } from "../lib/academy-individual-upgrade.js";
-import { learningVersion } from "../lib/academy-foundation.js";
+import { teamFoundationVersion as learningVersion } from "../lib/academy-foundation.js";
 const apply = process.argv.includes("--apply"),
-  planPath = resolve(".data/chc-individual-upgrade-plan.json"),
+  restartLevelOne = process.argv.includes("--restart-level-one"),
+  planPath = resolve(
+    restartLevelOne
+      ? ".data/chc-foundation-restart-plan.json"
+      : ".data/chc-individual-upgrade-plan.json",
+  ),
   clients = [];
 try {
   const master = new mongoose.mongo.MongoClient(
@@ -65,7 +70,10 @@ try {
       plans = [];
     for (const enrollment of enrollments)
       plans.push(
-        await upgradeIndividualFoundations(db, { teamId: enrollment.teamId }),
+        await upgradeIndividualFoundations(db, {
+          teamId: enrollment.teamId,
+          restartLevelOne,
+        }),
       );
     const plan = {
       collegeId: college._id,
@@ -93,6 +101,10 @@ try {
       throw Error("The reviewed plan does not match CHC.");
     const results = [];
     for (const item of plan.plans) {
+      if (Boolean(item.restartLevelOne) !== restartLevelOne)
+        throw Error(
+          "The restart setting does not match the reviewed plan. Preview again.",
+        );
       if (item.curriculumVersion !== learningVersion)
         throw Error(
           "This plan belongs to an older curriculum. Create a fresh preview before applying.",
@@ -113,6 +125,7 @@ try {
                 apply: true,
                 planToken: item.planToken,
                 actorId: "owner-authorized-chc-upgrade",
+                restartLevelOne,
               },
               session,
             );

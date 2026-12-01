@@ -4,11 +4,16 @@ import mongoose from "mongoose";
 import { connect, models } from "../lib/db.js";
 import { pilotFixture } from "./pilot-fixture.mjs";
 import { pinLegacyAcademy } from "./academy-legacy-fixture.mjs";
-import { academyAction, academySnapshot } from "../lib/academy.js";
+import {
+  academyAction,
+  academySnapshot,
+  academyFoundationProject,
+} from "../lib/academy.js";
+import { individualTask } from "../lib/academy-individual-project.js";
 import { upgradeIndividualFoundations } from "../lib/academy-individual-upgrade.js";
 import { foundationReference } from "../lib/academy-foundation-project.js";
 import { referencePuzzle } from "../lib/academy-puzzles.js";
-import { learningVersion } from "../lib/academy-foundation.js";
+import { teamFoundationVersion as learningVersion } from "../lib/academy-foundation.js";
 
 test(
   "private assignments, saves and reviewed upgrade preserve completed work and balances",
@@ -30,6 +35,13 @@ test(
       assert.equal(works.length, 25);
       assert.equal(new Set(works.map((w) => w.assignmentId)).size, 25);
       assert.ok(works.every((w) => w.assignmentVersion === learningVersion));
+      const initialBuild = await academyFoundationProject(gamers[0], teamId, 1);
+      assert.equal(initialBuild.version, 0);
+      assert.deepEqual(initialBuild.contributions, {});
+      await assert.rejects(
+        academyFoundationProject(gamers[5], teamId, 1),
+        (error) => error.status === 403,
+      );
       const first = works.find(
           (w) => w.userId === gamers[0]._id && w.taskIndex === 0,
         ),
@@ -57,18 +69,53 @@ test(
         await models.AcademyWork.findById(other._id).lean(),
         other,
       );
+      assert.deepEqual(
+        await academyFoundationProject(gamers[1], teamId, 1),
+        initialBuild,
+        "Saving a private checkpoint must not publish it",
+      );
       await assert.rejects(
         act(gamers[0], "RESTORE_DEFAULTS", saved.work),
         (error) => error.status === 409,
       );
-      const accepted = await act(gamers[0], "SUBMIT", saved.work, {
-        files: foundationReference(first).files,
-        evidence: {
-          explanation:
-            "I investigated the assigned behaviour and verified its boundary contract.",
-        },
-      });
+      const [accepted] = await Promise.all([
+        act(gamers[0], "SUBMIT", saved.work, {
+          files: foundationReference(first).files,
+          evidence: {
+            explanation:
+              "I investigated the assigned behaviour and verified its boundary contract.",
+          },
+        }),
+        act(gamers[1], "SUBMIT", other, {
+          files: foundationReference(other).files,
+          evidence: {
+            explanation:
+              "I repaired my own contract and verified the expected behaviour.",
+          },
+        }),
+      ]);
       assert.equal(accepted.work.state, "ACCEPTED");
+      const build = await academyFoundationProject(gamers[0], teamId, 1);
+      assert.equal(
+        build.version,
+        2,
+        "Concurrent contributions survive transaction retries",
+      );
+      assert.equal(Object.keys(build.contributions).length, 2);
+      for (const row of [first, other])
+        assert.equal(
+          build.files[individualTask(row).file],
+          foundationReference(row).files[individualTask(row).file],
+        );
+      const unchanged = await academyFoundationProject(gamers[0], teamId, 1, 2);
+      assert.equal(unchanged.unchanged, true);
+      assert.equal(unchanged.files, undefined);
+      assert.equal(
+        (await models.AcademyProject.findById(`academy:${teamId}`).lean())
+          .version,
+        0,
+        "The later project studio is not overwritten",
+      );
       await assert.rejects(
         act(gamers[0], "RESTORE_DEFAULTS", accepted.work),
         (error) => error.status === 409,

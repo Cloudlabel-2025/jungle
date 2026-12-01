@@ -5,9 +5,16 @@ import PhaseTwoFieldGuide from "./PhaseTwoFieldGuide";
 import InvestigationRepairMission from "./InvestigationRepairMission";
 import FoundationMission from "./FoundationMission";
 import FoundationPanel from "./FoundationPanel";
+import AcademyInputSignals from "./AcademyInputSignals";
+import useAcademyInputSignals from "./useAcademyInputSignals";
+import {
+  inputEventSignal,
+  inputPolicyMessage,
+} from "@/lib/assessed-input-policy.js";
 import MissionDialogue from "./MissionDialogue";
 import AcademyRewardPanel from "./AcademyRewardPanel";
 import { preferredAcademyWork } from "@/lib/academy-navigation.js";
+import { draftIdentity, readFoundationDraft } from "@/lib/foundation-drafts.js";
 import Link from "./WorkspaceLink";
 import dynamic from "next/dynamic";
 import fetch, { collegeStorageKey } from "@/lib/college-fetch.js";
@@ -51,7 +58,7 @@ async function api(query = "", body) {
 function SourceReview({ teamId, workId, eventId, archived = false }) {
   const [source, setSource] = useState(null),
     [path, setPath] = useState(""),
-    [devicePath,setDevicePath]=useState(''),
+    [devicePath, setDevicePath] = useState(""),
     [error, setError] = useState("");
   async function load() {
     try {
@@ -59,11 +66,41 @@ function SourceReview({ teamId, workId, eventId, archived = false }) {
         `?view=submission&teamId=${encodeURIComponent(teamId)}&workId=${encodeURIComponent(workId)}${eventId ? `&eventId=${encodeURIComponent(eventId)}` : ""}`,
       );
       if (archived) {
+        if (r.deviceDraft) {
+          try {
+            const local = await readFoundationDraft(
+              draftIdentity({
+                scope: collegeStorageKey("foundation"),
+                playerId: r.deviceDraft.playerId,
+                version: r.deviceDraft.version,
+                workId,
+              }),
+            );
+            if (local?.files) {
+              r.deviceFiles = local.files;
+              r.deviceExplanation = local.explanation;
+              setDevicePath(Object.keys(local.files)[0] || "");
+            }
+          } catch {
+            setError(
+              "The previous device draft could not be opened. It has not been removed; saved server work is shown below.",
+            );
+          }
+        }
         try {
-          const local=JSON.parse(localStorage.getItem(collegeStorageKey(`academy-foundation:${workId}`))||'null');
-          if(local?.files&&typeof local.files==='object') {
-            r.deviceFiles=local.files;r.deviceExplanation=local.explanation;
-            setDevicePath(Object.keys(local.files)[0]||'');
+          const local = JSON.parse(
+            localStorage.getItem(
+              collegeStorageKey(`academy-foundation:${workId}`),
+            ) || "null",
+          );
+          if (
+            !r.deviceFiles &&
+            local?.files &&
+            typeof local.files === "object"
+          ) {
+            r.deviceFiles = local.files;
+            r.deviceExplanation = local.explanation;
+            setDevicePath(Object.keys(local.files)[0] || "");
           }
         } catch {}
         try {
@@ -118,7 +155,35 @@ function SourceReview({ teamId, workId, eventId, archived = false }) {
           </div>
         </section>
       )}
-      {source?.deviceFiles&&<section><h4>Previous curriculum draft on this device</h4><p>{source.deviceExplanation}</p><div className="foundation-hint-files">{Object.keys(source.deviceFiles).map(file=><button type="button" className="lab-tool" key={file} onClick={()=>setDevicePath(file)} aria-pressed={file===devicePath}><Code2 size={14}/>{file}</button>)}</div><div className="academy-review-source"><Editor path={devicePath} value={source.deviceFiles[devicePath]||''} disabled onChange={()=>{}} onSave={()=>{}}/></div></section>}
+      {source?.deviceFiles && (
+        <section>
+          <h4>Previous curriculum draft on this device</h4>
+          <p>{source.deviceExplanation}</p>
+          <div className="foundation-hint-files">
+            {Object.keys(source.deviceFiles).map((file) => (
+              <button
+                type="button"
+                className="lab-tool"
+                key={file}
+                onClick={() => setDevicePath(file)}
+                aria-pressed={file === devicePath}
+              >
+                <Code2 size={14} />
+                {file}
+              </button>
+            ))}
+          </div>
+          <div className="academy-review-source">
+            <Editor
+              path={devicePath}
+              value={source.deviceFiles[devicePath] || ""}
+              disabled
+              onChange={() => {}}
+              onSave={() => {}}
+            />
+          </div>
+        </section>
+      )}
       {source?.evidence?.files && (
         <>
           <label>
@@ -149,7 +214,8 @@ function SourceReview({ teamId, workId, eventId, archived = false }) {
     </details>
   );
 }
-function WorkHistory({ teamId, workId, expanded = false }) {
+function WorkHistory({ teamId, workId, expanded = false, staff = false }) {
+  const [opened, setOpened] = useState(expanded);
   const [rows, setRows] = useState([]),
     [next, setNext] = useState(0),
     [more, setMore] = useState(true),
@@ -171,6 +237,9 @@ function WorkHistory({ teamId, workId, expanded = false }) {
   }, [expanded]);
   const content = (
     <>
+      {staff && (expanded || opened) && (
+        <AcademyInputSignals teamId={teamId} workId={workId} />
+      )}
       {error && <p role="alert">{error}</p>}
       {rows.map((row) => (
         <article key={row._id}>
@@ -228,6 +297,7 @@ function WorkHistory({ teamId, workId, expanded = false }) {
   ) : (
     <details
       onToggle={(event) => {
+        setOpened(event.currentTarget.open);
         if (event.currentTarget.open && !rows.length && next === 0) load();
       }}
     >
@@ -260,6 +330,7 @@ export function RepairMission({ work, run, busy, staff, player, cue }) {
   );
 }
 function GapRepairMission({ work, run, busy, staff, player, cue }) {
+  const [inputNotice, setInputNotice] = useState("");
   const [answers, setAnswers] = useState(() =>
       Object.fromEntries(
         work.puzzle.gaps.map((i) => [i, work.answers?.[i] || ""]),
@@ -269,6 +340,7 @@ function GapRepairMission({ work, run, busy, staff, player, cue }) {
     [result, setResult] = useState(work.result),
     [dirty, setDirty] = useState(false);
   const sealed = work.state !== "WORKING" || staff || !work.canWork;
+  const reportInput = useAcademyInputSignals(work, !sealed);
   const draftKey = collegeStorageKey(`academy-repair:${work._id}`);
   useEffect(() => {
     if (sealed) return;
@@ -293,14 +365,14 @@ function GapRepairMission({ work, run, busy, staff, player, cue }) {
   }, [answers, explanation, dirty, sealed, draftKey, work.version]);
   const block = (e) => {
     e.preventDefault();
+    const kind = inputEventSignal(e.nativeEvent || e);
+    if (kind && !sealed) {
+      reportInput(kind);
+      setInputNotice(inputPolicyMessage(kind));
+    }
   };
   function keys(e) {
-    if (
-      ((e.ctrlKey || e.metaKey) &&
-        ["c", "v", "x", "insert"].includes(e.key.toLowerCase())) ||
-      (e.shiftKey && e.key === "Insert")
-    )
-      e.preventDefault();
+    if (inputEventSignal(e.nativeEvent || e)) block(e);
   }
   async function send(action) {
     const response = await run({
@@ -361,6 +433,9 @@ function GapRepairMission({ work, run, busy, staff, player, cue }) {
         onDrop={block}
         onDragOver={block}
         onKeyDown={keys}
+        onBeforeInput={(e) => {
+          if (inputEventSignal(e.nativeEvent || e)) block(e);
+        }}
         draggable={false}
       >
         {work.puzzle.lines.map((line, i) => (
@@ -371,10 +446,24 @@ function GapRepairMission({ work, run, busy, staff, player, cue }) {
                 aria-label={`Missing code at line ${i + 1}`}
                 autoComplete="off"
                 spellCheck={false}
+                autoCorrect="off"
+                autoCapitalize="off"
+                data-gramm="false"
+                data-gramm_editor="false"
+                data-enable-grammarly="false"
+                data-lt-active="false"
                 maxLength={400}
                 value={answers[i] || ""}
                 disabled={sealed || busy}
                 onChange={(e) => {
+                  if (
+                    !String(e.nativeEvent?.inputType || "").startsWith(
+                      "history",
+                    ) &&
+                    !e.nativeEvent?.isComposing &&
+                    e.target.value.length - (answers[i] || "").length >= 200
+                  )
+                    reportInput("LARGE_EDIT");
                   setAnswers((old) => ({ ...old, [i]: e.target.value }));
                   setDirty(true);
                   setResult(null);
@@ -386,6 +475,7 @@ function GapRepairMission({ work, run, busy, staff, player, cue }) {
           </div>
         ))}
       </div>
+      {inputNotice && <p role="status">{inputNotice}</p>}
       {preview && (
         <iframe
           title="Your repaired camp screen"
@@ -1014,6 +1104,7 @@ export default function PhaseTwoAcademy({
         {work?.puzzle ? (
           <div key={work._id} ref={taskRef} tabIndex={-1}>
             <FoundationMission
+              teamId={team}
               work={work}
               run={run}
               busy={busy}
@@ -1143,7 +1234,12 @@ export default function PhaseTwoAcademy({
               </>
             )}
             {labPanel === "history" && work && (
-              <WorkHistory teamId={team} workId={work._id} expanded />
+              <WorkHistory
+                teamId={team}
+                workId={work._id}
+                expanded
+                staff={staff}
+              />
             )}
             {labPanel === "rewards" && (
               <AcademyRewardPanel
@@ -1248,7 +1344,11 @@ export default function PhaseTwoAcademy({
                     pendingValidation={previous.stars === null}
                   />
                   <SourceReview teamId={team} workId={previous._id} archived />
-                  <WorkHistory teamId={team} workId={previous._id} />
+                  <WorkHistory
+                    teamId={team}
+                    workId={previous._id}
+                    staff={staff}
+                  />
                 </article>
               ))}
             </details>
@@ -1550,6 +1650,7 @@ export default function PhaseTwoAcademy({
                       </header>
                       {work.kind === "FOUNDATION" ? (
                         <FoundationMission
+                          teamId={team}
                           work={work}
                           run={run}
                           busy={busy}
@@ -1588,6 +1689,7 @@ export default function PhaseTwoAcademy({
                       )}
                       <WorkHistory
                         key={`${work._id}:${refresh}`}
+                        staff={staff}
                         teamId={team}
                         workId={work._id}
                       />

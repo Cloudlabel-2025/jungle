@@ -28,13 +28,14 @@ import CodeFieldErrors, { codeCheckErrors } from "./CodeFieldErrors";
 import FoundationPanel from "./FoundationPanel";
 import FoundationConversation from "./FoundationConversation";
 import { foundationFeedbackKey } from "@/lib/foundation-conversation.js";
+import useAcademyInputSignals from "./useAcademyInputSignals";
 import {
   foundationHintFiles,
   foundationFileGroup,
   foundationWalkthrough,
 } from "@/lib/foundation-guide.js";
 const Editor = dynamic(() => import("./TeamCodeEditor"), { ssr: false });
-const Runtime = dynamic(() => import("./FoundationRuntime"), { ssr: false });
+const Runtime = dynamic(() => import("./FoundationOutput"), { ssr: false });
 const walkthroughConversation = { kind: "walkthrough" };
 
 export default function FoundationMission({
@@ -44,6 +45,7 @@ export default function FoundationMission({
   staff,
   player,
   cue,
+  teamId,
 }) {
   const puzzle = work.puzzle;
   const localFirst = isPrivateFoundation(work.assignmentVersion);
@@ -82,6 +84,9 @@ export default function FoundationMission({
     lastAction = useRef(null),
     lastFeedback = useRef(null);
   const readOnly = staff || !work.canWork || work.state !== "WORKING";
+  const reportInput = useAcademyInputSignals(work, !readOnly, () => {
+    if (!conversation && guideStep === null && !panel) talk("input-policy");
+  });
   const submission = repairSubmissionStatus(result, explanation, busy);
   const introKey = collegeStorageKey(
     `foundation-intro:${player?._id || work.userId}:level1`,
@@ -436,8 +441,11 @@ export default function FoundationMission({
     }
     await send("SUBMIT");
   }
-  const block = (e) => e.preventDefault();
+  const block = (e) => {
+    if (!e.target.closest?.(".team-code-editor")) e.preventDefault();
+  };
   const blockShortcut = (e) => {
+    if (e.target.closest?.(".team-code-editor")) return;
     if (
       ((e.ctrlKey || e.metaKey) &&
         ["c", "v", "x", "insert"].includes(e.key.toLowerCase())) ||
@@ -800,6 +808,7 @@ export default function FoundationMission({
             )}
             <Editor
               assessed
+              onAssessmentSignal={reportInput}
               invalid={codeCheckErrors(result?.checks).some(
                 (error) => error.file === path,
               )}
@@ -864,6 +873,8 @@ export default function FoundationMission({
               key={work._id + ":" + runtimeEpoch}
               files={files}
               level={work.level}
+              work={work}
+              teamId={teamId}
             />
           </div>
         </aside>

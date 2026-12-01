@@ -420,6 +420,41 @@ body:has(.team-studio-page) > .landscape-app-content {
   color: #7e9679;
   font-size: 9px;
 }
+.team-code-editor-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  flex: 1;
+}
+.code-input-notice {
+  position: absolute;
+  z-index: 5;
+  bottom: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #9cb97088;
+  border-radius: 9px;
+  color: #d8e5bf;
+  background: #193325f5;
+  box-shadow: 0 5px 18px #0004;
+  font: 12px/1.5 "Geist Variable", system-ui, sans-serif;
+}
+.code-input-notice button { flex-shrink: 0; padding: 5px 9px; border: 1px solid #789361; border-radius: 6px; background: #2d4830; color: #e0ebcd; cursor: pointer; }
+.academy-input-review { margin: 12px 0; padding: 14px; border: 1px solid #5c784555; border-radius: 10px; background: #12291e; }
+.academy-input-review header { display: flex; gap: 10px; justify-content: space-between; align-items: center; }
+.academy-input-review h4 { display: flex; gap: 8px; align-items: center; margin: 0; }
+.academy-input-review p { color: #adc29a; font-size: 12px; line-height: 1.6; }
+.academy-input-table { overflow: auto; max-height: 320px; scrollbar-width: thin; scrollbar-color: #617b54 transparent; }
+.academy-input-table table { width: 100%; border-collapse: collapse; font: 12px/1.5 "Geist Variable", system-ui, sans-serif; }
+.academy-input-table th, .academy-input-table td { padding: 9px 12px; text-align: left; border-bottom: 1px solid #5c784533; vertical-align: top; }
+.academy-input-table td span { display: block; }
 .team-code-editor {
   min-height: 0;
   min-width: 0;

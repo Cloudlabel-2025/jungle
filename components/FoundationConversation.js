@@ -120,6 +120,10 @@ export default function FoundationConversation({
       conversation.reaction?.role !== work.missionRole
         ? `We're switching to ${work.puzzle?.roleLabel || foundationRoleLabels[work.missionRole]}. Let's get our bearings in the next investigation.`
         : "Your repair is accepted. Ready to investigate the next task together?";
+  } else if (kind === "input-policy") {
+    title = "Let's type this repair ourselves.";
+    text =
+      "Clipboard, dragging and external replacement suggestions are restricted in this task. You can still type, undo, use your keyboard and restore your starter code. Your work is safe. Sampled input activity can be reviewed by CC or MC; it never changes your energy, lives or result automatically.";
   } else if (kind === "request-error") {
     title = "Your work is still here.";
     text =
@@ -231,6 +235,8 @@ export default function FoundationConversation({
               )}
               {button("I'll explore myself", Compass, onSkip)}
             </>
+          ) : kind === "input-policy" ? (
+            <>{button("Got it. Back to my code", ChevronRight, onClose)}</>
           ) : stale ? (
             <>
               {button("Open checks", ClipboardCheck, onChecks)}
