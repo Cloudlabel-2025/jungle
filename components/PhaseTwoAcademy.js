@@ -14,6 +14,7 @@ import {
 import MissionDialogue from "./MissionDialogue";
 import AcademyRewardPanel from "./AcademyRewardPanel";
 import { preferredAcademyWork } from "@/lib/academy-navigation.js";
+import { teamFoundationVersion } from "@/lib/academy-foundation.js";
 import { draftIdentity, readFoundationDraft } from "@/lib/foundation-drafts.js";
 import Link from "./WorkspaceLink";
 import dynamic from "next/dynamic";
@@ -1168,8 +1169,9 @@ export default function PhaseTwoAcademy({
             {labPanel === "tasks" && (
               <>
                 <p>
-                  Complete your five tasks in sequence. Responsibilities rotate
-                  every two tasks across Levels 1 and 2.
+                  {data.curriculumVersion === teamFoundationVersion
+                    ? "Complete your five unique tasks in sequence. Your responsibility changes every task; accepted repairs join the shared team build."
+                    : "Complete your five tasks in sequence. Responsibilities rotate every two tasks across Levels 1 and 2."}
                 </p>
                 <div className="foundation-task-picker">
                   {own.map((item) => (
@@ -1515,7 +1517,9 @@ export default function PhaseTwoAcademy({
                   <div className="academy-mission-top">
                     <p>
                       {level.kind === "FOUNDATION"
-                        ? "Complete five individual investigations in your own project. Responsibilities switch every two tasks across Levels 1 and 2."
+                        ? data.curriculumVersion === teamFoundationVersion
+                          ? "Complete five unique investigations, changing responsibility each task. Each task has its own requirements and avatar clues. Accepted repairs publish into the shared team build."
+                          : "Complete five individual investigations in your own project. Responsibilities switch every two tasks across Levels 1 and 2."
                         : level.kind === "REPAIR"
                           ? "Each teammate receives a different saved repair task. Complete your own task; the whole crew clears this checkpoint together."
                           : "Each player carries a feature through the learning journey. Everyone learns UI, API, database, testing and deployment."}

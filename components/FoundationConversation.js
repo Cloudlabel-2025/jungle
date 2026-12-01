@@ -103,13 +103,24 @@ export default function FoundationConversation({
   let title = "Let's investigate together",
     text =
       "There's a lot here, but we can tackle one behaviour at a time. What would help you most?";
+  const taskGuide = work.puzzle?.guidance;
+  if (taskGuide) {
+    title = taskGuide.title;
+    text = `Our mission: ${taskGuide.requirements[0]} ${taskGuide.observe}`;
+  }
   if (tour) {
     title = foundationWalkthrough[step].title;
     text = foundationWalkthrough[step].text;
+    if (taskGuide && step === 0)
+      text = `We're investigating ${taskGuide.title}. Start with ${taskGuide.file}. Our goal: ${taskGuide.requirements[0]}`;
+    if (taskGuide && step === 1) text = taskGuide.requirements.join(" ");
+    if (taskGuide && step === 2) text = taskGuide.observe;
   } else if (kind === "failed") {
     title = "Close. Let's follow the clue.";
     text =
       "One or more requirements still need attention. A nearly right screen can hide a broken connection. Want a small clue before trying again?";
+    if (taskGuide)
+      text = `We're investigating ${taskGuide.title}. ${clue.label ? `The check “${clue.label}” still needs attention. ` : ""}Want a small clue for the behaviour we're checking?`;
   } else if (kind === "passed") {
     title = "That repair holds!";
     text =

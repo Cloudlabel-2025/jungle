@@ -840,11 +840,19 @@ export default function FoundationMission({
             </header>
             <div className="foundation-required-body">
               <h4>{puzzle.output?.title || "Mission contract"}</h4>
+              {puzzle.guidance?.observe && (
+                <p className="foundation-observation">
+                  <strong>Try it:</strong> {puzzle.guidance.observe}
+                </p>
+              )}
               {puzzle.output && Object.hasOwn(puzzle.output, "expected") ? (
                 <div className="foundation-output-contract">
                   <span>Scenario input</span>
                   <pre>{JSON.stringify(puzzle.output.input, null, 2)}</pre>
                   <span>Required result</span>
+                  {puzzle.output.status && (
+                    <span>HTTP status: {puzzle.output.status}</span>
+                  )}
                   <pre>{JSON.stringify(puzzle.output.expected, null, 2)}</pre>
                 </div>
               ) : (

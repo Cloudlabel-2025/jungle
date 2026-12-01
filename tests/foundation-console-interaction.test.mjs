@@ -9,6 +9,7 @@ import {
   foundationFiles,
 } from "../lib/academy-foundation-project.js";
 import { individualVersion } from "../lib/academy-foundation.js";
+import { academyTaskGuides } from "../lib/academy-task-guidance.js";
 import {
   draftIdentity,
   readFoundationDraft,
@@ -171,30 +172,70 @@ test("fullscreen and Escape preserve the frontend node, terminal contents and sc
 });
 
 test("blocked input explains the policy once through the player's avatar without saving or changing the draft", async () => {
-  const previous = globalThis.sessionStorage, store = new Map();
-  globalThis.sessionStorage = { getItem: key => store.get(key), setItem: (key, value) => store.set(key, value) };
+  const previous = globalThis.sessionStorage,
+    store = new Map();
+  globalThis.sessionStorage = {
+    getItem: (key) => store.get(key),
+    setItem: (key, value) => store.set(key, value),
+  };
   try {
     const render = await componentHarness("components/FoundationMission.js");
-    const work = { _id: "policy-task", userId: "own-player", originalUserId: "own-player", seed: "policy", slot: 0,
-      level: 1, taskIndex: 0, missionRole: "FRONTEND", kind: "FOUNDATION", state: "WORKING", canWork: true, version: 0 };
+    const work = {
+      _id: "policy-task",
+      userId: "own-player",
+      originalUserId: "own-player",
+      seed: "policy",
+      slot: 0,
+      level: 1,
+      taskIndex: 0,
+      missionRole: "FRONTEND",
+      kind: "FOUNDATION",
+      state: "WORKING",
+      canWork: true,
+      version: 0,
+    };
     work.puzzle = publicFoundation(work);
     let saves = 0;
-    const props = { work, busy: false, staff: false, player: { _id: "own-player", name: "Player" }, run: () => { saves++; } };
+    const props = {
+      work,
+      busy: false,
+      staff: false,
+      player: { _id: "own-player", name: "Player" },
+      run: () => {
+        saves++;
+      },
+    };
     let tree = render(props);
-    const editor = find(tree, node => node.props?.assessed === true), original = editor.props.value;
+    const editor = find(tree, (node) => node.props?.assessed === true),
+      original = editor.props.value;
     editor.props.onAssessmentSignal("PASTE_BLOCKED");
     tree = render(props);
-    let conversation = find(tree, node => node.props?.conversation?.kind === "input-policy");
+    let conversation = find(
+      tree,
+      (node) => node.props?.conversation?.kind === "input-policy",
+    );
     assert.ok(conversation);
     assert.equal(conversation.props.player._id, "own-player");
-    assert.equal(find(tree, node => node.props?.assessed === true).props.value, original);
+    assert.equal(
+      find(tree, (node) => node.props?.assessed === true).props.value,
+      original,
+    );
     conversation.props.onClose();
     tree = render(props);
-    find(tree, node => node.props?.assessed === true).props.onAssessmentSignal("COPY_BLOCKED");
+    find(
+      tree,
+      (node) => node.props?.assessed === true,
+    ).props.onAssessmentSignal("COPY_BLOCKED");
     tree = render(props);
-    assert.equal(find(tree, node => node.props?.conversation?.kind === "input-policy"), null);
+    assert.equal(
+      find(tree, (node) => node.props?.conversation?.kind === "input-policy"),
+      null,
+    );
     assert.equal(saves, 0);
-  } finally { if (previous === undefined) delete globalThis.sessionStorage; else globalThis.sessionStorage = previous; }
+  } finally {
+    if (previous === undefined) delete globalThis.sessionStorage;
+    else globalThis.sessionStorage = previous;
+  }
 });
 
 test("unmet requirements open an avatar conversation, unchanged rechecks stay quiet and submission stays guarded", async () => {
@@ -332,6 +373,52 @@ test("avatar replies reveal conceptual clues before file hints and retire stale 
     );
   } finally {
     globalThis.document = oldDocument;
+  }
+});
+
+test("avatar briefing, observation walkthrough and gradual clues use the selected task's current teaching copy", async () => {
+  const render = await componentHarness("components/FoundationConversation.js"),
+    previous = globalThis.document;
+  globalThis.document = { body: {} };
+  try {
+    const guidance = {
+      ...academyTaskGuides["2:react-state"],
+      file: "public/react/react-state.jsx",
+      title: "Update the supply counter",
+    };
+    const props = {
+      work: {
+        puzzle: {
+          guidance,
+          title: guidance.title,
+          affectedFiles: [guidance.file],
+          files: { [guidance.file]: "private draft" },
+        },
+      },
+      conversation: { kind: "welcome" },
+      onClose() {},
+      onWalkthrough() {},
+      onChecks() {},
+    };
+    render.state[0] = true;
+    let tree = render(props);
+    assert.match(label(tree), /supply counter/);
+    assert.ok(label(tree).includes(guidance.requirements[0]));
+    assert.ok(label(tree).includes(guidance.observe));
+    button(tree, "I'm stuck").props.onClick();
+    tree = render(props);
+    assert.ok(label(tree).includes(guidance.clues[0]));
+    button(tree, "Another small clue").props.onClick();
+    tree = render(props);
+    assert.ok(label(tree).includes(guidance.clues[1]));
+    // A fresh conversation resets its reply in React's effect. Reset that hook
+    // here, then exercise the actual walkthrough rendering for the current task.
+    render.state[1] = "start";
+    tree = render({ ...props, conversation: { kind: "walkthrough" }, step: 2 });
+    assert.ok(label(tree).includes(guidance.observe));
+    assert.doesNotMatch(label(tree), /private draft|API and storage layers/);
+  } finally {
+    globalThis.document = previous;
   }
 });
 
