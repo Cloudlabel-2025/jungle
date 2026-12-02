@@ -125,6 +125,7 @@ export default function PhaseTwoLevelCatalogue({ data, selectedTeam }) {
       </div>
       {active && (
         <Mission
+          playSession={data.playSession}
           level={active}
           user={data.user}
           teamId={team}

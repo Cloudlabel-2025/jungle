@@ -29,9 +29,9 @@ function label(node) {
 const button = (tree, text) =>
   find(tree, (n) => n.type === "button" && label(n).trim() === text);
 const flush = () => new Promise((resolve) => setImmediate(resolve));
-async function harness() {
+async function harness(entry = "components/PlayerMonitorAgent.js") {
   const output = await build({
-    entryPoints: ["components/PlayerMonitorAgent.js"],
+    entryPoints: [entry],
     bundle: true,
     packages: "external",
     platform: "node",
@@ -53,16 +53,25 @@ async function harness() {
             namespace: "monitor-test",
           }));
           b.onResolve(
-            { filter: /\/(FoundationPanel|CrewStatus|CrewTeamBuild)$/ },
+            {
+              filter:
+                /\/(FoundationPanel|CrewStatus|CrewTeamBuild|AcademyLevelMission|AvatarPortrait)$/,
+            },
             () => ({ path: "panel", namespace: "monitor-test" }),
           );
+          b.onResolve({ filter: /\/WorkspaceContext$/ }, () => ({
+            path: "workspace",
+            namespace: "monitor-test",
+          }));
           b.onLoad({ filter: /.*/, namespace: "monitor-test" }, ({ path }) => ({
             contents:
-              path === "api"
-                ? "export const monitorApi=(...args)=>globalThis.monitorTest.api(...args)"
-                : path === "sdk"
-                  ? "export const Room=globalThis.monitorTest.Room;export const LocalVideoTrack=globalThis.monitorTest.LocalVideoTrack;export const RoomEvent={Disconnected:'disconnect'};export const Track={Source:{ScreenShare:'screen_share'}}"
-                  : "export default function Stub(){return null}",
+              path === "workspace"
+                ? "export const useWorkspace=()=>({user:{_id:'mc',role:'MISSION_COMMANDER'}})"
+                : path === "api"
+                  ? "export const monitorApi=(...args)=>globalThis.monitorTest.api(...args)"
+                  : path === "sdk"
+                    ? "export const Room=globalThis.monitorTest.Room;export const LocalVideoTrack=globalThis.monitorTest.LocalVideoTrack;export const RoomEvent={Disconnected:'disconnect'};export const Track={Source:{ScreenShare:'screen_share'}}"
+                    : "export default function Stub(){return null}",
           }));
         },
       },
@@ -110,6 +119,7 @@ async function harness() {
       });
     },
     effects,
+    state,
   };
 }
 test("capture requires a player click, late capture is stopped after navigation, and no draft enters telemetry", async () => {
@@ -167,8 +177,8 @@ test("capture requires a player click, late capture is stopped after navigation,
       tree,
       (n) => n.type === "input" && n.props.type === "checkbox",
     );
-    assert.equal(checkbox.props.checked, false);
-    const pending = button(tree, "Share game tab").props.onClick();
+    assert.equal(checkbox, null, "live-only setup has no recording checkbox");
+    const pending = button(tree, "Start live gameplay").props.onClick();
     assert.equal(
       captures,
       1,
@@ -199,6 +209,81 @@ test("capture requires a player click, late capture is stopped after navigation,
     globalThis.window = previous.window;
     globalThis.document = previous.document;
     Object.defineProperty(globalThis, "navigator", previous.navigator);
+    delete globalThis.monitorTest;
+  }
+});
+
+test("staff open active streams directly; Replay and request buttons are absent and unavailable streams explain why", async () => {
+  const calls = [];
+  globalThis.monitorTest = {
+    api: async (body) => {
+      calls.push(body);
+      return {};
+    },
+  };
+  try {
+    const app = await harness("components/PlayerMonitor.js");
+    const player = {
+      id: "player",
+      name: "Crew member",
+      team: "A",
+      status: "ACTIVE",
+      level: 1,
+      task: 1,
+      completed: 0,
+      total: 5,
+      stars: 0,
+      published: 0,
+      session: { id: "live-session", state: "SHARING" },
+    };
+    app.state[0] = { configuration: { live: true }, players: [player] };
+    let tree = app.render();
+    assert.equal(button(tree, "Replay"), null);
+    assert.equal(button(tree, "Request live view"), null);
+    assert.equal(button(tree, "Live view").props.disabled, false);
+    await button(tree, "Live view").props.onClick();
+    tree = app.render();
+    assert.ok(
+      find(
+        tree,
+        (n) => typeof n.type === "function" && n.type.name === "LiveViewer",
+      ),
+    );
+    assert.deepEqual(calls, [], "opening a stream never sends a staff request");
+    app.state[4] = null;
+    app.state[0] = { configuration: { live: false }, players: [player] };
+    await button(app.render(), "Live view").props.onClick();
+    assert.match(label(app.render()), /not configured/);
+    app.state[0] = {
+      configuration: { live: true },
+      players: [{ ...player, session: null }],
+    };
+    await button(app.render(), "Live view").props.onClick();
+    assert.match(label(app.render()), /has not started gameplay sharing/);
+    assert.deepEqual(calls, []);
+    app.state[0] = {
+      configuration: { live: true },
+      players: [{ ...player, status: "OFFLINE" }],
+    };
+    tree = app.render();
+    assert.equal(
+      button(tree, "Live view"),
+      null,
+      "offline players have no live-view action",
+    );
+    assert.ok(
+      button(tree, "Review work"),
+      "saved work stays available offline",
+    );
+    app.state[0] = {
+      configuration: { live: true },
+      players: [{ ...player, status: "IDLE" }],
+    };
+    assert.ok(
+      button(app.render(), "Live view"),
+      "idle players still have a connected session",
+    );
+  } finally {
     delete globalThis.monitorTest;
   }
 });
@@ -241,9 +326,11 @@ test("screen-only publication stops cleanly without touching game-save endpoints
             },
             viewers: [],
           }
-        : body.action === "share"
-          ? { url: "wss://test.invalid", token: "test" }
-          : {};
+        : body.action === "start"
+          ? { sessionId: "session" }
+          : body.action === "share"
+            ? { url: "wss://test.invalid", token: "test" }
+            : {};
     },
     Room: class {
       localParticipant = {
@@ -269,7 +356,7 @@ test("screen-only publication stops cleanly without touching game-save endpoints
       if (stop) cleanup = stop;
     }
     await flush();
-    await button(app.render(), "Share game tab").props.onClick();
+    await button(app.render(), "Start live gameplay").props.onClick();
     assert.deepEqual(published, [{ source: "screen_share" }]);
     assert.ok(calls.some((c) => c.action === "published"));
     await button(app.render(), "Stop sharing").props.onClick();
@@ -277,9 +364,14 @@ test("screen-only publication stops cleanly without touching game-save endpoints
     assert.ok(calls.some((c) => c.action === "stop"));
     assert.ok(
       calls.every((c) =>
-        ["pulse", "share", "published", "stop"].includes(c.action),
+        ["pulse", "start", "share", "published", "stop"].includes(c.action),
       ),
     );
+    assert.ok(
+      calls.some((c) => c.action === "start"),
+      "player starts their own session without a staff request",
+    );
+    assert.equal(calls.find((c) => c.action === "share").recording, false);
   } finally {
     cleanup?.();
     globalThis.window = previous.window;

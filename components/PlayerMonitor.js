@@ -3,7 +3,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   Radio,
   MonitorPlay,
-  Film,
   Search,
   RefreshCw,
   ExternalLink,
@@ -134,116 +133,9 @@ function LiveViewer({ player, onClose }) {
     </FoundationPanel>
   );
 }
-function Replay({ player, onClose }) {
-  const [rows, setRows] = useState(null),
-    [error, setError] = useState(""),
-    [url, setUrl] = useState(""),
-    [selected, setSelected] = useState(null),
-    [speed, setSpeed] = useState(1);
-  const video = useRef(null),
-    position = useRef(0);
-  useEffect(() => {
-    let gone = false;
-    monitorApi(null, `?view=recordings&userId=${encodeURIComponent(player.id)}`)
-      .then((r) => {
-        if (!gone) setRows(r.recordings);
-      })
-      .catch((e) => {
-        if (!gone) setError(e.message);
-      });
-    return () => {
-      gone = true;
-    };
-  }, [player.id]);
-  async function play(row) {
-    setError("");
-    try {
-      position.current =
-        selected?.id === row.id
-          ? video.current?.currentTime || position.current
-          : 0;
-      const result = await monitorApi(
-        null,
-        `?view=recordings&userId=${encodeURIComponent(player.id)}&recordingId=${encodeURIComponent(row.id)}`,
-      );
-      setSelected(row);
-      setUrl(result.url);
-    } catch (e) {
-      setError(e.message);
-    }
-  }
-  return (
-    <FoundationPanel title={`Replay · ${player.name}`} onClose={onClose}>
-      {error && <p role="status">{error}</p>}
-      {!rows && !error && <p>Checking saved recordings…</p>}
-      {rows?.length === 0 && (
-        <p>
-          No screen recordings yet. Replays become available after the player
-          consents to recording and ends sharing. Existing code submissions
-          remain in Project reviews.
-        </p>
-      )}
-      <div className="monitor-replays">
-        {rows?.map((row) => (
-          <button
-            type="button"
-            className="lab-tool"
-            key={row.id}
-            disabled={row.state !== "READY"}
-            onClick={() => play(row)}
-          >
-            <Film size={17} />
-            {new Date(row.createdAt).toLocaleString()} ·{" "}
-            {row.state.toLowerCase()}
-            <small>
-              Expires {new Date(row.expiresAt).toLocaleDateString()}
-            </small>
-          </button>
-        ))}
-      </div>
-      {url && (
-        <section className="monitor-viewer">
-          <video
-            controls
-            playsInline
-            ref={video}
-            src={url}
-            onLoadedMetadata={() => {
-              video.current.currentTime = position.current;
-              video.current.playbackRate = speed;
-            }}
-            onError={() =>
-              setError(
-                "Playback link expired or recording is unavailable. Refresh playback to continue.",
-              )
-            }
-          />
-          <div className="monitor-actions">
-            {[0.5, 1, 1.5, 2].map((n) => (
-              <button
-                type="button"
-                className="lab-tool"
-                key={n}
-                aria-pressed={speed === n}
-                onClick={() => {
-                  setSpeed(n);
-                  if (video.current) video.current.playbackRate = n;
-                }}
-              >
-                {n}×
-              </button>
-            ))}
-            <button className="lab-tool" onClick={() => play(selected)}>
-              <RefreshCw size={16} /> Refresh playback
-            </button>
-          </div>
-        </section>
-      )}
-    </FoundationPanel>
-  );
-}
 export default function PlayerMonitor() {
   const { user } = useWorkspace();
+  const configurationNotice = useRef(null);
   const [data, setData] = useState(null),
     [error, setError] = useState(""),
     [query, setQuery] = useState(""),
@@ -273,14 +165,22 @@ export default function PlayerMonitor() {
     };
   }, [revision]);
   async function live(player) {
+    setError("");
+    if (!data?.configuration.live) {
+      configurationNotice.current?.focus();
+      return;
+    }
+    if (player.session?.state !== "SHARING") {
+      setError(
+        player.status === "OFFLINE"
+          ? `${player.name} is offline. Live view will be available when they return and start sharing their game tab.`
+          : `${player.name} has not started gameplay sharing. They can choose Start live gameplay in their game; you can then watch directly without sending a request.`,
+      );
+      return;
+    }
     setBusy(player.id);
     try {
-      if (player.session?.state === "SHARING")
-        setView({ kind: "live", player });
-      else {
-        await monitorApi({ action: "request", userId: player.id });
-        setRevision((n) => n + 1);
-      }
+      setView({ kind: "live", player });
     } catch (e) {
       setError(e.message);
     } finally {
@@ -310,9 +210,15 @@ export default function PlayerMonitor() {
         </div>
       </header>
       {data && !data.configuration.live && (
-        <p className="monitor-config" role="status">
-          Crew status is available. Connect LiveKit Cloud to enable live
-          viewing. Recordings also require private storage and player consent.
+        <p
+          className="monitor-config"
+          role="status"
+          ref={configurationNotice}
+          tabIndex={-1}
+        >
+          Live view works locally and in production. It is not configured in
+          this environment yet; connect LiveKit Cloud to enable gameplay
+          streams. Player progress remains available.
         </p>
       )}
       {error && (
@@ -405,30 +311,17 @@ export default function PlayerMonitor() {
                 </td>
                 <td>
                   <div className="monitor-row-actions">
-                    <button
-                      type="button"
-                      className="lab-tool"
-                      disabled={
-                        !data.configuration.live ||
-                        p.status === "OFFLINE" ||
-                        busy === p.id
-                      }
-                      onClick={() => live(p)}
-                    >
-                      <MonitorPlay size={16} />
-                      {p.session?.state === "SHARING"
-                        ? "Live view"
-                        : p.session
-                          ? "Awaiting sharing"
-                          : "Request live view"}
-                    </button>
-                    <button
-                      type="button"
-                      className="lab-tool"
-                      onClick={() => setView({ kind: "replay", player: p })}
-                    >
-                      <Film size={16} /> Replay
-                    </button>
+                    {["ACTIVE", "IDLE"].includes(p.status) && (
+                      <button
+                        type="button"
+                        className="lab-tool"
+                        disabled={busy === p.id}
+                        onClick={() => live(p)}
+                      >
+                        <MonitorPlay size={16} />
+                        Live view
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="lab-tool"
@@ -459,9 +352,6 @@ export default function PlayerMonitor() {
           player={view.player}
           onClose={() => setView(null)}
         />
-      )}
-      {view?.kind === "replay" && (
-        <Replay player={view.player} onClose={() => setView(null)} />
       )}
       {view?.kind === "review" && (
         <AcademyLevelMission

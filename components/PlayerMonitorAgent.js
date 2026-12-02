@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { MonitorUp, Square, Users, Video } from "lucide-react";
+import { MonitorUp, Square, Users } from "lucide-react";
 import FoundationPanel from "./FoundationPanel";
 import CrewStatus from "./CrewStatus";
 import CrewTeamBuild from "./CrewTeamBuild";
@@ -10,7 +10,6 @@ export default function PlayerMonitorAgent({ user, screen }) {
   const [pulse, setPulse] = useState(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
-    [record, setRecord] = useState(false),
     [crew, setCrew] = useState(false),
     [sharing, setSharing] = useState(false);
   const [build, setBuild] = useState(false);
@@ -19,13 +18,9 @@ export default function PlayerMonitorAgent({ user, screen }) {
     media = useRef(null),
     disposed = useRef(false),
     screenRef = useRef(screen),
-    sessionRef = useRef(null),
+    capturePending = useRef(false),
     stopping = useRef(false);
   screenRef.current = screen;
-  sessionRef.current = pulse?.session;
-  useEffect(() => {
-    setRecord(false);
-  }, [pulse?.session?.id]);
   async function stop() {
     const captured = media.current;
     media.current = null;
@@ -67,6 +62,7 @@ export default function PlayerMonitorAgent({ user, screen }) {
     window.addEventListener("vow-monitor-help", help);
     window.addEventListener("vow-monitor-open-build", openBuild);
     async function tick() {
+      const activeMedia = media.current;
       try {
         const result = await monitorApi({
           action: "pulse",
@@ -77,7 +73,11 @@ export default function PlayerMonitorAgent({ user, screen }) {
         });
         if (!gone) {
           setPulse(result);
-          if (media.current && result.session?.id !== media.current.sessionId)
+          if (
+            activeMedia &&
+            media.current === activeMedia &&
+            result.session?.id !== activeMedia.sessionId
+          )
             await stop();
         }
       } catch (e) {
@@ -102,6 +102,13 @@ export default function PlayerMonitorAgent({ user, screen }) {
     };
   }, [user._id, user.teamId]);
   async function share() {
+    if (busy || sharing || media.current || capturePending.current) return;
+    if (pulse?.configuration.live === false) {
+      setError(
+        "Live gameplay is not configured on this deployment. Your CC can set it up; your game is unaffected.",
+      );
+      return;
+    }
     if (!navigator.mediaDevices?.getDisplayMedia) {
       setError(
         "This browser cannot share a screen. Use a desktop browser; you can keep playing here.",
@@ -109,19 +116,29 @@ export default function PlayerMonitorAgent({ user, screen }) {
       return;
     }
     // Capture starts directly in this click, before any network await.
-    const capture = navigator.mediaDevices.getDisplayMedia({
-      video: { frameRate: 10 },
-      audio: false,
-      preferCurrentTab: true,
-    });
-    const sessionId = sessionRef.current?.id;
+    capturePending.current = true;
+    let sessionId;
     setBusy(true);
     setError("");
     let stream, room;
     try {
-      stream = await capture;
+      stream = await navigator.mediaDevices.getDisplayMedia({
+        video: { frameRate: 10 },
+        audio: false,
+        preferCurrentTab: true,
+      });
       if (disposed.current) {
         stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      const started = await monitorApi({
+        action: "start",
+        page: screenRef.current === "ide" ? "CODE_LAB" : "MAP",
+      });
+      sessionId = started.sessionId;
+      if (disposed.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        await monitorApi({ action: "stop", sessionId }).catch(() => {});
         return;
       }
       const sdk = await import("livekit-client");
@@ -129,7 +146,7 @@ export default function PlayerMonitorAgent({ user, screen }) {
         action: "share",
         sessionId,
         consent: true,
-        recording: record,
+        recording: false,
       });
       if (disposed.current) {
         stream.getTracks().forEach((t) => t.stop());
@@ -170,6 +187,8 @@ export default function PlayerMonitorAgent({ user, screen }) {
       stream?.getTracks().forEach((t) => t.stop());
       room?.disconnect();
       await stop();
+      if (sessionId && !media.current)
+        await monitorApi({ action: "stop", sessionId }).catch(() => {});
       if (!disposed.current)
         setError(
           e.name === "NotAllowedError"
@@ -177,15 +196,8 @@ export default function PlayerMonitorAgent({ user, screen }) {
             : e.message,
         );
     } finally {
+      capturePending.current = false;
       if (!disposed.current) setBusy(false);
-    }
-  }
-  async function decline() {
-    try {
-      await monitorApi({ action: "decline", sessionId: pulse.session.id });
-      setPulse((p) => ({ ...p, session: null }));
-    } catch (e) {
-      setError(e.message);
     }
   }
   return (
@@ -198,15 +210,22 @@ export default function PlayerMonitorAgent({ user, screen }) {
         >
           <Users size={18} /> Crew
         </button>
+        {!sharing && (
+          <button
+            type="button"
+            className="lab-tool"
+            disabled={busy}
+            onClick={share}
+            title="Share your game tab once so your CC and MC can watch directly. Camera and microphone stay off. No recording."
+          >
+            <MonitorUp size={18} />
+            {busy ? "Connecting…" : "Start live gameplay"}
+          </button>
+        )}
         {sharing && (
           <span role="status">
-            <MonitorUp size={16} /> Sharing game tab{" "}
-            {pulse?.session?.recording && (
-              <>
-                <Video size={15} /> Recording
-              </>
-            )}{" "}
-            ·{" "}
+            <MonitorUp size={16} /> Sharing game tab ·{" "}
+            {pulse?.session?.recording && <span>Recording (earlier session) · </span>}
             {pulse?.viewers?.length
               ? pulse.viewers.join(", ")
               : "Waiting for staff"}{" "}
@@ -216,38 +235,6 @@ export default function PlayerMonitorAgent({ user, screen }) {
           </span>
         )}
       </div>
-      {pulse?.session?.state === "REQUESTED" && !sharing && (
-        <aside
-          className="monitor-consent"
-          aria-label="Staff screen sharing request"
-        >
-          <strong>{pulse.session.requestedName} requested a live view</strong>
-          <p>
-            Choose your game tab. Staff can watch; they cannot control your
-            screen. Microphone and camera stay off.
-          </p>
-          {pulse.configuration.recording && (
-            <label>
-              <input
-                type="checkbox"
-                checked={record}
-                onChange={(e) => setRecord(e.target.checked)}
-              />{" "}
-              Also allow a recording, available to your CC/MC for{" "}
-              {pulse.configuration.retentionDays} days.
-            </label>
-          )}
-          <div className="monitor-actions">
-            <button className="btn primary" disabled={busy} onClick={share}>
-              <MonitorUp size={17} />
-              {busy ? "Connecting…" : "Share game tab"}
-            </button>
-            <button className="btn" disabled={busy} onClick={decline}>
-              Decline
-            </button>
-          </div>
-        </aside>
-      )}
       {error && (
         <div className="monitor-notice" role="status">
           {error}

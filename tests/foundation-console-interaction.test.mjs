@@ -733,6 +733,28 @@ test("unmet requirements open an avatar conversation, unchanged rechecks stay qu
   );
 });
 
+test("celebrations show confetti and continuation without clues, even when an earlier reply was a clue", async () => {
+  const render=await componentHarness('components/FoundationConversation.js'),previous=globalThis.document;
+  globalThis.document={body:{}};
+  try {
+    render.state[0]=true;
+    render.state[1]='clue';
+    const props={work:{_id:'next-task',missionRole:'BACKEND',puzzle:{files:{},roleLabel:'Backend'}},conversation:{kind:'celebrate',reaction:{taskName:'Task 1',role:'FRONTEND'}},stale:true,onClose(){}};
+    const tree=render(props);
+    assert.match(label(tree),/Task 1 cleared/);
+    assert.ok(button(tree,'Continue investigation'));
+    assert.equal(button(tree,"I'm stuck"),null);
+    assert.equal(button(tree,'Another small clue'),null);
+    assert.equal(button(tree,'Help me understand the level'),null);
+    assert.equal(button(tree,'How do I finish?'),null);
+    const paper=find(tree,node=>node.props?.className==='foundation-party-paper');
+    assert.ok(paper);
+    assert.equal(paper.props['aria-hidden'],'true');
+    assert.equal(React.Children.toArray(paper.props.children).length,48);
+    assert.ok(find(tree,node=>node.props?.className==='foundation-party-pop'));
+  } finally {globalThis.document=previous;}
+});
+
 test("avatar replies reveal conceptual clues before file hints and retire stale advice", async () => {
   const render = await componentHarness("components/FoundationConversation.js"),
     oldDocument = globalThis.document;

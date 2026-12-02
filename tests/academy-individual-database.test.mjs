@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { connect, models } from "../lib/db.js";
-import { pilotFixture } from "./pilot-fixture.mjs";
+import { pilotFixture } from "./academy-fixture.mjs";
 import { pinLegacyAcademy } from "./academy-legacy-fixture.mjs";
 import {
   academyAction,

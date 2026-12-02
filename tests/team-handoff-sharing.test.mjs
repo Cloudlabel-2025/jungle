@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { randomUUID } from "node:crypto";
 import { connect, models } from "../lib/db.js";
-import { pilotFixture, sprintConfig } from "./pilot-fixture.mjs";
+import { pilotFixture, sprintConfig } from "./academy-fixture.mjs";
 import { teamMembershipChange } from "../lib/team-membership.js";
 import { pilotAction, pilotSnapshot } from "../lib/pilot-engine.js";
 import { recordTeamContribution } from "../lib/team-contributions.js";

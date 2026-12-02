@@ -8,7 +8,7 @@ import {
   sprintTaskOwners,
 } from "../lib/role-rotation.js";
 import { teamMembershipChange } from "../lib/team-membership.js";
-import { pilotFixture, sprintConfig } from "./pilot-fixture.mjs";
+import { pilotFixture, sprintConfig } from "./academy-fixture.mjs";
 import { pilotAction, pilotSnapshot } from "../lib/pilot-engine.js";
 import { fullStackTeamReady } from "../lib/characters.js";
 import { projectRecipients, projectLevels } from "../lib/project-catalog.js";

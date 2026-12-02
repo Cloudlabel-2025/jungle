@@ -227,6 +227,49 @@
   .foundation-conversation-character {
   animation: foundation-companion-celebrate 0.55s ease-out both;
 }
+.foundation-avatar-conversation.is-celebrating { --companion-column: 200px; }
+.is-celebrating .foundation-conversation-character img { width: 240px; height: 350px; }
+.foundation-party-pop {
+  position: absolute; top: 0; right: -8px; z-index: 2;
+  display: grid; place-items: center; width: 100px; height: 100px;
+  font-size: 76px; line-height: 1; filter: drop-shadow(0 6px 12px #0005);
+  transform-origin: 50% 75%; animation: foundation-party-pop .7s cubic-bezier(.2,.8,.3,1.2) both;
+}
+.foundation-party-pop::before {
+  content: ''; position: absolute; inset: 0; border: 3px solid #ebd485;
+  border-radius: 50%; animation: foundation-party-ring .8s ease-out both;
+}
+.foundation-party-paper { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 3; }
+.foundation-party-paper i {
+  position: absolute; top: -24px; width: 9px; height: 15px;
+  background: var(--paper-color); border-radius: 2px;
+  animation: foundation-party-fall 2.2s var(--paper-delay) cubic-bezier(.15,.45,.55,1) both;
+  will-change: transform, opacity;
+}
+.foundation-party-paper i:nth-child(3n) { width: 6px; height: 10px; border-radius: 0; }
+@keyframes foundation-party-pop {
+  0% { opacity: 0; transform: scale(.25) rotate(-25deg); }
+  55% { opacity: 1; transform: scale(1.2) rotate(10deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes foundation-party-ring {
+  0% { opacity: .9; transform: scale(.3); }
+  100% { opacity: 0; transform: scale(1.8); }
+}
+@keyframes foundation-party-fall {
+  0% { opacity: 0; transform: translate3d(0,-20px,0) rotate(0); }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--paper-drift),110dvh,0) rotate(var(--paper-turn)); }
+}
+@media (max-width: 700px), (max-height: 520px) {
+  .foundation-avatar-conversation.is-celebrating { --companion-column: 120px; }
+  .is-celebrating .foundation-conversation-character img { width: 155px; height: 230px; }
+  .foundation-party-pop { width: 72px; height: 72px; font-size: 56px; right: -15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foundation-party-paper, .foundation-party-pop::before { display: none; }
+}
 @keyframes foundation-companion-arrive {
   from {
     opacity: 0;

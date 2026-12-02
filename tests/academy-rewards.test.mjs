@@ -9,7 +9,7 @@ import { academyLevelResult } from "../lib/academy-results.js";
 import { connect, models } from "../lib/db.js";
 import { academyAction, academySnapshot } from "../lib/academy.js";
 import { referencePuzzle } from "../lib/academy-puzzles.js";
-import { pilotFixture } from "./pilot-fixture.mjs";
+import { pilotFixture } from "./academy-fixture.mjs";
 import { pinLegacyAcademy } from "./academy-legacy-fixture.mjs";
 import { levelReward } from "../lib/week-one-level-rules.js";
 
@@ -119,6 +119,7 @@ test(
         await models.AcademyWork.find({ core: true }).sort({ _id: 1 }).lean(),
       );
       const retryRequest = { level: 1, version: snapshot.enrollmentVersion };
+      await models.User.updateOne({ _id: player._id }, { $set: { energy: 1 } });
       await assert.rejects(
         act(mc, "RETRY_LEVEL", retryRequest),
         (e) => e.status === 403,
@@ -131,8 +132,11 @@ test(
         concurrent.filter((row) => row.status === "fulfilled").length,
         1,
       );
-      assert.equal((await models.User.findById(player._id)).energy, 2);
-      assert.equal((await models.User.findById(player._id)).hp, 5);
+      assert.equal((await models.User.findById(player._id)).energy, 3);
+      assert.equal((await models.User.findById(player._id)).hp, 4);
+      const retryCharge = await models.Energy.findOne({ userId: player._id }).lean();
+      assert.equal(retryCharge.lifeChange, -1);
+      assert.equal(retryCharge.energyResult, 3);
       const copies = await models.AcademyWork.find({ retryAttempt: 1 }).lean();
       assert.equal(copies.length, 5);
       snapshot = await academySnapshot(player);

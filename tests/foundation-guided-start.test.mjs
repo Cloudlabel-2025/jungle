@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { models, connect } from "../lib/db.js";
-import { pilotFixture } from "./pilot-fixture.mjs";
+import { pilotFixture } from "./academy-fixture.mjs";
 import {
   academyAction,
   academySubmission,
@@ -186,7 +186,7 @@ test(
         peers: await models.AcademyWork.find({ _id: { $ne: work._id } })
           .sort({ _id: 1 })
           .lean(),
-        players: await models.User.find().sort({ _id: 1 }).lean(),
+        players: await models.User.find().select("-effortLock").sort({ _id: 1 }).lean(),
         projects: await models.AcademyProject.find().lean(),
         rewards: await models.AcademyReward.find().lean(),
       });

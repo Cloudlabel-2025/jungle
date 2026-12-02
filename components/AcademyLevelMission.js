@@ -13,6 +13,7 @@ export default function AcademyLevelMission({
   close,
   onNextLevel,
   initialPlayerId,
+  playSession,
 }) {
   return (
     <Modal
@@ -48,6 +49,7 @@ export default function AcademyLevelMission({
           </section>
         ) : (
           <Mission
+            playSession={playSession}
             key={level._id}
             user={user}
             teamId={teamId || user.teamId}

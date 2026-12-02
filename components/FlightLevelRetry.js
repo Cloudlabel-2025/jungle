@@ -26,7 +26,7 @@ export default function FlightLevelRetry({ data, act, day, now }) {
   return <section className="flight-retry" aria-label={`Retry Level ${day}`}>
     <div><h3>{expired && !level?.result?.completed ? "Time’s up. Try this level again." : "Try for a better result"}</h3>
       <KikoRetryMessage day={day} expired={expired && !level?.result?.completed}/>
-      <p>A fresh attempt costs 1 energy. Your previous submissions and rewards stay saved.</p>
+      <p>A fresh attempt costs 1 energy. Every three energy spent costs one life; energy refills to 3 while lives remain. Your previous submissions and rewards stay saved.</p>
       </div>
     {data.user.energy < 1 ? <p>Retry needs 1 energy. <Link href="/gamer/week-one-ask-mc">Open energy recovery</Link></p> : <button type="button" className="btn primary" onClick={()=>setConfirm(true)}><RotateCcw size={17} aria-hidden="true"/> Retry Level {day} · 1 energy</button>}
     {confirm && <Modal title={`Another chance at Level ${day}`} kicker="KIKO / RETRY" close={()=>{if(!busy)setConfirm(false);}} portal>

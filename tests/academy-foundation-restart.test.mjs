@@ -7,7 +7,7 @@ import { foundationReference } from "../lib/academy-foundation-project.js";
 import { foundationProjectId } from "../lib/academy-team-foundation.js";
 import { teamFoundationVersion } from "../lib/academy-foundation.js";
 import { upgradeIndividualFoundations } from "../lib/academy-individual-upgrade.js";
-import { pilotFixture } from "./pilot-fixture.mjs";
+import { pilotFixture } from "./academy-fixture.mjs";
 
 test(
   "an explicit foundation restart archives accepted work and shared builds, starts everyone at task one, locks level two and preserves balances",
@@ -74,7 +74,7 @@ test(
             userId,
           }).lean(),
         );
-      const usersBefore = await models.User.find({ teamId })
+      const usersBefore = await models.User.find({ teamId }).select("-effortLock")
         .sort({ _id: 1 })
         .lean();
       const phaseOneBefore = await models.WeekOneProgram.find({}).lean();
@@ -181,7 +181,7 @@ test(
         assert.equal(archive.sharedProjects.length, 2);
         assert.equal(archive.workIds.length, 50);
         assert.deepEqual(
-          await models.User.find({ teamId }).sort({ _id: 1 }).lean(),
+          await models.User.find({ teamId }).select("-effortLock").sort({ _id: 1 }).lean(),
           usersBefore,
         );
         assert.deepEqual(
@@ -193,7 +193,7 @@ test(
           .sort((a, b) => a.taskIndex - b.taskIndex))
           await submit(work);
         assert.deepEqual(
-          await models.User.find({ teamId }).sort({ _id: 1 }).lean(),
+          await models.User.find({ teamId }).select("-effortLock").sort({ _id: 1 }).lean(),
           usersBefore,
           "Re-completing the base level cannot duplicate an earlier reward",
         );

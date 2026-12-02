@@ -18,7 +18,7 @@ import { projectAction } from "../lib/projects.js";
 import { pilotAction, pilotSnapshot } from "../lib/pilot-engine.js";
 import { authorisedFile, uploadIntent } from "../lib/pilot-storage.js";
 import { snapshot } from "../lib/snapshot.js";
-import { pilotFixture } from "./pilot-fixture.mjs";
+import { pilotFixture } from "./academy-fixture.mjs";
 import { rosterDigest } from "../lib/recovery.js";
 import { experienceLevel } from "../lib/rewards.js";
 

@@ -802,6 +802,7 @@ export default function PhaseTwoAcademy({
   onNextLevel,
   onProgress,
   initialPlayerId,
+  playSession,
 }) {
   const staff = user.role !== "GAMER",
     [teams, setTeams] = useState([]),
@@ -982,6 +983,15 @@ export default function PhaseTwoAcademy({
   }
   async function run(body) {
     if (busy) return;
+    if (!staff && playSession && !["SAVE_REPAIR", "SAVE_PROJECT"].includes(body.action)) {
+      const end = playSession.state === "EXTRA" ? playSession.extraSession?.plannedEndAt : playSession.cutoffAt;
+      if (!["ACTIVE", "EXTRA"].includes(playSession.state) || (end && Date.now() >= Date.parse(end))) {
+        const message = "Clock in before playing Phase 2. Open the clock icon to check your shift. Your saved drafts remain available.";
+        setError(message);
+        if (body.files && body.workId) throw Error(message);
+        return null;
+      }
+    }
     const n = generation.current;
     const sequence = ++actionSequence.current;
     setBusy(true);

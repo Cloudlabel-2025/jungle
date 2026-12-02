@@ -13,7 +13,8 @@ async function renderWorkspaceLayout({ children, params }, college) {
     (value) => prefix(value) === workspace,
   );
   if (!role) notFound();
-  if (tenancyEnabled() && !college) redirect("/platform");
+  // Missing/expired college context renders the college sign-in guidance below.
+  // It is not a reason to move a player or MC into the separate CMS portal.
   const user = tenancyEnabled() && !college ? null : await currentUser();
   const globalWorkspace=collegeContext()?.globalCC||null;
   if(user?.role==="CENTRE_COMMAND"&&tenancyEnabled()&&!globalWorkspace)redirect("/platform");

@@ -35,6 +35,7 @@ test(
         assistance: { GUIDE: 1, AI_PROMPT: 2, MC_ONE_TO_ONE: 2 },
         bonusCap: 5,
       });
+      await models.User.updateOne({ _id: g._id }, { $set: { hp: 1, energy: 3 } });
       await call(mc, "energy-propose", {
         teamId: t.id,
         userId: g._id,

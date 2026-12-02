@@ -2,6 +2,7 @@ import test, { before, after } from "node:test";
 import assert from "node:assert/strict";
 import { build } from "esbuild";
 import { createRequire } from "node:module";
+import {signToken} from '../lib/session-token.js';
 const require = createRequire(import.meta.url);
 const { NextRequest } = require("next/server");
 const output = await build({ entryPoints: ["proxy.js"], bundle: true, write: false, platform: "node", format: "cjs", packages: "external" });
@@ -48,4 +49,19 @@ test("CMS college pages stay native while APIs carry authenticated college conte
   assert.equal(api.headers.get("x-middleware-rewrite"),"http://127.0.0.1:3000/api/auth/me");
   const normal=proxy(new NextRequest("http://127.0.0.1:3000/api/auth/me",{headers:{"x-vow-cc-college":"forged","x-vow-cc-cohort":"winter"}}));
   assert.equal(normal.headers.get("x-middleware-request-x-vow-cc-college"),null);
+});
+
+test('hosted root retains college context and never caches a per-session redirect',()=>{
+  const origin='https://app.vercel.app';
+  const root=cookie=>proxy(new NextRequest(origin+'/',{headers:{host:'app.vercel.app',cookie}}));
+  const remembered=root('vow_college_entry=chc');
+  assert.equal(remembered.headers.get('location'),origin+'/c/chc');
+  assert.equal(remembered.headers.get('cache-control'),'private, no-store');
+  const token=signToken('player',{_id:'college-b',accessRevision:1});
+  assert.equal(root(`vow_college_entry=college-a; codewild_session=${token}`).headers.get('location'),origin+'/gamer/dashboard','signed college wins over a last-entry cookie from another tab');
+  assert.equal(root('codewild_session=expired; vow_college_entry=chc').headers.get('location'),origin+'/c/chc');
+  assert.equal(root('vow_college_entry=../../platform').headers.get('location'),origin+'/platform');
+  assert.equal(root('').headers.get('location'),origin+'/platform','fresh central visits still open CMS');
+  const cms=proxy(new NextRequest(origin+'/platform',{headers:{host:'app.vercel.app',cookie:'vow_college_entry=chc'}}));
+  assert.equal(cms.headers.get('x-middleware-next'),'1','explicit CMS navigation is unchanged');
 });

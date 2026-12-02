@@ -51,7 +51,9 @@ test("all five levels retry expired work transactionally, preserve evidence and 
       const response=await Promise.all([programAction(player,"level-retry",{day,attempt:1},now),programAction(player,"level-retry",{day,attempt:1},now)]);
       assert.ok(response.some(value=>value.alreadyRetried));
       const user=await models.User.findById("p").lean();
-      assert.equal(user.energy,day===5?0:2);assert.equal(user.hp,5);assert.equal(user.drops,2);assert.equal(user.streak,2);
+      assert.equal(user.energy,day===5?3:2);assert.equal(user.hp,day===5?4:5);assert.equal(user.drops,2);assert.equal(user.streak,2);
+      const charge=await models.Energy.findOne({eventKey:`retry:${JSON.stringify(["alpha","p",day,1])}`}).lean();
+      assert.equal(charge.lifeChange,day===5?-1:0);
       const row=await getLevel(day),level=day===1?row.data.levelOne:row.data;
       assert.equal(level.attempt,2);assert.equal(level.history.length,1);assert.equal(level.replayPending,true);
       if(day===1){assert.equal(row.data.startedAt,undefined);assert.equal(level.history[0].submissions[0].transcript,"Original evidence");}
@@ -81,11 +83,16 @@ test("all five levels retry expired work transactionally, preserve evidence and 
       assert.equal(settled.creditedXp,(day<=2?0:75*day)+Math.floor(125*day/4));
     }
     assert.equal(await models.Energy.countDocuments({eventKey:/^retry:/}),5);
+    assert.equal((await missionRecoverySnapshot(player)).cases.length,0,"refilling energy while lives remain does not open recovery");
+    await models.User.updateOne({_id:"p"},{$set:{hp:1,energy:1}});
+    await Promise.all([programAction(player,"level-retry",{day:5,attempt:2},now),programAction(player,"level-retry",{day:5,attempt:2},now)]);
+    assert.equal((await models.User.findById("p").lean()).hp,0);
+    assert.equal((await models.User.findById("p").lean()).energy,0);
     const recovery=(await missionRecoverySnapshot(player)).cases[0];assert.equal(recovery.selfService,true);
     await recoverMissionEnergy(player,{rescueId:recovery.id,answers:[1,0,2]},now);
     assert.equal((await models.User.findById("p").lean()).energy,3);
     await models.User.updateOne({_id:"p"},{$set:{energy:0}});
-    await assert.rejects(programAction(player,"level-retry",{day:5,attempt:2},now),/needs 1 energy/);
+    await assert.rejects(programAction(player,"level-retry",{day:5,attempt:3},now),/attempt changed|needs 1 energy/);
     await models.User.updateOne({_id:"p"},{$set:{energy:3}});
     await models.WeekOneProgram.updateOne({_id:"alpha"},{$set:{"data.locked":true}});
     await assert.rejects(programAction(player,"level-retry",{day:5,attempt:2},now),/locked/);

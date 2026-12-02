@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { createHash } from "node:crypto";
 import { connect, models } from "../lib/db.js";
-import { pilotFixture } from "./pilot-fixture.mjs";
+import { pilotFixture } from "./academy-fixture.mjs";
 import {
   academyAction,
   academySnapshot,

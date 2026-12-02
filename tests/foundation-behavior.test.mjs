@@ -153,6 +153,39 @@ test("boundary checks reject hardcoded examples, mutation, shallow snapshots and
   ])
     assert.ok(check(id, source).length, id);
 });
+test("Express runtime errors are reported instead of being hidden as an empty response", () => {
+  const original=task('express-params').source;
+  const errors=check('express-params',original.replace('res.json(body)', 'res.Json(body)'));
+  assert.equal(errors.length,1);
+  assert.equal(errors[0].field,'Task execution');
+  assert.match(errors[0].found,/not a function/i);
+  assert.match(errors[0].found,/res\.Json.*case-sensitive.*res\.json/s);
+  assert.deepEqual(check('express-params', original),[]);
+  assert.deepEqual(check('express-errors', task('express-errors').source),[], 'handled route errors still reach the supplied error middleware');
+});
+
+test('middleware feedback distinguishes a detached return and the wrong owner header', () => {
+  const original = task('express-middleware').source;
+  const detached = original.replace('const owner = req.get(\'x-owner-id\');', 'const owner = req.get(\'owner\');').replace('return res.status', 'return\n    res.status');
+  const errors = check('express-middleware', detached);
+  assert.equal(errors.length, 2);
+  assert.ok(errors.every(error => /without sending a response/.test(error.found)));
+  assert.ok(errors.every(error => /return/.test(error.fix)));
+  const headerOnly = check('express-middleware', detached.replace('return\n    res.status', 'return res.status'));
+  assert.equal(headerOnly.length, 1);
+  assert.match(headerOnly[0].fix, /x-owner-id/);
+  assert.deepEqual(check('express-middleware', original), []);
+});
+
+test('camp input naming feedback distinguishes its identifier from its submitted field name',()=>{
+  const source=task('semantic-camp').source.replace('name="crewName"','name="crew-name"');
+  const errors=check('semantic-camp',source);
+  assert.equal(errors.length,1);
+  assert.equal(errors[0].field,'Crew name field');
+  assert.match(errors[0].found,/crew-name.*crewName/);
+  assert.deepEqual(check('semantic-camp',source.replace('name="crew-name"','name="crewName"')),[]);
+});
+
 test("runtime rejects host access, global side effects, infinite loops and unfinished promises; next check remains usable", () => {
   const before = globalThis.__badPractice;
   for (const source of [

@@ -451,8 +451,9 @@ export default function Arena({
         }),
       );
       if (message) {
-        const energyChange=result.attendanceEnergy?result.attendanceEnergy.energyAfter-result.attendanceEnergy.energyBefore:0;
-        notify(energyChange<0?`${message} Late attendance used ${-energyChange} energy. Your lives and progress are preserved.`:message);
+        const energySpent = result.attendanceEnergy?.steps?.reduce((sum, step) => sum + Math.max(0, -step.change), 0) || 0;
+        const livesLost = result.attendanceEnergy ? result.attendanceEnergy.livesBefore - result.attendanceEnergy.livesAfter : 0;
+        notify(energySpent ? `${message} Late attendance used ${energySpent} energy.${livesLost > 0 ? ` ${livesLost} life lost; ${result.attendanceEnergy.energyAfter} energy remaining.` : ""}` : message);
       }
       return result;
     } catch (e) {

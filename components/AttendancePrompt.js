@@ -126,7 +126,8 @@ export default function AttendancePrompt({ data, act, now, open, close }) {
       close={dismiss}
     >
       <div className="attendance-prompt" aria-busy={busy}>
-        {s.gameplayUnrestricted&&<p className="attendance-notice">Attendance tracks your shift. Your game stays available after clock-out. {s.schedule&&<span>{s.schedule.name}: {s.schedule.startTime}–{s.schedule.endTime} · grace {s.schedule.graceMinutes} min · auto clock-out +{s.schedule.autoOutMinutes} min. {s.schedule.energy?.enabled?`Late check-in costs ${s.schedule.energy.base} energy, capped at ${s.schedule.energy.cap}; lives are preserved.`:"Late energy loss is disabled."}</span>}</p>}
+        {s.gameplayUnrestricted&&<p className="attendance-notice">Attendance tracks your shift. Your game stays available after clock-out. {s.schedule&&<span>{s.schedule.name}: {s.schedule.startTime}–{s.schedule.endTime} · grace {s.schedule.graceMinutes} min · auto clock-out +{s.schedule.autoOutMinutes} min. {s.schedule.energy?.enabled?`Late check-in costs ${s.schedule.energy.base} energy, capped at ${s.schedule.energy.cap}. Every three energy spent costs one life.`:"Late energy loss is disabled."}</span>}</p>}
+        {!s.gameplayUnrestricted && s.schedule && <p className="attendance-notice">Clock in before playing Phase 2. Your shift is {s.schedule.name}: {s.schedule.startTime}–{s.schedule.endTime}, with {s.schedule.graceMinutes} minutes grace and automatic clock-out after {s.schedule.autoOutMinutes} minutes. Starting levels, running checks and submitting work require an active shift. Your saved drafts remain available.</p>}
         {s.attendanceEnergy&&<p className="attendance-notice">Attendance energy charged today: {s.attendanceEnergy.charged} · consecutive late check-ins: {s.attendanceEnergy.streak}.</p>}
         {!flightArrival &&
           s.officialAttendance &&

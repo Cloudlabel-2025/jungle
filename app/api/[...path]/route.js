@@ -8,6 +8,7 @@ import { NextResponse } from "next/server";
 import { boundedJson } from "@/lib/request-body.js";
 import { guardFlightApi, completeFlightIntro, completeCrashArrival, publicPlayer } from "@/lib/player-stage.js";
 import { attendanceAction } from "@/lib/attendance.js";
+import { requirePhaseTwoAttendance } from "@/lib/phase-two-attendance.js";
 import {attendanceSetup,publishAttendanceShift} from "@/lib/attendance-setup.js";
 import { submissionHistory } from "@/lib/submission-history.js";
 import { pipProgressSnapshot, savePipProgress } from "@/lib/pip-progress.js";
@@ -575,6 +576,8 @@ async function handle(request, { params }) {
       );
       const now = new Date();
       const day = ist(now).day;
+      if (["gamer/task-status", "gamer/modules"].includes(route))
+        await requirePhaseTwoAttendance(fresh, session, now);
       if (route === "gamer/clock-in") {
         assertRole(user, ["GAMER"]);
         const schedule = await requireWorkingDay(fresh, now, session);

@@ -18,7 +18,7 @@ import { mapLayoutSnapshot, saveMapLayout } from "../lib/mission-map-store.js";
 import { levelAction } from "../lib/level-authoring.js";
 import { projectAction } from "../lib/projects.js";
 import { publishedLevels } from "../lib/published-levels.js";
-import { pilotFixture } from "./pilot-fixture.mjs";
+import { pilotFixture } from "./academy-fixture.mjs";
 
 test("map geometry spaces labels, expands for authored placements and preserves saved positions", () => {
   const levels = Array.from({ length: 105 }, (_, i) => ({ _id: `level-${i}` }));

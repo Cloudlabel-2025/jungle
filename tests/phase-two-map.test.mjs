@@ -11,7 +11,7 @@ import {
 import { academyAction } from "../lib/academy.js";
 import { foundationReference } from "../lib/academy-foundation-project.js";
 import { chooseGaps, referencePuzzle } from "../lib/academy-puzzles.js";
-import { pilotFixture } from "./pilot-fixture.mjs";
+import { pilotFixture } from "./academy-fixture.mjs";
 import { saveMapLayout, mapLayoutSnapshot } from "../lib/mission-map-store.js";
 import { workflowGuidance } from "../lib/workflow-guidance.js";
 import { playerMapLevels } from "../lib/player-map-levels.js";

@@ -20,6 +20,7 @@ import {
   cleanRuntimeLog,
   runtimeTestSummary,
 } from "@/lib/foundation-runtime-status.js";
+import { foundationRuntimeFiles, needsRuntimeMarkup, runtimeSourceWarnings } from "@/lib/foundation-runtime-files.js";
 
 const stages = {
   idle: "Ready to investigate",
@@ -45,6 +46,7 @@ export default function FoundationRuntime({
     alive = useRef(true),
     controller = useRef(null),
     unsubscribe = useRef(null),
+    errorUnsubscribe = useRef(null),
     active = useRef(0),
     lock = useRef(false),
     waiter = useRef(null),
@@ -67,18 +69,27 @@ export default function FoundationRuntime({
       active.current++;
       controller.current?.abort();
       waiter.current = null;
-      unsubscribe.current?.();
       job.current?.kill();
-      runtime.current?.teardown();
-      runtime.current = null;
+      releaseRuntime();
     };
   }, []);
+  function releaseRuntime() {
+    unsubscribe.current?.();
+    errorUnsubscribe.current?.();
+    unsubscribe.current = errorUnsubscribe.current = null;
+    runtime.current?.teardown();
+    runtime.current = null;
+    installed.current = null;
+  }
   function stop() {
     active.current++;
     controller.current?.abort();
     waiter.current = null;
     job.current?.kill();
     job.current = null;
+    // npm can have child test processes. Cancelled startup/tests retire the
+    // whole private container, so an orphan cannot poison the next run.
+    if (busy) releaseRuntime();
     lock.current = false;
     setStage("stopped");
     setPreview("");
@@ -110,6 +121,7 @@ export default function FoundationRuntime({
     lastFiles.current = files;
     lastSource.current = sourceLabel;
     try {
+      for (const warning of runtimeSourceWarnings(files)) append(`Warning: ${warning}\n`);
       const previous = job.current;
       job.current = null;
       if (previous) {
@@ -138,6 +150,19 @@ export default function FoundationRuntime({
           return;
         }
         runtime.current = instance;
+        errorUnsubscribe.current = instance.on("error", cause => {
+          if (!alive.current || runtime.current !== instance) return;
+          active.current++;
+          abort.abort();
+          job.current?.kill();
+          job.current = null;
+          releaseRuntime();
+          lock.current = false;
+          setPreview("");
+          setStage("failed");
+          setError(`The private runtime disconnected: ${cause.message || "browser provider error"}. Retry Run app; your saved code is retained.`);
+          setLogsOpen(true);
+        });
         unsubscribe.current = instance.on("server-ready", (port, url) => {
           try {
             const parsed = new URL(url),
@@ -153,7 +178,17 @@ export default function FoundationRuntime({
           } catch {}
         });
       }
-      await wait(runtime.current.mount(fileTree(files)));
+      let runFiles = files;
+      if (mode === "test") {
+        let markupSource;
+        if (needsRuntimeMarkup(files)) {
+          const response = await wait(fetch("/vendor/foundation-markup-checks.mjs", { cache: "no-cache" }));
+          if (!response.ok) throw Error("Runtime check tools could not load. Refresh Code Lab and try again; Check solution remains available.");
+          markupSource = await wait(response.text());
+        }
+        runFiles = foundationRuntimeFiles(files, { markupSource });
+      }
+      await wait(runtime.current.mount(fileTree(runFiles)));
       // Reuse packages inside this private sandbox when only application files changed.
       if (installed.current !== files["package.json"]) {
         update("installing");
@@ -168,13 +203,14 @@ export default function FoundationRuntime({
           (process) => process.kill(),
         );
         job.current = process;
-        process.output
+        const output = process.output
           .pipeTo(new WritableStream({ write: append }))
           .catch(() => {});
         if ((await wait(process.exit)) !== 0)
           throw Error(
             "Package installation failed. Open Logs for the package error, check your connection and try Run app again.",
           );
+        await wait(output);
         installed.current = files["package.json"];
         job.current = null;
       }
@@ -191,7 +227,7 @@ export default function FoundationRuntime({
         late.kill(),
       );
       job.current = process;
-      process.output
+      const output = process.output
         .pipeTo(new WritableStream({ write: append }))
         .catch(() => {});
       if (mode === "app") {
@@ -218,6 +254,7 @@ export default function FoundationRuntime({
         });
       } else {
         const code = await wait(process.exit);
+        await wait(output);
         if (!current()) return;
         job.current = null;
         if (code !== 0)
@@ -235,6 +272,8 @@ export default function FoundationRuntime({
         job.current = null;
         setError(cause.message);
         setStage("failed");
+        setLogsOpen(true);
+        if (["STARTUP_TIMEOUT", "STARTUP_CANCELLED"].includes(cause.code)) releaseRuntime();
       }
     } finally {
       if (current()) {

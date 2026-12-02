@@ -32,6 +32,7 @@ export default function CodeLab(props) {
       ?.number || 10;
   return (
     <>
+      {props.data.user.role === "GAMER" && props.data.playSession && !["ACTIVE", "EXTRA"].includes(props.data.playSession.state) && <p className="callout">Clock in using the header clock before playing Phase 2. Your saved code remains available; starting levels, running official checks and submitting work require an active shift.</p>}
       <nav className="academy-switch" aria-label="Coding workspaces">
         {[1, 2].map((number) => (
           <button
@@ -64,6 +65,7 @@ export default function CodeLab(props) {
       {tab === "repair" ? (
         <>
           <RepairLab
+            playSession={props.data.playSession}
             user={props.data.user}
             teamId={props.data.user.teamId}
             key={repairLevel}

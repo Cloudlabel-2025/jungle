@@ -32,3 +32,14 @@ await build({
   legalComments: "eof",
 });
 console.log("Project-only local sync runner bundled.");
+await build({
+  entryPoints: ["lib/foundation-markup-checks.js"],
+  outfile: "public/vendor/foundation-markup-checks.mjs",
+  banner: { js: "import {createRequire} from 'node:module';const require=createRequire(import.meta.url);" },
+  bundle: true,
+  platform: "node",
+  format: "esm",
+  target: "node18",
+  legalComments: "eof",
+});
+console.log("Shared foundation markup checks bundled for the private runner.");

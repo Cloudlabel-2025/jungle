@@ -225,6 +225,17 @@ test("audio requires unlocking, respects separate channels/mute, and stops the r
   const freshRotor = context.sources.slice(-2);
   assert(freshRotor.every((node) => node.started && !node.stopped));
   engine.travel(false);
+  context.currentTime += 1;
+  const beforeParty=context.sources.length;
+  engine.cue('party');
+  assert.equal(context.sources.length-beforeParty,6,'one synthesized pop and five fanfare notes');
+  assert(context.sources.slice(beforeParty).every(node=>node.started&&node.stopped));
+  context.currentTime += 1;
+  engine.configure({effects:false,kiko:false});
+  const afterParty=context.sources.length;
+  engine.cue('party');
+  assert.equal(context.sources.length,afterParty,'party sound respects disabled effects');
+  engine.configure({effects:true,kiko:false});
   assert(freshRotor.every((node) => node.stopped));
   context.currentTime += 1;
   const silentCount = context.sources.length;

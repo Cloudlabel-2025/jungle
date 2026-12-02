@@ -278,17 +278,31 @@ test(
           MONITOR_S3_FORCE_PATH_STYLE: "true",
         });
         const player = gamers[2];
+        await assert.rejects(() => monitorAction(mc, { action: "start" }), {
+          status: 403,
+        });
+        await assert.rejects(
+          () =>
+            monitorAction(player, { action: "start", userId: gamers[0]._id }),
+          { status: 403 },
+        );
         const requests = await Promise.all(
-          [mc, cc, mc, cc].map((actor) =>
-            monitorAction(actor, { action: "request", userId: player._id }),
+          [player, player].map((actor) =>
+            monitorAction(actor, { action: "start", page: "CODE_LAB" }),
           ),
         );
         assert.equal(
           new Set(requests.map((r) => r.sessionId)).size,
           1,
-          "simultaneous staff requests share one player consent prompt",
+          "player starts one session without any staff request",
         );
         const request = requests[0];
+        assert.equal(
+          (await monitorAction(mc, { action: "request", userId: player._id }))
+            .sessionId,
+          request.sessionId,
+          "older clients can discover the same session",
+        );
         const publisher = await monitorAction(player, {
           action: "share",
           sessionId: request.sessionId,
@@ -308,6 +322,9 @@ test(
         await monitorAction(player, {
           action: "published",
           sessionId: request.sessionId,
+        });
+        await assert.rejects(() => monitorAction(player, { action: "start" }), {
+          status: 409,
         });
         const recordingCall = calls.find((c) =>
           c.url.endsWith("/StartTrackCompositeEgress"),

@@ -1,5 +1,5 @@
 "use client";
-import { memo, useContext, useEffect, useMemo, useState } from "react";
+import { memo, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   MessageCircle,
@@ -18,12 +18,18 @@ import { WorkspaceContext } from "./WorkspaceContext";
 import { avatarFor } from "@/lib/avatar.js";
 import { foundationRoleLabels } from "@/lib/academy-foundation.js";
 import { foundationWalkthrough } from "@/lib/foundation-guide.js";
+import { gameAudio } from "@/lib/game-audio.js";
 import {
   foundationClue,
   conversationExpression,
   conversationPlayer,
 } from "@/lib/foundation-conversation.js";
 const Portrait = memo(AvatarPortrait);
+const partyPaper = Array.from({length:48},(_,i)=>({
+  left:`${(i*37)%101}%`, '--paper-drift':`${((i*53)%241)-120}px`,
+  '--paper-delay':`${(i%9)*55}ms`, '--paper-turn':`${360+(i%5)*180}deg`,
+  '--paper-color':['#bddf86','#e9cb76','#ed9caa','#86cbd0','#c2acf0','#f0a46e'][i%6],
+}));
 
 export default function FoundationConversation({
   player,
@@ -52,6 +58,32 @@ export default function FoundationConversation({
     [reply, setReply] = useState("start"),
     [tier, setTier] = useState(0),
     [issue, setIssue] = useState(0);
+  const playedParty = useRef(null);
+  const celebrationKey = conversation?.kind === 'celebrate'
+    ? `${work._id}:${conversation.reaction?.taskName || 'cleared'}` : null;
+  useEffect(() => {
+    if(!celebrationKey || playedParty.current===celebrationKey)return;
+    let cancelled=false;
+    void gameAudio.unlock().then(unlocked=>{
+      if(cancelled||!unlocked||playedParty.current===celebrationKey)return;
+      playedParty.current=celebrationKey;
+      gameAudio.cue('party');
+    }).catch(()=>{});
+    return ()=>{cancelled=true;};
+  },[celebrationKey]);
+  const playedCelebration=useRef(null);
+  useEffect(()=>{
+    if(conversation?.kind!=='celebrate')return;
+    const key=`${work._id}:${conversation.reaction?.taskName||'cleared'}`;
+    if(playedCelebration.current===key)return;
+    let cancelled=false;
+    void gameAudio.unlock().then(unlocked=>{
+      if(cancelled||!unlocked||playedCelebration.current===key)return;
+      playedCelebration.current=key;
+      gameAudio.cue('party');
+    });
+    return ()=>{cancelled=true;};
+  },[conversation?.kind,conversation?.reaction?.taskName,work._id]);
   useEffect(() => {
     setReady(true);
   }, []);
@@ -98,6 +130,7 @@ export default function FoundationConversation({
       document.body,
     );
   const kind = conversation.kind,
+    celebrating = kind === 'celebrate',
     clue = foundationClue(work, result, tier, issue),
     tour = kind === "walkthrough";
   let title = "Let's investigate together",
@@ -148,16 +181,16 @@ export default function FoundationConversation({
     text =
       "I couldn't confirm the request. That doesn't tell us whether the code is wrong. Keep your draft and try Check solution again when the connection is ready.";
   }
-  if (reply === "clue" || reply === "locate") {
+  if (!celebrating && (reply === "clue" || reply === "locate")) {
     title = tier === 0 ? "A small clue…" : "Let's look a little closer";
     text = clue.text;
   }
-  if (reply === "finish") {
+  if (!celebrating && reply === "finish") {
     title = "Here's our route to the finish";
     text =
       "Run the app to observe it, choose Check solution for official validation, then explain your repair and submit. Runtime tests and official checks have different jobs.";
   }
-  if (stale && kind !== "walkthrough") {
+  if (!celebrating && stale && kind !== "walkthrough") {
     title = "Let's test that new idea";
     text =
       "You've changed the code since this conversation's check. That clue belongs to the earlier version. Check solution again so we can follow fresh evidence.";
@@ -175,21 +208,25 @@ export default function FoundationConversation({
   );
   const { mood, label: expressionLabel } = conversationExpression({
     kind,
-    reply,
+    reply: celebrating ? 'start' : reply,
     tier,
     step,
-    stale,
+    stale: celebrating ? false : stale,
   });
   return createPortal(
     <aside
-      className={`foundation-avatar-conversation mood-${mood}`}
+      className={`foundation-avatar-conversation mood-${mood}${celebrating ? ' is-celebrating' : ''}`}
       aria-label="Conversation with your avatar"
     >
+      {celebrating && <div className="foundation-party-paper" aria-hidden="true">
+        {partyPaper.map((style,index)=><i key={index} style={style}/>)}
+      </div>}
       <div
         key={mood}
         className="foundation-conversation-character"
         aria-hidden="true"
       >
+        {celebrating && <span className="foundation-party-pop" aria-hidden="true">🎉</span>}
         {actor?.characterHidden ? (
           <Radio size={70} />
         ) : (
@@ -254,6 +291,8 @@ export default function FoundationConversation({
               )}
               {button("I'll explore myself", Compass, onSkip)}
             </>
+          ) : celebrating ? (
+            <>{button("Continue investigation", ChevronRight, onClose)}</>
           ) : kind === "input-policy" ? (
             <>{button("Got it. Back to my code", ChevronRight, onClose)}</>
           ) : stale ? (
@@ -316,7 +355,7 @@ export default function FoundationConversation({
             </>
           )}
         </div>
-        <footer>Small clues. Your investigation. Your solution.</footer>
+        <footer>{celebrating ? 'Repair accepted. On to the next mission!' : 'Small clues. Your investigation. Your solution.'}</footer>
       </section>
     </aside>,
     document.body,

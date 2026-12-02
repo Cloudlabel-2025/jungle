@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { tenancyEnabled } from "./lib/tenancy-mode.js";
+import {tokenClaims} from './lib/session-token.js';
 import {globalCollegeHeader,globalCohortHeader,parseGlobalCCPath} from "./lib/global-cc-path.js";
 import {
   collegeEntryCookie,
   collegeEntryHeader,
   collegeSlugFromHost,
+  collegeLandingPath,
   validCollegeAddress,
   platformOrigin,
   requestOrigin,
@@ -30,7 +32,13 @@ export function proxy(request) {
     rootDomain,
   );
   const path = request.nextUrl.pathname;
-  if (path === "/") return NextResponse.redirect(new URL(hostSlug ? "/gamer/dashboard" : "/platform", requestOrigin(request.headers, request.url)));
+  if (path === "/") {
+    const destination=collegeLandingPath({hostSlug,rememberedSlug:request.cookies.get(collegeEntryCookie)?.value,
+      signedInCollege:Boolean(tokenClaims(request.cookies.get('codewild_session')?.value||'')?.collegeId)});
+    const response=NextResponse.redirect(new URL(destination,requestOrigin(request.headers,request.url)));
+    response.headers.set('Cache-Control','private, no-store');
+    return response;
+  }
   if (hostSlug && (path === "/platform" || path.startsWith("/platform/")))
     return NextResponse.redirect(
       new URL(

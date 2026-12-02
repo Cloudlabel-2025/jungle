@@ -38,7 +38,7 @@ export default function AcademyRewardPanel({ data, level, user, busy, run }) {
       <p>
         Rewards are per player, once all your assigned tasks are accepted. A
         completed retry earns 25% XP and +3 trophies only when you beat your
-        best star result. Retrying costs 1 energy.
+        best star result. Retrying costs 1 energy. Every three energy spent costs one life; energy refills to 3 while lives remain.
       </p>
       {account && (
         <p className="academy-reward-earned">

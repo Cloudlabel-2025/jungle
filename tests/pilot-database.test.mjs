@@ -324,6 +324,7 @@ test(
       });
       const cl = ds.find((c) => c.teamId === teams[0].id);
       await call(gamers[0], "cl-work", { clientId: cl._id, next: "WORKING" });
+      await models.User.updateOne({ _id: gamers[0]._id }, { $set: { hp: 1, energy: 3 } });
       await call(mc, "energy-propose", {
         teamId: teams[0].id,
         userId: gamers[0]._id,

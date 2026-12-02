@@ -5,7 +5,7 @@ import { connect, models } from "../lib/db.js";
 import { academyAction, academySnapshot } from "../lib/academy.js";
 import { playerStage } from "../lib/player-stage.js";
 import { referencePuzzle } from "../lib/academy-puzzles.js";
-import { pilotFixture } from "./pilot-fixture.mjs";
+import { pilotFixture } from "./academy-fixture.mjs";
 import { pinLegacyAcademy } from "./academy-legacy-fixture.mjs";
 
 test("approved player starts Level 1 while released teammates await arrival; personal and approval gates stay enforced",{skip:!process.env.TEST_MONGODB_URI,timeout:120000},async()=>{
@@ -20,14 +20,14 @@ test("approved player starts Level 1 while released teammates await arrival; per
     await assert.rejects(academySnapshot(gamers[1]),error=>error.status===403);
     await assert.rejects(academyAction(gamers[1],{action:"ENTER_LEVEL",level:1}),error=>error.status===403);
     await pinLegacyAcademy(teams[0].id);
-    const before=JSON.stringify(await models.User.find({role:"GAMER"}).sort({_id:1}).lean());
+    const before=JSON.stringify(await models.User.find({role:"GAMER"}).select("-effortLock").sort({_id:1}).lean());
     await academyAction(gamers[0],{action:"ENTER_LEVEL",level:1});
     const works=await models.AcademyWork.find({teamId:teams[0].id,level:1}).sort({slot:1}).lean();
     assert.equal(works.length,5);assert.equal(new Set(works.map(work=>work.userId)).size,5);
     assert.equal(await models.CrashArrival.countDocuments(),2);
     assert.equal((await playerStage(gamers[1])).crashReady,true);
     await assert.rejects(academySnapshot(gamers[1]),error=>error.status===403);
-    assert.equal(JSON.stringify(await models.User.find({role:"GAMER"}).sort({_id:1}).lean()),before);
+    assert.equal(JSON.stringify(await models.User.find({role:"GAMER"}).select("-effortLock").sort({_id:1}).lean()),before);
     const work=works.find(row=>row.userId===gamers[0]._id),puzzle=referencePuzzle(1,work.slot);
     const answers=Object.fromEntries(work.gaps.map(line=>[line,puzzle.lines[line]]));
     await academyAction(gamers[0],{action:"SAVE_REPAIR",workId:work._id,version:work.version,answers,evidence:{explanation:"Saved evidence remains intact when teammates have not watched their arrival yet."}});

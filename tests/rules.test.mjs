@@ -5,9 +5,26 @@ import {
   attendanceRule,
   boundedAward,
   healthDrop,
+  spendPlayerEnergy,
   deadlineInfraction,
   league,
 } from "../lib/rules.js";
+test("all energy spending shares the three-energy life boundary and stops at the final life", () => {
+  let balance = { hp: 5, energy: 3 };
+  for (let spent = 1; spent <= 15; spent++) {
+    balance = spendPlayerEnergy(balance);
+    assert.equal(balance.hp, 5 - Math.floor(spent / 3));
+    assert.equal(balance.energy, spent === 15 ? 0 : 3 - spent % 3);
+    assert.equal(balance.lifeChange, spent % 3 === 0 ? -1 : 0);
+  }
+  assert.deepEqual(spendPlayerEnergy(balance, 3), { hp: 0, energy: 0, spent: 0, lifeChange: 0 });
+  assert.deepEqual(spendPlayerEnergy({ hp: 2, energy: 1 }, 3), { hp: 1, energy: 1, spent: 3, lifeChange: -1 });
+  assert.deepEqual(spendPlayerEnergy({ hp: 1, energy: 1 }, 3), { hp: 0, energy: 0, spent: 1, lifeChange: -1 });
+  const retry = spendPlayerEnergy({ hp: 5, energy: 3 });
+  const penalty = healthDrop(retry.hp, 0, retry.energy);
+  assert.deepEqual(spendPlayerEnergy(penalty), { hp: 4, energy: 3, spent: 1, lifeChange: -1 });
+  assert.throws(() => spendPlayerEnergy({ hp: 5, energy: 3 }, -1));
+});
 test("IST attendance boundaries are evaluated from server UTC timestamps", () => {
   assert.equal(ist(new Date("2026-10-24T03:30:00.000Z")).minutes, 540);
   assert.equal(attendanceRule(new Date("2026-10-24T03:30:00Z")).onTime, true);

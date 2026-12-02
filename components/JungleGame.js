@@ -527,6 +527,7 @@ export default function JungleGame({
       </div>
       {selectedLevel?.kind === "ACADEMY" ? (
         <AcademyLevelMission
+          playSession={data.playSession}
           key={selectedLevel._id}
           level={selectedLevel}
           user={data.user}

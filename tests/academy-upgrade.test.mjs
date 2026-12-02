@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { connect, models } from "../lib/db.js";
-import { pilotFixture } from "./pilot-fixture.mjs";
+import { pilotFixture } from "./academy-fixture.mjs";
 import { pinLegacyAcademy } from "./academy-legacy-fixture.mjs";
 import {
   academyAction,
@@ -43,7 +43,7 @@ test(
         },
       });
       const oldWorks = await models.AcademyWork.find({ teamId }).lean(),
-        beforeUsers = await models.User.find({ teamId })
+        beforeUsers = await models.User.find({ teamId }).select("-effortLock")
           .sort({ _id: 1 })
           .lean(),
         project = await models.AcademyProject.findOne().lean();
@@ -116,7 +116,7 @@ test(
           assert.deepEqual(saved[key], old[key], key);
       }
       assert.deepEqual(
-        await models.User.find({ teamId }).sort({ _id: 1 }).lean(),
+        await models.User.find({ teamId }).select("-effortLock").sort({ _id: 1 }).lean(),
         beforeUsers,
       );
       assert.deepEqual(await models.AcademyProject.findOne().lean(), project);
@@ -161,7 +161,7 @@ test(
         assert.equal(result.reward, null);
       }
       assert.deepEqual(
-        await models.User.find({ teamId }).sort({ _id: 1 }).lean(),
+        await models.User.find({ teamId }).select("-effortLock").sort({ _id: 1 }).lean(),
         beforeUsers,
         "An already credited level must not pay again after an upgrade",
       );

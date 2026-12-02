@@ -110,7 +110,7 @@ test("shift windows support early entry, grace, auto-out, overnight dates and as
     validateShift({ ...shift, energy: { ...shift.energy, cap: 4 } }),
   );
 });
-test("energy is capped, idempotent, skips excused days and recalculates downstream streaks without lives", () => {
+test("attendance uses the shared life meter, stays idempotent and refunds only recorded charges", () => {
   const user = { _id: "p", hp: 5, energy: 3 },
     clocks = [16, 17, 18].map((d) => {
       const date = `2026-11-${d}`;
@@ -134,14 +134,15 @@ test("energy is capped, idempotent, skips excused days and recalculates downstre
   );
   assert.deepEqual(
     p.steps.map((s) => s.change),
-    [-1, -2, 0],
+    [-1, -2, -3],
   );
-  assert.equal(p.energyAfter, 0);
+  assert.equal(p.energyAfter, 3);
+  assert.equal(p.livesAfter, 3);
   assert.equal(user.hp, 5);
   const decisions = p.steps.map((s) => ({ ...s, _id: s.id, revision: 1 }));
   assert.equal(
     planAttendanceEnergy({
-      user: { ...user, energy: 0 },
+      user: { ...user, hp: p.livesAfter, energy: p.energyAfter },
       cohort,
       clocks,
       results: [],
@@ -150,17 +151,23 @@ test("energy is capped, idempotent, skips excused days and recalculates downstre
     0,
   );
   const corrected = planAttendanceEnergy({
-    user: { ...user, energy: 0 },
+    user: { ...user, hp: p.livesAfter, energy: p.energyAfter },
     cohort,
     clocks,
     results: [{ day, override: "PRESENT" }],
     decisions,
   });
   assert.deepEqual(
-    corrected.steps.map((s) => s.desired),
+    [...corrected.steps].sort((a,b)=>a.day.localeCompare(b.day)).map((s) => s.desired),
     [0, 1, 2],
   );
-  assert.equal(corrected.energyAfter, 2);
+  assert.equal(corrected.energyAfter, 3);
+  assert.equal(corrected.livesAfter, 4);
+  const correctedDecisions = decisions.map(old => ({ ...old, ...corrected.steps.find(s => s.day === old.day) }));
+  const correctedAgain = planAttendanceEnergy({ user: { ...user, hp: corrected.livesAfter, energy: corrected.energyAfter }, cohort, clocks,
+    results: [{ day, override: "PRESENT" }, { day: "2026-11-17", override: "PRESENT" }], decisions: correctedDecisions });
+  assert.equal(correctedAgain.livesAfter, 5);
+  assert.equal(correctedAgain.energyAfter, 2, "successive corrections refund shared life boundaries without discarding paid units");
   const skipped = planAttendanceEnergy({
     user,
     cohort,
@@ -172,6 +179,16 @@ test("energy is capped, idempotent, skips excused days and recalculates downstre
     skipped.steps.map((s) => s.desired),
     [1, 0, 2],
   );
+  assert.equal(skipped.livesAfter, 4);
+  const lastLife = planAttendanceEnergy({ user: { ...user, hp: 1, energy: 1 }, cohort,
+    clocks: clocks.slice(0, 1), results: [], decisions: [] });
+  assert.equal(lastLife.livesAfter, 0);
+  assert.equal(lastLife.energyAfter, 0);
+  const undo = planAttendanceEnergy({ user: { ...user, hp: 0, energy: 0 }, cohort,
+    clocks: clocks.slice(0, 1), results: [{ day, override: "PRESENT" }],
+    decisions: lastLife.steps.map(s => ({ ...s, _id: s.id, revision: 1 })) });
+  assert.equal(undo.livesAfter, 1);
+  assert.equal(undo.energyAfter, 1);
 });
 test(
   "published shifts, scoped MC changes, daily energy, safe extension and correction previews preserve games",
@@ -308,7 +325,7 @@ test(
         true,
       );
       const snapshot = await attendanceSnapshot(p, at("23:00"));
-      assert.equal(snapshot.gameplayUnrestricted, true);
+      assert.equal(snapshot.gameplayUnrestricted, false);
       const register = await attendanceRegister(mc, day, at("19:00")),
         r = register.rows.find((r) => r.userId === "p");
       const correction = {

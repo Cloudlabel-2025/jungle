@@ -235,6 +235,7 @@ test(
             policyVersion: "EDGE-ENERGY",
             energy: { start: 3, max: 3, lives: 5, zeroMode: "AWAIT_RECOVERY" },
           });
+          await models.User.updateOne({ _id: g._id }, { $set: { hp: 1, energy: 3 } });
           await call(mc, "energy-propose", {
             teamId: team.teamId,
             userId: g._id,
@@ -306,6 +307,7 @@ test(
             (e) => e.status === 403,
           );
           await call(mc, "review", { reviewId: r._id, decision: "OK" });
+          await models.User.updateOne({ _id: team.leaderId }, { $set: { hp: 1, energy: 3 } });
           await call(mc, "energy-propose", {
             teamId: team.teamId,
             userId: team.leaderId,

@@ -433,7 +433,7 @@ export default function AttendanceRegister() {
                 </button>
               </p>
             )}
-            {preview&&<div className="attendance-correction-preview" role="status"><strong>Energy: {preview.energyBefore} → {preview.energyAfter}</strong><p>{preview.steps.length?"This correction updates the following daily decisions:":"No attendance energy change. Previous punches remain in history."}</p><ul>{preview.steps.map(step=><li key={step.id}>{step.day}: {step.change>0?"+":""}{step.change} energy · late streak {step.streak}</li>)}</ul><p>Lives, level timers and game progress stay intact.</p></div>}
+            {preview&&<div className="attendance-correction-preview" role="status"><strong>Energy: {preview.energyBefore} → {preview.energyAfter} · Lives: {preview.livesBefore} → {preview.livesAfter}</strong><p>{preview.steps.length?"This correction updates the following daily decisions:":"No attendance energy change. Previous punches remain in history."}</p><ul>{preview.steps.map(step=><li key={step.id}>{step.day}: {step.change>0?"+":""}{step.change} energy · late streak {step.streak}</li>)}</ul><p>Every three energy spent costs one life. Corrections refund only previously charged energy and life losses. Level timers and game progress stay intact.</p></div>}
             <button className="calendar-save" disabled={saving || loading}>
               {saving ? "Processing…" : preview?"Apply correction":"Preview correction"}
               <Check size={17} />

@@ -4,7 +4,7 @@ import mongoose from "mongoose";
 import { connect,models } from "../lib/db.js";
 import { academyAction,academySnapshot,academyHistory } from "../lib/academy.js";
 import { referencePuzzle,chooseGaps,publicInvestigation,checkInvestigation } from "../lib/academy-puzzles.js";
-import { pilotFixture } from "./pilot-fixture.mjs";
+import { pilotFixture } from "./academy-fixture.mjs";
 import { pinLegacyAcademy } from "./academy-legacy-fixture.mjs";
 
 test("investigation provides a continuous damaged file without revealing missing positions and preserves old saved answers",()=>{
