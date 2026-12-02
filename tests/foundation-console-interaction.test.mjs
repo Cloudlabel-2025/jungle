@@ -1162,6 +1162,9 @@ test("failed tests show the code problem inline, open the affected file and clea
     assert.match(label(tree), /Tests found code errors/);
     assert.match(label(tree), /return is on a separate line/);
     assert.match(label(tree), /1 passed · 1 failed · 2 tests/);
+    const consoleOutput = find(tree, node => node.props?.['aria-label'] === 'Runtime error output');
+    assert.ok(consoleOutput);
+    assert.match(label(consoleOutput), /Error: No HTTP response within 4 seconds/);
     assert.doesNotMatch(label(tree), /Runtime unavailable|Some runtime tests failed/);
     assert.doesNotMatch(label(tree), /Runtime logs/);
     button(tree, `Open ${path}`).props.onClick();
@@ -1173,6 +1176,7 @@ test("failed tests show the code problem inline, open the affected file and clea
     tree = render(edited);
     assert.match(label(tree), /Runtime tests passed/);
     assert.doesNotMatch(label(tree), /Tests found code errors|return is on a separate line|errors are from the previous run/);
+    assert.equal(find(tree, node => node.props?.['aria-label'] === 'Runtime error output'), null);
   } finally {
     globalThis.window = previousWindow;
     globalThis.location = previousLocation;

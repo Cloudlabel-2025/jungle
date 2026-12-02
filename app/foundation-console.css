@@ -467,6 +467,9 @@
   line-height: 1.7;
 }
 .foundation-runtime-diagnostics { min-width: 0; display: grid; gap: 8px; }
+.foundation-runtime-inline-console { margin: 12px; border: 1px solid #a6815866; border-radius: 8px; overflow: hidden; background: #0c1c14; }
+.foundation-runtime-inline-console > header { padding: 9px 12px; color: #efd095; font-size: 12px; font-weight: 700; border-bottom: 1px solid #a6815844; }
+.foundation-runtime-inline-console > pre { margin: 0; padding: 12px; max-height: 300px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: #edc69d; font-size: 11px; line-height: 1.6; }
 .foundation-runtime-diagnostics > strong { font-size: 13px; }
 .foundation-runtime-diagnostic { display: grid; gap: 6px; padding-top: 9px; border-top: 1px solid #a6815844; }
 .foundation-runtime-diagnostic code, .foundation-runtime-diagnostic small, .foundation-runtime-diagnostic button { overflow-wrap: anywhere; white-space: normal; text-align: left; }

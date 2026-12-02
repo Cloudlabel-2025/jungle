@@ -8,7 +8,7 @@ import FoundationPanel from "./FoundationPanel";
 const Runtime = dynamic(() => import("./FoundationRuntime"), { ssr: false });
 const Editor = dynamic(() => import("./TeamCodeEditor"), { ssr: false });
 
-export default function FoundationOutput({ files, work, teamId }) {
+export default function FoundationOutput({ files, work, teamId, onFile }) {
   const [mode, setMode] = useState("private"),
     [project, setProject] = useState(null),
     [error, setError] = useState(""),
@@ -127,6 +127,8 @@ export default function FoundationOutput({ files, work, teamId }) {
         </div>
       )}
       <Runtime
+        contract={mode === "team" ? project?.runtimeContract : work.puzzle?.runtimeContract}
+        onFile={onFile}
         files={outputFiles || files}
         level={work.level}
         sourceLabel={

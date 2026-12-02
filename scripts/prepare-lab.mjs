@@ -43,3 +43,16 @@ await build({
   legalComments: "eof",
 });
 console.log("Shared foundation markup checks bundled for the private runner.");
+await build({
+  entryPoints: ["lib/foundation-runtime-checker.js"],
+  outfile: "public/vendor/foundation-runtime-checker.mjs",
+  banner: { js: "import {createRequire} from 'node:module';const require=createRequire(import.meta.url);" },
+  bundle: true,
+  external: ["quickjs-emscripten"],
+  platform: "node",
+  format: "esm",
+  target: "node18",
+  minify: true,
+  legalComments: "eof",
+});
+console.log("Shared foundation behaviour and integrity checks bundled for the private runner.");

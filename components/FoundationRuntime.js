@@ -20,8 +20,10 @@ import {
   cleanRuntimeLog,
   runtimeTestSummary,
   runtimeFailure,
+  runtimeErrorOutput,
 } from "@/lib/foundation-runtime-status.js";
 import { foundationRuntimeFiles, needsRuntimeMarkup, runtimeSourceWarnings } from "@/lib/foundation-runtime-files.js";
+import { foundationAppRuntimeFiles } from "@/lib/foundation-runtime-preview.js";
 
 const stages = {
   idle: "Ready to investigate",
@@ -44,6 +46,7 @@ export default function FoundationRuntime({
   coached = false,
   sourceLabel = "Private device draft",
   onFile,
+  contract,
 }) {
   const runtime = useRef(null),
     job = useRef(null),
@@ -190,19 +193,23 @@ export default function FoundationRuntime({
           } catch {}
         });
       }
-      let runFiles = files;
+      let runFiles = mode === "app" ? foundationAppRuntimeFiles(files) : files;
       if (mode === "test") {
-        let markupSource;
-        if (needsRuntimeMarkup(files)) {
+        let markupSource, checkerSource;
+        if (contract) {
+          const response = await wait(fetch("/vendor/foundation-runtime-checker.mjs", { cache: "no-cache" }));
+          if (!response.ok) throw Error("Runtime check tools could not load. Refresh Code Lab and try again.");
+          checkerSource = await wait(response.text());
+        } else if (needsRuntimeMarkup(files)) {
           const response = await wait(fetch("/vendor/foundation-markup-checks.mjs", { cache: "no-cache" }));
           if (!response.ok) throw Error("Runtime check tools could not load. Refresh Code Lab and try again; Check solution remains available.");
           markupSource = await wait(response.text());
         }
-        runFiles = foundationRuntimeFiles(files, { markupSource });
+        runFiles = foundationRuntimeFiles(files, { markupSource, checkerSource, contract });
       }
       await wait(runtime.current.mount(fileTree(runFiles)));
       // Reuse packages inside this private sandbox when only application files changed.
-      if (installed.current !== files["package.json"]) {
+      if (installed.current !== runFiles["package.json"]) {
         update("installing");
         append("> npm install --ignore-scripts --no-audit --no-fund\n");
         const process = await wait(
@@ -223,7 +230,7 @@ export default function FoundationRuntime({
             "Package installation failed. Open Logs for the package error, check your connection and try Run app again.",
           );
         await wait(output);
-        installed.current = files["package.json"];
+        installed.current = runFiles["package.json"];
         job.current = null;
       }
       update(mode === "app" ? "starting" : "testing");
@@ -277,7 +284,9 @@ export default function FoundationRuntime({
           );
         update("passed");
         append(
-          "\nRuntime tests passed. Use Check solution for official validation before submitting.\n",
+          contract
+            ? "\nRuntime tests passed using the same behaviour, boundary and integrity rules as Check solution. Submit your private draft when ready.\n"
+            : "\nRuntime tests passed. Use Check solution for official validation before submitting.\n",
         );
       }
     } catch (cause) {
@@ -336,7 +345,7 @@ export default function FoundationRuntime({
           className="lab-tool"
           disabled={busy}
           onClick={() => run("test")}
-          title="Run Node.js, Express and schema tests"
+          title={contract ? "Test the same task rules and boundary cases as Check solution" : "Run Node.js, Express and schema tests"}
         >
           <FlaskConical size={15} />
           Test runtime
@@ -352,6 +361,10 @@ export default function FoundationRuntime({
           Logs
         </button>
       </div>
+      {failure?.kind === "code" && <section className="foundation-runtime-inline-console" aria-label="Runtime error output">
+        <header>Runtime error</header>
+        <pre tabIndex={0}>{runtimeErrorOutput(log)}</pre>
+      </section>}
       {error && (
         <div className="foundation-runtime-error" role="alert">
           <AlertCircle size={17} />
@@ -424,9 +437,10 @@ export default function FoundationRuntime({
           onClose={() => setLogsOpen(false)}
         >
           <p>
-            Node.js, Express and Mongoose tests run in private disposable
-            memory. They do not verify a live MongoDB deployment. These logs are
-            separate from official solution checks.
+            {contract
+              ? "Test runtime uses the same task rules, boundary cases and shared-file checks as Check solution. It runs your selected code in an isolated practice environment."
+              : "Tests run in a private disposable environment."}
+            {" "}These practice checks do not verify a live MongoDB deployment.
           </p>
           <section
             className="foundation-terminal-pane"
