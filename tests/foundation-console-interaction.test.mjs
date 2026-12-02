@@ -1134,6 +1134,66 @@ test("runner waits for server readiness, keeps Stop available, reuses installed 
   }
 });
 
+test("failed tests show the code problem inline, open the affected file and clear stale errors on rerun", async () => {
+  let pass = false;
+  const path = "server/missions/backend/express-middleware.js";
+  const failureLog = `✖ express-middleware: Guard a route with middleware (4001ms)\nℹ tests 2\nℹ pass 1\nℹ fail 1\nError: No HTTP response within 4 seconds\n`;
+  globalThis.__foundationRuntimeProvider = { async boot() { return {
+    mount: async () => {}, on: () => () => {}, teardown() {},
+    async spawn(_command, args) {
+      const testing = args[0] === "test";
+      const text = testing ? pass ? "ℹ tests 2\nℹ pass 2\nℹ fail 0\n" : failureLog : "Installed\n";
+      return { output: new ReadableStream({ start(stream) { stream.enqueue(text); stream.close(); } }),
+        exit: Promise.resolve(testing && !pass ? 1 : 0), kill() {} };
+    },
+  }; } };
+  const render = await componentHarness("components/FoundationRuntime.js", [{ name: "fake-runtime", setup(build) {
+    build.onResolve({ filter: /^@webcontainer\/api$/ }, () => ({ path: "provider", namespace: "fixture" }));
+    build.onLoad({ filter: /.*/, namespace: "fixture" }, () => ({ contents: "export const WebContainer=globalThis.__foundationRuntimeProvider;", loader: "js" }));
+  } }]);
+  const previousWindow = globalThis.window, previousLocation = globalThis.location;
+  globalThis.window = { crossOriginIsolated: true };
+  globalThis.location = { origin: "http://localhost" };
+  let opened;
+  const props = { files: { "package.json": "{}", [path]: "router.use((req,res,next)=>{return\n res.status(400).json({error:'Owner required'});});" }, onFile: file => { opened = file; } };
+  try {
+    await button(render(props), "Test runtime").props.onClick();
+    let tree = render(props);
+    assert.match(label(tree), /Tests found code errors/);
+    assert.match(label(tree), /return is on a separate line/);
+    assert.match(label(tree), /1 passed · 1 failed · 2 tests/);
+    assert.doesNotMatch(label(tree), /Runtime unavailable|Some runtime tests failed/);
+    assert.doesNotMatch(label(tree), /Runtime logs/);
+    button(tree, `Open ${path}`).props.onClick();
+    assert.equal(opened, path);
+    const edited = { ...props, files: { ...props.files, [path]: "repaired code" } };
+    assert.match(label(render(edited)), /errors are from the previous run/);
+    pass = true;
+    await button(render(edited), "Test runtime").props.onClick();
+    tree = render(edited);
+    assert.match(label(tree), /Runtime tests passed/);
+    assert.doesNotMatch(label(tree), /Tests found code errors|return is on a separate line|errors are from the previous run/);
+  } finally {
+    globalThis.window = previousWindow;
+    globalThis.location = previousLocation;
+    delete globalThis.__foundationRuntimeProvider;
+  }
+});
+
+test("an unavailable browser environment is shown separately from learner code errors", async () => {
+  const render = await componentHarness("components/FoundationRuntime.js");
+  const previousWindow = globalThis.window;
+  globalThis.window = { crossOriginIsolated: false };
+  try {
+    const props = { files: { "package.json": "{}" } };
+    await button(render(props), "Test runtime").props.onClick();
+    const tree = render(props);
+    assert.match(label(tree), /Runtime unavailable/);
+    assert.match(label(tree), /Open standalone Code Lab/);
+    assert.doesNotMatch(label(tree), /Tests found code errors|Repair the code and run/);
+  } finally { globalThis.window = previousWindow; }
+});
+
 test("Code Lab hides the long surrounding journey, preserves task identity and keeps future tasks locked", async () => {
   const output = await build({
     entryPoints: ["components/PhaseTwoAcademy.js"],

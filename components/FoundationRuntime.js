@@ -19,6 +19,7 @@ import { awaitRuntimeStartup } from "@/lib/runtime-startup.js";
 import {
   cleanRuntimeLog,
   runtimeTestSummary,
+  runtimeFailure,
 } from "@/lib/foundation-runtime-status.js";
 import { foundationRuntimeFiles, needsRuntimeMarkup, runtimeSourceWarnings } from "@/lib/foundation-runtime-files.js";
 
@@ -31,6 +32,8 @@ const stages = {
   testing: "Running runtime tests",
   passed: "Runtime tests passed",
   failed: "Needs attention",
+  "code-error": "Code errors found",
+  "environment-error": "Runtime unavailable",
   stopped: "Runner stopped",
 };
 
@@ -40,6 +43,7 @@ export default function FoundationRuntime({
   level = 1,
   coached = false,
   sourceLabel = "Private device draft",
+  onFile,
 }) {
   const runtime = useRef(null),
     job = useRef(null),
@@ -56,6 +60,7 @@ export default function FoundationRuntime({
   const [stage, setStage] = useState("idle"),
     [log, setLog] = useState(""),
     [error, setError] = useState(""),
+    [failure, setFailure] = useState(null),
     [preview, setPreview] = useState(""),
     [logsOpen, setLogsOpen] = useState(false);
   const busy = ["preparing", "installing", "starting", "testing"].includes(
@@ -100,6 +105,7 @@ export default function FoundationRuntime({
     const id = ++active.current,
       current = () => alive.current && active.current === id;
     const abort = new AbortController();
+    let outputLog = "", phase = "preparing";
     controller.current = abort;
     const wait = (promise, releaseLate) =>
       awaitRuntimeStartup(promise, {
@@ -108,14 +114,19 @@ export default function FoundationRuntime({
         releaseLate,
       });
     const update = (value) => {
+      phase = value;
       if (current()) setStage(value);
     };
     const append = (text) => {
-      if (current())
-        setLog((previous) => (previous + cleanRuntimeLog(text)).slice(-24000));
+      if (current()) {
+        outputLog = (outputLog + cleanRuntimeLog(text)).slice(-24000);
+        setLog(outputLog);
+      }
     };
     setStage("preparing");
     setError("");
+    setFailure(null);
+    setLogsOpen(false);
     setLog("");
     setPreview("");
     lastFiles.current = files;
@@ -159,7 +170,8 @@ export default function FoundationRuntime({
           releaseRuntime();
           lock.current = false;
           setPreview("");
-          setStage("failed");
+          setStage("environment-error");
+          setFailure(null);
           setError(`The private runtime disconnected: ${cause.message || "browser provider error"}. Retry Run app; your saved code is retained.`);
           setLogsOpen(true);
         });
@@ -245,11 +257,13 @@ export default function FoundationRuntime({
           if (current()) {
             job.current = null;
             setPreview("");
-            setStage(code === 0 ? "stopped" : "failed");
-            if (code !== 0)
-              setError(
-                "The app stopped unexpectedly. Open Logs to find the error, repair the code and run it again.",
-              );
+            if (code === 0) setStage("stopped");
+            else {
+              const result = runtimeFailure(outputLog, { phase: "running", mode, files, message: "The app stopped unexpectedly. Retry Run app or inspect Logs for the process error." });
+              setFailure(result);
+              setError(result.message);
+              setStage(result.kind === "code" ? "code-error" : "environment-error");
+            }
           }
         });
       } else {
@@ -270,9 +284,11 @@ export default function FoundationRuntime({
       if (current()) {
         job.current?.kill();
         job.current = null;
-        setError(cause.message);
-        setStage("failed");
-        setLogsOpen(true);
+        const result = runtimeFailure(outputLog, { phase, mode, files, message: cause.message });
+        setFailure(result);
+        setError(result.message);
+        setStage(result.kind === "code" ? "code-error" : "environment-error");
+        setLogsOpen(result.kind !== "code");
         if (["STARTUP_TIMEOUT", "STARTUP_CANCELLED"].includes(cause.code)) releaseRuntime();
       }
     } finally {
@@ -339,7 +355,17 @@ export default function FoundationRuntime({
       {error && (
         <div className="foundation-runtime-error" role="alert">
           <AlertCircle size={17} />
-          <p>{error}</p>
+          <div className="foundation-runtime-diagnostics">
+            <strong>{failure?.title || "Runtime unavailable"}</strong>
+            <p>{error}</p>
+            {failure?.diagnostics.map((item, index) => <section key={index} className="foundation-runtime-diagnostic">
+              {item.file && (onFile ? <button type="button" className="lab-tool" onClick={() => onFile(item.file)}>Open {item.file}</button> : <code>{item.file}</code>)}
+              <p>{item.message}</p>
+              <p>{item.fix}</p>
+              <small>{item.tests.join(" · ")}</small>
+            </section>)}
+            {lastFiles.current !== files && <p>These errors are from the previous run. Test runtime again to check your edited code.</p>}
+          </div>
         </div>
       )}
       {lastFiles.current && lastFiles.current !== files && (
@@ -372,7 +398,9 @@ export default function FoundationRuntime({
                 ? "Runtime tests passed. Check solution validates your task for submission."
                 : busy
                   ? "Your code stays editable. The first start may take longer while packages install."
-                  : "Repair the code and run your app again."}
+                  : stage === "code-error" ? "Tests finished and found code problems. Review the issues above, then test your repair again."
+                    : stage === "environment-error" ? "The private environment could not finish. Review the message above; your saved code is retained."
+                      : "Run your app or test your current code."}
           </p>
           {summary.total > 0 && (
             <span>

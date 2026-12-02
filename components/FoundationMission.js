@@ -1069,6 +1069,7 @@ export default function FoundationMission({
             data-coach={guide?.target === "actual" || undefined}
           >
             <Runtime
+              onFile={openFile}
               key={work._id + ":" + runtimeEpoch}
               files={files}
               level={work.level}
