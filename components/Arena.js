@@ -58,6 +58,7 @@ import PlayerProfile from "./PlayerProfile";
 import AttendancePrompt from "./AttendancePrompt";
 import { WorkspaceContext } from "./WorkspaceContext";
 import TeamCompletionAnnouncements from "./LevelCompletion";
+import TeamHandoffNotice from "./TeamHandoffNotice";
 import ExperienceCelebration from "./ExperienceCelebration";
 import FlightExperience from "./FlightExperience";
 import FlightAudioControl from "./FlightAudioControl";
@@ -940,6 +941,7 @@ export default function Arena({
       {playerMode && flightMode && data && <FlightExperience key={`flight:${college?.id}:${user._id}`} data={data} connected={!error} ready={!showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen}/> }
       {playerMode && user?._id && <><TrophyLeagueChange managed={flightMode} key={`league:${user._id}`} player={data?.user?._id === user._id ? data.user : user} ready={Boolean(data) && !rankCelebrating && !showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen} open={()=>setLeagueOpen(true)}/><ExperienceCelebration managed={flightMode} key={user._id} player={data?.user?._id === user._id ? data.user : user} ready={Boolean(data) && !showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen} onActiveChange={setRankCelebrating} /></>}
       {leagueOpen && data && <Modal title="Trophy leagues" kicker="THE TROPHY HALL" close={()=>setLeagueOpen(false)} wide><TrophyLeague trophies={data.user.trophies}/></Modal>}
+      {playerMode && data && <TeamHandoffNotice key={`handoff:${college?.id}:${user._id}`} ready={!showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen && !rankCelebrating}/>}
     </WorkspaceContext.Provider>
   );
 }

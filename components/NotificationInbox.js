@@ -4,6 +4,7 @@ import Link from "./WorkspaceLink";
 import { Bell, CheckCheck, AlertTriangle } from "lucide-react";
 import { useWorkspace } from "./WorkspaceContext";
 import ExpeditionHeading from "./ExpeditionHeading";
+import { TeamHandoffDetails } from "./TeamHandoffNotice";
 
 export default function NotificationInbox() {
   const { data, act } = useWorkspace();
@@ -77,7 +78,7 @@ export default function NotificationInbox() {
         {visible.map((item) => (
           <article
             key={item.id}
-            className={`notification-card ${item.read ? "is-read" : "is-unread"}`}
+            className={`notification-card ${item.read ? "is-read" : "is-unread"}${item.handoff ? " is-team-handoff" : ""}`}
           >
             <div className="notification-symbol">
               {item.requiresAttention ? (
@@ -106,6 +107,7 @@ export default function NotificationInbox() {
               </div>
               <h2>{item.title}</h2>
               <p>{item.message}</p>
+              {item.handoff && <TeamHandoffDetails notice={item.handoff} userId={data.user._id}/>}
               <div className="button-row">
                 <Link
                   href={item.href}

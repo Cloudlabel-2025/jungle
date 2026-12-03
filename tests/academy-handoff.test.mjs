@@ -7,6 +7,7 @@ import {pilotFixture} from "./academy-fixture.mjs";
 import {teamMembershipChange} from "../lib/team-membership.js";
 import {foundationPrerequisite} from "../lib/academy-foundation.js";
 import {monitorPulse} from "../lib/player-monitor.js";
+import {publicTeamHandoffNotice} from "../lib/team-handoff-notices.js";
 
 const members=["fast","slow","quality","new"].map(_id=>({_id,name:_id}));
 const accepted=(userId,stars)=>({_id:`done-${userId}`,userId,level:1,kind:"FOUNDATION",state:"ACCEPTED",review:{stars}});
@@ -56,6 +57,7 @@ test("membership handoff atomically transfers foundation files, invalidates stal
   await models.AcademyTaskTime.insertMany([{_id:"fast-time",cohortId:"alpha",teamId:base.teamId,workId:`done-${fast._id}`,userId:fast._id,activeMs:1000},{_id:"slow-time",cohortId:"alpha",teamId:base.teamId,workId:`done-${slow._id}`,userId:slow._id,activeMs:5000}]);
   const request={teamId:base.teamId,cohortId:"alpha",userId:departed._id,action:"DISCONTINUE",reason:"Player suspended for this fixture",preview:true};
   const preview=await teamMembershipChange(cc,request);
+  assert.equal(await models.TeamMembershipEvent.countDocuments({action:"DISCONTINUE"}),0,"Previews must not send team briefings");
   assert.notEqual((await models.User.findById(departed._id)).active,false,"Preview must not disable the account");
   assert.equal(preview.moves.filter(m=>m.kind==="ACADEMY").length,5);
   assert.equal(preview.moves[0].to,fast._id);
@@ -73,5 +75,12 @@ test("membership handoff atomically transfers foundation files, invalidates stal
   assert.equal((await models.AcademyWork.findById("submitted")).userId,departed._id);
   assert.equal(await models.AcademyEvent.countDocuments({kind:"PERFORMANCE_HANDOFF"}),5);
   assert.equal((await models.AcademyEnrollment.findById(base.enrollmentId)).version,1);
+  const event=await models.TeamMembershipEvent.findOne({action:"DISCONTINUE"}).lean();
+  assert.equal(event.details.teamNotice.tasks.length,5);
+  assert.equal(event.details.teamNotice.recipientIds.includes(departed._id),false);
+  assert.deepEqual(event.details.teamNotice.recipientIds,gamers.slice(1).map(p=>p._id));
+  const notice=publicTeamHandoffNotice(event,fast);
+  assert.equal(notice.ownCount,2);assert.match(notice.message,/pending tasks have been reassigned/);
+  assert.equal(JSON.stringify(notice).includes(request.reason),false,"Private staff reasons must stay private");
  } finally {await mongoose.connection.dropDatabase();await mongoose.disconnect();globalThis.__codewildMongo=null;}
 });

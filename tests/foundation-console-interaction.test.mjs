@@ -1194,6 +1194,10 @@ test("an unavailable browser environment is shown separately from learner code e
     const tree = render(props);
     assert.match(label(tree), /Runtime unavailable/);
     assert.match(label(tree), /Open standalone Code Lab/);
+    assert.match(label(tree), /without a fresh page load/);
+    const reconnect=find(tree,node=>node.type==="a" && label(node).includes("Open refreshed Code Lab"));
+    assert.equal(reconnect.props.href,"/gamer/ide?level=1");
+    assert.equal(reconnect.props.target,"_blank");
     assert.doesNotMatch(label(tree), /Tests found code errors|Repair the code and run/);
   } finally { globalThis.window = previousWindow; }
 });

@@ -233,6 +233,15 @@ test(
           item.id.startsWith("monitoring:"),
         ),
       );
+      await models.TeamMembershipEvent.create({_id:"crew-handoff",userId:"departed",actorId:cc._id,cohortId:"alpha",teamId:gamer.teamId,action:"DISCONTINUE",reason:"PRIVATE_DISCONTINUE_REASON",createdAt:new Date(),details:{teamNotice:{playerName:"Departed explorer",teamName:"Wild crew",recipientIds:[gamer._id,teammate._id],tasks:[{id:"pending",title:"Repair the route",kind:"ACADEMY",level:1,assignedTo:gamer._id,assignedName:gamer.name}]}}});
+      const briefing=(await snapshot(gamer)).notifications.items.find(item=>item.id==="team-handoff:crew-handoff");
+      assert.equal(briefing.handoff.ownCount,1);
+      assert.ok((await snapshot(teammate)).notifications.items.some(item=>item.id===briefing.id));
+      assert.ok(!(await snapshot(outsider)).notifications.items.some(item=>item.id===briefing.id));
+      assert.equal(JSON.stringify((await snapshot(gamer)).teamHandoffNotices).includes("PRIVATE_DISCONTINUE_REASON"),false);
+      await markNotificationsRead(gamer,[briefing.id]);
+      assert.equal((await snapshot(gamer)).notifications.items.find(item=>item.id===briefing.id).read,true);
+      assert.equal((await snapshot(teammate)).notifications.items.find(item=>item.id===briefing.id).read,false);
     } finally {
       if (mongoose.connection.readyState) {
         await mongoose.connection.dropDatabase();

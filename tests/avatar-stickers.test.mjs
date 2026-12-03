@@ -9,6 +9,19 @@ import {
   stickerMoods,
   resultSticker,
 } from "../lib/avatar-stickers.js";
+test("talking and blinking are opt-in, preserve likeness and honor reduced motion", () => {
+  const avatar={...defaultAvatar("female"),hair:"braids",outfit:"sari"};
+  const options={mood:"reassuring",animated:true};
+  const ordinary=stickerSvg(avatar,options);
+  const speaking=stickerSvg(avatar,{...options,talking:true,alive:true});
+  const listening=stickerSvg(avatar,{...options,alive:true});
+  assert.doesNotMatch(ordinary,/companion-talk|sticker-talk-open|companion-blink/);
+  assert.match(speaking,/companion-talk/);assert.match(speaking,/companion-blink/);
+  assert.match(speaking,/prefers-reduced-motion:no-preference/);
+  assert.match(listening,/companion-blink/);assert.doesNotMatch(listening,/class="sticker-talk-open"/);
+  assert.doesNotMatch(stickerSvg(avatar,{talking:true,alive:true}),/companion-talk|sticker-talk-open/);
+  for(const svg of [speaking,listening]) for(const color of [avatar.skin,avatar.topColor,avatar.eyeColor]) assert.ok(svg.includes(color));
+});
 test("confirmed outcomes choose reactions without treating pending review or technical errors as losses", () => {
   assert.equal(resultSticker({ completed: true, stars: 1 }), "celebrate");
   assert.equal(resultSticker({ status: "CLEARED", stars: 3 }), "celebrate");

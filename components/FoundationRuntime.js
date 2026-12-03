@@ -64,6 +64,7 @@ export default function FoundationRuntime({
     [log, setLog] = useState(""),
     [error, setError] = useState(""),
     [failure, setFailure] = useState(null),
+    [needsReconnect, setNeedsReconnect] = useState(false),
     [preview, setPreview] = useState(""),
     [logsOpen, setLogsOpen] = useState(false);
   const busy = ["preparing", "installing", "starting", "testing"].includes(
@@ -129,6 +130,7 @@ export default function FoundationRuntime({
     setStage("preparing");
     setError("");
     setFailure(null);
+    setNeedsReconnect(false);
     setLogsOpen(false);
     setLog("");
     setPreview("");
@@ -142,10 +144,12 @@ export default function FoundationRuntime({
         previous.kill();
         await wait(previous.exit);
       }
-      if (!window.crossOriginIsolated)
+      if (!window.crossOriginIsolated) {
+        setNeedsReconnect(true);
         throw Error(
-          "This view cannot start the private runner. Choose Open standalone Code Lab, then Run app. Your saved code and Check solution remain available here.",
+          "Code Lab opened without a fresh page load, so this session cannot connect to the private runner. Open refreshed Code Lab below, then choose Run app or Test runtime. Your code stays available in this tab.",
         );
+      }
       if (!runtime.current) {
         const { WebContainer } = await import("@webcontainer/api");
         const instance = await awaitRuntimeStartup(
@@ -371,6 +375,7 @@ export default function FoundationRuntime({
           <div className="foundation-runtime-diagnostics">
             <strong>{failure?.title || "Runtime unavailable"}</strong>
             <p>{error}</p>
+            {needsReconnect && <a className="lab-tool lab-primary" href={`/gamer/ide?level=${level}`} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/>Open refreshed Code Lab</a>}
             {failure?.diagnostics.map((item, index) => <section key={index} className="foundation-runtime-diagnostic">
               {item.file && (onFile ? <button type="button" className="lab-tool" onClick={() => onFile(item.file)}>Open {item.file}</button> : <code>{item.file}</code>)}
               <p>{item.message}</p>

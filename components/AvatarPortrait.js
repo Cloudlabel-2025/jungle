@@ -5,6 +5,8 @@ export default function AvatarPortrait({
   fullBody = false,
   mood = "ready",
   animated = false,
+  talking = false,
+  alive = false,
   profile = true,
   alt = "",
   ...props
@@ -16,6 +18,8 @@ export default function AvatarPortrait({
         portrait: !fullBody,
         mood,
         animated,
+        talking,
+        alive,
         profile,
       })}
       alt={alt}
