@@ -38,3 +38,90 @@
 .pa-account-actions .cm-discontinue {color:#e5a49c;font-size:12px;padding:7px 10px;border:1px solid #8c514b66;border-radius:7px;background:#50302d44;white-space:nowrap}
 .pa-member .pa-account-actions {flex-wrap:wrap;gap:6px;justify-content:flex-end}
 @media(max-width:600px){.pa-member .pa-account-actions{justify-content:flex-start}.team-membership-dialog footer>.btn{flex:1;justify-content:center}}
+
+/* Membership review keeps one scroll surface between a fixed header and actions. */
+.jungle-world .modal.modal-dialog:has(.team-membership-dialog) {
+  width: min(880px, calc(100vw - 32px));
+  max-width: 880px;
+  height: min(840px, calc(100dvh - 48px));
+  max-height: calc(100dvh - 48px);
+  border: 1px solid #526b48;
+  border-radius: 16px;
+  background: #10271e;
+  box-shadow: 0 24px 90px #0008;
+}
+.jungle-world .modal.modal-dialog:has(.team-membership-dialog) > .panel-heading {
+  padding: 20px 26px;
+  background: #19382a;
+  border-bottom: 1px solid #3a5440;
+}
+.jungle-world .modal:has(.team-membership-dialog) > .panel-heading h2 {font-size:26px;line-height:1.2}
+.jungle-world .modal:has(.team-membership-dialog) > .panel-heading .eyebrow {font-size:11px;letter-spacing:.12em;color:#acbf98}
+.jungle-world .modal:has(.team-membership-dialog) > .modal-content {
+  display:flex; flex:1; min-height:0; overflow:hidden; padding:0; margin:0; scrollbar-gutter:auto;
+}
+.team-membership-dialog {display:flex;flex:1;min-height:0;flex-direction:column;gap:0;font-family:var(--body);font-size:14px;line-height:1.55}
+.team-membership-body {flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#738b5c #10271e;padding:24px 26px;display:flex;flex-direction:column;gap:20px}
+.team-membership-body > * {flex-shrink:0}
+.team-membership-impact {display:flex;gap:12px;align-items:flex-start}
+.team-membership-impact > svg {flex-shrink:0;margin-top:2px;color:#b7ca92}
+.team-membership-impact.is-discontinue > svg {color:#e2ae8e}
+.team-membership-impact strong {display:block;color:#e2d09b;font-size:16px}
+.team-membership-impact p {margin:5px 0 0;color:#b5c4a9;font-size:13px;line-height:1.65}
+.team-membership-preserved {border:0;border-left:2px solid #73935a;border-radius:0;background:#183326;padding:10px 13px;color:#b3c6a5;font-size:12px;line-height:1.6}
+.team-membership-preserved svg {width:17px;height:17px;color:#9fba7b}
+.team-membership-dialog label {gap:7px;font-size:13px;font-weight:600;color:#d4dfc6}
+.team-membership-dialog label > span {display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.team-membership-dialog label > span > small {font-weight:400;font-size:11px;color:#9db090}
+.team-membership-dialog textarea {min-height:74px;border-color:#496148;border-radius:8px;font-size:13px;font-weight:400;line-height:1.6;background:#0c2119}
+.team-membership-dialog textarea:focus-visible,.team-membership-dialog input:focus-visible {outline:2px solid #b6ca87;outline-offset:3px}
+.team-membership-dialog textarea::placeholder {color:#82967a}
+.team-membership-preview {padding:0;border:0;border-radius:0;background:transparent}
+.team-membership-summary {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:16px 0;border-block:1px solid #38523b;margin-bottom:18px}
+.team-membership-summary > div {display:flex;flex-direction:column;gap:5px;padding:0 20px;border-left:1px solid #38523b}
+.team-membership-summary > div:first-child {padding-left:0;border-left:0}
+.team-membership-summary strong {color:#e0cc95;font-family:var(--display);font-size:28px;line-height:1}
+.team-membership-summary strong small {font-size:16px;color:#8fa680;font-weight:400}
+.team-membership-summary span {color:#aebe9f;font-size:11px}
+.team-membership-detail {padding:12px 0;border-bottom:1px solid #314c37;color:#aebe9f;font-size:12px}
+.team-membership-detail h4 {color:#c9d7b7;font-size:13px;font-weight:600}
+.team-membership-detail[hidden] {display:none}
+.team-membership-views {display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #3c573d;padding-bottom:12px;margin-top:16px}
+.team-membership-views button {appearance:none;padding:9px 13px;border:1px solid transparent;border-radius:6px;color:#aebe9f;background:transparent;font-family:var(--body);font-size:12px;cursor:pointer}
+.team-membership-views button:hover {background:#1d3928;color:#e0d3aa}
+.team-membership-views button[aria-pressed="true"] {background:#2b472f;border-color:#708653;color:#dfd09e}
+.team-membership-detail > p {margin:12px 0 0}
+.team-membership-preview ul,.team-membership-preview ol {max-height:none;overflow:visible;margin:12px 0;padding:0;list-style:none}
+.team-membership-detail li {display:grid;grid-template-columns:minmax(100px,1fr) 2fr;align-items:start;font-size:12px}
+.team-membership-detail ol li {display:block;line-height:1.7}
+.team-membership-preview .team-membership-work-title {display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 8px;font-size:18px}
+.team-membership-work-title > span {font-family:var(--body);font-size:11px;font-weight:400;color:#a9bf8b}
+.team-membership-timer-note,.team-membership-preview > p {font-size:12px;line-height:1.7;color:#a8bc99}
+.team-membership-preview .team-handoff-list {max-height:none;margin:14px 0 0;display:grid;gap:10px}
+.team-membership-preview .team-handoff-list > li {padding:14px 16px;border:1px solid #38523d;background:#142e22;border-radius:9px;gap:7px}
+.team-handoff-heading {display:grid;gap:7px;justify-content:stretch}
+.team-handoff-heading strong {font-size:13px;font-weight:600;color:#d2debf;overflow-wrap:anywhere}
+.team-membership-preview .team-handoff-heading span {flex:initial;font-size:12px;color:#b4ca8b;font-weight:500}
+.team-handoff-list small {font-size:11px;line-height:1.6;color:#94aa88}
+.team-membership-dialog footer.team-membership-actions {flex-shrink:0;align-items:center;justify-content:space-between;padding:16px 26px;gap:12px;border-top:1px solid #405a40;background:#193326}
+.team-membership-actions > small {font-size:11px;color:#a9bc98;max-width:240px}
+.team-membership-actions > div {display:flex;gap:10px}
+.team-membership-actions .btn {min-height:42px;padding:10px 16px;border-radius:8px;font-family:var(--body);font-size:12px;box-shadow:none;white-space:normal}
+.team-membership-dialog .team-membership-actions .btn.membership-danger {background:#713e30;color:#ffe0c8;border-color:#ad7153}
+.team-membership-dialog .team-membership-actions .btn.membership-danger:hover {background:#854c39}
+.team-membership-actions .btn:focus-visible,.team-membership-views button:focus-visible {outline:2px solid #c5d595;outline-offset:3px}
+@media(max-width:600px){
+  .modal-backdrop:has(.team-membership-dialog) {padding:10px}
+  .jungle-world .modal.modal-dialog:has(.team-membership-dialog) {width:calc(100vw - 20px);height:calc(100dvh - 24px);max-height:calc(100dvh - 24px);border-radius:12px}
+  .jungle-world .modal.modal-dialog:has(.team-membership-dialog) > .panel-heading {padding:16px}
+  .jungle-world .modal:has(.team-membership-dialog) > .panel-heading h2 {font-size:23px}
+  .team-membership-body {padding:18px 16px;gap:16px}
+  .team-membership-summary > div {padding:0 10px}
+  .team-membership-summary span {font-size:10px}
+  .team-membership-summary strong {font-size:25px}
+  .team-membership-dialog footer.team-membership-actions {padding:12px 16px;gap:9px}
+  .team-membership-actions > small {max-width:none}
+  .team-membership-actions > div {width:100%}
+  .team-membership-actions .btn {flex:1;justify-content:center;padding:10px}
+  .team-membership-detail li {grid-template-columns:1fr;gap:4px}
+}

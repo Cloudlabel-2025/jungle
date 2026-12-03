@@ -1,6 +1,7 @@
 import "./globals.css";
 import "./player-monitor.css";
 import "./global-cc.css";
+import "./college-management.css";
 import "./cohort-release.css";
 import "@fontsource-variable/geist";
 import "@fontsource/rajdhani/600.css";
