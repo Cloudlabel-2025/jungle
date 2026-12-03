@@ -13,6 +13,7 @@ import { models, connect } from "../lib/db.js";
 import { levelAction } from "../lib/level-authoring.js";
 import { projectAction } from "../lib/projects.js";
 import { publishedLevels } from "../lib/published-levels.js";
+import { clockInPhaseTwoFixture } from "./phase-two-fixture.mjs";
 
 const definition = () => ({
   ...structuredClone(projectLevels[0]),
@@ -99,6 +100,7 @@ test(
             teamRoleCode: role.code,
           });
       const player = await models.User.findById("a_TEAM_LEAD");
+      await clockInPhaseTwoFixture(await models.User.find({ role: "GAMER" }).lean());
       await assert.rejects(
         levelAction(mc, "save", { definition: definition() }),
         /Only Centre Command/,

@@ -169,8 +169,19 @@ export default function TeamMembershipDialog({
               ))}
             </ul>
             <p>Roles start after flight clearance and rotate each sprint.</p>
+            {preview.academyRankings?.some(group => preview.moves.some(move => move.kind === "ACADEMY" && move.level === group.level)) && (
+              <section aria-label="Foundation task assignment ranking">
+                <h4>Level 1–2 task assignment order</h4>
+                <p>Accepted-task stars rank first, then average recorded active task time (faster first). Pending tasks are divided in this order, cycling through the remaining teammates. Missing timing is not treated as zero.</p>
+                {preview.academyRankings.filter(group => preview.moves.some(move => move.kind === "ACADEMY" && move.level === group.level)).map(group => (
+                  <div key={group.level}><strong>Level {group.level}</strong><ol>{group.players.map(player => (
+                    <li key={player.userId}>{player.name} · {player.completed} completed · {player.completed ? `${player.averageStars.toFixed(1)} average stars` : "No completed task history"} · {player.averageActiveMs === null ? "No recorded active time" : `${(player.averageActiveMs / 60000).toFixed(1)} active minutes per timed task`}</li>
+                  ))}</ol></div>
+                ))}
+              </section>
+            )}
             <h4>Unfinished work · {preview.moves.length}</h4>
-            {preview.moves.length > 0 && (
+            {preview.moves.some(move => move.kind !== "ACADEMY") && (
               <p className="team-sharing-summary">
                 Shared with{" "}
                 {preview.assignments.map((a) => a.name).join(", ") ||
@@ -181,23 +192,24 @@ export default function TeamMembershipDialog({
                 once.
               </p>
             )}
+            {preview.moves.some(move => move.kind === "ACADEMY") && <p>Foundation tasks transfer to their assigned teammate. Saved code and the original task order are preserved. Completed and submitted work stays with its existing author.</p>}
             <ul className="team-handoff-list">
               {preview.moves.map((move) => (
                 <li key={`${move.kind}:${move.id}`}>
                   <div className="team-handoff-heading">
                     <strong>{move.title}</strong>
                     <span>
-                      <ArrowRight size={14} /> Coordinator:{" "}
+                      <ArrowRight size={14} /> {move.kind === "ACADEMY" ? "Assigned to:" : "Coordinator:"}{" "}
                       {preview.assignments.find((a) => a.userId === move.to)
                         ?.name || "Unassigned"}
                     </span>
                   </div>
-                  <small>
+                  {move.kind === "ACADEMY" ? <small>{move.to ? `Performance rank ${move.performanceRank}. Continue the saved task after its previous task is accepted.` : "Paused until an active teammate is available."}</small> : <small>
                     Current deadline: {stamp(move.currentDueAt)} ·{" "}
                     {new Date(move.currentDueAt) <= new Date(preview.serverTime)
                       ? "Overdue"
                       : "Scheduled"}
-                  </small>
+                  </small>}
                   {move.canExtend ? (
                     <label>
                       Extend deadline (optional, India time / IST)
@@ -233,9 +245,9 @@ export default function TeamMembershipDialog({
                         preserved.
                       </small>
                     </label>
-                  ) : (
+                  ) : move.kind !== "ACADEMY" ? (
                     <small>The current deadline is kept.</small>
-                  )}
+                  ) : null}
                   {deadlines[`${move.kind}:${move.id}`] && (
                     <small className="team-handoff-proposed">
                       Proposed deadline:{" "}

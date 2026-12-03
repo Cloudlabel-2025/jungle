@@ -21,6 +21,7 @@ import {
 } from "../lib/academy-foundation-project.js";
 import { learningFaults } from "../lib/academy-learning-project.js";
 import { foundationHintFiles } from "../lib/foundation-guide.js";
+import { taskRequirementDetails } from "../lib/academy-task-requirements.js";
 const positions = [];
 for (const level of [1, 2])
   for (let slot = 0; slot < 5; slot++)
@@ -104,7 +105,8 @@ test("briefs identify connected files without disclosing repair statements or li
         assert.equal(metadata.includes(statement.trim()), false);
     const hintFiles = foundationHintFiles({ puzzle });
     for (const file of brief.files) assert.ok(hintFiles.includes(file.path));
-    assert.ok(puzzle.requirements.length <= 5, "brief remains short");
+    for (const requirement of taskRequirementDetails[reference.task.id])
+      assert.ok(puzzle.requirements.includes(requirement), "brief includes every public acceptance requirement");
     assert.ok(
       puzzle.requirements.every(
         (r) => !r.includes("grid-template-columns:") && !r.includes("<input"),

@@ -12,6 +12,7 @@ import {
 import { teamRoles } from "../lib/team-roles.js";
 import { models, connect } from "../lib/db.js";
 import { projectAction } from "../lib/projects.js";
+import { clockInPhaseTwoFixture } from "./phase-two-fixture.mjs";
 
 test("beginner projects cover five role deliverables at each incremental level", () => {
   assert.equal(projectLevels.length, 10);
@@ -188,6 +189,7 @@ test(
         role: "MISSION_COMMANDER",
       };
       await models.User.create([...users, other, guide]);
+      await clockInPhaseTwoFixture([...users, other]);
       // Explicit published legacy definitions verify existing five-role attempts still work after the full-stack upgrade.
       await models.ProjectLevel.create(
         projectLevels.map((level) => ({

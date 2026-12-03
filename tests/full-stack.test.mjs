@@ -1,5 +1,6 @@
 import { defaultAvatar } from "../lib/avatar.js";
 import test from "node:test";
+import { clockInPhaseTwoFixture } from "./phase-two-fixture.mjs";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import {
@@ -109,6 +110,7 @@ test(
       ]);
       const guide = await models.User.findById("guide"),
         cc = await models.User.findById("cc");
+      await clockInPhaseTwoFixture(players);
       await assert.rejects(
         chooseCharacter(guide, { avatar: defaultAvatar("female"), version: 0 }),
         /Only an active player/,

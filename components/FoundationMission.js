@@ -624,6 +624,9 @@ export default function FoundationMission({
                 : "Saved"}
         </span>
       </header>
+      {work.ownershipHistory?.length > 0 && work.ownershipHistory.at(-1)?.to === player?._id && (
+        <p role="status">This task was transferred to you after a teammate became unavailable. Assignment follows accepted-task quality and recorded active task time. The saved code and original task order are preserved.</p>
+      )}
       <div
         className="foundation-tools"
         role="toolbar"

@@ -1,4 +1,5 @@
 import test from "node:test";
+import { clockInPhaseTwoFixture } from "./phase-two-fixture.mjs";
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { models, connect } from "../lib/db.js";
@@ -181,6 +182,7 @@ test(
       await models.Cohort.updateOne({ _id: "alpha" }, { $set: { currentWeek: 2 } });
       const players = await models.User.find({ teamId: result.teamId }).lean();
       for (const player of players) await publicPlayer(player);
+      await clockInPhaseTwoFixture(players);
       const ready = await models.User.findOne({ teamId: result.teamId, teamRoleCode: "TEAM_LEAD" }).lean();
       await projectAction(ready, "start", { levelId: "project_1" });
       assert.equal(
