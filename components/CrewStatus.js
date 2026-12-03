@@ -94,6 +94,18 @@ export default function CrewStatus({ onHelp, onBuild }) {
           </div>
         </article>
       ))}
+      {!!data?.formerContributors?.length && (
+        <section className="monitor-former-contributions" aria-label="Former teammate contributions">
+          <h4>Completed contributions</h4>
+          {data.formerContributors.map(p => (
+            <p key={`${p.id}:${p.level}:${p.teamId}`}>
+              <strong>{p.name}</strong> · {p.discontinued ? "Discontinued" : "Former teammate"}
+              <span>Level {p.level} · {p.completed} completed {p.completed === 1 ? "task" : "tasks"}</span>
+            </p>
+          ))}
+          <small>These accepted tasks still count toward the team’s level completion.</small>
+        </section>
+      )}
       {onBuild && (
         <button className="btn" type="button" onClick={onBuild}>
           <MonitorPlay size={17} /> View team build

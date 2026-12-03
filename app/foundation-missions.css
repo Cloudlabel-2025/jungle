@@ -145,3 +145,5 @@
   color: #d7e4bc;
   font-weight: 600;
 }
+.foundation-crew .foundation-former-contributor {border-style:dashed;color:#a8b99a}
+.foundation-former-contributor small {display:block;font-size:11px;margin-top:4px;color:#a9c28c}

@@ -364,3 +364,8 @@
     right: 10px;
   }
 }
+.monitor-former-contributions {margin-top:18px;padding-top:16px;border-top:1px solid #40563c;color:#b7c6a7}
+.monitor-former-contributions h4 {margin:0 0 10px;font-size:13px;color:#d7c48c}
+.monitor-former-contributions p {margin:10px 0;font-size:12px}
+.monitor-former-contributions p span {display:block;margin-top:4px;color:#abc38e}
+.monitor-former-contributions > small {font-size:11px;color:#93a888}

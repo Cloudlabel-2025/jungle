@@ -107,8 +107,17 @@
 .team-membership-actions > small {font-size:11px;color:#a9bc98;max-width:240px}
 .team-membership-actions > div {display:flex;gap:10px}
 .team-membership-actions .btn {min-height:42px;padding:10px 16px;border-radius:8px;font-family:var(--body);font-size:12px;box-shadow:none;white-space:normal}
-.team-membership-dialog .team-membership-actions .btn.membership-danger {background:#713e30;color:#ffe0c8;border-color:#ad7153}
-.team-membership-dialog .team-membership-actions .btn.membership-danger:hover {background:#854c39}
+.team-membership-dialog .team-membership-actions .btn.membership-danger {
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:44px;padding:11px 18px;border:1px solid #ddcc92;border-radius:8px;
+  background:#d3bf7b;color:#152a1c;font-size:12px;font-weight:600;line-height:1.3;
+  white-space:nowrap;box-shadow:inset 0 1px 0 #f1e4b266;
+  transition:background-color .15s ease,border-color .15s ease;
+}
+.team-membership-dialog .team-membership-actions .btn.membership-danger > svg {flex-shrink:0;width:17px;height:17px;stroke-width:1.8}
+.team-membership-dialog .team-membership-actions .btn.membership-danger:hover:not(:disabled) {background:#e0cc8b;border-color:#eddda7}
+.team-membership-dialog .team-membership-actions .btn.membership-danger:active:not(:disabled) {background:#c4af6c}
+.team-membership-dialog .team-membership-actions .btn.membership-danger:disabled {opacity:.55;cursor:wait}
 .team-membership-actions .btn:focus-visible,.team-membership-views button:focus-visible {outline:2px solid #c5d595;outline-offset:3px}
 @media(max-width:600px){
   .modal-backdrop:has(.team-membership-dialog) {padding:10px}
@@ -123,5 +132,7 @@
   .team-membership-actions > small {max-width:none}
   .team-membership-actions > div {width:100%}
   .team-membership-actions .btn {flex:1;justify-content:center;padding:10px}
+  .team-membership-actions .btn[type="button"] {flex:0 0 auto;padding-inline:14px}
+  .team-membership-dialog .team-membership-actions .btn.membership-danger {flex:1;min-width:0;padding-inline:12px}
   .team-membership-detail li {grid-template-columns:1fr;gap:4px}
 }

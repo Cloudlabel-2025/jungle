@@ -1043,7 +1043,7 @@ export default function PhaseTwoAcademy({
                 ) {
                   setMissionCue({
                     targetWorkId: following._id,
-                    taskName: `task ${r.work.taskIndex + 1}`,
+                    taskName: `task ${r.work.taskNumber ?? r.work.taskIndex + 1}`,
                     role: r.work.missionRole,
                     reward: r.reward,
                   });
@@ -1086,7 +1086,7 @@ export default function PhaseTwoAcademy({
               targetWorkId: following._id,
               taskName:
                 r.work.taskIndex !== undefined
-                  ? `task ${r.work.taskIndex + 1}`
+                  ? `task ${r.work.taskNumber ?? r.work.taskIndex + 1}`
                   : "our repair",
               role: r.work.missionRole,
               reward: r.reward,
@@ -1137,7 +1137,9 @@ export default function PhaseTwoAcademy({
   }
   const level = data?.levels.find((l) => l.number === selected),
     work = data?.works.find((w) => w._id === workId),
-    levelWork = data?.works.filter((w) => w.level === selected) || [];
+    levelWork = data?.works.filter((w) => w.level === selected).sort((a, b) =>
+      (b.retryAttempt || 0) - (a.retryAttempt || 0) ||
+      (a.taskNumber ?? a.taskIndex ?? 0) - (b.taskNumber ?? b.taskIndex ?? 0)) || [];
   useEffect(() => {
     if (!staff)
       window.dispatchEvent(
@@ -1689,7 +1691,7 @@ export default function PhaseTwoAcademy({
                           </span>
                           <strong>
                             {w.kind === "FOUNDATION"
-                              ? `Task ${w.taskNumber ?? w.taskIndex + 1} · ${w.missionRole}${w.locked ? " · Complete the previous task in this track" : ""}`
+                              ? `Task ${w.taskNumber ?? w.taskIndex + 1} · ${w.missionRole}${w.locked ? " · Complete your previous task first" : ""}`
                               : w.kind === "REPAIR"
                                 ? w.puzzle?.title || `Repair ${w.slot + 1}`
                                 : w.feature}
@@ -1727,6 +1729,12 @@ export default function PhaseTwoAcademy({
                           </span>
                         );
                       })}
+                      {data.formerContributors?.filter(p => p.level === selected).map(p => (
+                        <span key={p.id} className="foundation-former-contributor">
+                          <strong>{p.name}</strong> · {p.discontinued ? "Discontinued" : "Former teammate"}
+                          <small>{p.completed} completed {p.completed === 1 ? "task" : "tasks"} · Counts toward team progress</small>
+                        </span>
+                      ))}
                     </div>
                   )}
                   {work && (
