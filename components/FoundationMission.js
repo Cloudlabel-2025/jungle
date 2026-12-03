@@ -605,7 +605,7 @@ export default function FoundationMission({
       <header className="foundation-mission-top">
         <div>
           <span className="eyebrow">
-            LEVEL {work.level} / TASK {work.taskIndex + 1} OF 5
+            LEVEL {work.level} / TASK {work.taskNumber ?? work.taskIndex + 1} OF {work.expectedCoreTasks || 5}
           </span>
           <h3>{puzzle.title}</h3>
           <span className="foundation-duty">
@@ -1342,7 +1342,7 @@ export default function FoundationMission({
                   <Send size={16} />
                   {operation === "SUBMIT"
                     ? "Submitting…"
-                    : "Complete task " + (work.taskIndex + 1)}
+                    : "Complete task " + (work.taskNumber ?? work.taskIndex + 1)}
                 </button>
               </div>
               <p id="foundation-submit-status" role="status">

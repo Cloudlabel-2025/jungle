@@ -90,15 +90,15 @@ export default function TeamMembershipDialog({
       >
         <p>
           {removing
-            ? "Remove this player from the active team and distribute unfinished work among the remaining members."
-            : "Restore this player to the team if an active place is available."}
+            ? "Disable this player's account access, end existing sign-in sessions, and remove them from the active team. Pending Level 1–2 tasks will be divided among active teammates by performance."
+            : "Reactivate the college account first, then restore this player to the team if an active place is available. Previously transferred tasks stay with their current owners."}
         </p>
         <div className="team-membership-preserved">
           <ShieldCheck size={19} />
           <span>
-            The player's college account is retained. Personal levels, saved
-            answers, submitted work and earned rewards are preserved. Current
-            team workspace access follows membership.
+            The account record, personal levels, saved answers, submitted work
+            and earned rewards are preserved. Staff must reactivate the account
+            to allow sign-in, and restore membership to allow team access.
           </span>
         </div>
         <label>

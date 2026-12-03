@@ -186,10 +186,10 @@ test(
         now,
       );
       const removed = await models.User.findById(person._id).lean();
-      assert.equal(removed.active, true);
+      assert.equal(removed.active, false);
       assert.equal(removed.teamId, undefined);
       assert.equal(removed.teamRoleCodes, undefined);
-      assert.equal(removed.authVersion, 1);
+      assert.ok(removed.authVersion > 1);
       const changed = await models.PilotTask.findById(work._id).lean();
       assert.notEqual(changed.userId, person._id);
       assert.equal(changed.state, "Working");
@@ -232,7 +232,7 @@ test(
         ).size,
         5,
       );
-      assert.equal((await pilotSnapshot(removed)).teams.length, 0);
+      await assert.rejects(pilotSnapshot(removed), error => error.status === 401, "Discontinued accounts cannot open a workspace snapshot");
       const teammate = await models.User.findById(gamers[1]._id).lean();
       assert.ok(
         !JSON.stringify(await pilotSnapshot(teammate)).includes(body.reason),
@@ -248,6 +248,9 @@ test(
         action: "RESTORE",
         reason: "Player returned to the college",
       };
+      await assert.rejects(teamMembershipChange(mc, restoration, now), /Activate this college account/);
+      // Staff explicitly reactivates account access before membership restoration.
+      await models.User.updateOne({_id:person._id},{$set:{active:true}});
       const preview = await teamMembershipChange(mc, restoration, now);
       await teamMembershipChange(
         mc,
@@ -277,6 +280,7 @@ test(
         action: "RESTORE",
         reason: "Resume the paused team with one returning player",
       };
+      await models.User.updateOne({_id:person._id},{$set:{active:true}});
       const resumePreview = await teamMembershipChange(cc, resume, now);
       await teamMembershipChange(
         cc,

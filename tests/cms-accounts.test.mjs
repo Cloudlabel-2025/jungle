@@ -38,8 +38,9 @@ test("CMS accounts: safe staff/learner edits, session revocation, concurrent adm
     const update = p => ({ requestId: randomUUID(), cohortId: p.cohortId, userId: p.id, version: p.version, name: p.name, email: p.email, username: p.username || "", role: p.role, active: p.active });
     await assert.rejects(platformPersonUpdate(actor, other.id, update(person)), e => e.status === 404);
     await assert.rejects(platformPersonUpdate(actor, college.id, { ...update(person), teamId: "another-team" }), /Unsupported account change/);
+    const previousAccountVersion = (await ctx.models.User.findById(learner.id)).authVersion || 1;
     await platformPersonUpdate(actor, college.id, { ...update(person), name: "Learner Edited", active: false });
-    assert.equal((await ctx.models.User.findById(learner.id)).authVersion, 2);
+    assert.ok((await ctx.models.User.findById(learner.id)).authVersion > previousAccountVersion, "Account deactivation and discontinuation revoke previous sessions");
     await assert.rejects(platformPersonUpdate(actor, college.id, update(person)), e => e.status === 409);
     detail = await platformCollegeDetail(actor, college.id); person = detail.people.find(p => p.id === learner.id);
     await platformPersonUpdate(actor, college.id, { ...update(person), active: true });

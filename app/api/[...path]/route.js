@@ -161,7 +161,7 @@ async function handle(request, { params }) {
           { _id: user._id },
           { $set: { failures: 0, lockedUntil: null } },
         );
-        await setSession(user._id);
+        await setSession(user._id, user.authVersion ?? 1);
         const account = await withPasswordStatus(user);
         if (!account.mustChangePassword) await dayOneSignIn(user);
         return NextResponse.json({ success: true, user: await publicPlayer(account) });
@@ -185,7 +185,7 @@ async function handle(request, { params }) {
       const user = await models.User.findOne({ email }).lean();
       if (!user || user.active === false)
         fail("Unknown or inactive persona.", 404);
-      await setSession(user._id);
+      await setSession(user._id, user.authVersion ?? 1);
       await dayOneSignIn(user);
       return NextResponse.json({ success: true, user: await publicPlayer(user) });
     }

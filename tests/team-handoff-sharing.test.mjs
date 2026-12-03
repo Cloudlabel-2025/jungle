@@ -394,7 +394,7 @@ test(
       );
       await assert.rejects(
         pilotSnapshot(gamers[0], now, sprint._id),
-        (e) => e.status === 403,
+        (e) => e.status === 401,
       );
       assert.equal(
         await models.Task.countDocuments({ _id: "project-task" }),

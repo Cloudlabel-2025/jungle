@@ -32,7 +32,7 @@ export default function AcademyLevelMission({
             <h3>Investigate your assigned application</h3>
             <p>
               {level.version === teamFoundationVersion
-                ? "Complete five unique tasks with a different responsibility each time. Work in your private draft; validated repairs join the shared team build. Read this task's requirements, investigate the assigned file and ask your avatar for a gradual clue."
+                ? "Complete every task assigned to you. Each level keeps all 25 team tasks and shares them as evenly as possible among active players: three players receive 9, 8 and 8. Work in your private draft; validated repairs join the shared team build. Read this task's requirements, investigate the assigned file and ask your avatar for a gradual clue."
                 : level.tasksPerPlayer === 5
                   ? "Complete five unique tasks in your own full-stack project. Your responsibility switches after every two tasks across Levels 1 and 2. Inspect the files, repair unmarked faults, run checks and explain each change."
                   : "Open your saved repair in Code Lab. Inspect the code, identify the missing pieces and run checks before submitting. Your existing work is preserved."}

@@ -56,12 +56,17 @@ test("membership handoff atomically transfers foundation files, invalidates stal
   await models.AcademyTaskTime.insertMany([{_id:"fast-time",cohortId:"alpha",teamId:base.teamId,workId:`done-${fast._id}`,userId:fast._id,activeMs:1000},{_id:"slow-time",cohortId:"alpha",teamId:base.teamId,workId:`done-${slow._id}`,userId:slow._id,activeMs:5000}]);
   const request={teamId:base.teamId,cohortId:"alpha",userId:departed._id,action:"DISCONTINUE",reason:"Player suspended for this fixture",preview:true};
   const preview=await teamMembershipChange(cc,request);
+  assert.notEqual((await models.User.findById(departed._id)).active,false,"Preview must not disable the account");
   assert.equal(preview.moves.filter(m=>m.kind==="ACADEMY").length,5);
   assert.equal(preview.moves[0].to,fast._id);
   await models.AcademyWork.updateOne({_id:"pending-0"},{$inc:{version:1}});
   await assert.rejects(teamMembershipChange(cc,{...request,preview:false,token:preview.token}),/changed/);
+  assert.notEqual((await models.User.findById(departed._id)).active,false,"A stale preview must not disable the account");
   const fresh=await teamMembershipChange(cc,request);
   await teamMembershipChange(cc,{...request,preview:false,token:fresh.token});
+  const disabled=await models.User.findById(departed._id).lean();
+  assert.equal(disabled.active,false);
+  assert.ok(disabled.authVersion>1,"Discontinuation invalidates pre-existing sign-in sessions");
   const moved=await models.AcademyWork.findById("pending-0").lean();
   assert.equal(moved.userId,fast._id);assert.equal(moved.originalUserId,departed._id);assert.equal(moved.projectFiles["saved.js"],"preserved");assert.equal(moved.version,2);
   assert.equal(moved.ownershipHistory[0].ranking.rank,1);

@@ -1285,7 +1285,7 @@ export default function PhaseTwoAcademy({
               <>
                 <p>
                   {data.curriculumVersion === teamFoundationVersion
-                    ? "Complete your five unique tasks in sequence. Your responsibility changes every task; accepted repairs join the shared team build."
+                    ? "Complete all your assigned tasks. The team shares 25 distinct tasks per level as evenly as possible; three players receive 9, 8 and 8. Accepted repairs join the shared team build."
                     : "Complete your five tasks in sequence. Responsibilities rotate every two tasks across Levels 1 and 2."}
                 </p>
                 <div className="foundation-task-picker">
@@ -1309,7 +1309,7 @@ export default function PhaseTwoAcademy({
                         <Code2 size={17} />
                       )}
                       <span>
-                        Task {item.taskIndex + 1} · {item.missionRole}
+                        Task {item.taskNumber ?? item.taskIndex + 1} · {item.missionRole}
                         <small>
                           {item.state === "ACCEPTED"
                             ? "Complete"
@@ -1617,7 +1617,7 @@ export default function PhaseTwoAcademy({
                     <p>
                       {level.kind === "FOUNDATION"
                         ? data.curriculumVersion === teamFoundationVersion
-                          ? "Complete five unique investigations, changing responsibility each task. Each task has its own requirements and avatar clues. Accepted repairs publish into the shared team build."
+                          ? "Complete all your assigned investigations. Each level has 25 distinct team tasks, shared as evenly as possible among active players. Each task has its own requirements and avatar clues. Accepted repairs publish into the shared team build."
                           : "Complete five individual investigations in your own project. Responsibilities switch every two tasks across Levels 1 and 2."
                         : level.kind === "REPAIR"
                           ? "Each teammate receives a different saved repair task. Complete your own task; the whole crew clears this checkpoint together."
@@ -1689,7 +1689,7 @@ export default function PhaseTwoAcademy({
                           </span>
                           <strong>
                             {w.kind === "FOUNDATION"
-                              ? `Task ${w.taskIndex + 1} · ${w.missionRole}${w.locked ? " · Complete the previous task" : ""}`
+                              ? `Task ${w.taskNumber ?? w.taskIndex + 1} · ${w.missionRole}${w.locked ? " · Complete the previous task in this track" : ""}`
                               : w.kind === "REPAIR"
                                 ? w.puzzle?.title || `Repair ${w.slot + 1}`
                                 : w.feature}

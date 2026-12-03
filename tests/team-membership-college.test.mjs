@@ -117,9 +117,9 @@ test(
         }),
       );
       let user = await ctx.models.User.findById(player.id).lean();
-      assert.equal(user.active, true);
+      assert.equal(user.active, false);
       assert.equal(user.teamId, undefined);
-      assert.equal(user.authVersion, 1);
+      assert.ok(user.authVersion > 1);
       const state = await platformCollegeDetail("owner", college.id);
       assert.ok(
         state.people.some(
@@ -140,6 +140,11 @@ test(
         action: "RESTORE",
         reason: "Player returned for the next sprint",
       };
+      await assert.rejects(platformMembershipCommand("owner", college.id, restore), /Activate this college account/);
+      await platformPersonUpdate("owner", college.id, {
+        requestId: randomUUID(), cohortId, userId: player.id,
+        version: user.managementVersion, name: user.name, email: user.email, active: true,
+      });
       const p = await platformMembershipCommand("owner", college.id, restore);
       await platformMembershipCommand("owner", college.id, {
         ...restore,
