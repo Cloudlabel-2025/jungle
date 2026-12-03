@@ -6,7 +6,7 @@ import { academyAction } from "../lib/academy.js";
 import { pilotFixture } from "./academy-fixture.mjs";
 import { pinLegacyAcademy } from "./academy-legacy-fixture.mjs";
 test(
-  "single-player new crews receive five tasks while existing enrollment files and curriculum remain pinned",
+  "single-player new crews cover all 25 tasks while existing enrollment files and curriculum remain pinned",
   { skip: !process.env.TEST_MONGODB_URI, timeout: 120000 },
   async () => {
     const uri = new URL(process.env.TEST_MONGODB_URI);
@@ -44,9 +44,11 @@ test(
         level: 1,
       });
       const own = await models.AcademyWork.find({ teamId: teams[1].id }).lean();
-      assert.equal(own.length, 5);
+      assert.equal(own.length, 25);
+      assert.ok(own.every((w) => w.userId === gamers[5]._id));
+      assert.equal(new Set(own.map((w) => w.assignmentId)).size, 25);
       assert.ok(
-        own.every((w) => w.expectedCoreTasks === 5 && w.kind === "FOUNDATION"),
+        own.every((w) => w.expectedCoreTasks === 25 && w.kind === "FOUNDATION"),
       );
     } finally {
       await mongoose.disconnect();

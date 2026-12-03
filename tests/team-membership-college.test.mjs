@@ -151,6 +151,19 @@ test(
         preview: false,
         token: p.token,
       });
+      const teammate = await add("remaining-player");
+      await ctx.models.AcademyWork.create({
+        _id: "foundation-handoff", cohortId, teamId: team.id,
+        enrollmentId: "foundation-enrollment", userId: player.id,
+        originalUserId: player.id, level: 1, kind: "FOUNDATION", state: "WORKING",
+      });
+      const foundationPreview = await platformMembershipCommand("owner", college.id, request);
+      const foundationMove = foundationPreview.moves.find(move => move.id === "foundation-handoff");
+      assert.equal(foundationMove.to, teammate.id);
+      assert.equal(foundationMove.canExtend, false, "foundation tasks have no individual deadline to extend");
+      await assert.rejects(platformMembershipCommand("owner", college.id, {
+        ...request, deadlines: { "ACADEMY:foundation-handoff": "2027-01-01T00:00:00Z" },
+      }), error => error.status === 403);
       const inactive = await ctx.models.User.findById(player.id).lean();
       await platformPersonUpdate("owner", college.id, {
         requestId: randomUUID(),
@@ -165,6 +178,7 @@ test(
       assert.equal(user.teamId, undefined);
       assert.equal(user.active, false);
       assert.equal(user.teamMembershipStatus, "DISCONTINUED");
+      assert.equal((await ctx.models.AcademyWork.findById("foundation-handoff").lean()).userId, teammate.id);
       assert.equal(
         JSON.stringify(await ctx.models.WeekOneLevel.findById("saved").lean()),
         saved,

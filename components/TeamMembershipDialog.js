@@ -210,7 +210,7 @@ export default function TeamMembershipDialog({
                       ? "Overdue"
                       : "Scheduled"}
                   </small>}
-                  {move.canExtend ? (
+                  {move.kind !== "ACADEMY" && move.canExtend && Number.isFinite(Date.parse(move.currentDueAt)) ? (
                     <label>
                       Extend deadline (optional, India time / IST)
                       <input
