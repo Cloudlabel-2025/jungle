@@ -27,7 +27,11 @@ export default function AcademyCompletionCelebration({
   }, []);
   if (typeof document === "undefined") return null;
   const Medal =
-    kind === "cleared" ? Trophy : kind === "team" ? Flag : BadgeCheck;
+    kind === "cleared"
+      ? Trophy
+      : ["team", "transition"].includes(kind)
+        ? Flag
+        : BadgeCheck;
   const subtitle =
     kind === "task"
       ? "Repair accepted. Another step forward!"
@@ -35,25 +39,30 @@ export default function AcademyCompletionCelebration({
         ? "Your part of the adventure is complete"
         : kind === "team"
           ? "Every teammate. Every required task."
-          : kind === "cleared"
-            ? "Together, you made it through"
-            : "Your hard work has been recognised";
+          : kind === "transition"
+            ? "A new adventure, together"
+            : kind === "cleared"
+              ? "Together, you made it through"
+              : "Your hard work has been recognised";
   return createPortal(
     <>
       <div className={`academy-victory-particles ${kind}`} aria-hidden="true">
-        {Array.from({ length: kind === "cleared" ? 76 : 58 }, (_, i) => (
-          <i
-            key={i}
-            style={{
-              "--piece-left": `${(i * 37) % 100}%`,
-              "--piece-delay": `${(i % 9) * 55}ms`,
-              "--piece-drift": `${(i % 2 ? 1 : -1) * (40 + ((i * 23) % 190))}px`,
-              "--piece-color": ["#f1d27e", "#bbdf8e", "#8ee9ed", "#ff9cb1"][
-                i % 4
-              ],
-            }}
-          />
-        ))}
+        {Array.from(
+          { length: ["cleared", "transition"].includes(kind) ? 76 : 58 },
+          (_, i) => (
+            <i
+              key={i}
+              style={{
+                "--piece-left": `${(i * 37) % 100}%`,
+                "--piece-delay": `${(i % 9) * 55}ms`,
+                "--piece-drift": `${(i % 2 ? 1 : -1) * (40 + ((i * 23) % 190))}px`,
+                "--piece-color": ["#f1d27e", "#bbdf8e", "#8ee9ed", "#ff9cb1"][
+                  i % 4
+                ],
+              }}
+            />
+          ),
+        )}
       </div>
       <aside
         className={`academy-celebration-scene academy-milestone-companion is-${kind}`}

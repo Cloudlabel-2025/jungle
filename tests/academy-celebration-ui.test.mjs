@@ -79,6 +79,18 @@ test("completion presents an avatar victory scene with actions, without a messag
     );
     assert.match(html, /We did it!/);
     assert.match(html, /Level 1 cleared!/);
+    html = renderToStaticMarkup(
+      React.createElement(Component, {
+        ...props,
+        kind: "transition",
+        title: "Level 2 is unlocked!",
+        actions: React.createElement("button", null, "Explore Level 2"),
+      }),
+    );
+    assert.match(html, /A new adventure, together/);
+    assert.match(html, /Explore Level 2/);
+    assert.match(html, /academy-victory-particles transition/);
+    assert.doesNotMatch(html, /aria-modal|<dialog|Sound on|Sound off/);
   } finally {
     globalThis.document = previous;
   }

@@ -310,6 +310,12 @@ test("staff open active streams directly and request a particular player's scree
       button(app.render(), "Live view"),
       "idle players still have a connected session",
     );
+    await button(app.render(), "Review work").props.onClick();
+    tree = app.render();
+    assert.equal(tree.props.initialPlayerId, player.id);
+    assert.equal(button(tree, "Review work"), null, "review replaces the monitor instead of overlaying it");
+    tree.props.close();
+    assert.ok(button(app.render(), "Review work"), "back returns to the player list");
   } finally {
     delete globalThis.monitorTest;
   }

@@ -49,6 +49,17 @@ test("unassigned alumni module previews render safely and do not offer an unrele
   assert.match(html,/Planned module/);
   assert.doesNotMatch(html,/Open Code Lab|workId=|Saved history/);
 });
+
+test("returned submissions show the correction reason instead of looking like never-submitted work",async()=>{
+ const Hub=await load();
+ const level={number:1,name:"Camp",skills:"HTML",criteria:[],unlocked:true};
+ const work={_id:"returned",userId:"me",level:1,taskNumber:1,state:"WORKING",feature:"Camp screen",review:{decision:"RETURN",reason:"Please review the accessible labels."},evidence:{explanation:"I learnt how to build and validate an accessible form."}};
+ const html=renderToStaticMarkup(React.createElement(Hub,{data:{levels:[level],works:[work],members:[]},user:{_id:"me"},level,selected:1,run(){}}));
+ assert.match(html,/Returned for corrections/);
+ assert.match(html,/CC\/MC returned this task/);
+ assert.match(html,/Please review the accessible labels/);
+ assert.match(html,/previous submission is saved/);
+});
 test("workspace links identify the exact transferred task and retry, and reject another owner, level or archived work", () => {
   const work = {
     _id: "saved:transferred:retry:2",

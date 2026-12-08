@@ -9,8 +9,20 @@ import { experienceLevel } from "../lib/rewards.js";
 import { scopedAcademyMap } from "../lib/academy-map-store.js";
 import { foundationReference } from "../lib/academy-foundation-project.js";
 import { academyLevelResult } from "../lib/academy-results.js";
+import { academyReviewFeedback } from "../lib/academy-review-feedback.js";
 const explanation =
   "I traced the input, repaired the behaviour and verified the result against the task requirements.";
+
+test("review feedback is optional and accepts short notes while rejecting malformed input", () => {
+  for (const input of [undefined, "", "   "])
+    assert.equal(academyReviewFeedback(input), "");
+  assert.equal(academyReviewFeedback(" Good "), "Good");
+  for (const input of [null, {}, 3, "x".repeat(4001)])
+    assert.throws(
+      () => academyReviewFeedback(input),
+      (error) => error.status === 400,
+    );
+});
 
 test("overall approval includes active catch-up assignments but ignores voluntary retries", () => {
   const core = Array.from({ length: 5 }, (_, i) => ({
@@ -152,12 +164,15 @@ test(
         mc,
         await request(players[0], 2, {
           decision: "RETURN",
+          reason: undefined,
           workIds: [correction._id],
         }),
       );
       let stored = await models.AcademyWork.findById(correction._id).lean();
       assert.equal(stored.state, "WORKING");
       assert.equal(stored.review.decision, "RETURN");
+      assert.equal(stored.updatedAt.getTime(), stored.review.at.getTime());
+      assert.equal(stored.review.reason, "");
       await assert.rejects(
         academyAction(cc, await request(players[0])),
         /All assigned tasks/,
@@ -173,6 +188,35 @@ test(
       assert.equal(submitted.work.state, "ACCEPTED");
       assert.equal(submitted.reward, null);
       assert.equal(submitted.work.stars, null);
+      await models.AcademyWork.updateOne(
+        { _id: stored._id },
+        {
+          $set: {
+            "evidence.explanation":
+              "A newer draft explanation that was not submitted.",
+          },
+        },
+      );
+      const staffNote = (await academySnapshot(cc, teamId)).works.find(
+        (w) => w._id === stored._id,
+      );
+      assert.equal(staffNote.submittedUnderstanding.explanation, explanation);
+      assert.equal(
+        staffNote.evidence.explanation,
+        "A newer draft explanation that was not submitted.",
+      );
+      const playerNote = (await academySnapshot(players[0], teamId)).works.find(
+        (w) => w._id === stored._id,
+      );
+      assert.equal(
+        playerNote.submittedUnderstanding,
+        undefined,
+        "submission review metadata stays in the staff view",
+      );
+      await models.AcademyWork.updateOne(
+        { _id: stored._id },
+        { $set: { "evidence.explanation": explanation } },
+      );
       await assert.rejects(
         academyAction(players[0], {
           teamId,
@@ -193,7 +237,9 @@ test(
       for (let i = 0; i < players.length; i++) {
         const player = players[i],
           stars = i + 1;
-        const body = await request(player, stars);
+        const body = await request(player, stars, {
+          reason: [undefined, "", "Good"][i],
+        });
         let result;
         if (i === 0) {
           await models.AcademyEnrollment.updateOne(
@@ -211,6 +257,7 @@ test(
           result = outcomes.find((r) => r.status === "fulfilled").value;
         } else result = await academyAction(i === 1 ? mc : cc, body);
         assert.deepEqual(result.reward, academyReward(stars, 1));
+        assert.equal(result.review.reason, ["", "", "Good"][i]);
         const account = await models.User.findById(player._id).lean();
         assert.equal(account.xp, 80 + result.reward.xp);
         assert.equal(account.trophies, result.reward.trophies);

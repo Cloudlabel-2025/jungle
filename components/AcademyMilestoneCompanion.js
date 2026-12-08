@@ -13,7 +13,14 @@ import {
 import { collegeStorageKey } from "@/lib/college-fetch.js";
 import { gameAudio } from "@/lib/game-audio.js";
 
-const priority = { task: 1, personal: 2, approved: 3, team: 4, cleared: 5 };
+const priority = {
+  task: 1,
+  personal: 2,
+  approved: 3,
+  team: 4,
+  cleared: 5,
+  transition: 6,
+};
 export default function AcademyMilestoneCompanion({
   data,
   user,
@@ -161,7 +168,7 @@ export default function AcademyMilestoneCompanion({
       void gameAudio.unlock().then((ok) => {
         if (ok)
           gameAudio.cue(
-            event.kind === "cleared"
+            ["cleared", "transition"].includes(event.kind)
               ? "party"
               : event.kind === "approved"
                 ? "reward"
@@ -179,13 +186,15 @@ export default function AcademyMilestoneCompanion({
     const state = academyMilestoneState(data, user._id, level, attempt);
     setEvent({
       id: `talk:${Date.now()}`,
-      kind: state.cleared
-        ? "cleared"
-        : state.team && !attempt
-          ? "team"
-          : state.personal
-            ? "personal"
-            : "task",
+      kind: state.transitionReady
+        ? "transition"
+        : state.cleared
+          ? "cleared"
+          : state.team && !attempt
+            ? "team"
+            : state.personal
+              ? "personal"
+              : "task",
       state,
       manual: true,
       completed: [],
@@ -206,6 +215,7 @@ export default function AcademyMilestoneCompanion({
   const current = academyMilestoneState(data, user._id, level, attempt);
   if (
     current.total === 0 ||
+    (event.kind === "transition" && !current.transitionReady) ||
     (event.kind === "personal" && !current.personal) ||
     (event.kind === "team" && !current.team) ||
     (event.kind === "cleared" && !current.cleared) ||
@@ -258,7 +268,17 @@ export default function AcademyMilestoneCompanion({
       className="academy-milestone-companion"
       actions={
         <>
-          {current.cleared && level < 10 ? (
+          {event.kind === "transition" ? (
+            <button
+              type="button"
+              onClick={() => {
+                close();
+                onNextTask?.();
+              }}
+            >
+              <ArrowRight size={15} /> Explore Level {level}
+            </button>
+          ) : current.cleared && level < 10 ? (
             <button
               type="button"
               onClick={() => {

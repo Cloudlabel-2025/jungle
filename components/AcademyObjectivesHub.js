@@ -5,6 +5,7 @@ import { ArrowRight, CheckCircle2, Lock, Target } from "lucide-react";
 import AcademyLevelReviewPanel from "./AcademyLevelReviewPanel";
 import AcademyRewardPanel from "./AcademyRewardPanel";
 import { academyWorkHref } from "@/lib/academy-workspace.js";
+import { academyTaskStatus } from "@/lib/academy-task-status.js";
 
 export default function AcademyObjectivesHub({
   data,
@@ -154,11 +155,7 @@ export default function AcademyObjectivesHub({
                   <small>
                     {w.locked
                       ? "Finish your previous task"
-                      : w.state === "ACCEPTED"
-                        ? "Completed"
-                        : w.state === "REVIEW"
-                          ? "Submitted for review"
-                          : "In progress"}
+                      : academyTaskStatus(w)}
                   </small>
                 </button>
               ))}
@@ -169,6 +166,10 @@ export default function AcademyObjectivesHub({
                 {work.missionRole || level.skills}
               </span>
               <h3>{brief?.title || work.feature}</h3>
+              {work.state === "WORKING" && work.review?.decision === "RETURN" && <p className="academy-correction-status">
+                CC/MC returned this task for corrections. Your previous submission is saved. Review your code and resubmit when ready.
+                {work.review.reason && <span>Staff feedback: {work.review.reason}</span>}
+              </p>}
               {work.ownershipHistory?.length > 0 && (
                 <p className="callout">
                   Transferred to you. The original code and completed work are

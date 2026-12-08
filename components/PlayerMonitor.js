@@ -167,7 +167,10 @@ export default function PlayerMonitor() {
   useEffect(() => {
     if (view?.kind !== "waiting") return;
     const player = data?.players.find((p) => p.id === view.player.id);
-    if (player?.session?.id === view.sessionId && player.session.state === "SHARING")
+    if (
+      player?.session?.id === view.sessionId &&
+      player.session.state === "SHARING"
+    )
       setView({ kind: "live", player });
   }, [data, view]);
   async function live(player) {
@@ -177,15 +180,26 @@ export default function PlayerMonitor() {
       return;
     }
     if (player.status === "OFFLINE") {
-      setError(`${player.name} is offline. Request live view when they return to the game.`);
+      setError(
+        `${player.name} is offline. Request live view when they return to the game.`,
+      );
       return;
     }
     setBusy(player.id);
     try {
-      if (player.session?.state === "SHARING") setView({ kind: "live", player });
+      if (player.session?.state === "SHARING")
+        setView({ kind: "live", player });
       else {
-        const request = await monitorApi({ action: "request", userId: player.id });
-        setView({ kind: "waiting", player, sessionId: request.sessionId, requestedAt: Date.now() });
+        const request = await monitorApi({
+          action: "request",
+          userId: player.id,
+        });
+        setView({
+          kind: "waiting",
+          player,
+          sessionId: request.sessionId,
+          requestedAt: Date.now(),
+        });
         setRevision((value) => value + 1);
       }
     } catch (e) {
@@ -198,6 +212,19 @@ export default function PlayerMonitor() {
     data?.players.filter((p) =>
       `${p.name} ${p.team}`.toLowerCase().includes(query.toLowerCase()),
     ) || [];
+  if (view?.kind === "review")
+    return (
+      <AcademyLevelMission
+        user={user}
+        initialPlayerId={view.player.id}
+        teamId={view.player.teamId}
+        level={{
+          number: view.player.level,
+          name: `${view.player.name}'s checkpoint`,
+        }}
+        close={() => setView(null)}
+      />
+    );
   return (
     <section className="player-monitor">
       <header className="monitor-heading">
@@ -361,28 +388,28 @@ export default function PlayerMonitor() {
         />
       )}
       {view?.kind === "waiting" && (
-        <FoundationPanel title={`Live view · ${view.player.name}`} onClose={() => setView(null)}>
-          <section className="monitor-viewer" aria-label="Waiting for screen sharing">
+        <FoundationPanel
+          title={`Live view · ${view.player.name}`}
+          onClose={() => setView(null)}
+        >
+          <section
+            className="monitor-viewer"
+            aria-label="Waiting for screen sharing"
+          >
             <p role="status">
-              {data?.players.some((p) => p.id === view.player.id && p.session?.id === view.sessionId) || Date.now() - view.requestedAt < 15000
+              {data?.players.some(
+                (p) =>
+                  p.id === view.player.id && p.session?.id === view.sessionId,
+              ) || Date.now() - view.requestedAt < 15000
                 ? `Request sent to ${view.player.name}. Waiting for them to approve screen sharing. Their live game tab will open here automatically.`
                 : "This request is no longer active. The player may have declined, gone offline, or the request expired. Close this view and request again when they are ready."}
             </p>
-            <p className="monitor-muted">The player chooses their game tab in the browser sharing prompt. Camera and microphone stay off.</p>
+            <p className="monitor-muted">
+              The player chooses their game tab in the browser sharing prompt.
+              Camera and microphone stay off.
+            </p>
           </section>
         </FoundationPanel>
-      )}
-      {view?.kind === "review" && (
-        <AcademyLevelMission
-          user={user}
-          initialPlayerId={view.player.id}
-          teamId={view.player.teamId}
-          level={{
-            number: view.player.level,
-            name: `${view.player.name}'s checkpoint`,
-          }}
-          close={() => setView(null)}
-        />
       )}
     </section>
   );

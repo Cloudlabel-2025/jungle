@@ -10,10 +10,35 @@ export default function AcademyLevelMission({
   user,
   teamId,
   close,
-  onNextLevel,
   initialPlayerId,
   playSession,
 }) {
+  if (user.role !== "GAMER")
+    return (
+      <section className="academy-review-page" aria-label="Player work review">
+        <header className="academy-review-page-heading">
+          <div>
+            <small>PHASE 2 / PLAYER REVIEW</small>
+            <h1>Review player work</h1>
+          </div>
+          <button type="button" className="lab-tool" onClick={close}>
+            Back to player monitor
+          </button>
+        </header>
+        <Mission
+          key={`${teamId}:${initialPlayerId}`}
+          user={user}
+          teamId={teamId || user.teamId}
+          initialLevel={level.number}
+          embedded
+          initialPlayerId={initialPlayerId}
+          playSession={playSession}
+          onProgress={() =>
+            window.dispatchEvent(new CustomEvent("codewild:academy-progress"))
+          }
+        />
+      </section>
+    );
   return (
     <Modal
       portal
@@ -23,26 +48,7 @@ export default function AcademyLevelMission({
       close={close}
     >
       <div className="academy-in-game">
-        {user.role === "GAMER" ? (
-          <PhaseTwoObjectives
-            data={{ user, playSession }}
-            initialLevel={level.number}
-          />
-        ) : (
-          <Mission
-            key={level._id}
-            user={user}
-            teamId={teamId || user.teamId}
-            initialLevel={level.number}
-            embedded
-            initialPlayerId={initialPlayerId}
-            playSession={playSession}
-            onNextLevel={onNextLevel}
-            onProgress={() =>
-              window.dispatchEvent(new CustomEvent("codewild:academy-progress"))
-            }
-          />
-        )}
+        <PhaseTwoObjectives data={{ user, playSession }} initialLevel={level.number} />
       </div>
     </Modal>
   );

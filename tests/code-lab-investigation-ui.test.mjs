@@ -18,3 +18,12 @@ test("investigation workspace has a whole-file editor and sandboxed preview with
  assert.match(html,/Investigate the file/);assert.match(html,/camp.html/);assert.match(html,/Complete repair/);assert.match(html,/Content-Security-Policy/);assert.match(html,/sandbox=""/);
  assert.doesNotMatch(html,/Missing code at line|class="is-gap"|Fill the two highlighted/);
 });
+test("CC and MC reviews open as a page with a back button, without a modal",async()=>{
+ const Mission=await load("components/AcademyLevelMission.js");
+ for(const role of ["CENTRE_COMMAND","MISSION_COMMANDER"]){
+   const html=renderToStaticMarkup(React.createElement(Mission,{level:{number:1,name:"Camp"},user:{_id:"staff",role},teamId:"team",initialPlayerId:"player",close:()=>{}}));
+   assert.match(html,/Player work review/);
+   assert.match(html,/Back to player monitor/);
+   assert.doesNotMatch(html,/<dialog|role="dialog"|aria-modal|modal-overlay|FULL-STACK MISSION/);
+ }
+});

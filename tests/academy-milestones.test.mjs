@@ -4,6 +4,7 @@ import {
   academyMilestoneState as state,
   academyMilestoneEvent as event,
   academyMilestoneDialogue as speech,
+  academyMilestoneValid as valid,
 } from "../lib/academy-milestones.js";
 const fixture = () => ({
   members: [
@@ -29,6 +30,52 @@ const fixture = () => ({
     },
   ],
   rewards: [],
+});
+
+test("returning after approval introduces the next level once and never unlocks an unapproved level", () => {
+  const data = fixture();
+  data.works.forEach((w) => {
+    w.state = "ACCEPTED";
+    w.levelReview = { decision: "ACCEPT", stars: 3 };
+  });
+  data.levels = [
+    { number: 1, tasksComplete: true, complete: true },
+    { number: 2, name: "Build the next camp", unlocked: true, complete: false },
+  ];
+  data.works.push({
+    _id: "next",
+    userId: "p",
+    level: 2,
+    state: "WORKING",
+    submissionVersion: 0,
+    taskNumber: 1,
+  });
+  const after = state(data, "p", 2),
+    cue = event(undefined, after);
+  assert.equal(cue.kind, "transition");
+  assert.match(speech(cue).title, /Level 2 is unlocked/);
+  assert.match(speech(cue).text, /cleared Level 1/);
+  assert.match(speech(cue).text, /3 overall stars/);
+  assert.equal(
+    event(JSON.parse(JSON.stringify(after)), after),
+    null,
+    "seen transition does not repeat on refresh",
+  );
+  data.works.at(-1).state = "ACCEPTED";
+  assert.equal(state(data, "p", 2).transitionReady, false);
+  assert.equal(
+    valid(cue, state(data, "p", 2)),
+    false,
+    "a stale welcome closes after progress",
+  );
+  data.works.at(-1).state = "WORKING";
+  data.levels[0].complete = false;
+  data.levels[1].unlocked = false;
+  assert.equal(
+    event(undefined, state(data, "p", 2)),
+    null,
+    "approval gate cannot be bypassed by the avatar",
+  );
 });
 test("accepted task, personal finish, team review and approved clearance have separate milestones", () => {
   const data = fixture();

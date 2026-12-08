@@ -65,11 +65,14 @@ function SourceReview({
   onInspect,
 }) {
   const [opened, setOpened] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [source, setSource] = useState(null),
     [path, setPath] = useState(""),
     [devicePath, setDevicePath] = useState(""),
     [error, setError] = useState("");
   async function load() {
+    setLoading(true);
+    setError("");
     try {
       const r = await api(
         `?view=submission&teamId=${encodeURIComponent(teamId)}&workId=${encodeURIComponent(workId)}${eventId ? `&eventId=${encodeURIComponent(eventId)}` : ""}`,
@@ -127,6 +130,8 @@ function SourceReview({
       setPath(Object.keys(r.evidence?.files || {})[0] || "");
     } catch (e) {
       setError(e.message);
+    } finally {
+      setLoading(false);
     }
   }
   return (
@@ -144,8 +149,9 @@ function SourceReview({
         {opened ? "Close saved source" : "Inspect saved source snapshot"}
       </button>
       <div hidden={!opened}>
+        {loading && <p role="status">Loading saved code…</p>}
         {error && <p role="alert">{error}</p>}
-        {source?.evidence?.explanation && <p>{source.evidence.explanation}</p>}
+        {!onInspect && source?.evidence?.explanation && <p>{source.evidence.explanation}</p>}
         {typeof source?.source === "string" && (
           <div className="academy-review-source">
             <Editor
@@ -1372,6 +1378,29 @@ export default function PhaseTwoAcademy({
     </FoundationPanel>}
   </section>;
 
+  if (staff) return (
+    <section className="academy academy-staff-review" aria-label="Phase 2 staff review">
+      {!fixedTeam && <div className="academy-review-team-buttons" role="group" aria-label="Choose a team">
+        {teams.map(t => <button type="button" className="lab-tool" key={t.id} disabled={busy}
+          aria-pressed={team === t.id} onClick={() => setTeam(t.id)}>{t.name}</button>)}
+      </div>}
+      <div className="academy-review-toolbar">
+        <nav aria-label="Choose a level to review">
+          {data?.levels.filter(l => data.works.some(w => w.level === l.number)).map(l => (
+            <button type="button" className="lab-tool" key={l.number} disabled={busy}
+              aria-pressed={selected === l.number} onClick={() => setSelected(l.number)}>Level {l.number}</button>
+          ))}
+        </nav>
+        {team && <button type="button" className="lab-tool" disabled={busy} onClick={reload}>Refresh review</button>}
+      </div>
+      {error && <p className="academy-error" role="alert">{error}</p>}
+      {!data && !error && <p role="status">{team ? "Loading player work…" : "Choose a team to review."}</p>}
+      {data && level && <AcademyLevelReviewPanel key={`${team}:${selected}`} data={data} level={level}
+        user={user} staff busy={busy} run={run} initialPlayerId={initialPlayerId}
+        renderSource={(w, onInspect) => <SourceReview key={`${w._id}:${w.version}`} teamId={team} workId={w._id} onInspect={onInspect}/>}
+      />}
+    </section>
+  );
   return (
     <section className="academy" aria-label="Phase 2 level mission">
       {milestoneCompanion}

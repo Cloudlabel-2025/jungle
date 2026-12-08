@@ -425,7 +425,6 @@ test(
         version: submitted.work.version,
         decision: "ACCEPT",
         checks: target.brief.requirements.map(() => true),
-        reason: "Reviewed this learner's evidence and code.",
       });
       await models.AcademyWork.updateMany(
         { enrollmentId, level: 3, _id: { $ne: target._id } },

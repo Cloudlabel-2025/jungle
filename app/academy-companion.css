@@ -524,7 +524,8 @@
   height: 7px;
   border-radius: 50%;
 }
-.academy-victory-particles.cleared i {
+.academy-victory-particles.cleared i,
+.academy-victory-particles.transition i {
   animation-duration: 3.5s;
 }
 @keyframes academy-victory-jump {
