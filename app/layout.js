@@ -23,6 +23,7 @@ import "./characters.css";
 import "./avatar-studio.css";
 import "./avatar-sticker-studio.css";
 import "./campfire.css";
+import "./team-messages.css";
 import "./mobile-orientation.css";
 import "./camp-residents.css";
 import "./pilot.css";

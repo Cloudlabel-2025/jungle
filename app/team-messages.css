@@ -1,0 +1,137 @@
+.team-radio {
+  max-width: 1100px;
+  margin-inline: auto;
+  min-width: 0;
+}
+.team-radio-heading {
+  margin-bottom: 24px;
+}
+.team-radio-heading .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.team-radio-heading h1 {
+  margin: 12px 0 8px;
+  color: var(--gold, #d4c17b);
+}
+.team-radio-heading p {
+  max-width: 650px;
+  line-height: 1.6;
+  color: var(--muted, #b6c8ae);
+}
+.team-radio-channels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.team-radio-channels button {
+  min-height: 44px;
+  gap: 8px;
+}
+.team-radio-channels button[aria-pressed="true"] {
+  background: #b6ca83;
+  color: #102719;
+  border-color: #d0df9c;
+}
+.team-radio-channels small {
+  opacity: 0.8;
+}
+.team-radio-panel {
+  min-width: 0;
+}
+.team-radio .chat-stream {
+  height: 420px;
+  min-height: 220px;
+  max-height: 60vh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 12px 4px;
+  scrollbar-gutter: stable;
+}
+.team-radio .chat-message {
+  min-width: 0;
+}
+.team-radio .chat-message > div {
+  min-width: 0;
+}
+.team-radio .chat-message p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.team-radio .message-meta {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.team-radio .message-meta time {
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+.team-radio-destination {
+  display: block;
+  color: #cdbb78;
+  margin: 4px 0;
+}
+.team-radio .chat-compose {
+  display: grid;
+  gap: 10px;
+}
+.team-radio .chat-compose textarea {
+  box-sizing: border-box;
+  resize: vertical;
+  width: 100%;
+  min-height: 84px;
+}
+.team-radio-draft-label {
+  font-weight: 700;
+}
+.team-radio-send-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.team-radio-send-row > small {
+  margin-left: auto;
+  color: #b6c8ae;
+}
+.team-radio-send-row .btn {
+  min-height: 44px;
+}
+.team-radio-delivered {
+  color: #c8df9c;
+  margin: 0;
+}
+.team-radio-empty {
+  padding: 32px 16px;
+  color: #b6c8ae;
+  text-align: center;
+}
+.team-radio.is-embedded .chat-stream {
+  height: 340px;
+}
+.team-radio button:focus-visible,
+.team-radio textarea:focus-visible {
+  outline: 2px solid #e5d18a;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .team-radio-channels button {
+    flex: 1 1 140px;
+  }
+  .team-radio-send-row .btn {
+    width: 100%;
+  }
+  .team-radio .chat-stream {
+    max-height: 48vh;
+  }
+  .team-radio-heading {
+    margin-bottom: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .team-radio * {
+    scroll-behavior: auto !important;
+  }
+}

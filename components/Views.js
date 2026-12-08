@@ -1,5 +1,6 @@
 "use client";
 import SharedTaskWork from "./SharedTaskWork";
+import TeamMessages from "./TeamMessages";
 import {projectContributor} from "@/lib/shared-team-work.js";
 import {WorkspaceAnchor} from "./WorkspaceLink";
 import { useState, useEffect, useRef } from "react";
@@ -660,101 +661,7 @@ function Foundations({ data }) {
   return <PhaseTwoFieldGuidePage data={data} />;
 }
 function Comms({ data, act, now }) {
-  const [message, setMessage] = useState(""),
-    [blocker, setBlocker] = useState(false);
-  const bottom = useRef();
-  useEffect(() => {
-    const stream = bottom.current?.parentElement;
-    if (stream) stream.scrollTop = stream.scrollHeight;
-  }, [data.messages.length]);
-  const chat = (
-    <Panel
-      title={data.teams.find((t) => t._id === data.user.teamId)?.name}
-      kicker="PRIVATE SQUAD FREQUENCY"
-      className="chat-panel"
-    >
-      <div className="chat-stream">
-        {data.messages.length ? (
-          data.messages.map((m) => (
-            <div
-              className={`chat-message ${m.senderId === data.user._id ? "own" : ""} ${m.isBlocker ? "blocker-message" : ""}`}
-              key={m._id}
-            >
-              <Avatar
-                name={m.senderName}
-                player={data.roster.find((p) => p._id === m.senderId)}
-              />
-              <div>
-                <div className="message-meta">
-                  <strong>{m.senderName}</strong>
-                  <small>{fmt(m.createdAt)} IST</small>
-                  {m.isBlocker && (
-                    <Badge tone={m.resolvedAt ? "lime" : "red"}>
-                      {m.resolvedAt ? "RESOLVED" : "BLOCKER"}
-                    </Badge>
-                  )}
-                </div>
-                <p>{m.message}</p>
-              </div>
-            </div>
-          ))
-        ) : (
-          <Empty title="Open the channel">
-            Share a win, ask a question, or raise a blocker with your squad.
-          </Empty>
-        )}
-        <div
-          ref={(node) => {
-            bottom.current = node;
-            if (node?.parentElement)
-              node.parentElement.scrollTop = node.parentElement.scrollHeight;
-          }}
-        />
-      </div>
-      <form
-        className="chat-compose"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (
-            await act(
-              "gamer/messages",
-              { message, isBlocker: blocker },
-              "Transmission delivered.",
-            )
-          ) {
-            setMessage("");
-            setBlocker(false);
-          }
-        }}
-      >
-        <label className="checkbox-label">
-          <input
-            type="checkbox"
-            checked={blocker}
-            onChange={(e) => setBlocker(e.target.checked)}
-          />
-          <Flag size={13} />
-          Raise as a blocker
-        </label>
-        <div>
-          <input
-            aria-label="Message"
-            placeholder="Transmit to your squad…"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            maxLength={2000}
-            required
-          />
-          <button className="btn primary" aria-label="Send message">
-            <Send size={17} />
-          </button>
-        </div>
-        <small className="muted">
-          Your party’s radio updates automatically.
-        </small>
-      </form>
-    </Panel>
-  );
+  const chat = <TeamMessages user={data.user} initialMessages={data.messages} roster={data.roster} embedded />;
   return (
     <CampfireScene
       teamName={data.teams.find((t) => t._id === data.user.teamId)?.name}

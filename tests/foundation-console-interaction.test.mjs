@@ -42,7 +42,47 @@ function label(node) {
         : "";
 }
 
-test("retry and quit close Rewards before the avatar opens and acknowledge before a stalled refresh",async()=>{
+test("later project levels keep Code Lab focused on the selected feature and its evidence", async () => {
+  for (const number of [3, 6, 10]) {
+    const render = await componentHarness("components/PhaseTwoAcademy.js");
+    const user = { _id: "player", teamId: "crew", role: "GAMER" };
+    const work = { _id: `feature-${number}`, level: number, userId: user._id,
+      kind: "BUILD", state: "WORKING", canWork: true, feature: "Notes", version: 2 };
+    const props = { user, teamId: "crew", initialLevel: number, initialWorkId: work._id, codeLab: true };
+    render(props);
+    render.state[2] = { enrolled: true, levels: [{ number, kind: "BUILD", name: "Build notes", unlocked: true, criteria: ["Verify ownership"] }], works: [work], members: [user] };
+    render.state[3] = number;
+    render.state[4] = work._id;
+    let tree = render(props);
+    const studio = find(tree, n => n.props?.teamId === "crew" && n.props?.userId === user._id && n.props?.level === number);
+    assert.ok(studio, `Level ${number} opens its shared project`);
+    assert.equal(studio.props.staff, false);
+    assert.equal(button(tree, "Rewards"), null);
+    assert.equal(button(tree, "Tasks"), null);
+    button(tree, "Submit evidence").props.onClick();
+    tree = render(props);
+    const submission = find(tree, n => n.props?.work?._id === work._id && n.props?.run);
+    assert.ok(submission, "The evidence panel stays bound to the selected saved work");
+    assert.equal(submission.props.player, user);
+  }
+});
+
+test("retrying an initial workspace read restores the requested task rather than choosing another task", async () => {
+  const previous = globalThis.fetch;
+  const user = { _id: "me", teamId: "crew", role: "GAMER" };
+  const work = { _id: "requested", level: 1, userId: "me", kind: "FOUNDATION", state: "WORKING", canWork: true, puzzle: { files: {}, requirements: [] } };
+  try {
+    globalThis.fetch = async () => Response.json({ enrolled: true, levels: [{number:1,kind:"FOUNDATION",unlocked:true}], works:[{...work,_id:"earlier"},work],members:[user] });
+    const render = await componentHarness("components/PhaseTwoAcademy.js");
+    const props = { user, codeLab:true, initialLevel:1, initialWorkId:work._id };
+    render(props); render.state[6] = "Temporary read failure";
+    await button(render(props), "Try again").props.onClick();
+    assert.equal(render.state[4], work._id);
+    assert.ok(find(render(props), n => n.props?.work?._id === work._id));
+  } finally { globalThis.fetch = previous; }
+});
+
+test("Objectives retry and quit open the avatar and acknowledge before a stalled refresh",async()=>{
   const originalFetch=globalThis.fetch;
   for(const action of ["RETRY_LEVEL","CANCEL_RETRY"]){
     let rejectRead;
@@ -50,11 +90,11 @@ test("retry and quit close Rewards before the avatar opens and acknowledge befor
     globalThis.fetch=async(_url,init)=>init.method==="POST"?Response.json(response):new Promise((resolve,reject)=>{rejectRead=reject;});
     try{
       const render=await componentHarness("components/PhaseTwoAcademy.js");
-      const user={_id:"player",teamId:"team",role:"GAMER"},props={user,teamId:"team",initialLevel:1,embedded:true,codeLab:true,onProgress(){throw Error("Unrelated progress refresh failed");}};
+      const user={_id:"player",teamId:"team",role:"GAMER"},props={user,teamId:"team",initialLevel:1,embedded:true,objectiveMode:true,onProgress(){throw Error("Unrelated progress refresh failed");}};
       render(props);
       render.state[2]={enrolled:true,enrollmentVersion:3,members:[user],levels:[{number:1,kind:"FOUNDATION",name:"Camp",unlocked:true}],works:[{_id:"own",userId:"player",level:1,state:"ACCEPTED",canWork:true,puzzle:{files:{"camp.js":"Accepted"}}}]};
       render.state[4]="own";
-      let tree=render(props);button(tree,"Rewards").props.onClick();tree=render(props);
+      let tree=render(props);
       const panel=find(tree,n=>typeof n.props?.onAskRetry==="function");
       panel.props.onAskRetry({mode:action==="RETRY_LEVEL"?"start":"quit",level:1,attempt:1});
       tree=render(props);
@@ -1325,7 +1365,7 @@ test("Code Lab hides the long surrounding journey, preserves task identity and k
   };
   slots[4] = "own";
   let tree = render();
-  assert.equal(tree.props.className, "foundation-code-lab");
+  assert.match(tree.props.className, /foundation-code-lab/);
   assert.equal(
     find(tree, (node) => node.type === "details"),
     null,
@@ -1343,20 +1383,7 @@ test("Code Lab hides the long surrounding journey, preserves task identity and k
     originalKey,
     "Saving keeps the editor mounted",
   );
-  find(
-    tree,
-    (node) =>
-      node.type === "button" &&
-      JSON.stringify(node.props.children).includes("Tasks"),
-  ).props.onClick();
-  tree = render();
-  const futureButton = find(
-    tree,
-    (node) => node.type === "button" && node.key === "future",
-  );
-  assert.equal(futureButton.props.disabled, true);
-  assert.match(
-    JSON.stringify(futureButton.props.children),
-    /Complete the previous task/,
-  );
+  assert.equal(button(tree, "Tasks"), null);
+  assert.equal(find(tree, node => node.key === "future"), null, "Future tasks are selected in Objectives, never in Code Lab");
+
 });

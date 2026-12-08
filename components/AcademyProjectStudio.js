@@ -19,11 +19,13 @@ export default function AcademyProjectStudio({
   staff,
   onSaved,
   level = 5,
+  projectKey = "legacy",
+  initialPath,
 }) {
   const [files, setFiles] = useState(null),
     [base, setBase] = useState(null),
     [version, setVersion] = useState(0),
-    [active, setActive] = useState(level < 5 ? "camp.html" : "src/App.jsx"),
+    [active, setActive] = useState(initialPath || (projectKey === "alumni-onboarding-v1" || level >= 5 ? "src/App.jsx" : "camp.html")),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [terminal, setTerminal] = useState(false),
@@ -33,7 +35,8 @@ export default function AcademyProjectStudio({
   const [isolated, setIsolated] = useState(false);
   const [conflicts, setConflicts] = useState([]);
   useEffect(() => setIsolated(window.crossOriginIsolated), []);
-  const key = collegeStorageKey(`academy-draft:${teamId}:${userId}`),
+  useEffect(() => { if (initialPath) setActive(initialPath); }, [initialPath]);
+  const key = collegeStorageKey(`academy-draft:${teamId}:${userId}${projectKey === "alumni-onboarding-v1" ? `:${projectKey}` : ""}`),
     live = useRef(true);
   const dirty = Boolean(
     files && JSON.stringify(files) !== JSON.stringify(base),
@@ -151,7 +154,7 @@ export default function AcademyProjectStudio({
         href = URL.createObjectURL(blob),
         link = document.createElement("a");
       link.href = href;
-      link.download = `camp-hub-v${version}${dirty ? "-draft" : ""}.zip`;
+      link.download = `${projectKey === "alumni-onboarding-v1" ? "alumni-portal" : "camp-hub"}-v${version}${dirty ? "-draft" : ""}.zip`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(href), 1000);
     } catch (e) {
@@ -162,7 +165,7 @@ export default function AcademyProjectStudio({
     <section className="academy-studio" aria-label="Full-stack project studio">
       <header>
         <div>
-          <h3>Camp Hub · shared project</h3>
+          <h3>{projectKey === "alumni-onboarding-v1" ? "Alumni portal" : "Camp Hub"} · shared project</h3>
           <p>
             Shared source for your Phase 2 missions. Version {version}
             {dirty ? " · Unsaved local changes" : " · Saved"}.
@@ -323,18 +326,17 @@ export default function AcademyProjectStudio({
             </div>
           </div>
           <p>
-            {level < 5 && (
+            {level < 5 && projectKey !== "alumni-onboarding-v1" && (
               <>
                 For Levels 3–4, open <code>/camp.html</code> on your Vite
                 preview to build with plain HTML, CSS, Bootstrap and JavaScript.
                 Convert the prototype into React components in Level 5.{" "}
               </>
             )}
-            Run <code>npm install</code>, <code>npm run api</code> and{" "}
+            Run <code>{projectKey === "alumni-onboarding-v1" ? "npm install --ignore-scripts" : "npm install"}</code>, <code>npm run api</code> and{" "}
             <code>npm run dev</code> in separate terminals. Use{" "}
-            <code>npm test</code> and expand the starter health check with your
-            own tests. MongoDB may require a private local environment; see
-            README.
+            <code>npm test</code> for HTTP tests. Add your own boundary and security tests.
+            {projectKey === "alumni-onboarding-v1" ? " Run npm run test:mongo in a disposable local/CI environment for real MongoDB persistence; browser tests cannot verify it. See README.md and COURSE_REQUIREMENTS.md." : " MongoDB may require a private local environment; see README."}
           </p>
           {isolated ? (
             <button className="btn" onClick={() => setTerminal(!terminal)}>
@@ -355,6 +357,7 @@ export default function AcademyProjectStudio({
           )}
           {terminal && (
             <Runtime
+              alumni={projectKey === "alumni-onboarding-v1"}
               files={files}
               setFiles={staff ? () => {} : setFiles}
               notify={(message) => setError(message)}
@@ -363,7 +366,7 @@ export default function AcademyProjectStudio({
           )}
           {preview && (
             <iframe
-              title="Camp Hub application preview"
+              title={projectKey === "alumni-onboarding-v1" ? "Alumni portal application preview" : "Camp Hub application preview"}
               src={preview}
               sandbox="allow-scripts allow-forms allow-same-origin"
               className="academy-app-preview"

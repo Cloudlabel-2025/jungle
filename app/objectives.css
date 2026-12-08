@@ -1,3 +1,34 @@
 .objective-journal{max-width:1480px;margin:0 auto;padding:22px;color:var(--text-primary)}.objective-journal>header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px}.objective-journal h1{display:flex;align-items:center;gap:12px;font-size:32px;margin:5px 0}.objective-journal p{margin:6px 0;color:#c3d2b4}.objective-eyebrow{font:10px var(--font-ui);letter-spacing:2px;color:#d5e8a2}.objective-journal>nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:22px}.objective-journal>nav button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid #607e55;border-radius:16px;background:#15392de8;color:var(--text-primary);padding:15px;cursor:pointer}.objective-journal>nav svg{width:20px;flex-shrink:0}.objective-journal>nav button[aria-pressed=true]{border-color:#d4e9a2;box-shadow:0 0 20px #bdd48b25;background:#294b34}.objective-journal>nav strong,.objective-journal>nav small{display:block}.objective-journal>nav strong{font-size:18px;line-height:1.15;margin:6px 0}.objective-journal>nav small{font-size:12px}.objective-journal .is-locked{opacity:.65}.objective-detail,.objective-locked{background:linear-gradient(135deg,#173e30f5,#0a241cf5);border:1px solid #608150;border-radius:24px;padding:26px}.objective-goal{max-width:1050px}.objective-goal h2{font-size:30px;line-height:1.15;margin:10px 0 16px}.objective-goal p{display:flex;gap:10px;font-size:18px;line-height:1.5}.objective-goal svg{flex-shrink:0;margin-top:4px}.objective-missions{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:24px}.objective-missions>section{background:#244a365e;border:1px solid #72945b65;border-radius:18px;padding:22px}.objective-missions h3{font-size:24px;margin:8px 0 18px}.objective-missions ol{padding-left:23px;margin:0}.objective-missions li{padding-left:8px;margin:0 0 16px;font-size:18px;line-height:1.4}.objective-missions li::marker{color:#d5e8a2;font-weight:bold}.objective-detail footer{display:flex;gap:12px;align-items:center;margin-top:20px}.objective-detail footer>svg{flex-shrink:0;color:#d5e8a2}.objective-detail footer a{display:flex;align-items:center;white-space:nowrap;margin-left:auto;color:#e0edae}.objective-locked{text-align:center;padding:70px 20px}.view-objectives-link{display:inline-flex;flex-direction:column}.view-objectives-link .btn{gap:8px}.view-objectives-link [role=alert]{max-width:260px;color:#ffd6b5;font-size:13px}
 @media(max-width:1000px){.objective-journal{padding:12px}.objective-journal>nav button{padding:10px;gap:6px}.objective-journal>nav strong{font-size:15px}.objective-detail{padding:18px}.objective-goal h2{font-size:24px}.objective-missions{gap:12px;margin-top:16px}.objective-missions>section{padding:16px}.objective-missions li{font-size:16px}.objective-journal>header{margin-bottom:12px}.objective-journal>nav{margin-bottom:14px}.objective-detail footer{flex-wrap:wrap}.objective-detail footer p{flex:1}}
 @media(max-height:540px) and (orientation:landscape){.objective-journal h1{font-size:24px}.objective-journal>header p{display:none}.objective-journal>nav button{padding:7px}.objective-journal>nav strong{font-size:14px;margin:3px 0}.objective-journal>nav small{font-size:10px}.objective-goal h2{font-size:22px}.objective-goal p{font-size:16px}.objective-missions h3{font-size:20px}.objective-missions li{margin-bottom:10px}}
+/* Objectives own mission selection; Code Lab owns the selected work. */
+.academy-objectives-hub { color: var(--text-primary, #dde8c9); min-width: 0; padding: clamp(14px, 3vw, 28px); background: #10271c; border: 1px solid #496047; border-radius: 12px; }
+.objectives-hub-heading, .focused-lab-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.objectives-hub-heading h2 { margin:8px 0; color:var(--text-heading, #e4cf87); }
+.objectives-hub-heading p { margin:0 0 14px; }
+.objectives-level-strip { display:flex; gap:8px; flex-wrap:wrap; padding:16px 0; border-bottom:1px solid #496047; }
+.objectives-level-strip button, .objectives-hub-tabs button { display:inline-flex; align-items:center; gap:7px; padding:10px 13px; color:#dde8c9; background:#102219; border:1px solid #496047; border-radius:7px; font:inherit; cursor:pointer; }
+.objectives-level-strip button[aria-pressed="true"], .objectives-hub-tabs button[aria-pressed="true"] { background:#bdd28d; color:#102219; border-color:#bdd28d; }
+.objectives-level-summary { padding:24px 0 12px; }
+.objectives-level-summary h3 { font-size:24px; margin:9px 0; color:#e4cf87; }
+.objectives-hub-tabs { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 20px; }
+.objectives-task-layout { display:grid; grid-template-columns:minmax(210px, 280px) minmax(0, 1fr); gap:24px; align-items:start; }
+.objectives-task-list { display:grid; gap:0; border:1px solid #496047; border-radius:8px; overflow:hidden; }
+.objectives-task-list button { display:grid; gap:8px; padding:17px; text-align:left; background:#102219; color:#dde8c9; border:0; border-bottom:1px solid #496047; font:inherit; cursor:pointer; }
+.objectives-task-list button:last-child { border-bottom:0; }
+.objectives-task-list button[aria-current="true"] { background:#294731; box-shadow:inset 4px 0 #c3d790; }
+.objectives-task-list button span { display:flex; align-items:center; gap:8px; color:#e4cf87; font-size:12px; }
+.objectives-task-list small { color:#c3d2b7; }
+.objectives-task-brief { min-width:0; padding:22px; border:1px solid #496047; border-radius:8px; background:#0c2118; }
+.objectives-task-brief h3 { margin:10px 0 18px; color:#e4cf87; font-size:23px; }
+.objectives-task-brief li, .objectives-task-brief p { line-height:1.65; }
+.objectives-task-brief li { margin:9px 0; }
+.objectives-example { margin:24px 0; padding:18px; background:#142d20; border-left:3px solid #c3d790; }
+.objectives-example pre { max-height:220px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font-size:13px; }
+.academy-objectives-hub :is(button,a):focus-visible { outline:3px solid #dce9ab; outline-offset:3px; }
+.academy-objectives-hub .btn { white-space:nowrap; }
+.focused-lab-heading { padding:12px 0 18px; border-bottom:1px solid #496047; margin-bottom:16px; }
+.focused-lab-heading > span { font-size:13px; color:var(--text-secondary); }
+.focused-code-lab .foundation-mission { margin-top:0; }
+.focused-project-title { font-size:18px; color:var(--text-heading); }
+@media(max-width:760px) { .objectives-task-layout { grid-template-columns:minmax(0,1fr); gap:16px; } .objectives-task-list { max-height:280px; overflow:auto; } .objectives-task-brief { padding:16px; } .objectives-level-strip button { padding:8px; font-size:12px; } }

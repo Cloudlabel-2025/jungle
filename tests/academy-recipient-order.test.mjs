@@ -106,6 +106,11 @@ test(
         level: 1,
       });
       const departed = gamers[3];
+      const firstSnapshot = await academySnapshot(gamers[0], teamId);
+      const lockedBrief = firstSnapshot.works.find(w => w.userId === gamers[0]._id && w.locked);
+      assert.ok(lockedBrief.brief.requirements.length, "Locked objectives still explain the task");
+      assert.equal(lockedBrief.puzzle, undefined);
+      assert.equal(lockedBrief.brief.files, undefined, "Objective previews must not expose future source");
       await models.AcademyWork.updateMany(
         {
           teamId,
@@ -148,6 +153,12 @@ test(
         assert.equal(moved.taskCount, 6);
         assert.equal(moved.canWork, true);
         assert.equal(moved.locked, false);
+        const lockedOwn = snapshot.works.find(w => w.userId === player._id && w.locked && w.kind === "FOUNDATION");
+        if (lockedOwn) {
+          assert.ok(lockedOwn.brief?.requirements.length);
+          assert.equal(lockedOwn.puzzle, undefined);
+          assert.equal(lockedOwn.brief.files, undefined);
+        }
         assert.ok(moved.puzzle);
         assert.match(moved.puzzle.title, / · Task 6$/);
         const files = { ...moved.puzzle.files };

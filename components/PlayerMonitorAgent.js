@@ -215,13 +215,13 @@ export default function PlayerMonitorAgent({ user, screen }) {
   return (
     <>
       <div className="monitor-player-tools">
-        <button
+        {screen !== "ide" && <button
           type="button"
           className="lab-tool"
           onClick={() => setCrew(true)}
         >
           <Users size={18} /> Crew
-        </button>
+        </button>}
         {sharing && (
           <span role="status">
             <MonitorUp size={16} /> Sharing game tab ·{" "}

@@ -46,6 +46,9 @@ const AttendanceRegister = dynamic(() => import("./AttendanceRegister"), {
 const PlayerMonitor = dynamic(() => import("./PlayerMonitor"), {
   loading: () => <Busy label="Opening player monitor…" />,
 });
+const TeamMessages = dynamic(() => import("./TeamMessages"), {
+  loading: () => <Busy label="Opening team messages…" />,
+});
 
 export default function WorkspaceScreen({
   screen,
@@ -55,6 +58,7 @@ export default function WorkspaceScreen({
   const { data, user, act, clock, notify, error, refresh } = useWorkspace();
   // These staff tools load their own scoped data and do not need the game snapshot.
   if (user && user.role !== "GAMER") {
+    if (screen === "messages") return <TeamMessages key={user._id} user={user} />;
     if (screen === "monitor") return <PlayerMonitor key={user._id} />;
     if (screen === "attendance") return <AttendanceRegister key={user._id} />;
     if (screen === "calendar") return <CohortCalendar key={user._id} />;

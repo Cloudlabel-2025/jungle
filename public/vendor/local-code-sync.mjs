@@ -456,11 +456,14 @@ var requiredTeamPaths = [
   "tests/register.mjs"
 ];
 function validateTeamFiles(files) {
+  return validateSourceTree(files, requiredTeamPaths, 32);
+}
+function validateSourceTree(files, requiredPaths, maxFiles) {
   if (!files || typeof files !== "object" || Array.isArray(files)) return false;
   const entries = Object.entries(files);
-  return entries.length > 0 && entries.length <= 32 && !entries.some(
+  return entries.length > 0 && entries.length <= maxFiles && !entries.some(
     ([p]) => entries.some(([other]) => other.startsWith(p + "/"))
-  ) && requiredTeamPaths.every((p) => typeof files[p] === "string") && entries.every(
+  ) && requiredPaths.every((p) => typeof files[p] === "string") && entries.every(
     ([p, s]) => p.length <= 120 && /^[a-zA-Z0-9_.\-/]+$/.test(p) && !p.split("/").some(
       (segment) => !segment || segment === "." || segment === ".." || [
         "node_modules",

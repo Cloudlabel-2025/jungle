@@ -107,7 +107,7 @@ export default function TeamMembershipDialog({
               </strong>
               <p>
                 {removing
-                  ? "Disable this player's account access, end existing sign-in sessions, and remove them from the active team. Pending Level 1–2 tasks will be divided among active teammates by performance."
+                  ? "Disable this player's account access, end existing sign-in sessions, and remove them from the active team. Pending foundation and alumni onboarding tasks will be divided among active teammates by performance."
                   : "Reactivate the college account first, then restore this player to the team if an active place is available. Previously transferred tasks stay with their current owners."}
               </p>
             </div>
@@ -240,7 +240,7 @@ export default function TeamMembershipDialog({
                   hidden={reviewView !== "ranking"}
                   aria-label="Foundation task assignment ranking"
                 >
-                  <h4>How the Level 1–2 tasks are divided</h4>
+                  <h4>How pending learning tasks are divided</h4>
                   <p>
                     Accepted-task stars rank first, then average recorded active
                     task time (faster first). Pending tasks are divided in this

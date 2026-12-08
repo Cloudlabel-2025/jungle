@@ -11,6 +11,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import AvatarPortrait from "./AvatarPortrait";
+import { WorkspaceAnchor } from "./WorkspaceLink";
+import { academyWorkHref } from "@/lib/academy-workspace.js";
 import { WorkspaceContext } from "./WorkspaceContext";
 import {
   pauseRetryWorks,
@@ -56,7 +58,7 @@ export default function AcademyRetryCompanion({
           : scene === "started"
             ? `Your Level ${request.level} retry is ready! We used 1 energy.${charge?.lifeChange < 0 ? ` That used the third energy, so you also lost 1 life.${charge.balance.hp > 0 ? " Energy has refilled to 3." : " Open recovery to restore your lives before playing."}` : ""} Your original result is safe. Let's take this one task at a time.`
             : scene === "quit-done"
-              ? "That retry is closed. Its current progress was discarded, and your accepted work and rewards are still safe. No extra energy was charged and the original cost wasn't refunded."
+              ? `That retry is closed. Your accepted work and rewards are still safe.${charge?.resumeTaskNumber ? ` Continue Task ${charge.resumeTaskNumber}; your completed tasks do not need to be replayed.` : ""} No extra energy was charged and the original cost wasn't refunded.`
               : `Ready to try Level ${request.level} again? Starting this retry will use 1 energy. Your accepted work, stars and rewards will stay safe. Shall we give it another go?`;
   const mood = error
     ? "reassuring"
@@ -115,7 +117,7 @@ export default function AcademyRetryCompanion({
       committed = true;
       if (quit) {
         await discardRetryDrafts(result.discardedWorks, user._id);
-        if (!disposed.current) setScene("quit-done");
+        if (!disposed.current) {setCharge(result);setScene("quit-done");}
       } else {
         window.dispatchEvent(
           new CustomEvent("codewild:balance-changed", {
@@ -284,6 +286,7 @@ export default function AcademyRetryCompanion({
             aria-label="Reply to your avatar"
           >
             {finished ? (
+              scene === "quit-done" && charge?.resumeTaskNumber ? <WorkspaceAnchor className="team-handoff-reply" href={academyWorkHref({_id:charge.workId,level:request.level})} onClick={onClose}><CornerDownLeft size={13}/>Continue Task {charge.resumeTaskNumber}</WorkspaceAnchor> :
               <button
                 type="button"
                 className="team-handoff-reply"

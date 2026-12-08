@@ -23,7 +23,9 @@ test("the real map presents ten sequential full-stack levels and never leaks rep
   assert.equal(fresh.length, 10);
   assert.equal(fresh[0].state, "AVAILABLE");
   assert.equal(fresh[1].state, "LOCKED");
-  assert.equal(fresh.at(-1).name, academyLevels[9].name);
+  assert.equal(fresh.at(-1).name, "Administration and release");
+  assert.equal(fresh[2].name, "Membership and onboarding");
+  assert.ok(fresh.slice(3).every(level => level.released === false && !level.canOpen));
   const works = Array.from({ length: 5 }, (_, slot) => ({
     _id: `w${slot}`,
     userId: "p",

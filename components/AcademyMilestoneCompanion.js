@@ -26,6 +26,7 @@ export default function AcademyMilestoneCompanion({
   onOpen,
   showLauncher = true,
   openRequest = 0,
+  nextTaskLabel = "Next task",
 }) {
   const context = useContext(WorkspaceContext),
     actor = context?.data?.user || user;
@@ -277,7 +278,7 @@ export default function AcademyMilestoneCompanion({
               }}
             >
               <ArrowRight size={15} />
-              Next task
+              {nextTaskLabel}
             </button>
           ) : (
             <button type="button" onClick={close}>

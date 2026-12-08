@@ -36,7 +36,7 @@ test("avatar reacts to different replies, gives accurate assignments and support
 test("handoff briefing names recipients and pending tasks without exposing private reasons or other team work", () => {
   const event = eventFor(); const notice = publicTeamHandoffNotice(event,user);
   assert.equal(notice.tasks.length,2); assert.equal(notice.ownCount,1);
-  assert.equal(notice.href,"/gamer/ide?level=1");
+  assert.equal(notice.href,"/gamer/ide?level=1&workId=a");
   assert.match(notice.message,/Former teammate has been discontinued/);
   assert.match(notice.message,/Mira: 1; Arun: 1/);
   assert.match(notice.message,/as soon as possible/);

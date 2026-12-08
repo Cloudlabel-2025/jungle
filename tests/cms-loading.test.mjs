@@ -7,7 +7,7 @@ import {platformWorkspaceOptions} from "../lib/platform-client.js";
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 
 test("standalone CMS tools skip the game snapshot and its player runtime",async()=>{
-  for(const screen of ["college-management","attendance","calendar","ide","monitor"])assert.equal(cmsNeedsSnapshot(screen),false);
+  for(const screen of ["college-management","attendance","calendar","ide","monitor","messages"])assert.equal(cmsNeedsSnapshot(screen),false);
   for(const screen of ["dashboard","setup","notifications","week-one-results"])assert.equal(cmsNeedsSnapshot(screen),true);
   const result=await build({entryPoints:["components/CmsCollegeWorkspace.js"],bundle:true,write:false,metafile:true,platform:"browser",format:"esm",packages:"external",jsx:"automatic",loader:{".js":"jsx"},alias:{"@":fileURLToPath(new URL("../",import.meta.url))},logLevel:"silent"});
   for(const path of Object.keys(result.metafile.inputs))assert.doesNotMatch(path,/(?:^|\/)(?:Arena|AvatarStudio|GameLoadingScreen|SkyFlightMap)\.js$/);

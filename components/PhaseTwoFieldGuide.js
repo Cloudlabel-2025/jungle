@@ -4,6 +4,7 @@ import { BookOpen, LockKeyhole, ArrowRight, Cog } from "lucide-react";
 import { academyLevels } from "@/lib/academy-curriculum.js";
 import { playerLevelGuide } from "@/lib/academy-player-guide.js";
 import { foundationLevels } from "@/lib/academy-foundation.js";
+import { alumniLevels, alumniVersion } from "@/lib/alumni-curriculum.js";
 
 export default function PhaseTwoFieldGuide({
   levels = foundationLevels(academyLevels),
@@ -19,10 +20,10 @@ export default function PhaseTwoFieldGuide({
     trail === "legacy"
       ? supplied
       : {
-          ...academyLevels.find((item) => item.number === supplied.number),
+          ...(supplied.curriculumVersion === alumniVersion || supplied.version === alumniVersion ? alumniLevels(academyLevels) : academyLevels).find((item) => item.number === supplied.number),
           ...supplied,
         };
-  const guide = playerLevelGuide(level.number, trail, level.version || level.curriculumVersion);
+  const guide = playerLevelGuide(level.number, trail, level.curriculumVersion || level.version);
   if (!guide)
     return (
       <p>
@@ -31,6 +32,7 @@ export default function PhaseTwoFieldGuide({
       </p>
     );
   const locked =
+    level.released === false ||
     level.unlocked === false ||
     level.state === "LOCKED" ||
     level.canOpen === false;
@@ -131,8 +133,8 @@ export default function PhaseTwoFieldGuide({
             </p>
           )}
           {level.lesson?.length > 0 && (
-            <details className="field-guide-basics">
-              <summary>Learn the basics and see an example</summary>
+            <section className="field-guide-basics">
+              <h4>Learn the basics and see an example</h4>
               {level.lesson.map((item) => (
                 <p key={item}>{item}</p>
               ))}
@@ -142,10 +144,12 @@ export default function PhaseTwoFieldGuide({
                   Read the official learning guide ↗
                 </a>
               )}
-            </details>
+            </section>
           )}
           <p className="muted">
-            {trail === "academy"
+            {level.tasksPerTeam === 25
+              ? "Your crew clears this level after all 25 core tasks and the required individual CC/MC reviews are accepted. Finish your tasks, then help your crew prepare for review."
+              : trail === "academy"
               ? "The crew clears each level when all five core tasks are accepted. Your own tasks may finish first; check your personal progress while the crew catches up."
               : "Complete the released sprint and its acceptance review with your crew before continuing."}
           </p>

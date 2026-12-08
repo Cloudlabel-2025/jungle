@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 import AcademyStars from "./AcademyStars";
+import AcademyObjectivesHub from "./AcademyObjectivesHub";
+import { requestedAcademyWork } from "@/lib/academy-workspace.js";
 import CrewStatus from "./CrewStatus";
 import PhaseTwoFieldGuide from "./PhaseTwoFieldGuide";
 import InvestigationRepairMission from "./InvestigationRepairMission";
@@ -24,7 +26,7 @@ import { teamFoundationVersion } from "@/lib/academy-foundation.js";
 import { draftIdentity, readFoundationDraft } from "@/lib/foundation-drafts.js";
 import Link from "./WorkspaceLink";
 import dynamic from "next/dynamic";
-import fetch, { collegeStorageKey } from "@/lib/college-fetch.js";
+import fetch, { collegeStorageKey, currentCollegePortalHref } from "@/lib/college-fetch.js";
 import {
   academyApi,
   acknowledgeAcademyWork,
@@ -650,8 +652,7 @@ function BuildMission({ work, level, run, busy, staff, teamId, player, cue }) {
       </h3>
       <p>{level.mission}</p>
       <p>
-        {work.featureGoal} Build the layer taught in this level; the complete
-        feature is your capstone goal.
+        {work.featureGoal}
       </p>
       {work.evidence?.summary && (
         <article>
@@ -773,14 +774,14 @@ function BuildMission({ work, level, run, busy, staff, teamId, player, cue }) {
               version: work.version,
               decision: "ACCEPT",
               stars,
-              checks: level.criteria.map((_, i) => checks.includes(i)),
+              checks: (work.brief?.requirements || level.criteria).map((_, i) => checks.includes(i)),
               reason,
             });
           }}
         >
           <h4>Verify individual competence</h4>
           <StarGrade value={stars} onChange={setStars} />
-          {level.criteria.map((criterion, i) => (
+          {(work.brief?.requirements || level.criteria).map((criterion, i) => (
             <label className="academy-check-label" key={criterion}>
               <input
                 type="checkbox"
@@ -807,7 +808,7 @@ function BuildMission({ work, level, run, busy, staff, teamId, player, cue }) {
           <div className="button-row">
             <button
               className="btn primary"
-              disabled={busy || checks.length !== level.criteria.length}
+              disabled={busy || checks.length !== (work.brief?.requirements || level.criteria).length}
             >
               Accept verified work
             </button>
@@ -839,6 +840,8 @@ export default function PhaseTwoAcademy({
   initialLevel,
   embedded = true,
   codeLab = false,
+  objectiveMode = false,
+  initialWorkId,
   onNextLevel,
   onProgress,
   initialPlayerId,
@@ -945,15 +948,17 @@ export default function PhaseTwoAcademy({
           setData((previous) => freshAcademySnapshot(previous, r));
           if (embedded && initialLevel)
             showWork(
-              preferredAcademyWork(
+              (initialWorkId ? requestedAcademyWork(r.works, initialWorkId, initialLevel, user._id, staff) : preferredAcademyWork(
                 initialPlayerId
                   ? r.works.filter((w) => w.userId === initialPlayerId)
                   : r.works,
                 initialLevel,
                 initialPlayerId || user._id,
                 staff,
-              )?._id || null,
+              ))?._id || null,
             );
+          if (initialWorkId && !requestedAcademyWork(r.works, initialWorkId, initialLevel, user._id, staff))
+            setError("This task is no longer assigned to you. Open Objectives to choose your current work. Your device draft is retained.");
           setSelected(
             initialLevel ||
               r.levels.find((l) => l.unlocked && !l.complete)?.number ||
@@ -1007,8 +1012,15 @@ export default function PhaseTwoAcademy({
     try {
       const r = await api("?teamId=" + encodeURIComponent(team));
       setData((previous) => freshAcademySnapshot(previous, r));
+      if (codeLab && !workId) {
+        const requested = initialWorkId
+          ? requestedAcademyWork(r.works, initialWorkId, selected, user._id, staff)
+          : preferredAcademyWork(r.works, selected, user._id, staff);
+        if (requested) setWorkId(requested._id);
+        else if (initialWorkId) setError("This task is no longer assigned to you. Open Objectives to choose your current work.");
+      }
       if (
-        !staff &&
+        !staff && !codeLab &&
         r.works?.find((w) => w._id === workId)?.state === "ACCEPTED"
       ) {
         const following = preferredAcademyWork(
@@ -1067,6 +1079,15 @@ export default function PhaseTwoAcademy({
     try {
       const r = await api("", { ...body, teamId: team });
       if (["RETRY_LEVEL", "CANCEL_RETRY"].includes(body.action)) {
+        if (r.cancelled && r.workId) {
+          showWork(r.workId);
+          if (codeLab && typeof window !== "undefined" && window.location?.href && window.history?.replaceState) {
+            const destination = new URL(window.location.href);
+            destination.searchParams.set("level",String(body.level));
+            destination.searchParams.set("workId",r.workId);
+            window.history.replaceState(window.history.state,"",destination);
+          }
+        }
         try {
           onProgress?.();
         } catch {}
@@ -1125,7 +1146,7 @@ export default function PhaseTwoAcademy({
               setData((previous) => freshAcademySnapshot(previous, next));
               setRefresh((value) => value + 1);
               if (
-                !staff &&
+                !staff && !codeLab &&
                 body.action === "SUBMIT" &&
                 r.work.state === "ACCEPTED"
               ) {
@@ -1171,7 +1192,7 @@ export default function PhaseTwoAcademy({
               ?._id || null,
           );
         if (
-          !staff &&
+          !staff && !codeLab &&
           body.action === "SUBMIT" &&
           r.work?.state === "ACCEPTED"
         ) {
@@ -1280,11 +1301,13 @@ export default function PhaseTwoAcademy({
         attempt={work?.retryAttempt || 0}
         blocked={Boolean(retryChat)}
         openRequest={crewCompanionRequest}
+        nextTaskLabel={codeLab ? "View next objective" : "Next task"}
         showLauncher={
           !(work?.kind === "FOUNDATION" && work?.puzzle && (codeLab || tab === "mission"))
         }
         onOpen={() => setLabPanel(null)}
         onNextTask={() => {
+          if (codeLab) { window.location.assign(currentCollegePortalHref(`/gamer/objectives?level=${selected}`)); return; }
           setLabPanel(null);
           showWork(
             preferredAcademyWork(data.works, selected, user._id, false)?._id ||
@@ -1292,6 +1315,7 @@ export default function PhaseTwoAcademy({
           );
         }}
         onNextLevel={() => {
+          if (codeLab) { window.location.assign(currentCollegePortalHref(`/gamer/objectives?level=${selected + 1}`)); return; }
           if (data.levels.find((l) => l.number === selected + 1)?.unlocked) {
             setLabPanel(null);
             if (onNextLevel) onNextLevel(selected + 1);
@@ -1305,250 +1329,49 @@ export default function PhaseTwoAcademy({
           }
         }}
         onReview={() => {
+          if (codeLab) { window.location.assign(currentCollegePortalHref(`/gamer/objectives?level=${selected}`)); return; }
           setLabPanel(null);
           setTab("lesson");
           if (codeLab) setLabPanel("field-guide");
         }}
       />
     ) : null;
-  if (codeLab && !staff && level?.kind === "FOUNDATION" && data.enrolled) {
-    const own = levelWork.filter(
-      (item) => item.userId === user._id || item.canWork,
-    );
-    return (
-      <section className="foundation-code-lab" aria-label="Phase 2 Code Lab">
-        {milestoneCompanion}
-        {retryChat && (
-          <AcademyRetryCompanion
-            key={retryChat.id}
-            request={retryChat}
-            data={data}
-            user={user}
-            busy={busy}
-            run={run}
-            onClose={() => setRetryChat(null)}
-            onRefresh={reload}
-          />
-        )}
-        <header className="foundation-lab-heading">
-          <div>
-            <span className="eyebrow">INTO THE WILD / LEVEL {selected}</span>
-            <h3>{level.name}</h3>
-          </div>
-          <AcademyStars stars={level.stars} />
-        </header>
-        <AcademyLevelReviewPanel
-          data={data}
-          level={level}
-          user={user}
-          staff={false}
-          busy={busy}
-          run={run}
-        />
-        <nav
-          className="foundation-lab-navigation"
-          aria-label="Expedition tools"
-        >
-          <button
-            type="button"
-            className="lab-tool"
-            onClick={reload}
-            disabled={busy}
-          >
-            <RotateCcw size={17} /> Refresh saved status
-          </button>
-          <button className="lab-tool" onClick={() => setLabPanel("tasks")}>
-            <ListChecks size={16} />
-            Tasks · {own.filter((item) => item.state === "ACCEPTED").length}/
-            {own.length || 5}
-          </button>
-          <button className="lab-tool" onClick={() => setLabPanel("crew")}>
-            <Users size={16} />
-            Crew
-          </button>
-          <button
-            className="lab-tool"
-            onClick={() => setLabPanel("history")}
-            disabled={!work}
-          >
-            <History size={16} />
-            History
-          </button>
-          <button className="lab-tool" onClick={() => setLabPanel("rewards")}>
-            <Trophy size={16} />
-            Rewards
-          </button>
-          <button
-            className="lab-tool"
-            onClick={() => setLabPanel("field-guide")}
-          >
-            <BookOpen size={16} />
-            Field guide
-          </button>
-        </nav>
-        {error && (
-          <p role="alert" className="callout">
-            {error}
-          </p>
-        )}
-        {work?.puzzle ? (
-          <div key={work._id} ref={taskRef} tabIndex={-1}>
-            <FoundationMission
-              teamId={team}
-              work={work}
-              run={run}
-              busy={busy}
-              staff={false}
-              player={user}
-              cue={missionCue}
-              onCrewProgress={() => setCrewCompanionRequest((value) => value + 1)}
-            />
-          </div>
-        ) : (
-          <div className="foundation-start">
-            <h4>
-              {level.unlocked
-                ? "Ready for your investigation?"
-                : "This level is locked"}
-            </h4>
-            <p>
-              {level.unlocked
-                ? "Open your own saved task to begin. Your avatar will show you where to start."
-                : "Complete the preceding level with your crew to unlock this investigation."}
-            </p>
-            <button
-              className="lab-tool lab-primary"
-              disabled={busy || !level.unlocked}
-              onClick={() => run({ action: "ENTER_LEVEL", level: selected })}
-            >
-              <Play size={16} />
-              {busy ? "Opening task…" : `Play Level ${selected}`}
-            </button>
-          </div>
-        )}
-        {level.complete && (
-          <div className="foundation-complete">
-            <Check size={17} />
-            <span>
-              Level {selected} complete.{" "}
-              {level.helicopterPart?.name &&
-                `${level.helicopterPart.name} recovered.`}
-            </span>
-            <button
-              className="lab-tool lab-primary"
-              onClick={() => onNextLevel?.(selected + 1)}
-            >
-              Next level
-              <ArrowRight size={16} />
-            </button>
-          </div>
-        )}
-        {labPanel && (
-          <FoundationPanel
-            title={
-              {
-                tasks: "Your assigned tasks",
-                crew: "Crew progress",
-                history: "Submission history",
-                rewards: "Level rewards and retries",
-                "field-guide": "Field guide",
-              }[labPanel]
-            }
-            onClose={() => setLabPanel(null)}
-          >
-            {labPanel === "tasks" && (
-              <>
-                <p>
-                  {data.curriculumVersion === teamFoundationVersion
-                    ? "Complete all your assigned tasks. The team shares 25 distinct tasks per level as evenly as possible; three players receive 9, 8 and 8. Accepted repairs join the shared team build."
-                    : "Complete your five tasks in sequence. Responsibilities rotate every two tasks across Levels 1 and 2."}
-                </p>
-                <div className="foundation-task-picker">
-                  {own.map((item) => (
-                    <button
-                      key={item._id}
-                      className="lab-tool"
-                      disabled={
-                        busy || (!item.canWork && item.state !== "ACCEPTED")
-                      }
-                      onClick={() => {
-                        showWork(item._id);
-                        setLabPanel(null);
-                      }}
-                    >
-                      {item.state === "ACCEPTED" ? (
-                        <Check size={17} />
-                      ) : item.locked ? (
-                        <Lock size={17} />
-                      ) : (
-                        <Code2 size={17} />
-                      )}
-                      <span>
-                        Task {item.taskNumber ?? item.taskIndex + 1} ·{" "}
-                        {item.missionRole}
-                        <small>
-                          {item.state === "ACCEPTED"
-                            ? "Complete"
-                            : item.locked
-                              ? "Complete the previous task"
-                              : "Ready to investigate"}
-                        </small>
-                      </span>
-                      <AcademyStars stars={item.stars} />
-                    </button>
-                  ))}
-                </div>
-              </>
-            )}
-            {labPanel === "crew" && (
-              <CrewStatus
-                onBuild={() => {
-                  setLabPanel(null);
-                  window.dispatchEvent(
-                    new CustomEvent("vow-monitor-open-build"),
-                  );
-                }}
-              />
-            )}
-            {labPanel === "history" && work && (
-              <WorkHistory
-                teamId={team}
-                workId={work._id}
-                expanded
-                staff={staff}
-              />
-            )}
-            {labPanel === "rewards" && (
-              <AcademyRewardPanel
-                data={data}
-                level={level}
-                user={user}
-                busy={busy}
-                run={run}
-                onAskRetry={askRetry}
-              />
-            )}
-            {labPanel === "field-guide" && (
-              <PhaseTwoFieldGuide
-                levels={data.levels}
-                initialLevel={selected}
-                busy={busy}
-                onOpenLevel={(number) => {
-                  if (
-                    !data.levels.find((item) => item.number === number)
-                      ?.unlocked
-                  )
-                    return;
-                  setLabPanel(null);
-                  if (number !== selected) onNextLevel?.(number);
-                }}
-              />
-            )}
-          </FoundationPanel>
-        )}
-      </section>
-    );
-  }
+  const openObjectives = (number = selected, view = "") => window.location.assign(currentCollegePortalHref(`/gamer/objectives?level=${number}${view ? `&view=${view}` : ""}`));
+  if ((objectiveMode || codeLab) && !staff && !data)
+    return <section className="academy"><p role="status">{error || "Opening your saved mission…"}</p>{error && <button className="btn" onClick={reload}>Try again</button>}</section>;
+  if (objectiveMode && !staff && level) return <>
+    {milestoneCompanion}
+    {retryChat && <AcademyRetryCompanion key={retryChat.id} request={retryChat} data={data} user={user} busy={busy} run={run} onClose={() => setRetryChat(null)} onRefresh={reload}/>}
+    <AcademyObjectivesHub data={data} user={user} level={level} selected={selected}
+      activeWorkId={workId} onWork={setWorkId}
+      onHistory={id => { setWorkId(id); setLabPanel("history"); }}
+      onLevel={number => {
+        setSelected(number); setWorkId(null);
+        if (window.location.pathname.endsWith("/objectives"))
+          window.history.replaceState(null, "", currentCollegePortalHref(`/gamer/objectives?level=${number}`));
+      }} busy={busy} run={run}
+      onAskRetry={askRetry} error={error} reload={reload}/>
+    {labPanel === "history" && work && <FoundationPanel title="Saved task history" onClose={() => setLabPanel(null)}><WorkHistory key={work._id} teamId={team} workId={work._id} expanded staff={false}/></FoundationPanel>}
+  </>;
+  if (codeLab && !staff && level) return <section className="foundation-code-lab focused-code-lab" aria-label="Phase 2 Code Lab">
+    {milestoneCompanion}
+    <header className="focused-lab-heading"><Link href={`/gamer/objectives?level=${selected}`} className="lab-tool">← Objectives</Link>
+      <span>LEVEL {selected} · {level.name}</span>
+      {work?.kind === "BUILD" && <div className="button-row"><button className="lab-tool" onClick={() => setLabPanel("requirements")}>Requirements</button><button className="lab-tool" onClick={() => setLabPanel("submission")}>Submit evidence</button></div>}
+    </header>
+    {error && <p role="alert" className="callout">{error} <button className="lab-tool" disabled={busy} onClick={reload}>Refresh saved status</button></p>}
+    {!level.unlocked ? <p className="callout">Complete the previous level and wait for CC/MC approval before opening this workspace.</p>
+      : !work ? <section className="objectives-task-brief"><h3>Choose your objective first</h3><p>Read your assigned task, then open it here to code.</p><Link className="btn primary" href={`/gamer/objectives?level=${selected}`}>View objectives</Link></section>
+      : work.kind === "FOUNDATION" ? work.puzzle ? <FoundationMission key={work._id} teamId={team} work={work} run={run} busy={busy} staff={false} player={user} cue={missionCue} workspaceOnly onCrewProgress={() => openObjectives(selected, "team")}/>
+        : <p className="callout">This task is locked. Open Objectives to see its prerequisites.</p>
+      : work.kind === "REPAIR" ? <RepairMission key={work._id} work={work} run={run} busy={busy} staff={false} player={user} cue={missionCue}/>
+      : <><h3 className="focused-project-title">{work.feature} · {level.skills}</h3><Studio teamId={team} userId={user._id} staff={work.state !== "WORKING" || !work.canWork || retryWorkBlocked(work._id)} level={selected} projectKey={level.version} initialPath={work.brief?.artifacts?.[0]}/></>}
+    {work && labPanel && <FoundationPanel title={labPanel === "submission" ? "Submit your objective" : "Task requirements"} onClose={() => setLabPanel(null)}>
+      {labPanel === "submission" ? <BuildMission key={work._id} work={work} level={level} run={run} busy={busy} staff={false} teamId={team} player={user} cue={missionCue}/>
+        : <><p>{work.featureGoal || level.mission}</p><ul>{(work.brief?.requirements || level.criteria).map((text,i) => <li key={i}>{text}</li>)}</ul>{work.brief?.artifacts && <p>Contribution file: <code>{work.brief.artifacts.join(", ")}</code></p>}</>}
+    </FoundationPanel>}
+  </section>;
+
   return (
     <section className="academy" aria-label="Phase 2 level mission">
       {milestoneCompanion}

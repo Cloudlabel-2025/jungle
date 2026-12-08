@@ -13,6 +13,8 @@ import {
 } from "lucide-react";
 import { fileTree } from "@/lib/team-lab-project.js";
 import Link from "./WorkspaceLink";
+import { academyWorkHref } from "@/lib/academy-workspace.js";
+import { currentCollegePortalHref } from "@/lib/college-fetch.js";
 import FoundationPanel from "./FoundationPanel";
 import LabFullscreenButton from "./LabFullscreenButton";
 import { awaitRuntimeStartup } from "@/lib/runtime-startup.js";
@@ -47,7 +49,9 @@ export default function FoundationRuntime({
   sourceLabel = "Private device draft",
   onFile,
   contract,
+  workId,
 }) {
+  const workspaceHref = workId ? academyWorkHref({ _id: workId, level }) : `/gamer/ide?level=${level}`;
   const runtime = useRef(null),
     job = useRef(null),
     alive = useRef(true),
@@ -375,7 +379,7 @@ export default function FoundationRuntime({
           <div className="foundation-runtime-diagnostics">
             <strong>{failure?.title || "Runtime unavailable"}</strong>
             <p>{error}</p>
-            {needsReconnect && <a className="lab-tool lab-primary" href={`/gamer/ide?level=${level}`} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/>Open refreshed Code Lab</a>}
+            {needsReconnect && <a className="lab-tool lab-primary" href={currentCollegePortalHref(workspaceHref)} target="_blank" rel="noopener noreferrer"><ExternalLink size={14}/>Open refreshed Code Lab</a>}
             {failure?.diagnostics.map((item, index) => <section key={index} className="foundation-runtime-diagnostic">
               {item.file && (onFile ? <button type="button" className="lab-tool" onClick={() => onFile(item.file)}>Open {item.file}</button> : <code>{item.file}</code>)}
               <p>{item.message}</p>
@@ -430,7 +434,7 @@ export default function FoundationRuntime({
       )}
       <Link
         className="foundation-standalone"
-        href={`/gamer/ide?level=${level}`}
+        href={workspaceHref}
         target="_blank"
       >
         <ExternalLink size={14} />

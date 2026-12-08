@@ -127,6 +127,7 @@ export default function FoundationOutput({ files, work, teamId, onFile }) {
         </div>
       )}
       <Runtime
+        workId={work._id}
         contract={mode === "team" ? project?.runtimeContract : work.puzzle?.runtimeContract}
         onFile={onFile}
         files={outputFiles || files}

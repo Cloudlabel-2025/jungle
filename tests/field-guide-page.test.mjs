@@ -17,9 +17,11 @@ test("the actual sidebar Field Guide route renders ten current level guides rath
   const html=renderToStaticMarkup(React.createElement(module.exports.default,{data}));
   assert.match(html,/Phase 2 field guide/);
   assert.match(html,/Restore the camp/);
-  assert.match(html,/Earn your developer seal/);
+  assert.match(html,/Membership and onboarding/);
+  assert.match(html,/Administration and release/);
   assert.match(html,/How to play/);
-  assert.match(html,/no markers or revealed positions/);
+  assert.match(html,/25/);
+  assert.doesNotMatch(html,/<details|<summary/);
   assert.match(html,/Open Level 1/);
   assert.doesNotMatch(html,/Optional lessons to help|These knowledge checks|encounter-grid/);
   assert.equal((html.match(/aria-pressed=/g)||[]).length,12); // two trail tabs plus ten current levels

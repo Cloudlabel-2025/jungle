@@ -6,10 +6,10 @@ import { createRequire } from "node:module";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 async function load(file){const result=await build({entryPoints:[file],bundle:true,packages:"external",platform:"node",format:"cjs",write:false,alias:{"@":resolve(".")},loader:{".js":"jsx"},jsx:"automatic"});const module={exports:{}},require=createRequire(import.meta.url);new Function("require","module","exports",result.outputFiles[0].text)(id=>id==="next/navigation"?{...require(id),useRouter:()=>({push:()=>{}})}:require(id),module,module.exports);return module.exports.default;}
-test("Level 1 map dialog opens Code Lab and cannot complete a repair inside the modal",async()=>{
+test("map levels open Objectives rather than embedding a coding workspace",async()=>{
  const Modal=await load("components/AcademyLevelMission.js");
  const html=renderToStaticMarkup(React.createElement(Modal,{level:{_id:"academy-1",number:1,name:"Restore the camp"},user:{_id:"p",role:"GAMER",teamId:"t"},close:()=>{}}));
- assert.match(html,/href="\/gamer\/ide\?level=1"/);assert.match(html,/Open Level 1 in Code Lab/);
+ assert.match(html,/Opening your mission objectives/);
  assert.doesNotMatch(html,/Complete repair|Missing code at line|academy-repair-code/);
 });
 test("investigation workspace has a whole-file editor and sandboxed preview without missing-line inputs",async()=>{

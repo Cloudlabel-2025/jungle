@@ -1,4 +1,5 @@
 import { collegeRoute } from "@/lib/college-request.js";
+import { sendTeamMessage } from "@/lib/team-messages.js";
 import {authenticateLegacyCC} from "@/lib/global-cc.js";
 import {setPlatformSession} from "@/lib/platform-session.js";
 import { collegeContext, tenancyEnabled } from "@/lib/college-context.js";
@@ -742,24 +743,7 @@ async function handle(request, { params }) {
         );
       } else if (route === "gamer/messages") {
         assertRole(user, ["GAMER"]);
-        const recent = await models.Message.countDocuments({
-          senderId: user._id,
-          createdAt: { $gte: new Date(Date.now() - 60000) },
-        }).session(session);
-        if (recent >= 20) fail("Comms rate limit: try again in a minute.", 429);
-        await models.Message.create(
-          [
-            {
-              _id: id(),
-              teamId: user.teamId,
-              senderId: user._id,
-              senderName: user.name,
-              message: text(body.message, "Message", 1, 2000),
-              isBlocker: body.isBlocker === true,
-            },
-          ],
-          { session },
-        );
+        mutationResult = await sendTeamMessage(fresh, body, {session,now});
       } else if (route === "gamer/modules") {
         assertRole(user, ["GAMER"]);
         const module = modules.find((m) => m._id === body.moduleId);

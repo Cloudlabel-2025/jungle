@@ -116,6 +116,18 @@ test("quit explains draft loss and no refund; declining does not make a request"
   assert.equal(calls, 0);
 });
 
+test("quitting a retry offers the exact remaining Task 6 without replaying completed tasks", async()=>{
+  const render=await harness(),previous=globalThis.window;
+  globalThis.window={dispatchEvent(){}};
+  try {
+    const parameters={...props,request:{mode:"quit",level:1,attempt:1},run:async()=>({cancelled:true,workId:"inherited:six",resumeTaskNumber:6,discardedWorks:[]})};
+    let tree=render(parameters);await button(tree,"Quit this retry").props.onClick();tree=render(parameters);
+    assert.match(label(tree),/completed tasks do not need to be replayed/);
+    const resume=find(tree,n=>n.props?.href?.includes("workId=inherited%3Asix"));
+    assert.ok(resume);assert.match(label(resume),/Continue Task 6/);
+  }finally{globalThis.window=previous;}
+});
+
 test("reward controls ask the avatar instead of opening a confirmation modal", async () => {
   const { component } = await bundle("components/AcademyRewardPanel.js");
   const original = {

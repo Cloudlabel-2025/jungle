@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { fileTree, validateTeamFiles } from "@/lib/team-lab-project.js";
+import { fileTree, validateTeamFiles, validateAlumniFiles } from "@/lib/team-lab-project.js";
 import { mergeTeamFiles, mergeText } from "@/lib/team-lab-merge.js";
 import "@xterm/xterm/css/xterm.css";
 import LabFullscreenButton from "./LabFullscreenButton.js";
@@ -11,6 +11,7 @@ export default function TeamNodeRuntime({
   setFiles,
   notify,
   onPreview,
+  alumni = false,
 }) {
   const host = useRef(),
     runtime = useRef(),
@@ -251,7 +252,7 @@ export default function TeamNodeRuntime({
         }
       };
       await read();
-      if (!validateTeamFiles(disk))
+      if (!(alumni ? validateAlumniFiles : validateTeamFiles)(disk))
         throw new Error(
           "Keep the starter entry files and source limits before importing terminal changes.",
         );
@@ -276,7 +277,7 @@ export default function TeamNodeRuntime({
       if (processes.current.get(kind) !== job) return;
       const args =
         kind === "install"
-          ? ["install", "--fetch-retries=0", "--fetch-timeout=20000"]
+          ? ["install", ...(alumni ? ["--ignore-scripts"] : []), "--fetch-retries=0", "--fetch-timeout=20000"]
           : kind === "dev"
             ? ["run", "dev"]
             : ["test"];
@@ -378,7 +379,7 @@ export default function TeamNodeRuntime({
           </>
         ) : (
           <>
-            <code>npm install</code>
+            <code>{alumni ? "npm install --ignore-scripts" : "npm install"}</code>
             <code>npm run dev</code>
             <code>npm test</code>
           </>

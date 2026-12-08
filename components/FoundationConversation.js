@@ -176,7 +176,7 @@ export default function FoundationConversation({
   if (!celebrating && reply === "finish") {
     title = "Here's our route to the finish";
     text =
-      "Run the app to observe it, choose Check solution for official validation, then explain your repair and submit. Runtime tests and official checks have different jobs.";
+      "Run the app to observe it, choose Check solution for official validation, then explain your repair and submit. Runtime tests and official checks follow the same task requirements.";
   }
   if (!celebrating && stale && kind !== "walkthrough") {
     title = "Let's test that new idea";

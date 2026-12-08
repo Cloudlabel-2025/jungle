@@ -55,6 +55,7 @@ export default function FoundationMission({
   cue,
   teamId,
   onCrewProgress,
+  workspaceOnly = false,
 }) {
   const puzzle = work.puzzle;
   const assignedFile = puzzle?.investigation?.files.find(
@@ -178,6 +179,7 @@ export default function FoundationMission({
   useEffect(() => {
     if (
       staff ||
+      workspaceOnly ||
       readOnly ||
       ![1, 2].includes(work.level) ||
       work.taskIndex !== 0
@@ -631,7 +633,7 @@ export default function FoundationMission({
                 : "Saved"}
         </span>
       </header>
-      {work.ownershipHistory?.length > 0 && work.ownershipHistory.at(-1)?.to === player?._id && (
+      {!workspaceOnly && work.ownershipHistory?.length > 0 && work.ownershipHistory.at(-1)?.to === player?._id && (
         <p role="status">This task was transferred to you after a teammate became unavailable. Assignment follows accepted-task quality and recorded active task time. The saved code and original task order are preserved.</p>
       )}
       <div
@@ -648,9 +650,9 @@ export default function FoundationMission({
           title="Mission information"
         >
           <Info size={17} />
-          Info
+          {workspaceOnly ? "Requirements" : "Info"}
         </button>
-        {!staff && (
+        {!staff && !workspaceOnly && (
           <button
             className="lab-tool"
             onClick={() => {
@@ -662,7 +664,7 @@ export default function FoundationMission({
             Guide
           </button>
         )}
-        <button
+        {!workspaceOnly && <button
           className="lab-tool"
           onClick={showChecks}
           title="View validation results"
@@ -674,7 +676,7 @@ export default function FoundationMission({
               {result.passed ? "Passed" : "Needs repair"}
             </span>
           )}
-        </button>
+        </button>}
         {!readOnly && (
           <>
             <button
@@ -745,7 +747,7 @@ export default function FoundationMission({
           onChecks={showChecks}
           onFile={openFile}
           onDebrief={showDebrief}
-          onWalkthrough={beginWalkthrough}
+          onWalkthrough={workspaceOnly ? () => { closeConversation(); setPanel("info"); } : beginWalkthrough}
           onCrew={
             onCrewProgress
               ? () => {
@@ -1037,7 +1039,7 @@ export default function FoundationMission({
           </div>
         </div>
         <aside className="foundation-output-column">
-          <section
+          {!workspaceOnly && <section
             className="foundation-required"
             data-coach={guide?.target === "required" || undefined}
             aria-label="Required output"
@@ -1081,7 +1083,7 @@ export default function FoundationMission({
                 ))}
               </ul>
             </div>
-          </section>
+          </section>}
           <div
             className="foundation-actual-slot"
             data-coach={guide?.target === "actual" || undefined}
@@ -1125,6 +1127,7 @@ export default function FoundationMission({
           {panel === "info" && (
             <>
               <p>{puzzle.goal}</p>
+              {workspaceOnly && puzzle.output && <section className="objectives-example"><h4>Example input and expected result</h4><pre>{JSON.stringify(puzzle.output, null, 2)}</pre></section>}
               <FoundationBrief
                 investigation={puzzle.investigation}
                 onFile={openFile}

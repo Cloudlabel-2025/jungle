@@ -1,0 +1,165 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  academyWorkHref,
+  requestedAcademyWork,
+  projectTaskPosition,
+} from "../lib/academy-workspace.js";
+test("smaller teams number multiple project features personally and keep retry attempts separate", () => {
+  const first = {_id:"notes",enrollmentId:"crew",userId:"me",level:3,slot:1};
+  const second = {...first,_id:"events",slot:4};
+  const rows = [second,{...first,_id:"someone-else",userId:"other"},first];
+  assert.deepEqual(projectTaskPosition(first,rows),{taskNumber:1,taskCount:2});
+  assert.deepEqual(projectTaskPosition(second,rows),{taskNumber:2,taskCount:2});
+  const retry={...second,_id:"retry",retryAttempt:1};
+  assert.deepEqual(projectTaskPosition(retry,[...rows,retry]),{taskNumber:1,taskCount:1});
+});
+import { build } from "esbuild";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createRequire } from "node:module";
+import { resolve } from "node:path";
+
+async function load() {
+  const out = await build({
+    entryPoints: ["components/AcademyObjectivesHub.js"],
+    bundle: true,
+    packages: "external",
+    platform: "node",
+    format: "cjs",
+    write: false,
+    alias: { "@": resolve(".") },
+    loader: { ".js": "jsx" },
+    jsx: "automatic",
+  });
+  const mod = { exports: {} },
+    require = createRequire(import.meta.url);
+  new Function("require", "module", "exports", out.outputFiles[0].text)(
+    require,
+    mod,
+    mod.exports,
+  );
+  return mod.exports.default;
+}
+
+test("unassigned alumni module previews render safely and do not offer an unreleased play action", async()=>{
+  const Hub=await load();
+  const level={number:4,name:"Profiles and directory",mission:"Extend the portal",skills:"Full stack",criteria:["Planned module: requirements coming next"],released:false,unlocked:false};
+  const html=renderToStaticMarkup(React.createElement(Hub,{data:{levels:[level],works:[],members:[],enrolled:true},user:{_id:"me"},level,selected:4,onHistory(){},run(){}}));
+  assert.match(html,/Planned module/);
+  assert.doesNotMatch(html,/Open Code Lab|workId=|Saved history/);
+});
+test("workspace links identify the exact transferred task and retry, and reject another owner, level or archived work", () => {
+  const work = {
+    _id: "saved:transferred:retry:2",
+    level: 2,
+    userId: "me",
+    retryAttempt: 2,
+  };
+  const url = new URL(academyWorkHref(work), "http://local");
+  assert.equal(url.searchParams.get("workId"), work._id);
+  assert.equal(url.searchParams.get("level"), "2");
+  assert.equal(requestedAcademyWork([work], work._id, 2, "me"), work);
+  assert.equal(requestedAcademyWork([work], work._id, 1, "me"), null);
+  assert.equal(requestedAcademyWork([work], work._id, 2, "other"), null);
+  assert.equal(
+    requestedAcademyWork(
+      [{ ...work, archivedAt: new Date() }],
+      work._id,
+      2,
+      "me",
+    ),
+    null,
+  );
+});
+test("all ten levels present mission requirements in Objectives and open only the chosen saved work", async () => {
+  const Hub = await load();
+  for (let selected = 1; selected <= 10; selected++) {
+    const work = {
+      _id: `work-${selected}`,
+      level: selected,
+      userId: "me",
+      taskNumber: 6,
+      kind: selected <= 2 ? "FOUNDATION" : "BUILD",
+      state: "WORKING",
+      canWork: true,
+      feature: "Notes",
+      featureGoal: "Build owner-scoped notes",
+      puzzle:
+        selected <= 2
+          ? {
+              title: "Arrival button · Task 6",
+              goal: "Wire the arrival button",
+              requirements: ["Call preventDefault before updating the message"],
+              output: { input: { name: "Maya" }, expected: "Welcome Maya" },
+              files: { "private.js": "DO_NOT_RENDER_SOURCE" },
+            }
+          : undefined,
+    };
+    const levels = Array.from({ length: 10 }, (_, i) => ({
+      number: i + 1,
+      name: `Mission ${i + 1}`,
+      mission: "Investigate and build",
+      skills: "Full stack",
+      unlocked: true,
+      criteria: ["Verify the saved code and test evidence"],
+    }));
+    const html = renderToStaticMarkup(
+      React.createElement(Hub, {
+        data: { levels, works: [work], members: [], enrolled: true },
+        user: { _id: "me" },
+        level: levels[selected - 1],
+        selected,
+        onLevel() {},
+        run() {},
+      }),
+    );
+    assert.match(html, /My tasks/);
+    assert.match(html, /Task 6/);
+    assert.ok(html.includes(`workId=work-${selected}`));
+    assert.match(html, /What your work must do/);
+    assert.doesNotMatch(
+      html,
+      /DO_NOT_RENDER_SOURCE|automatic.*3 stars|all five crew|<details|<select/,
+    );
+    if (selected <= 2) assert.match(html, /preventDefault/);
+    else assert.match(html, /test evidence/);
+  }
+});
+test("a locked task exposes its brief without opening Code Lab", async () => {
+  const Hub = await load(),
+    level = {
+      number: 1,
+      name: "Camp",
+      mission: "Repair",
+      skills: "HTML",
+      unlocked: true,
+      criteria: [],
+    };
+  const html = renderToStaticMarkup(
+    React.createElement(Hub, {
+      data: {
+        levels: [level],
+        works: [
+          {
+            _id: "locked",
+            level: 1,
+            userId: "me",
+            locked: true,
+            taskNumber: 2,
+            state: "WORKING",
+            brief: {
+              title: "Next task",
+              requirements: ["Keep the form accessible"],
+            },
+          },
+        ],
+      },
+      user: { _id: "me" },
+      level,
+      selected: 1,
+    }),
+  );
+  assert.match(html, /Keep the form accessible/);
+  assert.doesNotMatch(html, /href=.*workId=locked/);
+});
