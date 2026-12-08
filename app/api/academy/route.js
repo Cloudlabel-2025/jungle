@@ -2,6 +2,7 @@ import { collegeRoute } from "@/lib/college-request.js";
 import { currentUser } from "@/lib/auth.js";
 import { allowedWriteOrigin } from "@/lib/request-origin.js";
 import { boundedJson } from "@/lib/request-body.js";
+import { academyRequestError } from "@/lib/academy-request-error.js";
 import { scopedAcademyMap } from "@/lib/academy-map-store.js";
 import {
   academySnapshot,
@@ -103,14 +104,8 @@ async function handle(request) {
     return Response.json(result, { headers });
   } catch (e) {
     if (!e.status) console.error("Academy request failed", e);
-    return Response.json(
-      {
-        error: e.status
-          ? e.message
-          : "Learning tools are temporarily unavailable. Your saved progress is retained.",
-      },
-      { status: e.status || 503, headers },
-    );
+    const failure = academyRequestError(e);
+    return Response.json(failure.body, { status: failure.status, headers });
   }
 }
 export const GET = collegeRoute(handle);

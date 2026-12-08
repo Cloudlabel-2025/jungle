@@ -856,7 +856,8 @@ export default function PhaseTwoAcademy({
     [refresh, setRefresh] = useState(0),
     [missionCue, setMissionCue] = useState(null),
     [labPanel, setLabPanel] = useState(null),
-    [retryChat, setRetryChat] = useState(null);
+    [retryChat, setRetryChat] = useState(null),
+    [crewCompanionRequest, setCrewCompanionRequest] = useState(0);
   function askRetry(request) {
     setLabPanel(null);
     setRetryChat({ ...request, id: Date.now() });
@@ -1278,6 +1279,10 @@ export default function PhaseTwoAcademy({
         level={selected}
         attempt={work?.retryAttempt || 0}
         blocked={Boolean(retryChat)}
+        openRequest={crewCompanionRequest}
+        showLauncher={
+          !(work?.kind === "FOUNDATION" && work?.puzzle && (codeLab || tab === "mission"))
+        }
         onOpen={() => setLabPanel(null)}
         onNextTask={() => {
           setLabPanel(null);
@@ -1396,6 +1401,7 @@ export default function PhaseTwoAcademy({
               staff={false}
               player={user}
               cue={missionCue}
+              onCrewProgress={() => setCrewCompanionRequest((value) => value + 1)}
             />
           </div>
         ) : (
@@ -1979,6 +1985,11 @@ export default function PhaseTwoAcademy({
                           staff={staff}
                           player={user}
                           cue={missionCue}
+                          onCrewProgress={
+                            !staff
+                              ? () => setCrewCompanionRequest((value) => value + 1)
+                              : undefined
+                          }
                         />
                       ) : work.kind === "REPAIR" ? (
                         <RepairMission

@@ -57,7 +57,8 @@ test("locked map levels cannot open, display a lock and never show unearned star
   );
   assert.doesNotMatch(render("CLEARED", null, true), /academy-stars/);
   const completed = render("CLEARED", 2, true);
-  assert.match(completed, /2 of 3 stars earned/);
+  assert.match(completed, /aria-label="2 of 3 stars"/);
+  assert.match(completed, /2\/3 earned stars/);
   assert.doesNotMatch(completed, /disabled=""|hazard-lock-icon/);
 });
 test("expedition terrain retains its jungle regions with no connecting pathway", async () => {

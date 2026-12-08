@@ -24,6 +24,8 @@ export default function AcademyMilestoneCompanion({
   onNextLevel,
   onReview,
   onOpen,
+  showLauncher = true,
+  openRequest = 0,
 }) {
   const context = useContext(WorkspaceContext),
     actor = context?.data?.user || user;
@@ -39,6 +41,12 @@ export default function AcademyMilestoneCompanion({
     `academy-companion:v1:${user._id}:${data.team?.id || user.teamId}:${data.curriculumVersion || "current"}`,
   );
   const isBlocked = blocked || obstructed;
+  const lastOpenRequest = useRef(openRequest);
+  useEffect(() => {
+    if (lastOpenRequest.current === openRequest) return;
+    lastOpenRequest.current = openRequest;
+    talk();
+  }, [openRequest]);
   useEffect(() => {
     setEvent(null);
     setView("message");
@@ -186,14 +194,14 @@ export default function AcademyMilestoneCompanion({
   }
   if (isBlocked) return null;
   if (!event)
-    return (
+    return showLauncher ? (
       <div className="academy-crew-launcher">
         <button type="button" onClick={talk}>
           <MessageCircle size={16} />
-          Your crew companion
+          Your companion
         </button>
       </div>
-    );
+    ) : null;
   const current = academyMilestoneState(data, user._id, level, attempt);
   if (
     current.total === 0 ||
@@ -202,13 +210,13 @@ export default function AcademyMilestoneCompanion({
     (event.kind === "cleared" && !current.cleared) ||
     (event.kind === "approved" && !current.approved)
   )
-    return (
+    return showLauncher ? (
       <div className="academy-crew-launcher">
         <button type="button" onClick={talk}>
           View updated crew progress
         </button>
       </div>
-    );
+    ) : null;
   const dialogue = academyMilestoneDialogue({ ...event, state: current });
   const text =
     view === "crew"

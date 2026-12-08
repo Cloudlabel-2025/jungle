@@ -12,6 +12,7 @@ import {
   Radio,
   Send,
   Compass,
+  Users,
 } from "lucide-react";
 import AvatarPortrait from "./AvatarPortrait";
 import { WorkspaceContext } from "./WorkspaceContext";
@@ -55,6 +56,7 @@ export default function FoundationConversation({
   onFile,
   onDebrief,
   onWalkthrough,
+  onCrew,
   busy,
 }) {
   const context = useContext(WorkspaceContext),
@@ -108,7 +110,7 @@ export default function FoundationConversation({
         )}
         <span>
           <MessageCircle size={15} />
-          Need a hand?
+          Your companion
         </span>
       </button>,
       document
@@ -350,6 +352,7 @@ export default function FoundationConversation({
                     button("View checks", ClipboardCheck, onChecks)}
                 </>
               )}
+              {onCrew && button("Team progress", Users, onCrew)}
               {button("I'll try it", ChevronRight, onClose)}
             </>
           )}

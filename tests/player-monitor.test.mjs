@@ -286,22 +286,29 @@ test(
             monitorAction(player, { action: "start", userId: gamers[0]._id }),
           { status: 403 },
         );
+        await assert.rejects(() => monitorAction(player, { action: "start" }), { status: 403 });
+        await assert.rejects(() => monitorAction(player, { action: "request", userId: player._id }), { status: 403 });
+        await monitorPulse(player, { visible: true, active: true, page: "CODE_LAB" });
+        await assert.rejects(
+          () => monitorAction(otherMC, { action: "request", userId: player._id }),
+          { status: 403 },
+        );
         const requests = await Promise.all(
-          [player, player].map((actor) =>
-            monitorAction(actor, { action: "start", page: "CODE_LAB" }),
+          [mc, cc].map((actor) =>
+            monitorAction(actor, { action: "request", userId: player._id }),
           ),
         );
         assert.equal(
           new Set(requests.map((r) => r.sessionId)).size,
           1,
-          "player starts one session without any staff request",
+          "concurrent staff requests create only one session for the selected player",
         );
         const request = requests[0];
         assert.equal(
           (await monitorAction(mc, { action: "request", userId: player._id }))
             .sessionId,
           request.sessionId,
-          "older clients can discover the same session",
+          "staff reuse the same pending request",
         );
         const publisher = await monitorAction(player, {
           action: "share",
@@ -323,8 +330,14 @@ test(
           action: "published",
           sessionId: request.sessionId,
         });
+        await assert.rejects(
+          () => monitorAction(player, { action: "decline", sessionId: request.sessionId }),
+          { status: 409 },
+        );
+        assert.equal((await models.MonitorSession.findById(request.sessionId)).state, "SHARING",
+          "a stale approval or decline in another tab must not end the live stream");
         await assert.rejects(() => monitorAction(player, { action: "start" }), {
-          status: 409,
+          status: 403,
         });
         const recordingCall = calls.find((c) =>
           c.url.endsWith("/StartTrackCompositeEgress"),
@@ -407,6 +420,11 @@ test(
           sessionId: request.sessionId,
         });
         assert.ok(calls.some((c) => c.url.endsWith("/DeleteRoom")));
+        const declined = await monitorAction(cc, { action: "request", userId: player._id });
+        assert.equal((await monitorPulse(player, { visible: true, active: true })).session.id, declined.sessionId);
+        await monitorAction(player, { action: "decline", sessionId: declined.sessionId });
+        assert.equal((await models.MonitorSession.findById(declined.sessionId)).state, "ENDED");
+        assert.equal((await monitorPulse(player, { visible: true, active: true })).session, null);
         await models.MonitorRecording.updateOne(
           { _id: recordings.recordings[0].id },
           { $set: { expiresAt: new Date(0) } },

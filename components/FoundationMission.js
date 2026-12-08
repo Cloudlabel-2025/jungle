@@ -54,6 +54,7 @@ export default function FoundationMission({
   player,
   cue,
   teamId,
+  onCrewProgress,
 }) {
   const puzzle = work.puzzle;
   const assignedFile = puzzle?.investigation?.files.find(
@@ -745,6 +746,14 @@ export default function FoundationMission({
           onFile={openFile}
           onDebrief={showDebrief}
           onWalkthrough={beginWalkthrough}
+          onCrew={
+            onCrewProgress
+              ? () => {
+                  closeConversation();
+                  onCrewProgress();
+                }
+              : undefined
+          }
         />
       )}
       {notice && !panel && (

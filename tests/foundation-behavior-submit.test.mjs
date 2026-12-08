@@ -69,7 +69,13 @@ test(
       });
       const accepted = await models.AcademyWork.findById(work._id).lean();
       assert.equal(accepted.state, "ACCEPTED");
-      assert.equal(accepted.review.stars, 3);
+      assert.equal(accepted.staffApprovalRequired, true);
+      assert.equal(
+        accepted.review.stars,
+        undefined,
+        "Automatic checks must leave stars to the overall staff review",
+      );
+      assert.equal(accepted.levelReview?.decision, undefined);
       assert.deepEqual(accepted.projectFiles, files);
       const peerAfter = await models.AcademyWork.find({
         _id: { $ne: work._id },

@@ -149,16 +149,33 @@ test(
         assert.equal(moved.canWork, true);
         assert.equal(moved.locked, false);
         assert.ok(moved.puzzle);
+        assert.match(moved.puzzle.title, / · Task 6$/);
+        const files = { ...moved.puzzle.files };
+        const path = moved.puzzle.affectedFiles[0];
+        files[path] += "\n// Saved after the teammate handoff\n";
         const saved = await academyAction(player, {
           teamId,
           action: "SAVE_REPAIR",
           level: 1,
           workId: moved._id,
           version: moved.version,
-          files: moved.puzzle.files,
+          files,
         });
         assert.equal(saved.work.taskNumber, 6);
+        assert.match(saved.work.puzzle.title, / · Task 6$/);
         assert.equal(saved.work.canWork, true);
+        const persisted = await models.AcademyWork.findById(moved._id).lean();
+        assert.deepEqual(persisted.projectFiles, files);
+        assert.equal(persisted.taskIndex, moved.taskIndex);
+        assert.equal(persisted.originalUserId, departed._id);
+        const other = gamers.find((p) => p._id !== player._id && p._id !== departed._id);
+        await assert.rejects(
+          academyAction(other, {
+            teamId, action: "SAVE_REPAIR", level: 1,
+            workId: moved._id, version: saved.work.version, files,
+          }),
+          (error) => error.status === 403,
+        );
       }
       const crew = await monitorRoster(gamers[0]);
       assert.equal(crew.players.some(p => p.id === departed._id), false);

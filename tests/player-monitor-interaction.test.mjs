@@ -29,6 +29,28 @@ function label(node) {
 const button = (tree, text) =>
   find(tree, (n) => n.type === "button" && label(n).trim() === text);
 const flush = () => new Promise((resolve) => setImmediate(resolve));
+
+test("players have no broadcast launcher and can decline a staff request without capturing a screen", async () => {
+  const calls = [];
+  globalThis.monitorTest = { api: async (body) => { calls.push(body); return { ended: true }; } };
+  try {
+    const app = await harness();
+    assert.equal(button(app.render(), "Start live gameplay"), null);
+    assert.equal(button(app.render(), "Share game tab"), null);
+    app.state[0] = {
+      configuration: { live: true },
+      session: { id: "requested", state: "REQUESTED", requestedName: "Commander" },
+    };
+    assert.match(label(app.render()), /Commander would like to view your gameplay live/);
+    assert.ok(button(app.render(), "Share game tab"));
+    await button(app.render(), "Not now").props.onClick();
+    assert.deepEqual(calls, [{ action: "decline", sessionId: "requested" }]);
+    assert.equal(button(app.render(), "Share game tab"), null);
+  } finally {
+    delete globalThis.monitorTest;
+  }
+});
+
 async function harness(entry = "components/PlayerMonitorAgent.js") {
   const output = await build({
     entryPoints: [entry],
@@ -178,7 +200,8 @@ test("capture requires a player click, late capture is stopped after navigation,
       (n) => n.type === "input" && n.props.type === "checkbox",
     );
     assert.equal(checkbox, null, "live-only setup has no recording checkbox");
-    const pending = button(tree, "Start live gameplay").props.onClick();
+    assert.equal(button(tree, "Start live gameplay"), null);
+    const pending = button(tree, "Share game tab").props.onClick();
     assert.equal(
       captures,
       1,
@@ -213,12 +236,12 @@ test("capture requires a player click, late capture is stopped after navigation,
   }
 });
 
-test("staff open active streams directly; Replay and request buttons are absent and unavailable streams explain why", async () => {
+test("staff open active streams directly and request a particular player's screen when it is not shared", async () => {
   const calls = [];
   globalThis.monitorTest = {
     api: async (body) => {
       calls.push(body);
-      return {};
+      return { sessionId: "requested-session" };
     },
   };
   try {
@@ -259,8 +282,12 @@ test("staff open active streams directly; Replay and request buttons are absent 
       players: [{ ...player, session: null }],
     };
     await button(app.render(), "Live view").props.onClick();
-    assert.match(label(app.render()), /has not started gameplay sharing/);
-    assert.deepEqual(calls, []);
+    assert.match(label(app.render()), /Waiting for them to approve screen sharing/);
+    assert.deepEqual(calls, [{ action: "request", userId: player.id }]);
+    app.state[0] = { configuration: { live: true }, players: [{ ...player, session: { id: "requested-session", state: "SHARING" } }] };
+    app.render();
+    app.effects.at(-1)();
+    assert.ok(find(app.render(), (n) => typeof n.type === "function" && n.type.name === "LiveViewer"));
     app.state[0] = {
       configuration: { live: true },
       players: [{ ...player, status: "OFFLINE" }],
@@ -356,7 +383,7 @@ test("screen-only publication stops cleanly without touching game-save endpoints
       if (stop) cleanup = stop;
     }
     await flush();
-    await button(app.render(), "Start live gameplay").props.onClick();
+    await button(app.render(), "Share game tab").props.onClick();
     assert.deepEqual(published, [{ source: "screen_share" }]);
     assert.ok(calls.some((c) => c.action === "published"));
     await button(app.render(), "Stop sharing").props.onClick();
@@ -364,12 +391,12 @@ test("screen-only publication stops cleanly without touching game-save endpoints
     assert.ok(calls.some((c) => c.action === "stop"));
     assert.ok(
       calls.every((c) =>
-        ["pulse", "start", "share", "published", "stop"].includes(c.action),
+        ["pulse", "share", "published", "stop"].includes(c.action),
       ),
     );
     assert.ok(
-      calls.some((c) => c.action === "start"),
-      "player starts their own session without a staff request",
+      !calls.some((c) => c.action === "start"),
+      "player only approves the staff-requested session",
     );
     assert.equal(calls.find((c) => c.action === "share").recording, false);
   } finally {
