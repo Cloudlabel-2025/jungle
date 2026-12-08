@@ -86,6 +86,29 @@ test("level review shows the learner waiting and lets staff inspect explanations
   assert.match(approved, /I traced and repaired the request/);
   assert.match(approved, /Inspect saved source snapshot/);
   assert.doesNotMatch(approved, /Approve level &amp; award stars/);
+  const paidLegacy = {
+    _id: "legacy",
+    userId: "player",
+    level: 1,
+    rewardVersion: "academy-rewards-v1",
+    paidAttempts: [0],
+    creditedXp: 180,
+    creditedTrophies: 36,
+  };
+  assert.match(
+    panel({ staff: true, data: { ...data, rewards: [paidLegacy] } }),
+    /Apply reward increase/,
+  );
+  assert.doesNotMatch(
+    panel({
+      staff: true,
+      data: {
+        ...data,
+        rewards: [{ ...paidLegacy, rewardVersion: "academy-rewards-v2" }],
+      },
+    }),
+    /Apply reward increase/,
+  );
   data.works.push({
     ...work,
     _id: "retry",

@@ -22,6 +22,7 @@ import AcademyMilestoneCompanion from "./AcademyMilestoneCompanion";
 import useRetryDiscard from "./useRetryDiscard";
 import { retryWorkBlocked } from "@/lib/academy-retry-client.js";
 import { preferredAcademyWork } from "@/lib/academy-navigation.js";
+import { academyAssignmentSummary } from "@/lib/academy-assignment-summary.js";
 import { teamFoundationVersion } from "@/lib/academy-foundation.js";
 import { draftIdentity, readFoundationDraft } from "@/lib/foundation-drafts.js";
 import Link from "./WorkspaceLink";
@@ -1676,7 +1677,7 @@ export default function PhaseTwoAcademy({
                     <p>
                       {level.kind === "FOUNDATION"
                         ? data.curriculumVersion === teamFoundationVersion
-                          ? "Complete all your assigned investigations. Each level has 25 distinct team tasks, shared as evenly as possible among active players. Each task has its own requirements and avatar clues. Accepted repairs publish into the shared team build."
+                          ? `Complete all your assigned investigations. ${academyAssignmentSummary(data,selected).text} Each task has its own requirements and avatar clues. Accepted repairs publish into the shared team build.`
                           : "Complete five individual investigations in your own project. Responsibilities switch every two tasks across Levels 1 and 2."
                         : level.kind === "REPAIR"
                           ? "Each teammate receives a different saved repair task. Complete your own task; the whole crew clears this checkpoint together."
@@ -1726,9 +1727,8 @@ export default function PhaseTwoAcademy({
                       .filter(
                         (w) =>
                           staff ||
-                          level.kind !== "FOUNDATION" ||
                           w.userId === user._id ||
-                          w.canWork,
+                          (w.canWork && w.state === "WORKING"),
                       )
                       .map((w) => (
                         <button
@@ -1765,7 +1765,6 @@ export default function PhaseTwoAcademy({
                                 ? "Awaiting Guide review"
                                 : "In progress"}
                           </small>
-                          <AcademyStars stars={w.stars} />
                         </button>
                       ))}
                   </div>
@@ -1818,7 +1817,6 @@ export default function PhaseTwoAcademy({
                       }
                     >
                       <header>
-                        <AcademyStars stars={work.stars} />
                         <span className="eyebrow">
                           {work.state.replaceAll("_", " ")}
                         </span>

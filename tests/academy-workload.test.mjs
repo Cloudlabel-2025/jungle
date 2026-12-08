@@ -4,12 +4,43 @@ import mongoose from "mongoose";
 import { missingFoundationTasks } from "../lib/academy-workload.js";
 import { assignmentRole, teamFoundationVersion, foundationPrerequisite } from "../lib/academy-foundation.js";
 import { individualTask } from "../lib/academy-individual-project.js";
-import { academyLevelResult } from "../lib/academy-results.js";
+import { academyLevelResult, ACADEMY_TEAM_SCORE_VERSION } from "../lib/academy-results.js";
 import { models, connect } from "../lib/db.js";
 import { pilotFixture } from "./academy-fixture.mjs";
-import { academyAction } from "../lib/academy.js";
+import { academyAction, academySnapshot } from "../lib/academy.js";
 import { upgradeIndividualFoundations } from "../lib/academy-individual-upgrade.js";
 import {approveFixtureLevel} from "./academy-review-fixture.mjs";
+import {defaultAvatar} from "../lib/avatar.js";
+
+test("a former player's accepted contribution stays credited but cannot be opened as another player's personal work", {skip:!process.env.TEST_MONGODB_URI,timeout:120000},async()=>{
+  const uri=new URL(process.env.TEST_MONGODB_URI);uri.pathname=`academy_retained_${Date.now()}`;
+  process.env.MONGODB_URI=uri.toString();await connect();
+  try{
+    const {gamers,teams,cc}=await pilotFixture(1),teamId=teams[0].id;
+    const avatar={...defaultAvatar(),hairColor:"#473521"};
+    await models.User.updateOne({_id:gamers[0]._id},{$set:{avatar}});
+    await academyAction(gamers[0],{teamId,action:"ENTER_LEVEL",level:1});
+    const former=gamers[4],work=await models.AcademyWork.findOne({teamId,level:1,userId:former._id}).lean();
+    await models.AcademyWork.updateOne({_id:work._id},{$set:{state:"ACCEPTED",evidence:{explanation:"Preserve this former teammate's completed contribution."},review:{decision:"ACCEPT",stars:3}}});
+    await models.User.updateOne({_id:former._id},{$set:{active:false},$unset:{teamId:1}});
+    const player=await academySnapshot(gamers[0],teamId),row=player.works.find(w=>w._id===work._id);
+    assert.equal((await academySnapshot(gamers[0],teamId,player.revision)).unchanged,true);
+    const oldRevision=player.revision.replace(`${ACADEMY_TEAM_SCORE_VERSION}:`,"");
+    assert.equal((await academySnapshot(gamers[0],teamId,oldRevision)).levels[0].maxStarPoints,75);
+    const publicMember=player.members.find(p=>p._id===gamers[0]._id);
+    assert.equal(publicMember.avatar.hairColor,"#473521");
+    assert.equal(publicMember.email,undefined);
+    assert.equal(publicMember.passwordHash,undefined);
+    assert.equal(row.state,"ACCEPTED");
+    assert.equal(row.userId,former._id);
+    assert.equal(row.canWork,false);
+    assert.equal(row.evidence,undefined);
+    assert.equal(row.puzzle,undefined);
+    assert.ok(player.formerContributors.some(p=>p.id===former._id&&p.completed===1));
+    const staff=await academySnapshot(cc,teamId);
+    assert.match(staff.works.find(w=>w._id===work._id).evidence.explanation,/Preserve/);
+  }finally{await mongoose.connection.dropDatabase();await mongoose.disconnect();globalThis.__codewildMongo=null;}
+});
 
 test("missing curriculum seats keep all 25 unique tasks balanced among 1–5 players", () => {
   for (let count = 1; count <= 5; count++) for (const level of [1, 2]) {

@@ -5,6 +5,7 @@ import {
   academyReward,
   academyPayoutVersion,
   LEGACY_ACADEMY_REWARD_VERSION,
+  academyRewardUpgrade,
 } from "@/lib/academy-rewards.js";
 import AcademyStars from "./AcademyStars";
 import { academyLearningNote as learningNote } from "@/lib/academy-learning-note.js";
@@ -265,6 +266,20 @@ function PlayerReview({
   }
   const payoutVersion = academyPayoutVersion(account);
   const paid = Boolean(account?.paidAttempts?.includes(attempt));
+  const upgrading =
+    paid &&
+    !attempt &&
+    !account?.historical &&
+    payoutVersion === LEGACY_ACADEMY_REWARD_VERSION;
+  const upgrade = upgrading
+    ? academyRewardUpgrade(
+        account,
+        stars,
+        account.paidAttempts.length === 1
+          ? { xp: account.creditedXp, trophies: account.creditedTrophies }
+          : null,
+      )
+    : null;
   const reward = academyReward(
     stars,
     level.number,
@@ -418,11 +433,32 @@ function PlayerReview({
           needed.
         </p>
       ) : approved ? (
-        <p className="academy-review-approved">
-          {works[0].levelReview.reason
-            ? `Feedback: ${works[0].levelReview.reason}`
-            : "Level approved. No written feedback added."}
-        </p>
+        <div className="academy-review-approved">
+          <p>
+            {works[0].levelReview.reason
+              ? `Feedback: ${works[0].levelReview.reason}`
+              : "Level approved. No written feedback added."}
+          </p>
+          {upgrading && (
+            <button
+              type="button"
+              className="btn primary"
+              disabled={busy}
+              onClick={() =>
+                run({
+                  action: "SETTLE_REWARD_INCREASE",
+                  userId: player._id,
+                  level: level.number,
+                  workVersions: Object.fromEntries(
+                    works.map((w) => [w._id, w.version || 0]),
+                  ),
+                })
+              }
+            >
+              Apply reward increase
+            </button>
+          )}
+        </div>
       ) : (
         <div className="academy-review-grading">
           <div className="academy-review-understanding-link">
@@ -462,7 +498,13 @@ function PlayerReview({
             </small>
           </fieldset>
           {stars > 0 &&
-            (paid ? (
+            (upgrading ? (
+              <p>
+                {upgrade
+                  ? `Additional credit after approval: ${upgrade.xp} XP · ${upgrade.trophies} trophies. This brings the original level reward to ${upgrade.target.xp} XP · ${upgrade.target.trophies} trophies.`
+                  : "Approval credits any remaining increase after checking the original payment. Previously earned rewards are preserved."}
+              </p>
+            ) : paid ? (
               <p>
                 Rewards for this attempt were already credited. Approval updates
                 the review without issuing a second payout.
@@ -479,7 +521,7 @@ function PlayerReview({
               This player’s first completion used the earlier reward schedule.
               {attempt
                 ? " This retry uses the same baseline."
-                : " Previously issued rewards are preserved."}
+                : " The increased schedule is settled once on staff approval, keeping the earlier payment."}
             </p>
           )}
           <label>

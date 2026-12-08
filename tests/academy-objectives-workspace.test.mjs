@@ -42,6 +42,26 @@ async function load() {
   return mod.exports.default;
 }
 
+test("six completed personal tasks show one overall two-star grade and keep a former teammate's work out of the list",async()=>{
+  const Hub=await load();
+  const members=Array.from({length:4},(_,i)=>({_id:`p${i}`,name:`Player ${i}`}));
+  const works=members.flatMap(p=>Array.from({length:6},(_,i)=>({
+    _id:`${p._id}-${i}`,userId:p._id,level:1,taskNumber:i+1,state:"ACCEPTED",
+    feature:`Personal feature ${i+1}`,staffApprovalRequired:true,levelReview:{decision:"ACCEPT",stars:2},
+  })));
+  works.push({_id:"former",userId:"departed",level:1,taskNumber:1,state:"ACCEPTED",canWork:true,feature:"FORMER_TASK_MUST_NOT_APPEAR",stars:3});
+  const level={number:1,tasksPerTeam:25,name:"Camp",skills:"Full stack",criteria:[],complete:true,unlocked:true,stars:3,starPoints:51,maxStarPoints:75};
+  const html=renderToStaticMarkup(React.createElement(Hub,{data:{members,works,levels:[level]},user:{_id:"p0"},level,selected:1,run(){}}));
+  assert.match(html,/2\/3 overall stars across all 6 tasks/);
+  assert.match(html,/3\/3 team stars · 51\/75 points/);
+  assert.match(html,/Your Level 1/);
+  assert.equal((html.match(/aria-label="2 of 3 stars"/g)||[]).length,1);
+  assert.doesNotMatch(html,/earned stars|FORMER_TASK_MUST_NOT_APPEAR|three players receive/);
+  assert.match(html,/Assigned split: 6, 6, 6, 6/);
+  assert.match(html,/1 completed task is retained/);
+  assert.equal((html.match(/workId=p0-/g)||[]).length,1);
+});
+
 test("unassigned alumni module previews render safely and do not offer an unreleased play action", async()=>{
   const Hub=await load();
   const level={number:4,name:"Profiles and directory",mission:"Extend the portal",skills:"Full stack",criteria:["Planned module: requirements coming next"],released:false,unlocked:false};

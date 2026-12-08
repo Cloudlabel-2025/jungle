@@ -56,6 +56,22 @@ test("returning after approval introduces the next level once and never unlocks 
   assert.match(speech(cue).title, /Level 2 is unlocked/);
   assert.match(speech(cue).text, /cleared Level 1/);
   assert.match(speech(cue).text, /3 overall stars/);
+  data.rewardReceipts = [
+    {
+      _id: "old-paid",
+      details: { userId: "p", level: 1, attempt: 0, xp: 180, trophies: 36 },
+    },
+  ];
+  assert.equal(
+    event(after, state(data, "p", 2)).kind,
+    "reward",
+    "a missed reward reveal is recovered even when the next-level welcome was already seen",
+  );
+  assert.equal(
+    state(data, "p", 2).previousRewardReceipt.xp,
+    180,
+    "next-level avatar carries the previous level's actual receipt",
+  );
   assert.equal(
     event(JSON.parse(JSON.stringify(after)), after),
     null,

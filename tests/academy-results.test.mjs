@@ -5,6 +5,7 @@ import {
   academyLevelResult,
 } from "../lib/academy-results.js";
 import { buildAcademyMap } from "../lib/academy-map.js";
+import { academyLevels } from "../lib/academy-curriculum.js";
 import {
   defaultMapPoint,
   consecutiveMapPositions,
@@ -62,9 +63,10 @@ test("team stars require five accepted core tasks; corrections never change clea
     pendingValidation: true,
     stars: null,
   });
-  const map = buildAcademyMap({ _id: "player", teamId: "team" }, null, work);
+  const map = buildAcademyMap({ _id: "player", teamId: "team" }, {definition:{levels:academyLevels}}, work);
   assert.equal(map[2].state, "CLEARED");
   assert.equal(map[3].state, "AVAILABLE");
+  assert.equal(buildAcademyMap({_id:"player",teamId:"team"},null,work)[3].state,"LOCKED","The current planned module must remain locked until it is released");
   assert.ok(
     map[2].tasks.every(
       (task) => task.mine && task.objective.includes(map[2].goal),

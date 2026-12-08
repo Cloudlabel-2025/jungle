@@ -5,6 +5,7 @@ import {
   academyReward,
   academyPayoutVersion,
   LEGACY_ACADEMY_REWARD_VERSION,
+  ACADEMY_REWARD_VERSION,
 } from "@/lib/academy-rewards.js";
 import AcademyStars from "./AcademyStars";
 
@@ -28,6 +29,8 @@ export default function AcademyRewardPanel({
         (row.staffApprovalRequired && row.levelReview?.decision !== "ACCEPT")),
   );
   const version = academyPayoutVersion(account, initial.approved);
+  const upgrading =
+    version === LEGACY_ACADEMY_REWARD_VERSION && account && !account.historical;
   const pending = pendingWorks.length > 0;
   const activeAttempt = Math.max(0, ...pendingWorks.map((w) => w.retryAttempt));
   return (
@@ -38,7 +41,13 @@ export default function AcademyRewardPanel({
       </header>
       <div className="academy-reward-options">
         {[1, 2, 3].map((stars) => {
-          const reward = academyReward(stars, level.number, false, 0, version);
+          const reward = academyReward(
+            stars,
+            level.number,
+            false,
+            0,
+            upgrading ? ACADEMY_REWARD_VERSION : version,
+          );
           const retry = academyReward(
             stars,
             level.number,
@@ -78,8 +87,9 @@ export default function AcademyRewardPanel({
       </div>
       {version === LEGACY_ACADEMY_REWARD_VERSION ? (
         <p>
-          This level was already rewarded under the earlier schedule. Its retry
-          payouts keep that original schedule.
+          {upgrading
+            ? "Rewards from the earlier schedule are already credited. Staff approval settles the remaining increase to the new schedule. Retry previews use the earlier baseline until that upgrade is settled."
+            : "This level was already rewarded under the earlier schedule. Its retry payouts keep that original schedule."}
         </p>
       ) : (
         <p>

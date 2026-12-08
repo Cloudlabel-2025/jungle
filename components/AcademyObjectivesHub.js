@@ -6,6 +6,10 @@ import AcademyLevelReviewPanel from "./AcademyLevelReviewPanel";
 import AcademyRewardPanel from "./AcademyRewardPanel";
 import { academyWorkHref } from "@/lib/academy-workspace.js";
 import { academyTaskStatus } from "@/lib/academy-task-status.js";
+import { academyAssignmentSummary } from "@/lib/academy-assignment-summary.js";
+import { academyPersonalResult } from "@/lib/academy-rewards.js";
+import AcademyStars from "./AcademyStars";
+import AcademyTeamResults from "./AcademyTeamResults";
 
 export default function AcademyObjectivesHub({
   data,
@@ -27,7 +31,8 @@ export default function AcademyObjectivesHub({
     setTab("tasks");
   }, [activeWorkId]);
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("view") === "team") setTab("team");
+    if (new URLSearchParams(window.location.search).get("view") === "team")
+      setTab("team");
   }, []);
   const mine = data.works
     .filter((w) => w.level === selected && w.userId === user._id)
@@ -44,6 +49,13 @@ export default function AcademyObjectivesHub({
   const activeAttempt = work?.retryAttempt || 0;
   const activeRows = mine.filter(
     (w) => (w.retryAttempt || 0) === activeAttempt,
+  );
+  const assignmentSummary = academyAssignmentSummary(data, selected);
+  const personalResult = academyPersonalResult(
+    data.works,
+    selected,
+    user._id,
+    activeAttempt,
   );
   return (
     <section
@@ -84,6 +96,41 @@ export default function AcademyObjectivesHub({
         </span>
         <h3>{level.name}</h3>
         <p>{level.mission}</p>
+        {assignmentSummary.text && (
+          <p className="objectives-assignment-summary">
+            {assignmentSummary.text}
+          </p>
+        )}
+        {tab === "tasks" &&
+          personalResult.approved &&
+          personalResult.stars > 0 && (
+            <section
+              className="objectives-overall-grade"
+              aria-label="Your overall level grade"
+            >
+              <span>
+                Your Level {selected}
+                {activeAttempt ? ` · Retry ${activeAttempt}` : ""} overall
+                result
+              </span>
+              <AcademyStars value={personalResult.stars} />
+              <strong>
+                {personalResult.stars}/3 overall stars across all{" "}
+                {activeRows.length} tasks
+              </strong>
+            </section>
+          )}
+        {level.complete &&
+          !level.pendingValidation &&
+          level.maxStarPoints === 75 && (
+            <p className="objectives-team-grade">
+              Team Level {selected} result:{" "}
+              <strong>
+                {level.stars}/3 team stars · {level.starPoints}/75 points
+              </strong>
+              . See Team results &amp; review for the calculation.
+            </p>
+          )}
         <p>
           {activeRows.filter((w) => w.state === "ACCEPTED").length}/
           {activeRows.length} of your{" "}
@@ -92,9 +139,9 @@ export default function AcademyObjectivesHub({
             ? "Level cleared"
             : level.released === false
               ? "Planned module · requirements will be published before it opens"
-            : !level.unlocked
-              ? "Previous level approval required"
-              : "The whole team must finish and receive CC/MC approval before moving on."}
+              : !level.unlocked
+                ? "Previous level approval required"
+                : "The whole team must finish and receive CC/MC approval before moving on."}
         </p>
       </div>
       {error && (
@@ -108,7 +155,7 @@ export default function AcademyObjectivesHub({
       <nav className="objectives-hub-tabs" aria-label="Mission information">
         {[
           ["tasks", "My tasks"],
-          ["team", "Team & review"],
+          ["team", "Team results & review"],
           ["rewards", "Rewards & retries"],
         ].map(([id, label]) => (
           <button
@@ -166,10 +213,17 @@ export default function AcademyObjectivesHub({
                 {work.missionRole || level.skills}
               </span>
               <h3>{brief?.title || work.feature}</h3>
-              {work.state === "WORKING" && work.review?.decision === "RETURN" && <p className="academy-correction-status">
-                CC/MC returned this task for corrections. Your previous submission is saved. Review your code and resubmit when ready.
-                {work.review.reason && <span>Staff feedback: {work.review.reason}</span>}
-              </p>}
+              {work.state === "WORKING" &&
+                work.review?.decision === "RETURN" && (
+                  <p className="academy-correction-status">
+                    CC/MC returned this task for corrections. Your previous
+                    submission is saved. Review your code and resubmit when
+                    ready.
+                    {work.review.reason && (
+                      <span>Staff feedback: {work.review.reason}</span>
+                    )}
+                  </p>
+                )}
               {work.ownershipHistory?.length > 0 && (
                 <p className="callout">
                   Transferred to you. The original code and completed work are
@@ -177,7 +231,14 @@ export default function AcademyObjectivesHub({
                 </p>
               )}
               <p>{brief?.goal || work.featureGoal || level.mission}</p>
-              {brief?.artifacts && <p>Your contribution file: <code>{brief.artifacts.join(", ")}</code>. Read COURSE_REQUIREMENTS.md and README.md in Code Lab for shared API and test contracts.</p>}
+              {brief?.artifacts && (
+                <p>
+                  Your contribution file:{" "}
+                  <code>{brief.artifacts.join(", ")}</code>. Read
+                  COURSE_REQUIREMENTS.md and README.md in Code Lab for shared
+                  API and test contracts.
+                </p>
+              )}
               <h4>What your work must do</h4>
               <ul>
                 {(brief?.requirements || level.criteria || []).map(
@@ -259,33 +320,17 @@ export default function AcademyObjectivesHub({
                 {busy ? "Preparing…" : "Prepare tasks"}
               </button>
             ) : (
-              <p>{level.released === false ? "This module opens after its detailed requirements and tests are published." : "Complete the previous level and wait for CC/MC approval."}</p>
+              <p>
+                {level.released === false
+                  ? "This module opens after its detailed requirements and tests are published."
+                  : "Complete the previous level and wait for CC/MC approval."}
+              </p>
             )}
           </section>
         ))}
       {tab === "team" && (
         <section className="objectives-task-brief">
-          <h3>Your crew's progress</h3>
-          {data.members.map((p) => {
-            const rows = data.works.filter(
-              (w) =>
-                w.level === selected && w.userId === p._id && !w.retryAttempt,
-            );
-            return (
-              <p key={p._id}>
-                <strong>{p.name}</strong> ·{" "}
-                {rows.filter((w) => w.state === "ACCEPTED").length}/
-                {rows.length} tasks
-              </p>
-            );
-          })}
-          {data.formerContributors
-            ?.filter((p) => p.level === selected)
-            .map((p) => (
-              <p key={p.id}>
-                {p.name} · {p.completed} completed · Former teammate
-              </p>
-            ))}
+          <AcademyTeamResults data={data} level={level} userId={user._id} />
           <AcademyLevelReviewPanel
             data={data}
             level={level}

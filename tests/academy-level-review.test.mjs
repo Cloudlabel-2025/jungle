@@ -280,6 +280,13 @@ test(
       );
       snap = await academySnapshot(players[0], teamId);
       assert.equal(snap.levels[1].unlocked, true);
+      assert.equal(snap.rewardReceipts.length, 1);
+      assert.equal(snap.rewardReceipts[0].details.xp, academyReward(1, 1).xp);
+      assert.ok(
+        snap.rewardReceipts.every(
+          (row) => row.details.userId === players[0]._id,
+        ),
+      );
       await academyAction(players[0], {
         teamId,
         action: "ENTER_LEVEL",

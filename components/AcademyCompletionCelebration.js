@@ -25,6 +25,17 @@ export default function AcademyCompletionCelebration({
     const timer = setTimeout(() => setPose("celebrate"), 180);
     return () => clearTimeout(timer);
   }, []);
+  useEffect(() => {
+    const celebrate = (event) => {
+      if (event.detail?.userId === actor?._id) {
+        setPose("celebrate");
+        setJump((n) => n + 1);
+      }
+    };
+    window.addEventListener("codewild:avatar-reward", celebrate);
+    return () =>
+      window.removeEventListener("codewild:avatar-reward", celebrate);
+  }, [actor?._id]);
   if (typeof document === "undefined") return null;
   const Medal =
     kind === "cleared"

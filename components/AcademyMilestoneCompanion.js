@@ -4,6 +4,7 @@ import { MessageCircle, ArrowRight, Users, BookOpen } from "lucide-react";
 import { WorkspaceContext } from "./WorkspaceContext";
 import AcademyAvatarDialogue from "./AcademyAvatarDialogue";
 import AcademyStars from "./AcademyStars";
+import AcademyRewardReveal from "./AcademyRewardReveal";
 import {
   academyMilestoneState,
   academyMilestoneEvent,
@@ -19,7 +20,8 @@ const priority = {
   approved: 3,
   team: 4,
   cleared: 5,
-  transition: 6,
+  reward: 6,
+  transition: 7,
 };
 export default function AcademyMilestoneCompanion({
   data,
@@ -170,7 +172,7 @@ export default function AcademyMilestoneCompanion({
           gameAudio.cue(
             ["cleared", "transition"].includes(event.kind)
               ? "party"
-              : event.kind === "approved"
+              : ["approved", "reward"].includes(event.kind)
                 ? "reward"
                 : `mission-${event.kind}`,
           );
@@ -188,13 +190,15 @@ export default function AcademyMilestoneCompanion({
       id: `talk:${Date.now()}`,
       kind: state.transitionReady
         ? "transition"
-        : state.cleared
-          ? "cleared"
-          : state.team && !attempt
-            ? "team"
-            : state.personal
-              ? "personal"
-              : "task",
+        : state.rewardReceiptToReveal
+          ? "reward"
+          : state.cleared
+            ? "cleared"
+            : state.team && !attempt
+              ? "team"
+              : state.personal
+                ? "personal"
+                : "task",
       state,
       manual: true,
       completed: [],
@@ -215,6 +219,7 @@ export default function AcademyMilestoneCompanion({
   const current = academyMilestoneState(data, user._id, level, attempt);
   if (
     current.total === 0 ||
+    (event.kind === "reward" && !current.rewardReceiptToReveal) ||
     (event.kind === "transition" && !current.transitionReady) ||
     (event.kind === "personal" && !current.personal) ||
     (event.kind === "team" && !current.team) ||
@@ -229,6 +234,14 @@ export default function AcademyMilestoneCompanion({
       </div>
     ) : null;
   const dialogue = academyMilestoneDialogue({ ...event, state: current });
+  const rewardReceipt =
+    event.kind === "reward"
+      ? current.rewardReceiptToReveal
+      : event.kind === "transition"
+        ? current.previousRewardReceipt
+        : (event.kind === "approved" || current.cleared) && current.approved
+          ? current.rewardReceipt
+          : null;
   const text =
     view === "crew"
       ? `You've completed ${current.done} of ${current.total} tasks. ${current.crew.map((p) => `${p.id === user._id ? "You" : p.name}: ${p.done}/${p.total}`).join(". ")}. Everyone's required tasks and approvals must be finished before moving on.`
@@ -268,7 +281,8 @@ export default function AcademyMilestoneCompanion({
       className="academy-milestone-companion"
       actions={
         <>
-          {event.kind === "transition" ? (
+          {event.kind === "transition" ||
+          (event.kind === "reward" && rewardReceipt?.level < level) ? (
             <button
               type="button"
               onClick={() => {
@@ -350,6 +364,13 @@ export default function AcademyMilestoneCompanion({
       <p className="academy-milestone-progress">
         {current.done}/{current.total} {attempt ? "retry " : ""}tasks completed
       </p>
+      {rewardReceipt && (
+        <AcademyRewardReveal
+          key={rewardReceipt.id}
+          receipt={rewardReceipt}
+          playerId={user._id}
+        />
+      )}
       {view === "learn" && (
         <div className="academy-milestone-notes">
           {data.works
@@ -374,10 +395,12 @@ export default function AcademyMilestoneCompanion({
       {(event.kind === "approved" || current.cleared) && current.approved && (
         <div className="academy-milestone-award">
           <AcademyStars value={current.stars} />
-          <span>
-            Level rewards credited: {current.xp} XP · {current.trophies}{" "}
-            trophies
-          </span>
+          {!rewardReceipt && (
+            <span>
+              Your approved result is saved. View Rewards & retries for your
+              reward history.
+            </span>
+          )}
           {current.feedback && <p>CC/MC: {current.feedback}</p>}
         </div>
       )}

@@ -117,11 +117,13 @@ completion, rounded down; retries award only a +3 trophy improvement bonus when
 the approved grade beats the player's previous best.
 
 Unpaid first approvals adopt v2, including accounts created before this release.
-Already-paid first completions retain their earlier schedule for future retries;
-past balances and paid attempts are preserved. Historical completions without a
-reward account use the earlier baseline when an account is first materialized.
-No retroactive top-ups or automatic new payouts occur when the application is
-deployed. Both staff and player previews use the same version resolver as crediting.
+An earlier paid completion is upgraded after its CC/MC grade is verified: credit
+only the difference between the new star-based total and the original payment.
+Keep the original receipt and add a separate adjustment receipt. Previously paid
+retries remain unchanged; future retries use the upgraded baseline. Already-approved
+legacy records can be settled through an audited operator migration. Historical
+records with unproven payments remain unchanged. Repeated settlement never pays
+the increase twice, and no earned balance is taken away.
 
 ## Rollout and data safety
 
