@@ -108,3 +108,10 @@ node scripts/check-college-http.mjs
 These checks use disposable databases. The HTTP check starts the production bundle with synthetic colleges and Gamer/MC/CC accounts, tests repeated IDs and private file downloads, checks server rendering, rejects stale-tab writes and legacy sessions, and verifies warm-connection suspension. It does not load the application environment file or certify production hosting capacity.
 
 Before a hosted rollout, configure the registry and application secrets in that deployment, run the additive adoption against its explicitly chosen source, then verify authenticated HTTPS access, real private file delivery, scheduler operation and institutional backup recovery. Local activation does not deploy these changes to an existing hosted site. For rollback after writes resume, retain the current database and reconcile new work; do not overwrite it with an older backup.
+
+
+## College portal navigation
+
+Hosted college links retain `/c/<slug>` on workspace pages, recovery pages and API requests. For example, `/c/chc/gamer/dashboard`, `/c/chc/commander/dashboard` and `/c/chc/api/auth/me` resolve the college from the address on every request, including when the entry cookie or session has expired. The entry cookie remains a navigation hint; it never authorizes access. Sign-out and expired sessions return to the same college login. Legacy unscoped workspace links are canonicalized to the signed-in college, and same-origin links from a college page retain that portal. Code Lab documents keep their isolation headers under the prefix.
+
+With no college context, the main address shows guidance to reopen the college URL. CCs use `/platform` explicitly. Existing college subdomains and global CC workspace URLs remain supported.

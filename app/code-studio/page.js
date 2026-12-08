@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { collegeRedirect } from "@/lib/college-redirect.js";
+
 import { collegePage } from "@/lib/college-request.js";
 import { currentUser } from "@/lib/auth.js";
 import { requireExpedition } from "@/lib/player-stage.js";
@@ -10,13 +11,14 @@ export default async function Page({ searchParams }) {
   const academyLevel = Math.min(10, Math.max(3, Number(query?.level) || 5));
   return collegePage(async (college) => {
     const user = await currentUser();
-    if (!user || user.mustChangePassword) redirect("/gamer/dashboard");
+    if (!user || user.mustChangePassword)
+      await collegeRedirect("/gamer/dashboard");
     if (!["GAMER", "MISSION_COMMANDER", "CENTRE_COMMAND"].includes(user.role))
-      redirect("/");
+      await collegeRedirect("/");
     try {
       if (user.role === "GAMER") await requireExpedition(user);
     } catch {
-      redirect("/gamer/dashboard");
+      await collegeRedirect("/gamer/dashboard");
     }
     return (
       <Studio

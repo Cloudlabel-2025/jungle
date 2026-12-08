@@ -15,6 +15,7 @@ import {
 import { WorkspaceContext } from "./WorkspaceContext";
 import AvatarPortrait from "./AvatarPortrait";
 import { avatarFor } from "@/lib/avatar.js";
+import AcademyAvatarDialogue from "./AcademyAvatarDialogue";
 import { missionDialogue } from "@/lib/mission-dialogue.js";
 const Portrait = memo(AvatarPortrait);
 
@@ -34,6 +35,8 @@ function MissionDialogue({
     [step, setStep] = useState(0),
     [voiceReady, setVoiceReady] = useState(false),
     [speaking, setSpeaking] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [lastReply, setLastReply] = useState("");
   const utterance = useRef(null);
   const avatar = useMemo(
     () => avatarFor(actor || {}),
@@ -52,11 +55,13 @@ function MissionDialogue({
     result?.checks?.map((check) => [check.label, check.passed]),
   );
   useEffect(() => {
-    if (result) {
+    if (work.state === "ACCEPTED") setOpen(false);
+    else if (result) {
+      setOpen(true);
       setTopic("status");
       setStep(0);
     }
-  }, [resultKey]);
+  }, [resultKey, work.state]);
   useEffect(() => {
     setVoiceReady(
       typeof window.speechSynthesis !== "undefined" &&
@@ -77,6 +82,7 @@ function MissionDialogue({
     }
   }, [dialogue.text]);
   function choose(next) {
+    setLastReply(choices.find((c) => c[0] === next)?.[1] || "Tell me more");
     setTopic(next);
     setStep(0);
   }
@@ -112,132 +118,85 @@ function MissionDialogue({
     ["status", "What next?", MessageCircle],
     ["reflect", "Our debrief", BookOpen],
   ];
+  if (!open)
+    return (
+      <button
+        type="button"
+        className="mission-avatar-launcher"
+        onClick={() => setOpen(true)}
+      >
+        <MessageCircle size={16} />
+        Talk to your avatar
+      </button>
+    );
   return (
-    <section
-      className={`mission-comms mood-${dialogue.mood}`}
-      aria-label="Conversation with your avatar"
-    >
-      <div className="mission-comms-scene" aria-hidden="true">
-        <div className="mission-signal">
-          <i />
-          <span>CREW COMMS</span>
-          <Radio size={14} />
-        </div>
-        {actor?.characterHidden ? (
-          <Radio className="mission-neutral-avatar" size={70} />
-        ) : (
-          <Portrait
-            avatar={avatar}
-            fullBody
-            profile={false}
-            mood={dialogue.mood}
-            className="mission-player-avatar"
-            alt=""
-          />
-        )}
-        <span className="mission-avatar-name">
-          {actor?.name || "Explorer"}'s avatar
-        </span>
-      </div>
-      <div className="mission-comms-dialogue">
-        <header>
-          <div>
-            <span className="eyebrow">
-              {`INTO THE WILD / LEVEL ${String(work.level).padStart(2, "0")}${work.kind === "FOUNDATION" ? ` / TASK ${work.taskIndex + 1} OF 5` : ""}`}
-            </span>
-            <h3>{dialogue.title}</h3>
-          </div>
-          <span className="mission-duty">{dialogue.role}</span>
-        </header>
-        {work.kind === "FOUNDATION" && (
-          <ol
-            className="mission-task-track"
-            aria-label={`Task ${work.taskIndex + 1} of 5`}
-          >
-            {Array.from({ length: 5 }, (_, index) => (
-              <li
-                key={index}
-                aria-current={index === work.taskIndex ? "step" : undefined}
-                className={index < work.taskIndex ? "is-past" : ""}
+    <AcademyAvatarDialogue
+      actor={actor}
+      title={dialogue.title}
+      text={dialogue.text}
+      mood={dialogue.mood}
+      reply={lastReply}
+      onClose={() => setOpen(false)}
+      className="mission-level-dialogue"
+      label="Conversation with your avatar"
+      actions={
+        <>
+          {choices
+            .filter(([key]) => key !== topic)
+            .map(([key, label, Icon]) => (
+              <button
+                type="button"
+                key={key}
+                disabled={busy}
+                onClick={() => choose(key)}
               >
-                {index < work.taskIndex ? <Check size={12} /> : index + 1}
-                <span>Task {index + 1}</span>
-              </li>
+                <Icon size={14} />
+                {label}
+              </button>
             ))}
-          </ol>
-        )}
-        <div
-          className="mission-speech"
-          key={`${dialogue.topic}:${dialogue.page}`}
-        >
-          <p aria-live="polite" aria-atomic="true">
-            {dialogue.text}
-          </p>
-        </div>
-        <div className="mission-dialogue-controls">
-          <span>
-            {dialogue.page} / {dialogue.total}
-          </span>
-          <div>
-            <button
-              type="button"
-              disabled={dialogue.page === 1 || busy}
-              onClick={() => setStep((previous) => Math.max(0, previous - 1))}
-              aria-label="Previous dialogue"
-            >
-              <ChevronLeft size={17} />
-            </button>
-            <button
-              type="button"
-              disabled={dialogue.page === dialogue.total || busy}
-              onClick={() => setStep((previous) => previous + 1)}
-            >
-              Continue <ChevronRight size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={listen}
-              disabled={!voiceReady}
-              aria-pressed={speaking}
-              title={
-                voiceReady
-                  ? "Read this message aloud"
-                  : "Voice is unavailable in this browser"
-              }
-            >
+          <button
+            type="button"
+            disabled={busy || dialogue.page <= 1}
+            onClick={() => setStep((n) => Math.max(0, n - 1))}
+          >
+            <ChevronLeft size={15} />
+            Previous clue
+          </button>
+          <button
+            type="button"
+            disabled={busy || dialogue.page >= dialogue.total}
+            onClick={() => setStep((n) => n + 1)}
+          >
+            Tell me more
+            <ChevronRight size={15} />
+          </button>
+          {voiceReady && (
+            <button type="button" onClick={listen} aria-pressed={speaking}>
               {speaking ? <VolumeX size={16} /> : <Volume2 size={16} />}{" "}
               {speaking ? "Stop" : "Listen"}
             </button>
-          </div>
-        </div>
-        <nav
-          className="mission-conversation-choices"
-          aria-label="Ask your avatar"
-        >
-          {choices.map(([key, label, Icon]) => (
+          )}
+          {topic === "reflect" && onDebrief && (
             <button
               type="button"
-              key={key}
-              disabled={busy}
-              aria-pressed={topic === key}
-              onClick={() => choose(key)}
+              onClick={() => {
+                setOpen(false);
+                onDebrief();
+              }}
             >
-              <Icon size={14} />
-              {label}
+              Write our debrief
             </button>
-          ))}
-        </nav>
-        {topic === "reflect" && onDebrief && (
-          <button
-            type="button"
-            className="mission-open-debrief"
-            onClick={onDebrief}
-          >
-            Write our debrief <ChevronRight size={15} />
+          )}
+          <button type="button" onClick={() => setOpen(false)}>
+            I'll try it
           </button>
-        )}
-      </div>
-    </section>
+        </>
+      }
+    >
+      <p className="academy-milestone-progress">
+        Level {work.level} · {dialogue.role}
+      </p>
+    </AcademyAvatarDialogue>
   );
 }
 export default memo(MissionDialogue);

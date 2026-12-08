@@ -1,21 +1,29 @@
 "use client";
-import { useState } from "react";
 import { RotateCcw, Trophy, Zap } from "lucide-react";
 import { academyPersonalResult, academyReward } from "@/lib/academy-rewards.js";
+import AcademyStars from "./AcademyStars";
 
-export default function AcademyRewardPanel({ data, level, user, busy, run }) {
-  const [confirming, setConfirming] = useState(false);
+export default function AcademyRewardPanel({
+  data,
+  level,
+  user,
+  busy,
+  onAskRetry,
+}) {
   const initial = academyPersonalResult(data.works, level.number, user._id);
   const account = data.rewards?.find(
     (row) => row.userId === user._id && row.level === level.number,
   );
-  const pending = data.works.some(
+  const pendingWorks = data.works.filter(
     (row) =>
       row.userId === user._id &&
       row.level === level.number &&
       row.retryAttempt &&
-      row.state !== "ACCEPTED",
+      (row.state !== "ACCEPTED" ||
+        (row.staffApprovalRequired && row.levelReview?.decision !== "ACCEPT")),
   );
+  const pending = pendingWorks.length > 0;
+  const activeAttempt = Math.max(0, ...pendingWorks.map((w) => w.retryAttempt));
   return (
     <section className="academy-reward-panel" aria-label="Level rewards">
       <header>
@@ -25,82 +33,111 @@ export default function AcademyRewardPanel({ data, level, user, busy, run }) {
       <div className="academy-reward-options">
         {[1, 2, 3].map((stars) => {
           const reward = academyReward(stars, level.number);
+          const retry = academyReward(
+            stars,
+            level.number,
+            true,
+            account?.bestStars ?? initial.stars,
+          );
           return (
-            <span key={stars}>
-              <b>{"★".repeat(stars)}</b>
-              <span>
-                {reward.trophies} trophies · {reward.xp} XP
+            <div
+              key={stars}
+              className={`academy-star-reward tier-${stars}${account?.bestStars === stars ? " is-personal-best" : ""}`}
+            >
+              <AcademyStars value={stars} />
+              <strong>
+                {["", "Essentials", "Solid work", "Outstanding"][stars]}
+              </strong>
+              <span className="academy-star-payout">
+                <small>First completion</small>
+                <b>{reward.xp} XP</b>
+                <span>
+                  <Trophy size={13} aria-hidden="true" /> {reward.trophies}{" "}
+                  trophies
+                </span>
               </span>
-            </span>
+              <span className="academy-star-retry">
+                <RotateCcw size={13} aria-hidden="true" />
+                <span>
+                  Retry: {retry.xp} XP · {retry.trophies ? "+3" : "0"} trophies
+                </span>
+              </span>
+              {account?.bestStars === stars && (
+                <small className="academy-star-best">Your best grade</small>
+              )}
+            </div>
           );
         })}
       </div>
       <p>
-        Rewards are per player, once all your assigned tasks are accepted. A
-        completed retry earns 25% XP and +3 trophies only when you beat your
-        best star result. Retrying costs 1 energy. Every three energy spent costs one life; energy refills to 3 while lives remain.
+        Rewards are per player, after CC/MC reviews your tasks and learning
+        explanations and awards overall stars. An approved retry earns 25% of
+        normal XP (rounded down). It earns +3 trophies only when you beat your
+        previous best star result; otherwise it earns 0 trophies. Retrying costs
+        1 energy. Every three energy spent costs one life; energy refills to 3
+        while lives remain.
       </p>
       {account && (
         <p className="academy-reward-earned">
           <Zap size={16} />
           {account.creditedXp} XP · {account.creditedTrophies} trophies credited
-          {account.bestStars ? ` · Best: ${account.bestStars}/3 stars` : ""}
+          {!!account.bestStars && <AcademyStars value={account.bestStars} />}
         </p>
       )}
-      {(account?.historical || (!account && initial.complete)) && (
+      {(account?.historical ||
+        (!account &&
+          initial.approved &&
+          !data.works.some(
+            (w) => w.level === level.number && w.staffApprovalRequired,
+          ))) && (
         <small>
           Your previous completion is preserved. New retry rewards are
           available; historical work is not automatically paid again.
         </small>
       )}
-      {initial.complete && (
+      {initial.approved && !pending && (
         <button
           type="button"
           className="btn"
-          disabled={busy || pending}
-          onClick={() => setConfirming(true)}
+          disabled={busy}
+          onClick={() => onAskRetry?.({ mode: "start", level: level.number })}
         >
           <RotateCcw size={16} />
-          {pending
-            ? "Retry already in progress — continue its tasks below"
-            : "Retry level · 1 energy"}
+          Retry level · 1 energy
         </button>
       )}
-      {confirming && !pending && (
+      {pending && (
         <div
-          className="academy-retry-confirm"
+          className="academy-active-retry"
           role="group"
-          aria-label="Confirm level retry"
+          aria-label="Active retry"
         >
           <p>
-            Spend 1 energy to start a separate retry? Your accepted work stays
-            saved.
+            Retry {activeAttempt} is in progress or awaiting staff approval.
+            Continue its tasks, or ask your avatar to quit this retry.
           </p>
-          <div className="button-row">
-            <button
-              className="btn primary"
-              disabled={busy}
-              onClick={async () => {
-                const result = await run({
-                  action: "RETRY_LEVEL",
-                  level: level.number,
-                  version: data.enrollmentVersion,
-                });
-                if (result) setConfirming(false);
-              }}
-            >
-              <RotateCcw size={16} />
-              Start retry · 1 energy
-            </button>
-            <button
-              className="btn"
-              disabled={busy}
-              onClick={() => setConfirming(false)}
-            >
-              Keep current result
-            </button>
-          </div>
+          <button
+            type="button"
+            className="btn"
+            disabled={busy}
+            onClick={() =>
+              onAskRetry?.({
+                mode: "quit",
+                level: level.number,
+                attempt: activeAttempt,
+              })
+            }
+          >
+            Quit current retry
+          </button>
         </div>
+      )}
+      {!!account?.cancelledAttempts?.length && (
+        <small>
+          You quit {account.cancelledAttempts.length}{" "}
+          {account.cancelledAttempts.length === 1 ? "retry" : "retries"}. Your
+          accepted result is preserved. Starting another retry costs 1 energy.
+        </small>
       )}
     </section>
   );

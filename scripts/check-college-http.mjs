@@ -10,6 +10,7 @@ import { seed } from "../lib/seed.js";
 import { runWithCollege } from "../lib/college-context.js";
 import { hashPassword } from "../lib/password.js";
 import { signToken } from "../lib/session-token.js";
+import {existsSync,rmSync} from "node:fs";
 import { platformModels } from "../lib/platform-auth.js";
 const replica = await MongoMemoryReplSet.create({ binary: { version: "7.0.24" }, replSet: { count: 1 } });
 let server, output = "", checks = 0;
@@ -79,7 +80,7 @@ try {
   };
   const anonymousPortal=await request('/gamer/dashboard');
   assert.ok(!anonymousPortal.text.includes('NEXT_REDIRECT;replace;/platform'),'missing college context must not send a player to CMS');
-  assert.ok(anonymousPortal.text.includes('vow-login-form'),'missing context shows college sign-in guidance');
+  assert.ok(anonymousPortal.text.includes('Open the college sign-in URL'),'missing context shows neutral college-link guidance');
   const oldCCCookie=`codewild_session=${signToken('usr_cc01',colleges[0])}`;
   const oldCCPortal=await request(`/c/${colleges[0].slug}`,{cookie:oldCCCookie});
   assert.ok(oldCCPortal.text.includes('vow-login-form'));
@@ -93,7 +94,42 @@ try {
   assert.equal(rememberedRoot.response.headers.get('cache-control'),'private, no-store');
   const signedRoot=await request('/',{cookie:`codewild_session=${signToken('usr_g01',colleges[0])}; vow_college_entry=${colleges[1].slug}`,status:307});
   assert.equal(new URL(signedRoot.response.headers.get('location'),base).pathname,'/gamer/dashboard');
-  assert.equal(new URL((await request('/',{status:307})).response.headers.get('location'),base).pathname,'/platform');
+  assert.equal(new URL((await request('/',{status:307})).response.headers.get('location'),base).pathname,'/gamer/dashboard');
+  // Shared-host portals use the path as identity, not the last entry cookie.
+  const first=colleges[0],second=colleges[1],portal=`/c/${first.slug}`;
+  const portalLogin=await request(`${portal}/api/auth/login`,{cookie:`vow_college_entry=${second.slug}`,body:{collegeId:first._id,identifier:"usr_g01",password}});
+  const portalCookie=cookieFrom(portalLogin.response);
+  assert.equal(portalLogin.json().user.collegeId,first._id);
+  assert.equal((await request(`${portal}/api/auth/me`,{cookie:portalCookie})).json().user.collegeId,first._id);
+  await request(`/c/${second.slug}/api/auth/me`,{cookie:portalCookie,status:409});
+  const redirectTarget=result=>result.response.headers.get("location") || result.text.match(/NEXT_REDIRECT;(?:replace|push);([^;]+);/)?.[1];
+  const legacyPage=await request('/gamer/dashboard?from=refresh',{cookie:portalCookie,status:[200,307]});
+  assert.ok(redirectTarget(legacyPage),"legacy navigation must emit a scoped redirect, including streamed Next responses");
+  assert.equal(new URL(redirectTarget(legacyPage),base).pathname,`${portal}/gamer/dashboard`);
+  assert.equal(new URL(redirectTarget(legacyPage),base).search,'?from=refresh');
+  const page=await request(`${portal}/gamer/dashboard`,{cookie:portalCookie});
+  assert.ok(page.text.includes(first.name));assert.ok(!page.text.includes('NEXT_REDIRECT;replace;/platform'));
+  const expired=await request(`${portal}/gamer/dashboard`,{cookie:`codewild_session=expired; vow_college_entry=${second.slug}`});
+  assert.ok(expired.text.includes(first.name));assert.ok(expired.text.includes('vow-login-form'));assert.ok(!expired.text.includes('CC sign-in'));
+  for(const path of [`${portal}/gamer/ide?level=1`,`${portal}/code-studio?workspace=academy&level=3`]){
+    const document=await request(path,{cookie:portalCookie,status:[200,307]});
+    assert.equal(document.response.headers.get('cross-origin-opener-policy'),'same-origin');assert.equal(document.response.headers.get('cross-origin-embedder-policy'),'credentialless');
+    const destination=redirectTarget(document);if(destination)assert.ok(new URL(destination,base).pathname.startsWith(portal+'/'));
+  }
+  await request(`${portal}/api/auth/logout`,{cookie:portalCookie,college:first,body:{}});
+  const signedOut=await request(portal);assert.ok(signedOut.text.includes(first.name));assert.ok(signedOut.text.includes('vow-login-form'));
+  const mcLogin=await request(`${portal}/api/auth/login`,{body:{collegeId:first._id,identifier:"usr_mc01",password}});
+  const mcEntry=await request(portal,{cookie:cookieFrom(mcLogin.response),status:[200,307]});
+  assert.ok(redirectTarget(mcEntry),"MC entry must emit the scoped commander redirect");
+  assert.equal(new URL(redirectTarget(mcEntry),base).pathname,`${portal}/commander/dashboard`);
+  if(process.argv.includes("--portal-only")){
+    console.log(JSON.stringify({checks,passed:true,syntheticOnly:true,base,portal}));
+    if(process.argv.includes("--hold")){
+      const stopFile=".data/college-portal-browser.done";rmSync(stopFile,{force:true});
+      console.log("Browser fixture ready; finish by creating "+stopFile);
+      await new Promise(resolve=>{const timer=setInterval(()=>{if(existsSync(stopFile)){clearInterval(timer);resolve();}},250);});
+    }
+  }else{
   assert.equal((await request("/api/auth/me")).json().authenticated, false);
   assert.ok((await request(`/c/${colleges[0].slug}`)).text.includes(colleges[0].name));
   await request("/api/auth/login", { body: { identifier: "usr_g01", password }, status: 400 });
@@ -155,7 +191,7 @@ try {
     assert.equal(state.college.name, college.name);
     assert.equal(state.user.name, `${college.name} ${id}`);
     if(id==="usr_cc01")await request("/api/week1/submission-history?userId=launch-player&day=1",{...session,status:403});
-    const page = await request(session.globalCC?`/platform/colleges/${college._id}/workspace/alpha/dashboard`:`/${id === "usr_g01" ? "gamer" : "commander"}/dashboard`, { cookie });
+    const page = await request(session.globalCC?`/platform/colleges/${college._id}/workspace/alpha/dashboard`:`/c/${college.slug}/${id === "usr_g01" ? "gamer" : "commander"}/dashboard`, { cookie });
     assert.ok(page.text.includes(college.name), "SSR carries college identity");
     const file = await request("/api/pilot/files/same-file", session);
     assert.equal(file.text, `Private evidence for ${college.name}`);
@@ -217,6 +253,7 @@ try {
   assert.ok(!(await connections[1].db.admin().listDatabases()).databases.some(db=>db.name===college.dbName));
   assert.ok(await connections[1].db.collection("users").countDocuments()>0,"other college data survives deletion");
   console.log(JSON.stringify({ checks, passed: true, colleges: 2, rolesPerCollege: 3, syntheticOnly: true }));
+  }
 } finally {
   if (server && server.exitCode === null) { server.kill(); await new Promise(resolve => server.once("exit", resolve)); }
   for (const connection of connections) await connection.close();

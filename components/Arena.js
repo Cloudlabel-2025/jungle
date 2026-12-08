@@ -1,7 +1,7 @@
 "use client";
 import {projectContributor} from "@/lib/shared-team-work.js";
 
-import { setActiveCollege, collegeStorageKey } from "@/lib/college-fetch.js";
+import { setActiveCollege, collegeStorageKey,currentCollegePortalHref } from "@/lib/college-fetch.js";
 import fetch from "@/lib/college-fetch.js";
 
 import { useEffect, useState, useCallback, useRef, startTransition } from "react";
@@ -62,6 +62,7 @@ import TeamHandoffNotice from "./TeamHandoffNotice";
 import ExperienceCelebration from "./ExperienceCelebration";
 import FlightExperience from "./FlightExperience";
 import FlightAudioControl from "./FlightAudioControl";
+import { gameAudio } from "@/lib/game-audio.js";
 import PlayerMonitorAgent from "./PlayerMonitorAgent";
 import CharacterPicker from "./CharacterPicker";
 import AvatarPortrait from "./AvatarPortrait";
@@ -136,6 +137,17 @@ export default function Arena({
   const role = user?.role || "GAMER";
   const playerMode = role === "GAMER";
   const flightMode = playerMode && (data?.story?.flight ?? user?.story?.flight ?? true);
+  useEffect(()=>{
+    if(flightMode)return;
+    gameAudio.configure({muted:!soundEnabled,effects:true,kiko:false,ambience:false,volume:.35});
+  },[flightMode,soundEnabled]);
+  useEffect(()=>{
+    if(flightMode)return;
+    const visibility=()=>gameAudio.visibility(document.hidden);
+    const unlock=()=>{if(!document.hidden)void gameAudio.unlock();};
+    visibility();document.addEventListener("visibilitychange",visibility);document.addEventListener("pointerdown",unlock,{passive:true});document.addEventListener("keydown",unlock);
+    return()=>{document.removeEventListener("visibilitychange",visibility);document.removeEventListener("pointerdown",unlock);document.removeEventListener("keydown",unlock);gameAudio.dispose();};
+  },[flightMode]);
   const arrivalMode = playerMode && data?.story?.crashReady && !["notifications", "week-one-ask-mc"].includes(screen);
   const showEntryLoading = useGameEntryLoading(user?.mustChangePassword ? null : user?._id, Boolean(data), error);
   useEffect(()=>{
@@ -303,7 +315,7 @@ export default function Arena({
             !activeSession.current
           )
             return;
-          if (response.status === 401) {
+          if (response.status === 401 || (tenancy && response.status === 409)) {
 
             activeSession.current = false;
             setUser(null);
@@ -312,7 +324,7 @@ export default function Arena({
             setError("");
             setLauncher(false);
             notify(
-              "Your session ended. Choose a persona to reconnect.",
+              tenancy ? "Your session ended. Sign in again at this college portal." : "Your session ended. Choose a persona to reconnect.",
               "error",
             );
             return;
@@ -359,6 +371,11 @@ export default function Arena({
     if (!user || user.mustChangePassword) return;
     refresh();
     const balanceChanged = (event) => {
+      if(event.detail?.source==="academy-retry"&&event.detail.playerId===user._id&&event.detail.balance){
+        const balance=event.detail.balance;
+        setUser(previous=>({...previous,...balance}));
+        setData(previous=>previous?{...previous,user:{...previous.user,...balance}}:previous);
+      }
       if (event.detail?.source !== "workspace") refresh(true);
     };
     window.addEventListener("codewild:balance-changed", balanceChanged);
@@ -401,7 +418,7 @@ export default function Arena({
     return () => document.removeEventListener("keydown", key);
   }, []);
   function enterWorkspace(nextUser) {
-    const destination = `/${prefix(nextUser.role)}/dashboard`;
+    const destination = currentCollegePortalHref(`/${prefix(nextUser.role)}/dashboard`);
     // Keep the already loaded app for a fresh sign-in to this workspace.
     // Role/persona switches still start an isolated workspace session.
     if (!user && workspace === prefix(nextUser.role)) {
@@ -585,7 +602,7 @@ export default function Arena({
             const result = await response.json();
             if (!response.ok) throw new Error(result.error || "Unable to sign in. Please try again.");
             if(result.redirect){window.location.assign(result.redirect);return;}
-            if (tenancy) { window.location.assign(`/${prefix(result.user.role)}/dashboard`); return; }
+            if (tenancy) { window.location.assign(currentCollegePortalHref(`/${prefix(result.user.role)}/dashboard`)); return; }
             enterWorkspace(result.user);
           }}
         />
@@ -808,13 +825,13 @@ export default function Arena({
                 className="icon-btn sound-toggle"
                 aria-label={
                   soundEnabled
-                    ? "Mute client alerts"
-                    : "Enable client alert sound"
+                    ? "Mute game sound"
+                    : "Enable game sound"
                 }
                 title={
                   soundEnabled
-                    ? "Mute client alerts"
-                    : "Enable client alert sound"
+                    ? "Mute game sound"
+                    : "Enable game sound"
                 }
                 onClick={() => {
                   if (!audio.current) {
@@ -837,7 +854,10 @@ export default function Arena({
                         "error",
                       ),
                     );
-                  setSoundEnabled((v) => !v);
+                  const enabled=!soundEnabled;
+                  gameAudio.configure({muted:!enabled,effects:true,kiko:false,ambience:false,volume:.35});
+                  if(enabled)void gameAudio.unlock();
+                  setSoundEnabled(enabled);
                 }}
               >
                 {soundEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}

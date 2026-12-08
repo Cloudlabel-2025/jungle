@@ -15,6 +15,7 @@ const config = {
   poweredByHeader: false,
   async headers() {
     return [
+      ...["/c/:college/gamer/ide","/c/:college/code-studio"].map(source=>({source,headers:[{key:"Cross-Origin-Embedder-Policy",value:"credentialless"},{key:"Cross-Origin-Opener-Policy",value:"same-origin"}]})),
       {source:"/models/:path*",headers:[{key:"Cache-Control",value:"public, max-age=86400"}]},
       {
         source: "/code-studio",

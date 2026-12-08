@@ -34,6 +34,8 @@ import {
 } from "@/lib/academy-foundation.js";
 import FoundationConversation from "./FoundationConversation";
 import { foundationFeedbackKey } from "@/lib/foundation-conversation.js";
+import useRetryDiscard from "./useRetryDiscard";
+import {retryWorkBlocked} from "@/lib/academy-retry-client.js";
 import useAcademyInputSignals from "./useAcademyInputSignals";
 import {
   foundationHintFiles,
@@ -94,7 +96,8 @@ export default function FoundationMission({
     lastFeedback = useRef(null);
   const guidedBackupRef = useRef(work.guidedBackupId);
   guidedBackupRef.current = work.guidedBackupId || guidedBackupRef.current;
-  const readOnly = staff || !work.canWork || work.state !== "WORKING";
+  const retryBlocked=useRetryDiscard(work._id);
+  const readOnly = staff || !work.canWork || work.state !== "WORKING" || retryBlocked;
   const contextOnly = Boolean(assignedFile && path !== assignedFile);
   const reportInput = useAcademyInputSignals(work, !readOnly, () => {
     if (!conversation && guideStep === null && !panel) talk("input-policy");
@@ -167,7 +170,8 @@ export default function FoundationMission({
   useEffect(() => {
     if (cue?.targetWorkId === work._id && !staff) {
       setGuideStep(null);
-      setConversation({ kind: "celebrate", reaction: cue });
+      // The level companion owns completion celebrations, including the last task.
+      setConversation(null);
     }
   }, [cue?.targetWorkId, work._id, staff]);
   useEffect(() => {
@@ -188,7 +192,7 @@ export default function FoundationMission({
       const initialRevision = revision.current;
       readFoundationDraft(key)
         .then((draft) => {
-          if (!mounted.current || readOnly || !draft?.files) return;
+          if (!mounted.current || readOnly || retryWorkBlocked(work._id) || !draft?.files) return;
           if (initialRevision !== revision.current) {
             writeFoundationDraft(key + ":retained", draft).catch(() => {});
             setNotice(
@@ -238,6 +242,7 @@ export default function FoundationMission({
     };
   }, []);
   useEffect(() => {
+    if(retryWorkBlocked(work._id))return;
     if (localFirst) {
       if (readOnly || !localReady || operation === "RESTORE_DEFAULTS") return;
       writeFoundationDraft(key, {
@@ -295,6 +300,7 @@ export default function FoundationMission({
     setResult(null);
   }
   async function send(action) {
+    if(retryWorkBlocked(work._id))return;
     const snapshot = latest.current;
     if (snapshot.busy || pending.current) {
       setNotice(

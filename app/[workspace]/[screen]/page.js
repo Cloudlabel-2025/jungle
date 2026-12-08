@@ -1,6 +1,7 @@
+import { collegeRedirect } from "@/lib/college-redirect.js";
 import { collegePage } from "@/lib/college-request.js";
 import { tenancyEnabled } from "@/lib/college-context.js";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { playerObjectives } from "@/lib/player-objectives.js";
 import { currentUser } from "@/lib/auth.js";
 import { navigation, prefix } from "@/lib/catalog.js";
@@ -29,20 +30,38 @@ async function renderPage({ params, searchParams }, college) {
   )
     notFound();
   const user = tenancyEnabled() && !college ? null : await currentUser();
-  if (user && user.role !== role) redirect(`/${prefix(user.role)}/dashboard`);
+  if (user && user.role !== role)
+    await collegeRedirect(`/${prefix(user.role)}/dashboard`);
   if (user?.mustChangePassword) return null;
-  if (screen === "college-management") return <CollegeManagementPage role={role} />;
+  if (screen === "college-management")
+    return <CollegeManagementPage role={role} />;
   if (user?.role === "GAMER") {
     const story = await playerStage(user);
     if (story.flight && !flightScreens.has(screen)) return <FlightLockedPage />;
-    if (story.flight && !story.introComplete && !["dashboard", "week-one-ask-mc", "notifications"].includes(screen))
-      redirect("/gamer/dashboard");
+    if (
+      story.flight &&
+      !story.introComplete &&
+      !["dashboard", "week-one-ask-mc", "notifications"].includes(screen)
+    )
+      await collegeRedirect("/gamer/dashboard");
   }
   if (!isWorkspaceScreen(role, screen) && !validProgrammeScreen(role, screen))
-    redirect(programmePath(role, screen));
-  const objectives = screen === "objectives" && user?.role === "GAMER" ? await playerObjectives(user) : null;
+    await collegeRedirect(programmePath(role, screen));
+  const objectives =
+    screen === "objectives" && user?.role === "GAMER"
+      ? await playerObjectives(user)
+      : null;
   const query = screen === "objectives" ? await searchParams : null;
-  return <WorkspaceScreen key={screen} screen={screen} objectives={objectives} objectiveLevel={query?.level} />;
+  return (
+    <WorkspaceScreen
+      key={screen}
+      screen={screen}
+      objectives={objectives}
+      objectiveLevel={query?.level}
+    />
+  );
 }
 
-export default function Page(props) { return collegePage(college => renderPage(props, college)); }
+export default function Page(props) {
+  return collegePage((college) => renderPage(props, college));
+}

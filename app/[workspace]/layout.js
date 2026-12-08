@@ -1,10 +1,13 @@
+import { collegeRedirect } from "@/lib/college-redirect.js";
 import { collegePage } from "@/lib/college-request.js";
-import { tenancyEnabled,collegeContext } from "@/lib/college-context.js";
-import { notFound, redirect } from "next/navigation";
+import { tenancyEnabled, collegeContext } from "@/lib/college-context.js";
+import { notFound } from "next/navigation";
 import { currentUser, demoEnabled } from "@/lib/auth.js";
 import { navigation, prefix } from "@/lib/catalog.js";
 import WorkspaceShell from "@/components/WorkspaceShell";
 import { publicPlayer } from "@/lib/player-stage.js";
+import { headers } from "next/headers";
+import { collegePathHeader } from "@/lib/college-routing.js";
 
 export const dynamic = "force-dynamic";
 async function renderWorkspaceLayout({ children, params }, college) {
@@ -16,16 +19,32 @@ async function renderWorkspaceLayout({ children, params }, college) {
   // Missing/expired college context renders the college sign-in guidance below.
   // It is not a reason to move a player or MC into the separate CMS portal.
   const user = tenancyEnabled() && !college ? null : await currentUser();
-  const globalWorkspace=collegeContext()?.globalCC||null;
-  if(user?.role==="CENTRE_COMMAND"&&tenancyEnabled()&&!globalWorkspace)redirect("/platform");
-  if (user && user.role !== role) redirect(`/${prefix(user.role)}/dashboard`);
+  const globalWorkspace = collegeContext()?.globalCC || null;
+  if (user?.role === "CENTRE_COMMAND" && tenancyEnabled() && !globalWorkspace)
+    await collegeRedirect("/platform");
+  if (user && user.role !== role)
+    await collegeRedirect(`/${prefix(user.role)}/dashboard`);
   return (
     <WorkspaceShell
-      college={college ? { id: college._id, name: college.name, slug: college.slug } : null}
-      tenancy={Boolean(globalWorkspace)||tenancyEnabled()}
+      college={
+        college
+          ? { id: college._id, name: college.name, slug: college.slug }
+          : null
+      }
+      collegePortal={
+        college
+          ? {
+              slug: college.slug,
+              pathBased: (await headers()).get(collegePathHeader) === "1",
+            }
+          : null
+      }
+      tenancy={Boolean(globalWorkspace) || tenancyEnabled()}
       globalWorkspace={globalWorkspace}
       workspace={workspace}
-      initialUser={user ? JSON.parse(JSON.stringify(await publicPlayer(user))) : null}
+      initialUser={
+        user ? JSON.parse(JSON.stringify(await publicPlayer(user))) : null
+      }
       initialTime={new Date().toISOString()}
       demo={demoEnabled()}
     >
@@ -34,4 +53,6 @@ async function renderWorkspaceLayout({ children, params }, college) {
   );
 }
 
-export default function WorkspaceLayout(props) { return collegePage(college => renderWorkspaceLayout(props, college)); }
+export default function WorkspaceLayout(props) {
+  return collegePage((college) => renderWorkspaceLayout(props, college));
+}

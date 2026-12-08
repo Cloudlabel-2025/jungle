@@ -13,6 +13,7 @@ import { foundationReference } from "../lib/academy-foundation-project.js";
 import { chooseGaps, referencePuzzle } from "../lib/academy-puzzles.js";
 import { pilotFixture } from "./academy-fixture.mjs";
 import { saveMapLayout, mapLayoutSnapshot } from "../lib/mission-map-store.js";
+import {approveFixtureLevel} from "./academy-review-fixture.mjs";
 import { workflowGuidance } from "../lib/workflow-guidance.js";
 import { playerMapLevels } from "../lib/player-map-levels.js";
 
@@ -210,6 +211,9 @@ test(
           },
         });
       }
+      assert.equal((await academyMapSnapshot(gamers[0]))[0].state,"REVIEW");
+      assert.equal((await academyMapSnapshot(gamers[0]))[1].state,"LOCKED");
+      await approveFixtureLevel(mc,teamId,1);
       const updated = await academyMapSnapshot(gamers[0]);
       assert.equal(updated[0].state, "CLEARED");
       assert.equal(updated[1].state, "AVAILABLE");

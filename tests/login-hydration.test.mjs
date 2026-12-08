@@ -27,7 +27,10 @@ async function ssr(file, props = {}) {
   runInNewContext(result.outputFiles[0].text, {
     module,
     exports: module.exports,
-    require: id => id === "next/navigation" ? { useRouter: () => ({ push() {}, replace() {}, prefetch() {} }) } : require(id),
+    require: (id) =>
+      id === "next/navigation"
+        ? { useRouter: () => ({ push() {}, replace() {}, prefetch() {} }) }
+        : require(id),
     console,
     URLSearchParams,
   });
@@ -36,15 +39,44 @@ async function ssr(file, props = {}) {
   );
 }
 
-test("college tools and global administration share one CMS shell and scoped navigation",async()=>{
-  const html=await ssr("components/CmsShell.js",{admin:{name:"Global CC",email:"cc@example.invalid"},scope:{collegeId:"college-a",cohortId:"winter",cohortName:"Winter"},college:{name:"College A",status:"ACTIVE"},screen:"attendance"});
-  assert.match(html,/aria-label="CMS navigation"/);
-  assert.match(html,/aria-label="College tools"/);
-  assert.match(html,/aria-label="Platform navigation"/);
-  assert.match(html,/One portal · All colleges/);
-  assert.match(html,/\/platform\/colleges\/college-a\/workspace\/winter\/attendance/);
-  assert.match(html,/\/platform\?view=administrators&amp;college=college-a&amp;cohort=winter/);
-  assert.doesNotMatch(html,/target="_blank"|Open CC workspace|href="\/centre-command\//);
+test("college tools and global administration share one CMS shell and scoped navigation", async () => {
+  const html = await ssr("components/CmsShell.js", {
+    admin: { name: "Global CC", email: "cc@example.invalid" },
+    scope: { collegeId: "college-a", cohortId: "winter", cohortName: "Winter" },
+    college: { name: "College A", status: "ACTIVE" },
+    screen: "attendance",
+  });
+  assert.match(html, /aria-label="CMS navigation"/);
+  assert.match(html, /aria-label="College tools"/);
+  assert.match(html, /aria-label="Platform navigation"/);
+  assert.match(html, /One portal · All colleges/);
+  assert.match(
+    html,
+    /\/platform\/colleges\/college-a\/workspace\/winter\/attendance/,
+  );
+  assert.match(
+    html,
+    /\/platform\?view=administrators&amp;college=college-a&amp;cohort=winter/,
+  );
+  assert.doesNotMatch(
+    html,
+    /target="_blank"|Open CC workspace|href="\/centre-command\//,
+  );
+});
+test("missing college context gives neutral guidance rather than a CC login or unscoped credential form", async () => {
+  const html = await ssr("components/ExpeditionLogin.js", {
+    tenancy: true,
+    college: null,
+  });
+  assert.match(html, /Open the college sign-in URL/);
+  assert.doesNotMatch(html, /<form|CC sign-in|href="\/platform"/);
+  const college = await ssr("components/ExpeditionLogin.js", {
+    tenancy: true,
+    college: { id: "one", slug: "chc", name: "CHC Test" },
+  });
+  assert.match(college, /CHC Test/);
+  assert.match(college, /href="\/c\/chc\/recover"/);
+  assert.match(college, /<form/);
 });
 for (const [label, file, props] of [
   ["player and staff login", "components/ExpeditionLogin.js", {}],

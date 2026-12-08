@@ -1,13 +1,23 @@
 import { NextResponse } from "next/server";
 import { tenancyEnabled } from "./lib/tenancy-mode.js";
-import {tokenClaims} from './lib/session-token.js';
-import {globalCollegeHeader,globalCohortHeader,parseGlobalCCPath} from "./lib/global-cc-path.js";
+import { tokenClaims } from "./lib/session-token.js";
+import {
+  globalCollegeHeader,
+  globalCohortHeader,
+  parseGlobalCCPath,
+} from "./lib/global-cc-path.js";
+import {
+  parseCollegePortalPath,
+  collegePortalHref,
+  collegePortalTarget,
+} from "./lib/college-portal-path.js";
 import {
   collegeEntryCookie,
   collegeEntryHeader,
+  collegePathHeader,
+  collegeRequestPathHeader,
   collegeSlugFromHost,
   collegeLandingPath,
-  validCollegeAddress,
   platformOrigin,
   requestOrigin,
 } from "./lib/college-routing.js";
@@ -15,28 +25,73 @@ import {
 export function proxy(request) {
   const headers = new Headers(request.headers);
   headers.delete(collegeEntryHeader);
-  headers.delete(globalCollegeHeader);headers.delete(globalCohortHeader);
-  const globalPath=parseGlobalCCPath(request.nextUrl.pathname);
-  if(globalPath) {
-    headers.set(globalCollegeHeader,globalPath.collegeId);headers.set(globalCohortHeader,globalPath.cohortId);
-    if(!globalPath.api){const response=NextResponse.next({request:{headers}});response.headers.set("Cache-Control","private, no-store");return response;}
-    const target=new URL(request.url);target.pathname=globalPath.target;
-    const response=NextResponse.rewrite(target,{request:{headers}});response.headers.set("Cache-Control","private, no-store");return response;
+  headers.delete(collegePathHeader);
+  headers.delete(collegeRequestPathHeader);
+  headers.delete(globalCollegeHeader);
+  headers.delete(globalCohortHeader);
+  const globalPath = parseGlobalCCPath(request.nextUrl.pathname);
+  if (globalPath) {
+    headers.set(globalCollegeHeader, globalPath.collegeId);
+    headers.set(globalCohortHeader, globalPath.cohortId);
+    if (!globalPath.api) {
+      const response = NextResponse.next({ request: { headers } });
+      response.headers.set("Cache-Control", "private, no-store");
+      return response;
+    }
+    const target = new URL(request.url);
+    target.pathname = globalPath.target;
+    const response = NextResponse.rewrite(target, { request: { headers } });
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
   }
   const rootDomain =
     process.env.COLLEGE_ROOT_DOMAIN || process.env.ROOT_DOMAIN || "";
-  if (!tenancyEnabled())
-    return NextResponse.next({ request: { headers } });
+  if (!tenancyEnabled()) return NextResponse.next({ request: { headers } });
   const hostSlug = collegeSlugFromHost(
     request.headers.get("host") || request.nextUrl.host,
     rootDomain,
   );
   const path = request.nextUrl.pathname;
+  headers.set(collegeRequestPathHeader, path + request.nextUrl.search);
+  let referringPortal;
+  try {
+    const referring = new URL(request.headers.get("referer"));
+    if (referring.origin === requestOrigin(request.headers, request.url))
+      referringPortal = parseCollegePortalPath(referring.pathname);
+  } catch {}
   if (path === "/") {
-    const destination=collegeLandingPath({hostSlug,rememberedSlug:request.cookies.get(collegeEntryCookie)?.value,
-      signedInCollege:Boolean(tokenClaims(request.cookies.get('codewild_session')?.value||'')?.collegeId)});
-    const response=NextResponse.redirect(new URL(destination,requestOrigin(request.headers,request.url)));
-    response.headers.set('Cache-Control','private, no-store');
+    const destination = collegeLandingPath({
+      hostSlug,
+      rememberedSlug:
+        referringPortal?.slug || request.cookies.get(collegeEntryCookie)?.value,
+      signedInCollege:
+        !referringPortal &&
+        Boolean(
+          tokenClaims(request.cookies.get("codewild_session")?.value || "")
+            ?.collegeId,
+        ),
+    });
+    const response = NextResponse.redirect(
+      new URL(destination, requestOrigin(request.headers, request.url)),
+    );
+    response.headers.set("Cache-Control", "private, no-store");
+    return response;
+  }
+  if (
+    !hostSlug &&
+    referringPortal &&
+    ["GET", "HEAD"].includes(request.method) &&
+    !path.startsWith("/api/") &&
+    collegePortalTarget(path)
+  ) {
+    const destination = collegePortalHref(path + request.nextUrl.search, {
+      slug: referringPortal.slug,
+      pathBased: true,
+    });
+    const response = NextResponse.redirect(
+      new URL(destination, requestOrigin(request.headers, request.url)),
+    );
+    response.headers.set("Cache-Control", "private, no-store");
     return response;
   }
   if (hostSlug && (path === "/platform" || path.startsWith("/platform/")))
@@ -57,34 +112,26 @@ export function proxy(request) {
   let slug = hostSlug,
     rewrite;
   if (path === "/c" || path.startsWith("/c/")) {
-    const parts = path.split("/");
-    const requested = parts[2];
-    if (!validCollegeAddress(requested) || (hostSlug && hostSlug !== requested))
+    const portal = parseCollegePortalPath(path);
+    if (!portal || (hostSlug && hostSlug !== portal.slug))
       return NextResponse.json(
         { error: "College URL not found." },
         { status: 404 },
       );
-    slug = requested;
-    const target = parts.slice(3).join("/");
-    // Dedicated college entry/recovery paths keep URL fragments in the browser.
-    if (target && target !== "recover")
-      return NextResponse.json(
-        { error: "College URL not found." },
-        { status: 404 },
-      );
+    slug = portal.slug;
+    headers.set(collegePathHeader, "1");
     // Rewrite against Next's internal request origin, not the browser's Host.
     // A tenant .localhost Host can differ from the loopback origin and would
     // turn this into an external proxy request requiring OS DNS resolution.
     // Plain URL also avoids NextURL normalizing 127.0.0.1 into localhost.
     rewrite = new URL(request.url);
-    rewrite.pathname = target === "recover" ? "/recover" : "/gamer/dashboard";
+    rewrite.pathname = portal.target;
   }
   if (slug) headers.set(collegeEntryHeader, slug);
   const response = rewrite
     ? NextResponse.rewrite(rewrite, { request: { headers } })
     : NextResponse.next({ request: { headers } });
-  if (rewrite)
-    response.headers.set("Cache-Control", "private, no-store");
+  if (rewrite) response.headers.set("Cache-Control", "private, no-store");
   if (rewrite)
     response.cookies.set(collegeEntryCookie, slug, {
       httpOnly: true,

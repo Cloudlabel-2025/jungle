@@ -24,6 +24,7 @@ import {
 import { academyLevelResult } from "../lib/academy-results.js";
 import { buildAcademyMap } from "../lib/academy-map.js";
 import { pinLegacyAcademy } from "./academy-legacy-fixture.mjs";
+import {approveFixtureLevel} from "./academy-review-fixture.mjs";
 
 test("ten individual tasks rotate every two tasks, including the level boundary", () => {
   for (let offset = 0; offset < 5; offset++) {
@@ -105,7 +106,7 @@ test(
     process.env.MONGODB_URI = uri.toString();
     await connect();
     try {
-      const { gamers, teams } = await pilotFixture(1),
+      const { gamers, teams, mc } = await pilotFixture(1),
         players = gamers.slice(0, 5),
         teamId = teams[0].id;
       const act = (actor, action, body = {}) =>
@@ -293,8 +294,8 @@ test(
             }
             assert.equal(
               Boolean(response.reward),
-              taskIndex === 4,
-              "One reward after all five tasks, never per repair",
+              false,
+              "Rewards wait for staff approval, never per repair",
             );
             if (
               level === 1 &&
@@ -318,6 +319,7 @@ test(
               );
             }
           }
+        await approveFixtureLevel(mc,teamId,level);
         snapshot = await academySnapshot(players[0]);
         assert.equal(snapshot.levels[level - 1].complete, true);
         assert.equal(snapshot.levels[level].unlocked, true);
@@ -363,6 +365,7 @@ test(
           },
         });
       }
+      await approveFixtureLevel(mc,teamId,1,3,1,players[0]._id);
       const retried = await models.User.findById(players[0]._id).lean();
       assert.equal(retried.xp - earned.xp, 45);
       assert.equal(retried.trophies, earned.trophies);

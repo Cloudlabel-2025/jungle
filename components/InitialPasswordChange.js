@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, AlertTriangle, LogOut } from "lucide-react";
-import fetch from "@/lib/college-fetch.js";
+import fetch,{currentCollegePortalHref} from "@/lib/college-fetch.js";
 import { prefix } from "@/lib/catalog.js";
 import { VowEmblem } from "./VowBrand";
 
@@ -28,7 +28,7 @@ export default function InitialPasswordChange({ college, user, onSignOut }) {
           const response = await fetch("/api/auth/password", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ newPassword, confirmPassword }) });
           const result = await response.json();
           if (!response.ok) throw new Error(result.error || "Unable to save your password.");
-          window.location.assign(`/${prefix(result.user.role)}/dashboard`);
+          window.location.assign(currentCollegePortalHref(`/${prefix(result.user.role)}/dashboard`));
         } catch (failure) { setError(failure.message); pending.current = false; setBusy(false); }
       }}>
         <div className="vow-login-field"><label htmlFor="permanent-password">New password</label><input id="permanent-password" name="newPassword" type="password" autoComplete="new-password" required minLength={8} maxLength={256} /></div>

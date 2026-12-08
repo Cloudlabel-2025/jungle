@@ -1,6 +1,6 @@
 # College account management
 
-The main address opens the Super Admin CMS. Each college has its own portal URL. On localhost, College for test uses **http://college-for-test.localhost:3000/**; a path-based alternative is **http://localhost:3000/c/college-for-test**. Users open that address and enter only their username/email and password. The college name is fixed by the address, with no code field or college search. CCs then open **Manage college** and MCs open **Manage players**; both lead to their college's management workspace.
+CCs open the Super Admin CMS explicitly at `/platform`. The main address retains a known college or shows neutral college-link guidance. Each college has its own portal URL. On localhost, College for test uses **http://college-for-test.localhost:3000/**; a path-based alternative is **http://localhost:3000/c/college-for-test**. Users open that address and enter only their username/email and password. The college name is fixed by the address, with no code field or college search. CCs then open **Manage college** and MCs open **Manage players**; both lead to their college's management workspace.
 
 **Add college** previews the college's dedicated URL while its URL name is entered. The created college's overview displays the final URL with **Open college** and **Copy URL**. Existing College for test data is adopted at its existing mapping; no accounts, credentials or history are moved.
 

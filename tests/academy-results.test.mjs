@@ -41,12 +41,15 @@ test("stars require accepted evidence; previous verified reviews remain valid", 
     3,
   );
   assert.equal(academyWorkStars(tasks([2])[0]), 2);
+  assert.equal(academyWorkStars({state:"ACCEPTED",staffApprovalRequired:false,review:{stars:3},levelReview:{decision:"ACCEPT",stars:1}}),1,"A discontinued player's staff grade is preserved");
 });
 test("team stars require five accepted core tasks; corrections never change clearance", () => {
   assert.equal(academyLevelResult(tasks([3, 3, 3, 3, 3]), 3).stars, 3);
   const work = tasks([3, 3, 3, 2, 1]);
   assert.deepEqual(academyLevelResult(work, 3), {
     complete: true,
+    tasksComplete: true,
+    approvalPending: false,
     pendingValidation: false,
     stars: 2,
   });
@@ -54,6 +57,8 @@ test("team stars require five accepted core tasks; corrections never change clea
   work[0].review = undefined;
   assert.deepEqual(academyLevelResult(work, 3), {
     complete: true,
+    tasksComplete: true,
+    approvalPending: false,
     pendingValidation: true,
     stars: null,
   });

@@ -12,6 +12,7 @@ import { referencePuzzle } from "../lib/academy-puzzles.js";
 import { pilotFixture } from "./academy-fixture.mjs";
 import { pinLegacyAcademy } from "./academy-legacy-fixture.mjs";
 import { levelReward } from "../lib/week-one-level-rules.js";
+import {approveFixtureLevel} from "./academy-review-fixture.mjs";
 
 test("Phase 2 rewards exceed equivalent Phase 1 rewards by 20%, with reduced XP and bounded trophy improvement", () => {
   for (let level = 1; level <= 5; level++)
@@ -49,6 +50,8 @@ test("rewards require all personal tasks for that attempt, without reopening tea
   };
   assert.deepEqual(academyPersonalResult([...rows, replay], 1, "p"), {
     complete: true,
+    approved: true,
+    approvalPending: false,
     stars: 2,
   });
   assert.equal(
@@ -107,7 +110,8 @@ test(
         assert.equal((await submit(work)).reward, null);
       assert.equal((await models.User.findById(player._id)).xp, 200);
       const last = await submit(originals[4]);
-      assert.deepEqual(last.reward, { xp: 180, trophies: 36 });
+      assert.equal(last.reward,null);
+      assert.deepEqual((await approveFixtureLevel(mc,teamId,1))[0].reward, { xp: 180, trophies: 36 });
       await assert.rejects(submit(originals[4]), (e) => e.status === 409);
       assert.equal(
         await models.AcademyEvent.countDocuments({ kind: "LEVEL_REWARD" }),
@@ -149,7 +153,8 @@ test(
         (e) => e.status === 409,
       );
       for (const work of copies.slice(0, 4)) await submit(work);
-      assert.deepEqual((await submit(copies[4])).reward, {
+      assert.equal((await submit(copies[4])).reward,null);
+      assert.deepEqual((await approveFixtureLevel(mc,teamId,1,3,1))[0].reward, {
         xp: 45,
         trophies: 0,
       });
@@ -170,6 +175,7 @@ test(
           $set: {
             state: "ACCEPTED",
             review: { decision: "ACCEPT", stars: 2, checks: [true] },
+            staffApprovalRequired: false,
           },
         },
       );
@@ -199,7 +205,8 @@ test(
         (e) => e.status === 403,
       );
       for (const work of second.slice(0, 4)) await submit(work);
-      assert.deepEqual((await submit(second[4])).reward, {
+      assert.equal((await submit(second[4])).reward,null);
+      assert.deepEqual((await approveFixtureLevel(mc,teamId,2,3,1))[0].reward, {
         xp: 90,
         trophies: 3,
       });
@@ -222,13 +229,13 @@ test(
       const target = snapshot.works.find(
         (w) => w.level === 2 && w.retryAttempt === 1,
       );
-      await act(mc, "RATE_RESULT", {
+      await assert.rejects(act(mc, "RATE_RESULT", {
         workId: target._id,
         version: target.version,
         stars: 2,
         reason:
           "Staff correction records evidence without duplicating a paid reward.",
-      });
+      }),/overall level review/);
       const after = await models.User.findById(player._id).lean();
       assert.equal(after.xp, balance.xp);
       assert.equal(after.trophies, balance.trophies);

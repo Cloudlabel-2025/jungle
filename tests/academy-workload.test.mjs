@@ -9,6 +9,7 @@ import { models, connect } from "../lib/db.js";
 import { pilotFixture } from "./academy-fixture.mjs";
 import { academyAction } from "../lib/academy.js";
 import { upgradeIndividualFoundations } from "../lib/academy-individual-upgrade.js";
+import {approveFixtureLevel} from "./academy-review-fixture.mjs";
 
 test("missing curriculum seats keep all 25 unique tasks balanced among 1–5 players", () => {
   for (let count = 1; count <= 5; count++) for (const level of [1, 2]) {
@@ -36,7 +37,7 @@ test("three-player level entry fills missing seats once and preserves saved prog
   const uri = new URL(process.env.TEST_MONGODB_URI); uri.pathname = `/academy_workload_${Date.now()}`;
   process.env.MONGODB_URI = uri.toString(); await connect();
   try {
-    const {gamers, teams} = await pilotFixture(1); const teamId = teams[0].id;
+    const {gamers, teams, cc} = await pilotFixture(1); const teamId = teams[0].id;
     await models.User.updateMany({_id: {$in: gamers.slice(3).map(p => p._id)}}, {$set: {active: false}, $unset: {teamId: 1}});
     await academyAction(gamers[0], {teamId, action: "ENTER_LEVEL", level: 1});
     let rows = await models.AcademyWork.find({teamId, level: 1}).lean();
@@ -57,7 +58,8 @@ test("three-player level entry fills missing seats once and preserves saved prog
     assert.equal(await models.AcademyWork.countDocuments({teamId, level: 1}), 25);
     await models.AcademyWork.updateMany({teamId, level: 1, slot: {$lt: 3}}, {$set: {state: "ACCEPTED"}});
     await assert.rejects(academyAction(gamers[0], {teamId, action: "ENTER_LEVEL", level: 2}), /Complete the previous level/);
-    await models.AcademyWork.updateMany({teamId, level: 1}, {$set: {state: "ACCEPTED"}});
+    await models.AcademyWork.updateMany({teamId, level: 1}, {$set: {state: "ACCEPTED",evidence:{explanation:"Synthetic fixture verified the completed task and documented its repaired behaviour."}}});
+    await approveFixtureLevel(cc,teamId,1);
     await academyAction(gamers[0], {teamId, action: "ENTER_LEVEL", level: 2});
     assert.equal(await models.AcademyWork.countDocuments({teamId, level: 2}), 25);
     const request = {teamId, restartLevelOne: true};

@@ -14,6 +14,11 @@ import {
 } from "@/lib/assessed-input-policy.js";
 import MissionDialogue from "./MissionDialogue";
 import AcademyRewardPanel from "./AcademyRewardPanel";
+import AcademyLevelReviewPanel from "./AcademyLevelReviewPanel";
+import AcademyRetryCompanion from "./AcademyRetryCompanion";
+import AcademyMilestoneCompanion from "./AcademyMilestoneCompanion";
+import useRetryDiscard from "./useRetryDiscard";
+import { retryWorkBlocked } from "@/lib/academy-retry-client.js";
 import { preferredAcademyWork } from "@/lib/academy-navigation.js";
 import { teamFoundationVersion } from "@/lib/academy-foundation.js";
 import { draftIdentity, readFoundationDraft } from "@/lib/foundation-drafts.js";
@@ -50,7 +55,14 @@ async function api(query = "", body) {
   return academyApi(query, body);
 }
 
-function SourceReview({ teamId, workId, eventId, archived = false }) {
+function SourceReview({
+  teamId,
+  workId,
+  eventId,
+  archived = false,
+  onInspect,
+}) {
+  const [opened, setOpened] = useState(false);
   const [source, setSource] = useState(null),
     [path, setPath] = useState(""),
     [devicePath, setDevicePath] = useState(""),
@@ -109,104 +121,123 @@ function SourceReview({ teamId, workId, eventId, archived = false }) {
         } catch {}
       }
       setSource(r);
+      onInspect?.();
       setPath(Object.keys(r.evidence?.files || {})[0] || "");
     } catch (e) {
       setError(e.message);
     }
   }
   return (
-    <details
-      onToggle={(e) => {
-        if (e.currentTarget.open && !source) load();
-      }}
-    >
-      <summary>Inspect saved source snapshot</summary>
-      {error && <p role="alert">{error}</p>}
-      {source?.evidence?.explanation && <p>{source.evidence.explanation}</p>}
-      {typeof source?.source === "string" && (
-        <div className="academy-review-source">
-          <Editor
-            path={
-              source.source.includes("<section") ? "camp.html" : "repair.js"
-            }
-            value={source.source}
-            disabled
-            onChange={() => {}}
-            onSave={() => {}}
-          />
-        </div>
-      )}
-      {typeof source?.localDraft === "string" && (
-        <section>
-          <h4>Unsaved draft retained on this device</h4>
+    <section>
+      <button
+        type="button"
+        className="lab-tool"
+        aria-expanded={opened}
+        onClick={() => {
+          setOpened(!opened);
+          if (!opened && !source) load();
+        }}
+      >
+        {" "}
+        {opened ? "Close saved source" : "Inspect saved source snapshot"}
+      </button>
+      <div hidden={!opened}>
+        {error && <p role="alert">{error}</p>}
+        {source?.evidence?.explanation && <p>{source.evidence.explanation}</p>}
+        {typeof source?.source === "string" && (
           <div className="academy-review-source">
             <Editor
-              path="device-draft.html"
-              value={source.localDraft}
+              path={
+                source.source.includes("<section") ? "camp.html" : "repair.js"
+              }
+              value={source.source}
               disabled
               onChange={() => {}}
               onSave={() => {}}
             />
           </div>
-        </section>
-      )}
-      {source?.deviceFiles && (
-        <section>
-          <h4>Previous curriculum draft on this device</h4>
-          <p>{source.deviceExplanation}</p>
-          <div className="foundation-hint-files">
-            {Object.keys(source.deviceFiles).map((file) => (
-              <button
-                type="button"
-                className="lab-tool"
-                key={file}
-                onClick={() => setDevicePath(file)}
-                aria-pressed={file === devicePath}
-              >
-                <Code2 size={14} />
-                {file}
-              </button>
-            ))}
-          </div>
-          <div className="academy-review-source">
-            <Editor
-              path={devicePath}
-              value={source.deviceFiles[devicePath] || ""}
-              disabled
-              onChange={() => {}}
-              onSave={() => {}}
-            />
-          </div>
-        </section>
-      )}
-      {source?.evidence?.files && (
-        <>
-          <label>
-            File
-            <select value={path} onChange={(e) => setPath(e.target.value)}>
-              {Object.keys(source.evidence.files).map((p) => (
-                <option key={p}>{p}</option>
+        )}
+        {typeof source?.localDraft === "string" && (
+          <section>
+            <h4>Unsaved draft retained on this device</h4>
+            <div className="academy-review-source">
+              <Editor
+                path="device-draft.html"
+                value={source.localDraft}
+                disabled
+                onChange={() => {}}
+                onSave={() => {}}
+              />
+            </div>
+          </section>
+        )}
+        {source?.deviceFiles && (
+          <section>
+            <h4>Previous curriculum draft on this device</h4>
+            <p>{source.deviceExplanation}</p>
+            <div className="foundation-hint-files">
+              {Object.keys(source.deviceFiles).map((file) => (
+                <button
+                  type="button"
+                  className="lab-tool"
+                  key={file}
+                  onClick={() => setDevicePath(file)}
+                  aria-pressed={file === devicePath}
+                >
+                  <Code2 size={14} />
+                  {file}
+                </button>
               ))}
-            </select>
-          </label>
-          <div className="academy-review-source">
-            <Editor
-              path={path}
-              value={source.evidence.files[path] || ""}
-              disabled
-              onChange={() => {}}
-              onSave={() => {}}
-            />
-          </div>
-        </>
-      )}
-      {archived && (
-        <p className="muted">
-          This is retained work from the previous curriculum. It does not
-          replace or reset your new tasks.
-        </p>
-      )}
-    </details>
+            </div>
+            <div className="academy-review-source">
+              <Editor
+                path={devicePath}
+                value={source.deviceFiles[devicePath] || ""}
+                disabled
+                onChange={() => {}}
+                onSave={() => {}}
+              />
+            </div>
+          </section>
+        )}
+        {source?.evidence?.files && (
+          <>
+            <div
+              className="foundation-hint-files"
+              role="group"
+              aria-label="Saved files"
+            >
+              {Object.keys(source.evidence.files).map((p) => (
+                <button
+                  type="button"
+                  className="lab-tool"
+                  aria-pressed={p === path}
+                  key={p}
+                  onClick={() => setPath(p)}
+                >
+                  {p}
+                </button>
+              ))}
+            </div>
+            <div className="academy-review-source">
+              <Editor
+                path={path}
+                value={source.evidence.files[path] || ""}
+                disabled
+                onChange={() => {}}
+                onSave={() => {}}
+              />
+            </div>
+          </>
+        )}
+        {archived && (
+          <p className="muted">
+            This is retained work from the previous curriculum. It does not
+            replace or reset your new tasks.
+          </p>
+        )}
+      </div>
+    </section>
   );
 }
 function WorkHistory({ teamId, workId, expanded = false, staff = false }) {
@@ -336,7 +367,9 @@ function GapRepairMission({ work, run, busy, staff, player, cue }) {
     [explanation, setExplanation] = useState(work.evidence?.explanation || ""),
     [result, setResult] = useState(work.result),
     [dirty, setDirty] = useState(false);
-  const sealed = work.state !== "WORKING" || staff || !work.canWork;
+  const retryBlocked = useRetryDiscard(work._id);
+  const sealed =
+    work.state !== "WORKING" || staff || !work.canWork || retryBlocked;
   const reportInput = useAcademyInputSignals(work, !sealed);
   const draftKey = collegeStorageKey(`academy-repair:${work._id}`);
   useEffect(() => {
@@ -352,7 +385,7 @@ function GapRepairMission({ work, run, busy, staff, player, cue }) {
     } catch {}
   }, []);
   useEffect(() => {
-    if (!dirty || sealed) return;
+    if (!dirty || sealed || retryWorkBlocked(work._id)) return;
     try {
       sessionStorage.setItem(
         draftKey,
@@ -546,6 +579,7 @@ function GapRepairMission({ work, run, busy, staff, player, cue }) {
   );
 }
 function BuildMission({ work, level, run, busy, staff, teamId, player, cue }) {
+  const retryBlocked = useRetryDiscard(work._id);
   const [stars, setStars] = useState(3);
   const [summary, setSummary] = useState(work.evidence?.summary || ""),
     [tests, setTests] = useState(work.evidence?.testEvidence || ""),
@@ -556,7 +590,7 @@ function BuildMission({ work, level, run, busy, staff, teamId, player, cue }) {
   const [edited, setEdited] = useState(false),
     proofKey = collegeStorageKey(`academy-proof:${work._id}`);
   useEffect(() => {
-    if (staff || work.state !== "WORKING") return;
+    if (staff || retryBlocked || work.state !== "WORKING") return;
     try {
       const d = JSON.parse(sessionStorage.getItem(proofKey) || "null");
       if (d && d.version === work.version) {
@@ -569,7 +603,13 @@ function BuildMission({ work, level, run, busy, staff, teamId, player, cue }) {
     } catch {}
   }, []);
   useEffect(() => {
-    if (!edited || staff || work.state !== "WORKING") return;
+    if (
+      !edited ||
+      staff ||
+      retryWorkBlocked(work._id) ||
+      work.state !== "WORKING"
+    )
+      return;
     try {
       sessionStorage.setItem(
         proofKey,
@@ -642,7 +682,7 @@ function BuildMission({ work, level, run, busy, staff, teamId, player, cue }) {
           <SourceReview teamId={teamId} workId={work._id} />
         </article>
       )}
-      {work.canWork && !staff && work.state === "WORKING" && (
+      {work.canWork && !staff && !retryBlocked && work.state === "WORKING" && (
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -665,7 +705,7 @@ function BuildMission({ work, level, run, busy, staff, teamId, player, cue }) {
             outcomes.
           </p>
           <label>
-            What did you build and verify?
+            What did you build, verify and learn?
             <textarea
               required
               minLength={30}
@@ -815,7 +855,12 @@ export default function PhaseTwoAcademy({
     [tab, setTab] = useState("mission"),
     [refresh, setRefresh] = useState(0),
     [missionCue, setMissionCue] = useState(null),
-    [labPanel, setLabPanel] = useState(null);
+    [labPanel, setLabPanel] = useState(null),
+    [retryChat, setRetryChat] = useState(null);
+  function askRetry(request) {
+    setLabPanel(null);
+    setRetryChat({ ...request, id: Date.now() });
+  }
   useEffect(() => {
     if (!missionCue) return;
     const timer = setTimeout(() => setMissionCue(null), 1800);
@@ -983,12 +1028,34 @@ export default function PhaseTwoAcademy({
   }
   async function run(body) {
     if (busy) return;
-    if (!staff && playSession && !["SAVE_REPAIR", "SAVE_PROJECT"].includes(body.action)) {
-      const end = playSession.state === "EXTRA" ? playSession.extraSession?.plannedEndAt : playSession.cutoffAt;
-      if (!["ACTIVE", "EXTRA"].includes(playSession.state) || (end && Date.now() >= Date.parse(end))) {
-        const message = "Clock in before playing Phase 2. Open the clock icon to check your shift. Your saved drafts remain available.";
+    if (body.workId && retryWorkBlocked(body.workId)) {
+      if (body.files)
+        throw Error(
+          "This retry is closing or has been quit. Its previous accepted result is safe.",
+        );
+      return null;
+    }
+    if (
+      !staff &&
+      playSession &&
+      !["SAVE_REPAIR", "SAVE_PROJECT", "CANCEL_RETRY"].includes(body.action)
+    ) {
+      const end =
+        playSession.state === "EXTRA"
+          ? playSession.extraSession?.plannedEndAt
+          : playSession.cutoffAt;
+      if (
+        !["ACTIVE", "EXTRA"].includes(playSession.state) ||
+        (end && Date.now() >= Date.parse(end))
+      ) {
+        const message =
+          "Clock in before playing Phase 2. Open the clock icon to check your shift. Your saved drafts remain available.";
         setError(message);
-        if (body.files && body.workId) throw Error(message);
+        if (
+          (body.files && body.workId) ||
+          ["RETRY_LEVEL", "CANCEL_RETRY"].includes(body.action)
+        )
+          throw Object.assign(Error(message), { status: 409 });
         return null;
       }
     }
@@ -998,6 +1065,33 @@ export default function PhaseTwoAcademy({
     setError("");
     try {
       const r = await api("", { ...body, teamId: team });
+      if (["RETRY_LEVEL", "CANCEL_RETRY"].includes(body.action)) {
+        try {
+          onProgress?.();
+        } catch {}
+        refreshAfterAcademyAction({
+          load: () => api(`?teamId=${encodeURIComponent(team)}`),
+          isCurrent: () =>
+            n === generation.current && sequence === actionSequence.current,
+          onData: (next) => {
+            setData((previous) => freshAcademySnapshot(previous, next));
+            setRefresh((value) => value + 1);
+            showWork(
+              r.workId ||
+                preferredAcademyWork(next.works, body.level, user._id, staff)
+                  ?._id ||
+                null,
+            );
+          },
+          onError: () =>
+            setError(
+              body.action === "RETRY_LEVEL"
+                ? "Retry started and energy was charged. Refresh saved status to open its tasks."
+                : "Retry was quit. Refresh saved status to return to your accepted result.",
+            ),
+        });
+        return r;
+      }
       if (
         body.files &&
         r.work &&
@@ -1008,7 +1102,11 @@ export default function PhaseTwoAcademy({
           "ENABLE_GUIDED_STARTER",
         ].includes(body.action)
       ) {
-        if (n === generation.current) {
+        if (
+          n === generation.current &&
+          sequence === actionSequence.current &&
+          !retryWorkBlocked(r.work._id)
+        ) {
           setData((previous) => acknowledgeAcademyWork(previous, r.work));
           // Checking/saving changes only this private work item. Its response
           // already contains the authoritative checkpoint and validation.
@@ -1062,7 +1160,7 @@ export default function PhaseTwoAcademy({
         return r;
       }
       const next = await api(`?teamId=${encodeURIComponent(team)}`);
-      if (n === generation.current) {
+      if (n === generation.current && sequence === actionSequence.current) {
         setData((previous) => freshAcademySnapshot(previous, next));
         setRefresh((x) => x + 1);
         if (body.action === "RETRY_LEVEL") showWork(r.workId);
@@ -1100,6 +1198,7 @@ export default function PhaseTwoAcademy({
             "OPEN_LEVEL",
             "SUBMIT",
             "REVIEW",
+            "REVIEW_LEVEL",
             "RATE_RESULT",
             "RETRY_LEVEL",
             "ISSUE_CERTIFICATE",
@@ -1110,7 +1209,11 @@ export default function PhaseTwoAcademy({
       return r;
     } catch (e) {
       if (n === generation.current) setError(e.message);
-      if (body.files && body.workId) throw e;
+      if (
+        (body.files && body.workId) ||
+        ["RETRY_LEVEL", "CANCEL_RETRY"].includes(body.action)
+      )
+        throw e;
       return null;
     } finally {
       if (n === generation.current) setBusy(false);
@@ -1137,9 +1240,15 @@ export default function PhaseTwoAcademy({
   }
   const level = data?.levels.find((l) => l.number === selected),
     work = data?.works.find((w) => w._id === workId),
-    levelWork = data?.works.filter((w) => w.level === selected).sort((a, b) =>
-      (b.retryAttempt || 0) - (a.retryAttempt || 0) ||
-      (a.taskNumber ?? a.taskIndex ?? 0) - (b.taskNumber ?? b.taskIndex ?? 0)) || [];
+    levelWork =
+      data?.works
+        .filter((w) => w.level === selected)
+        .sort(
+          (a, b) =>
+            (b.retryAttempt || 0) - (a.retryAttempt || 0) ||
+            (a.taskNumber ?? a.taskIndex ?? 0) -
+              (b.taskNumber ?? b.taskIndex ?? 0),
+        ) || [];
   useEffect(() => {
     if (!staff)
       window.dispatchEvent(
@@ -1160,12 +1269,62 @@ export default function PhaseTwoAcademy({
       preferredAcademyWork(data.works, selected, user._id, staff)?._id || null,
     );
   }, [data?.revision, workId, selected]);
+  const milestoneCompanion =
+    !staff && data?.enrolled && level ? (
+      <AcademyMilestoneCompanion
+        key={`${team}:${selected}`}
+        data={data}
+        user={user}
+        level={selected}
+        attempt={work?.retryAttempt || 0}
+        blocked={Boolean(retryChat)}
+        onOpen={() => setLabPanel(null)}
+        onNextTask={() => {
+          setLabPanel(null);
+          showWork(
+            preferredAcademyWork(data.works, selected, user._id, false)?._id ||
+              null,
+          );
+        }}
+        onNextLevel={() => {
+          if (data.levels.find((l) => l.number === selected + 1)?.unlocked) {
+            setLabPanel(null);
+            if (onNextLevel) onNextLevel(selected + 1);
+            else {
+              setSelected(selected + 1);
+              showWork(
+                preferredAcademyWork(data.works, selected + 1, user._id, false)
+                  ?._id || null,
+              );
+            }
+          }
+        }}
+        onReview={() => {
+          setLabPanel(null);
+          setTab("lesson");
+          if (codeLab) setLabPanel("field-guide");
+        }}
+      />
+    ) : null;
   if (codeLab && !staff && level?.kind === "FOUNDATION" && data.enrolled) {
     const own = levelWork.filter(
       (item) => item.userId === user._id || item.canWork,
     );
     return (
       <section className="foundation-code-lab" aria-label="Phase 2 Code Lab">
+        {milestoneCompanion}
+        {retryChat && (
+          <AcademyRetryCompanion
+            key={retryChat.id}
+            request={retryChat}
+            data={data}
+            user={user}
+            busy={busy}
+            run={run}
+            onClose={() => setRetryChat(null)}
+            onRefresh={reload}
+          />
+        )}
         <header className="foundation-lab-heading">
           <div>
             <span className="eyebrow">INTO THE WILD / LEVEL {selected}</span>
@@ -1173,6 +1332,14 @@ export default function PhaseTwoAcademy({
           </div>
           <AcademyStars stars={level.stars} />
         </header>
+        <AcademyLevelReviewPanel
+          data={data}
+          level={level}
+          user={user}
+          staff={false}
+          busy={busy}
+          run={run}
+        />
         <nav
           className="foundation-lab-navigation"
           aria-label="Expedition tools"
@@ -1311,7 +1478,8 @@ export default function PhaseTwoAcademy({
                         <Code2 size={17} />
                       )}
                       <span>
-                        Task {item.taskNumber ?? item.taskIndex + 1} · {item.missionRole}
+                        Task {item.taskNumber ?? item.taskIndex + 1} ·{" "}
+                        {item.missionRole}
                         <small>
                           {item.state === "ACCEPTED"
                             ? "Complete"
@@ -1351,6 +1519,7 @@ export default function PhaseTwoAcademy({
                 user={user}
                 busy={busy}
                 run={run}
+                onAskRetry={askRetry}
               />
             )}
             {labPanel === "field-guide" && (
@@ -1376,6 +1545,19 @@ export default function PhaseTwoAcademy({
   }
   return (
     <section className="academy" aria-label="Phase 2 level mission">
+      {milestoneCompanion}
+      {retryChat && data && (
+        <AcademyRetryCompanion
+          key={retryChat.id}
+          request={retryChat}
+          data={data}
+          user={user}
+          busy={busy}
+          run={run}
+          onClose={() => setRetryChat(null)}
+          onRefresh={reload}
+        />
+      )}
       {!embedded && (
         <header className="academy-heading">
           <div>
@@ -1570,8 +1752,8 @@ export default function PhaseTwoAcademy({
                 </div>
               </div>
               {!staff && (
-                <details className="academy-reward-drawer">
-                  <summary>Level rewards and retry options</summary>
+                <section className="academy-reward-drawer">
+                  <h4>Level rewards and retry options</h4>
                   <AcademyRewardPanel
                     key={level.number}
                     data={data}
@@ -1579,9 +1761,26 @@ export default function PhaseTwoAcademy({
                     user={user}
                     busy={busy}
                     run={run}
+                    onAskRetry={askRetry}
                   />
-                </details>
+                </section>
               )}
+              <AcademyLevelReviewPanel
+                data={data}
+                level={level}
+                user={user}
+                staff={staff}
+                busy={busy}
+                run={run}
+                renderSource={(w, onInspect) => (
+                  <SourceReview
+                    key={`${w._id}:${w.version}`}
+                    teamId={team}
+                    workId={w._id}
+                    onInspect={onInspect}
+                  />
+                )}
+              />
               {tab === "lesson" ? (
                 <PhaseTwoFieldGuide
                   key={selected}
@@ -1659,7 +1858,7 @@ export default function PhaseTwoAcademy({
                         levelWork
                           .filter((w) => w.userId === user._id)
                           .every((w) => w.state === "ACCEPTED")
-                          ? "Your work is complete. The next level unlocks when the crew's required individual tasks are accepted."
+                          ? "Your tasks are complete. The next level unlocks after the team's required tasks and CC/MC approvals are complete."
                           : "Open your assigned repair below. Complete each task you own to keep the crew moving."}
                       </span>
                     </div>
@@ -1729,12 +1928,24 @@ export default function PhaseTwoAcademy({
                           </span>
                         );
                       })}
-                      {data.formerContributors?.filter(p => p.level === selected).map(p => (
-                        <span key={p.id} className="foundation-former-contributor">
-                          <strong>{p.name}</strong> · {p.discontinued ? "Discontinued" : "Former teammate"}
-                          <small>{p.completed} completed {p.completed === 1 ? "task" : "tasks"} · Counts toward team progress</small>
-                        </span>
-                      ))}
+                      {data.formerContributors
+                        ?.filter((p) => p.level === selected)
+                        .map((p) => (
+                          <span
+                            key={p.id}
+                            className="foundation-former-contributor"
+                          >
+                            <strong>{p.name}</strong> ·{" "}
+                            {p.discontinued
+                              ? "Discontinued"
+                              : "Former teammate"}
+                            <small>
+                              {p.completed} completed{" "}
+                              {p.completed === 1 ? "task" : "tasks"} · Counts
+                              toward team progress
+                            </small>
+                          </span>
+                        ))}
                     </div>
                   )}
                   {work && (
@@ -1790,14 +2001,16 @@ export default function PhaseTwoAcademy({
                           cue={missionCue}
                         />
                       )}
-                      {staff && work.state === "ACCEPTED" && (
-                        <ResultReview
-                          key={`${work._id}:${work.version}`}
-                          work={work}
-                          run={run}
-                          busy={busy}
-                        />
-                      )}
+                      {staff &&
+                        work.state === "ACCEPTED" &&
+                        !work.staffApprovalRequired && (
+                          <ResultReview
+                            key={`${work._id}:${work.version}`}
+                            work={work}
+                            run={run}
+                            busy={busy}
+                          />
+                        )}
                       <WorkHistory
                         key={`${work._id}:${refresh}`}
                         staff={staff}

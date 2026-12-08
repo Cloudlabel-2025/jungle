@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import { connect, models } from "../lib/db.js";
 import { pilotFixture } from "./academy-fixture.mjs";
 import { pinLegacyAcademy } from "./academy-legacy-fixture.mjs";
+import {approveFixtureLevel} from "./academy-review-fixture.mjs";
 import {
   academyVersion,
   academyLevels,
@@ -381,6 +382,7 @@ test(
             });
           }
         }
+        await approveFixtureLevel(mc,teamId,level);
         assert.ok(
           (await academySnapshot(gamers[0])).levels.find(
             (l) => l.number === level,
@@ -407,20 +409,19 @@ test(
       );
       await assert.rejects(
         act(mc, "RATE_RESULT", { ...correction, stars: 4 }),
-        (e) => e.status === 400,
+        (e) => e.status === 409,
       );
       await assert.rejects(
         act(mc, "RATE_RESULT", { ...correction, reason: "" }),
-        (e) => e.status === 400,
+        (e) => e.status === 409,
       );
-      await act(mc, "RATE_RESULT", correction);
       await assert.rejects(
         act(mc, "RATE_RESULT", correction),
         (e) => e.status === 409,
       );
       const afterGrade = await academySnapshot(mc, teamId);
-      assert.equal(afterGrade.works.find((w) => w._id === graded._id).stars, 2);
-      assert.equal(afterGrade.levels.find((l) => l.number === 3).stars, 2);
+      assert.equal(afterGrade.works.find((w) => w._id === graded._id).stars, 3);
+      assert.equal(afterGrade.levels.find((l) => l.number === 3).stars, 3);
       assert.ok(afterGrade.levels.every((l) => l.complete));
       assert.equal(
         afterGrade.levels.find((l) => l.number === 4).unlocked,
@@ -430,12 +431,11 @@ test(
       assert.ok(
         reviewLog.some(
           (row) =>
-            row.details.review?.stars === 2 &&
-            row.details.previousReview?.stars === 3,
+            row.details.review?.decision === "ACCEPT",
         ),
       );
       const corrected = await academySnapshot(gamers[0]);
-      assert.equal(corrected.levels[2].stars, 2);
+      assert.equal(corrected.levels[2].stars, 3);
       assert.ok(
         corrected.levels.every((level) => level.complete && level.unlocked),
       );
@@ -443,8 +443,7 @@ test(
       assert.ok(
         correctionHistory.events.some(
           (event) =>
-            event.details.review?.stars === 2 &&
-            event.details.previousReview?.stars === 3,
+            event.details.review?.decision === "ACCEPT",
         ),
       );
       await assert.rejects(

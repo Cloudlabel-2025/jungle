@@ -57,7 +57,7 @@ test(
       await models.AcademyWork.updateMany(
         { teamId, level: 1 },
         {
-          $set: { state: "ACCEPTED", review: { decision: "ACCEPT", stars: 3 } },
+          $set: { state: "ACCEPTED", staffApprovalRequired: false, review: { decision: "ACCEPT", stars: 3 } },
         },
       );
       await academyAction(gamers[0], {

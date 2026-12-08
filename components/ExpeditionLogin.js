@@ -55,60 +55,80 @@ export default function ExpeditionLogin({
             <p className="vow-login-college">{college.name}</p>
           )}
         </header>
-        <form method="post" className="vow-login-form" onSubmit={submit} aria-busy={busy || !ready}>
-          <div className="vow-login-field">
-            <label htmlFor="vow-identifier">Username or email</label>
-            <input
-              id="vow-identifier"
-              name="identifier"
-              autoComplete="username"
-              autoCapitalize="none"
-              spellCheck={false}
-              required
-              maxLength={120}
-              placeholder="Enter your username or email"
-              aria-describedby={error ? "vow-login-error" : undefined}
-            />
-          </div>
-          <div className="vow-login-field">
-            <label htmlFor="vow-password">Password</label>
-            <div className="vow-login-password">
+        {tenancy && !college ? (
+          <p role="status" className="vow-login-help">
+            Open the college sign-in URL shared by your college to continue. If
+            your session expired, reopen that same link to sign in again.
+          </p>
+        ) : (
+          <form
+            method="post"
+            className="vow-login-form"
+            onSubmit={submit}
+            aria-busy={busy || !ready}
+          >
+            <div className="vow-login-field">
+              <label htmlFor="vow-identifier">Username or email</label>
               <input
-                id="vow-password"
-                name="password"
-                type={visible ? "text" : "password"}
-                autoComplete="current-password"
+                id="vow-identifier"
+                name="identifier"
+                autoComplete="username"
+                autoCapitalize="none"
+                spellCheck={false}
                 required
-                placeholder="Enter your password"
+                maxLength={120}
+                placeholder="Enter your username or email"
                 aria-describedby={error ? "vow-login-error" : undefined}
               />
-              <button
-                type="button"
-                onClick={() => setVisible(!visible)}
-                aria-label={visible ? "Hide password" : "Show password"}
-                aria-pressed={visible}
-              >
-                {visible ? <EyeOff size={20} /> : <Eye size={20} />}
-              </button>
             </div>
-          </div>
-          {error && (
-            <p id="vow-login-error" className="vow-login-error" role="alert">
-              <AlertTriangle size={17} />
-              {error}
-            </p>
-          )}
-          <button className="vow-login-submit" disabled={busy || !ready} type="submit">
-            {busy ? "Signing in…" : "Sign in"}
-            <ArrowRight size={19} aria-hidden="true" />
-          </button>
-        </form>
+            <div className="vow-login-field">
+              <label htmlFor="vow-password">Password</label>
+              <div className="vow-login-password">
+                <input
+                  id="vow-password"
+                  name="password"
+                  type={visible ? "text" : "password"}
+                  autoComplete="current-password"
+                  required
+                  placeholder="Enter your password"
+                  aria-describedby={error ? "vow-login-error" : undefined}
+                />
+                <button
+                  type="button"
+                  onClick={() => setVisible(!visible)}
+                  aria-label={visible ? "Hide password" : "Show password"}
+                  aria-pressed={visible}
+                >
+                  {visible ? <EyeOff size={20} /> : <Eye size={20} />}
+                </button>
+              </div>
+            </div>
+            {error && (
+              <p id="vow-login-error" className="vow-login-error" role="alert">
+                <AlertTriangle size={17} />
+                {error}
+              </p>
+            )}
+            <button
+              className="vow-login-submit"
+              disabled={busy || !ready}
+              type="submit"
+            >
+              {busy ? "Signing in…" : "Sign in"}
+              <ArrowRight size={19} aria-hidden="true" />
+            </button>
+          </form>
+        )}
         <p className="vow-login-help">
           Need access or a password reset? Contact Centre Command.
-          {tenancy && (
+          {tenancy && college && (
             <>
               {" "}
-              <a href={college?.slug ? `/c/${college.slug}/recover` : "/recover"}>Forgot password?</a>
+              <a
+                href={college?.slug ? `/c/${college.slug}/recover` : "/recover"}
+              >
+                Forgot password?
+              </a>
             </>
           )}
         </p>

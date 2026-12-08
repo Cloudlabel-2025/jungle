@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, KeyRound, Mail } from "lucide-react";
 import { Field } from "./PlatformFields";
+import fetch,{currentCollegePortalHref} from "@/lib/college-fetch.js";
 export default function PasswordRecovery({ college = null }) {
   const [token, setToken] = useState(""),
     [ready, setReady] = useState(false),
@@ -40,7 +41,7 @@ export default function PasswordRecovery({ college = null }) {
             </div>
             <a
               className="pa-text-link"
-              href={realm === "platform" ? "/platform" : "/gamer/dashboard"}
+              href={realm === "platform" ? "/platform" : college?.slug ? `/c/${college.slug}` : "/gamer/dashboard"}
             >
               <ArrowLeft size={15} />
               Return to sign-in
@@ -168,7 +169,7 @@ export default function PasswordRecovery({ college = null }) {
               <p className="pa-error" role="alert">
                 {error}
                 {token && (
-                  <a href={`/recover?realm=${realm}`} className="pa-text-link">
+                  <a href={currentCollegePortalHref(`/recover?realm=${realm}`)} className="pa-text-link">
                     Request another reset email
                   </a>
                 )}
@@ -184,7 +185,7 @@ export default function PasswordRecovery({ college = null }) {
             </button>
             <a
               className="pa-text-link pa-recovery-back"
-              href={realm === "platform" ? "/platform" : "/gamer/dashboard"}
+              href={realm === "platform" ? "/platform" : college?.slug ? `/c/${college.slug}` : "/gamer/dashboard"}
             >
               <ArrowLeft size={15} />
               Return to sign-in

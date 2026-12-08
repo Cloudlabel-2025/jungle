@@ -41,6 +41,32 @@ function label(node) {
         ? label(node.props.children)
         : "";
 }
+
+test("retry and quit close Rewards before the avatar opens and acknowledge before a stalled refresh",async()=>{
+  const originalFetch=globalThis.fetch;
+  for(const action of ["RETRY_LEVEL","CANCEL_RETRY"]){
+    let rejectRead;
+    const response=action==="RETRY_LEVEL"?{retried:true,workId:"new-retry",attempt:1,balance:{hp:5,energy:2},energySpent:1}:{cancelled:true,workId:"own",attempt:1,discardedWorks:[]};
+    globalThis.fetch=async(_url,init)=>init.method==="POST"?Response.json(response):new Promise((resolve,reject)=>{rejectRead=reject;});
+    try{
+      const render=await componentHarness("components/PhaseTwoAcademy.js");
+      const user={_id:"player",teamId:"team",role:"GAMER"},props={user,teamId:"team",initialLevel:1,embedded:true,codeLab:true,onProgress(){throw Error("Unrelated progress refresh failed");}};
+      render(props);
+      render.state[2]={enrolled:true,enrollmentVersion:3,members:[user],levels:[{number:1,kind:"FOUNDATION",name:"Camp",unlocked:true}],works:[{_id:"own",userId:"player",level:1,state:"ACCEPTED",canWork:true,puzzle:{files:{"camp.js":"Accepted"}}}]};
+      render.state[4]="own";
+      let tree=render(props);button(tree,"Rewards").props.onClick();tree=render(props);
+      const panel=find(tree,n=>typeof n.props?.onAskRetry==="function");
+      panel.props.onAskRetry({mode:action==="RETRY_LEVEL"?"start":"quit",level:1,attempt:1});
+      tree=render(props);
+      const avatar=find(tree,n=>n.props?.request?.mode&&n.props?.run);
+      assert.ok(avatar);assert.equal(render.state[10],null,"The dialog closes so the avatar is interactive on the page");
+      let timer;const acknowledged=await Promise.race([avatar.props.run({action,level:1,attempt:1,version:3}),new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error("Retry acknowledgement waited for refresh")),1000);})]).finally(()=>clearTimeout(timer));
+      assert.deepEqual(acknowledged,response);
+      rejectRead(Error("Read unavailable"));await new Promise(resolve=>setImmediate(resolve));
+      assert.match(render.state[6],action==="RETRY_LEVEL"?/Retry started and energy was charged/:/Retry was quit/);
+    }finally{rejectRead?.(Error("Test finished"));globalThis.fetch=originalFetch;}
+  }
+});
 const button = (tree, name) =>
   find(tree, (node) => node.type === "button" && label(node) === name);
 

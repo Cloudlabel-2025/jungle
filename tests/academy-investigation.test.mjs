@@ -6,6 +6,7 @@ import { academyAction,academySnapshot,academyHistory } from "../lib/academy.js"
 import { referencePuzzle,chooseGaps,publicInvestigation,checkInvestigation } from "../lib/academy-puzzles.js";
 import { pilotFixture } from "./academy-fixture.mjs";
 import { pinLegacyAcademy } from "./academy-legacy-fixture.mjs";
+import {approveFixtureLevel} from "./academy-review-fixture.mjs";
 
 test("investigation provides a continuous damaged file without revealing missing positions and preserves old saved answers",()=>{
   for(let slot=0;slot<5;slot++){
@@ -24,7 +25,7 @@ test("investigation provides a continuous damaged file without revealing missing
 test("full-file investigation saves, checks and submits through the existing grading and reward flow without exposing gaps",{skip:!process.env.TEST_MONGODB_URI,timeout:120000},async()=>{
   const uri=new URL(process.env.TEST_MONGODB_URI);uri.pathname=`investigation_${Date.now()}`;process.env.MONGODB_URI=uri.toString();await connect();
   try{
-    const {gamers,teams}=await pilotFixture(1),player=gamers[0],teamId=teams[0].id;
+    const {gamers,teams,mc}=await pilotFixture(1),player=gamers[0],teamId=teams[0].id;
     const act=(who,action,body={})=>academyAction(who,{action,teamId,...body});
     await pinLegacyAcademy(teamId);
     await act(player,"ENTER_LEVEL",{level:1});
@@ -46,7 +47,8 @@ test("full-file investigation saves, checks and submits through the existing gra
     response=await act(player,"SAVE_REPAIR",{workId:work._id,version:response.work.version,source:equivalentSource,evidence:{explanation:"I inspected the screen, restored its missing HTML structure and checked the accessible controls."}});
     assert.equal(response.work.result.passed,true,"Saving an explanation and equivalent HTML must preserve a passing result");
     const complete=await act(player,"SUBMIT",{workId:work._id,version:response.work.version,source:equivalentSource,evidence:{explanation:"I inspected the screen, restored its missing HTML structure and checked the accessible controls."}});
-    assert.equal(complete.work.state,"ACCEPTED");assert.equal(complete.work.stars,3);assert.deepEqual(complete.reward,{xp:180,trophies:36});
+    assert.equal(complete.work.state,"ACCEPTED");assert.equal(complete.work.stars,null);assert.equal(complete.reward,null);
+    assert.deepEqual((await approveFixtureLevel(mc,teamId,1,3,0,player._id))[0].reward,{xp:180,trophies:36});
     const history=await academyHistory(player,teamId,work._id);
     const submitted=history.events.find(e=>e.kind==="SUBMITTED");assert.equal(submitted.details.source,equivalentSource);assert.equal(submitted.details.answers,undefined);
     const after=await models.AcademyWork.findById(work._id).lean();assert.deepEqual(after.gaps,stored.gaps);assert.equal(after.seed,stored.seed);assert.equal(after.repairSource,equivalentSource);

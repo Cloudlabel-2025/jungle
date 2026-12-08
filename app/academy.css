@@ -2,7 +2,28 @@
 .academy-stars {display:inline-flex;align-items:center;gap:9px;flex-wrap:wrap;color:#d7cd9e}
 .academy-reward-panel {border:1px solid #52603b;border-radius:12px;background:#1a3426;padding:16px;margin:16px 0}
 .academy-reward-panel header,.academy-reward-earned {display:flex;align-items:center;gap:8px;color:#e1ce90}
-.academy-reward-options {display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.academy-reward-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.academy-star-icons {display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-shrink:0}
+.academy-star-icons svg {width:25px;height:25px;stroke-width:1.5}
+.academy-star-icons .is-earned {fill:#e8c96a;stroke:#fff0af;filter:drop-shadow(0 2px 0 #7f5b2b) drop-shadow(0 0 5px #e8c96a33)}
+.academy-star-icons .is-empty {fill:#0d271d;stroke:#698361}
+.academy-star-icons svg:nth-child(2) {width:31px;height:31px;transform:translateY(-4px)}
+.academy-star-reward {position:relative;display:grid;align-content:start;justify-items:center;gap:10px;padding:24px 12px 14px;border:1px solid #64764b;border-radius:4px 14px 4px 14px;background:linear-gradient(150deg,#294631,#122b20);box-shadow:inset 0 0 0 4px #132d22,0 4px 0 #091e16;text-align:center;min-width:0}
+.academy-star-reward > strong {color:#efdda3;font:700 19px var(--display),sans-serif}
+.academy-star-payout {display:grid;gap:4px;justify-items:center}
+.academy-reward-panel .academy-star-payout small {font-size:10px;color:#b0c49a;margin:0}
+.academy-star-payout b {font:700 25px var(--display),sans-serif;letter-spacing:0;color:#f3e1aa}
+.academy-star-payout > span {display:flex;align-items:center;gap:5px;color:#d7e2bd;font-size:11px}
+.academy-star-retry {display:flex;align-items:center;justify-content:center;gap:5px;width:100%;border-top:1px solid #78925855;padding-top:10px;color:#b9c9a5;font-size:10px;line-height:1.5}
+.academy-star-retry svg {flex-shrink:0}
+.academy-star-reward.is-personal-best {border-color:#dcc579}
+.academy-reward-panel .academy-star-best {position:absolute;top:-10px;left:50%;transform:translateX(-50%);white-space:nowrap;margin:0;padding:2px 9px;background:#d8c27e;color:#183324;font-size:9px;border-radius:3px}
+.academy-reward-earned {flex-wrap:wrap}
+.academy-reward-earned .academy-star-icons svg {width:17px;height:17px;transform:none}
+.academy-player-review .academy-star-grade button {display:flex;flex-direction:column;gap:8px;padding:15px;min-height:86px}
+.academy-star-grade button[aria-pressed=true] .academy-star-icons .is-empty {fill:#6e7a4b;stroke:#33482b}
+@media(max-width:600px){.academy-reward-options{gap:7px}.academy-star-reward{padding:20px 6px 12px;gap:9px}.academy-star-reward > strong{font-size:15px}.academy-star-icons{gap:2px}.academy-star-icons svg{width:18px;height:18px}.academy-star-icons svg:nth-child(2){width:22px;height:22px}.academy-star-retry{flex-direction:column;font-size:9px}.academy-star-payout b{font-size:22px}.academy-star-payout > span{font-size:10px}}
+@media(max-width:360px){.academy-reward-options{grid-template-columns:1fr}.academy-star-retry{flex-direction:row}}
 .academy-reward-options>span {display:grid;gap:5px;padding:9px 12px;border:1px solid #405740;border-radius:8px;font-size:12px}
 .academy-reward-options b {color:#e1ce90;letter-spacing:2px}
 .academy-reward-panel p {font-size:13px;margin:12px 0}
