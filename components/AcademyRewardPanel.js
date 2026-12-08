@@ -1,6 +1,11 @@
 "use client";
 import { RotateCcw, Trophy, Zap } from "lucide-react";
-import { academyPersonalResult, academyReward } from "@/lib/academy-rewards.js";
+import {
+  academyPersonalResult,
+  academyReward,
+  academyPayoutVersion,
+  LEGACY_ACADEMY_REWARD_VERSION,
+} from "@/lib/academy-rewards.js";
 import AcademyStars from "./AcademyStars";
 
 export default function AcademyRewardPanel({
@@ -22,6 +27,7 @@ export default function AcademyRewardPanel({
       (row.state !== "ACCEPTED" ||
         (row.staffApprovalRequired && row.levelReview?.decision !== "ACCEPT")),
   );
+  const version = academyPayoutVersion(account, initial.approved);
   const pending = pendingWorks.length > 0;
   const activeAttempt = Math.max(0, ...pendingWorks.map((w) => w.retryAttempt));
   return (
@@ -32,12 +38,13 @@ export default function AcademyRewardPanel({
       </header>
       <div className="academy-reward-options">
         {[1, 2, 3].map((stars) => {
-          const reward = academyReward(stars, level.number);
+          const reward = academyReward(stars, level.number, false, 0, version);
           const retry = academyReward(
             stars,
             level.number,
             true,
             account?.bestStars ?? initial.stars,
+            version,
           );
           return (
             <div
@@ -69,6 +76,17 @@ export default function AcademyRewardPanel({
           );
         })}
       </div>
+      {version === LEGACY_ACADEMY_REWARD_VERSION ? (
+        <p>
+          This level was already rewarded under the earlier schedule. Its retry
+          payouts keep that original schedule.
+        </p>
+      ) : (
+        <p>
+          Phase 2 rewards reflect longer level work. Payouts increase with the
+          level and your approved star grade.
+        </p>
+      )}
       <p>
         Rewards are per player, after CC/MC reviews your tasks and learning
         explanations and awards overall stars. An approved retry earns 25% of

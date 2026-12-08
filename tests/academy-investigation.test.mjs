@@ -48,7 +48,7 @@ test("full-file investigation saves, checks and submits through the existing gra
     assert.equal(response.work.result.passed,true,"Saving an explanation and equivalent HTML must preserve a passing result");
     const complete=await act(player,"SUBMIT",{workId:work._id,version:response.work.version,source:equivalentSource,evidence:{explanation:"I inspected the screen, restored its missing HTML structure and checked the accessible controls."}});
     assert.equal(complete.work.state,"ACCEPTED");assert.equal(complete.work.stars,null);assert.equal(complete.reward,null);
-    assert.deepEqual((await approveFixtureLevel(mc,teamId,1,3,0,player._id))[0].reward,{xp:180,trophies:36});
+    assert.deepEqual((await approveFixtureLevel(mc,teamId,1,3,0,player._id))[0].reward,{xp:900,trophies:180});
     const history=await academyHistory(player,teamId,work._id);
     const submitted=history.events.find(e=>e.kind==="SUBMITTED");assert.equal(submitted.details.source,equivalentSource);assert.equal(submitted.details.answers,undefined);
     const after=await models.AcademyWork.findById(work._id).lean();assert.deepEqual(after.gaps,stored.gaps);assert.equal(after.seed,stored.seed);assert.equal(after.repairSource,equivalentSource);

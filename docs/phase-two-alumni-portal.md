@@ -92,6 +92,37 @@ Build checkpoints use evidence-based independent staff review, not a misleading
 automatic Check solution result. Terminal test results and review are explicitly
 different stages; staff cannot accept without confirming the published criteria.
 
+## Multi-day Phase 2 rewards
+
+The v2 schedule pays each player once per approved first completion. Three-star
+amounts increase with the level:
+
+| Level |    XP | Trophies |
+| ----- | ----: | -------: |
+| 1     |   900 |      180 |
+| 2     | 1,200 |      240 |
+| 3     | 1,800 |      360 |
+| 4     | 2,100 |      420 |
+| 5     | 2,400 |      480 |
+| 6     | 3,000 |      600 |
+| 7     | 3,600 |      720 |
+| 8     | 4,200 |      840 |
+| 9     | 4,800 |      960 |
+| 10    | 6,000 |    1,200 |
+
+One star pays half; two stars pay five-sixths; three stars pay the full amount.
+These are level payouts, rather than a separate payout for each checkpoint.
+Staff approval remains mandatory. Retry XP is 25% of the applicable first
+completion, rounded down; retries award only a +3 trophy improvement bonus when
+the approved grade beats the player's previous best.
+
+Unpaid first approvals adopt v2, including accounts created before this release.
+Already-paid first completions retain their earlier schedule for future retries;
+past balances and paid attempts are preserved. Historical completions without a
+reward account use the earlier baseline when an account is first materialized.
+No retroactive top-ups or automatic new payouts occur when the application is
+deployed. Both staff and player previews use the same version resolver as crediting.
+
 ## Rollout and data safety
 
 Keep the foundation enrollment version unchanged. Save the alumni release version

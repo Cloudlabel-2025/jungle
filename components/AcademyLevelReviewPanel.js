@@ -1,6 +1,11 @@
 "use client";
 import { useState } from "react";
-import { academyPersonalResult, academyReward } from "@/lib/academy-rewards.js";
+import {
+  academyPersonalResult,
+  academyReward,
+  academyPayoutVersion,
+  LEGACY_ACADEMY_REWARD_VERSION,
+} from "@/lib/academy-rewards.js";
 import AcademyStars from "./AcademyStars";
 
 export default function AcademyLevelReviewPanel({
@@ -139,6 +144,10 @@ export default function AcademyLevelReviewPanel({
                 attempt={attempt}
                 works={own.filter((w) => (w.retryAttempt || 0) === attempt)}
                 level={level}
+                account={data.rewards?.find(
+                  (row) =>
+                    row.userId === player._id && row.level === level.number,
+                )}
                 version={data.enrollmentVersion}
                 busy={busy}
                 run={run}
@@ -162,6 +171,7 @@ function PlayerReview({
   works,
   attempt,
   level,
+  account,
   version,
   busy,
   run,
@@ -176,7 +186,15 @@ function PlayerReview({
   const complete = works.every((w) => w.state === "ACCEPTED");
   const approved =
     complete && works.every((w) => w.levelReview?.decision === "ACCEPT");
-  const reward = academyReward(stars, level.number, attempt > 0);
+  const payoutVersion = academyPayoutVersion(account);
+  const paid = Boolean(account?.paidAttempts?.includes(attempt));
+  const reward = academyReward(
+    stars,
+    level.number,
+    attempt > 0,
+    account?.bestStars || 0,
+    payoutVersion,
+  );
   async function submit(decision) {
     await run({
       action: "REVIEW_LEVEL",
@@ -302,13 +320,25 @@ function PlayerReview({
               understanding
             </small>
           </fieldset>
-          {stars > 0 && (
+          {stars > 0 &&
+            (paid ? (
+              <p>
+                Rewards for this attempt were already credited. Approval updates
+                the review without issuing a second payout.
+              </p>
+            ) : (
+              <p>
+                {reward.xp} XP · {reward.trophies} trophies
+                {attempt ? " (retry improvement bonus)" : ""} after approval.
+                Previously issued rewards are not paid twice.
+              </p>
+            ))}
+          {payoutVersion === LEGACY_ACADEMY_REWARD_VERSION && (
             <p>
-              {reward.xp} XP ·{" "}
+              This player’s first completion used the earlier reward schedule.
               {attempt
-                ? "Retry trophy bonus follows their previous best grade"
-                : `${reward.trophies} trophies`}{" "}
-              after approval. Previously issued rewards are not paid twice.
+                ? " This retry uses the same baseline."
+                : " Previously issued rewards are preserved."}
             </p>
           )}
           <label>
