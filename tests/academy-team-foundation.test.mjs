@@ -77,10 +77,11 @@ test("each player visits five roles; each round has five different tasks and rol
         true,
       );
     }
-    assert.match(
-      playerLevelGuide(level, "academy", teamFoundationVersion).steps.join(" "),
-      /changing role every task/,
-    );
+    const guide=playerLevelGuide(level, "academy", teamFoundationVersion).steps.join(" ");
+    assert.match(guide,/changing role across the curriculum/);
+    assert.match(guide,/25 distinct team tasks/);
+    assert.match(guide,/actual assignment split/);
+    assert.match(guide,/one overall grade across all your tasks/);
   }
 });
 

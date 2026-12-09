@@ -56,6 +56,8 @@ import NavLogoutButton from "./NavLogoutButton";
 import TrophyLeague, { TrophyLeagueChange } from "./TrophyLeague";
 import PlayerProfile from "./PlayerProfile";
 import AttendancePrompt from "./AttendancePrompt";
+import StaffHelpInbox, { useStaffHelpInbox, StaffHelpButton, StaffHelpBanner } from "./StaffHelpInbox";
+import { attendanceArrivalKey } from "@/lib/attendance-arrival.js";
 import { WorkspaceContext } from "./WorkspaceContext";
 import TeamCompletionAnnouncements from "./LevelCompletion";
 import TeamHandoffNotice from "./TeamHandoffNotice";
@@ -122,7 +124,9 @@ export default function Arena({
   const [rankCelebrating,setRankCelebrating] = useState(false);
   useEffect(()=>setLeagueOpen(false),[user?._id]);
   const [attendanceOpen,setAttendanceOpen]=useState(false);
-  useEffect(()=>{setProfileOpen(false);setAttendanceOpen(false);},[user?._id]);
+  const attendanceArrivals=useRef(new Set());
+  useEffect(()=>{attendanceArrivals.current.clear();setProfileOpen(false);setAttendanceOpen(false);},[user?._id]);
+  useEffect(()=>setAttendanceOpen(false),[screen]);
   const offset = useRef(0),
     busy = useRef(null),
     sessionGeneration = useRef(0),
@@ -136,6 +140,8 @@ export default function Arena({
   const evaluatedSignIn = useRef(null);
   const role = user?.role || "GAMER";
   const playerMode = role === "GAMER";
+  const helpScope=`${college?.id||"legacy"}:${user?.cohortId||"alpha"}:${user?._id}`;
+  const staffHelp=useStaffHelpInbox({user,scopeKey:helpScope});
   const flightMode = playerMode && (data?.story?.flight ?? user?.story?.flight ?? true);
   useEffect(()=>{
     if(flightMode)return;
@@ -150,6 +156,14 @@ export default function Arena({
   },[flightMode]);
   const arrivalMode = playerMode && data?.story?.crashReady && !["notifications", "week-one-ask-mc"].includes(screen);
   const showEntryLoading = useGameEntryLoading(user?.mustChangePassword ? null : user?._id, Boolean(data), error);
+  const arrivalKey=attendanceArrivalKey(data);
+  useEffect(()=>{
+    if(!arrivalKey || showEntryLoading || launcher || characterPicker || profileOpen || user?.mustChangePassword)return;
+    if(attendanceArrivals.current.has(arrivalKey))return;
+    attendanceArrivals.current.add(arrivalKey);
+    setAttendanceOpen(true);
+  },[arrivalKey,showEntryLoading,launcher,characterPicker,profileOpen,user?.mustChangePassword]);
+  const clockTab=Boolean(playerMode && data?.playSession && data.playSession.attendanceRequired!==false && !showEntryLoading && !characterPicker && !profileOpen && !launcher && (attendanceOpen || (arrivalKey && !attendanceArrivals.current.has(arrivalKey))));
   useEffect(()=>{
     if(playerMode && (data?.story?.characterSelectionRequired || (data?.user && !data.user.avatar && !data.user.characterHidden))&&!flightMode&&!profileOpen&&!launcher)setCharacterPicker(true);
   },[data?.user?._id,data?.user?.avatarVersion,data?.story?.characterSelectionRequired,playerMode,flightMode,profileOpen,launcher]);
@@ -614,7 +628,7 @@ export default function Arena({
   const headerPlayer = data ? (flightMode ? data.user : legacyWorkspaceData(data).user) : user;
   return (
     <WorkspaceContext.Provider
-      value={{ data, user, act, clock, notify, error, refresh }}
+      value={{ data, user, act, clock, notify, error, refresh, openAttendance:()=>setAttendanceOpen(true) }}
     >
       <div
         className={`arena ${role === "GAMER" ? "player-arena" : ""} ${flightMode ? "flight-arena" : ""} ${flightMode && (["dashboard", "week-one-games"].includes(screen) || arrivalMode) ? "sky-map-mode" : ""} ${arrivalMode ? "arrival-mode" : ""} ${flightMode || !(role === "GAMER" && screen === "dashboard") ? "field-mode" : ""} ${screen === "ide" ? "lab-mode" : ""} ${!flightMode && role === "GAMER" && screen === "dashboard" ? "expedition-mode" : ""}`}
@@ -789,6 +803,7 @@ export default function Arena({
               )}
             </div>
             <div className="topbar-right">
+              <StaffHelpButton help={staffHelp}/>
               {role === "GAMER" && (
                 <PlayerHeader
                   player={headerPlayer}
@@ -798,7 +813,7 @@ export default function Arena({
                 />
               )}
               {playerMode && <button className="icon-btn profile-trigger" aria-label="Open my profile" title="My profile" onClick={()=>setProfileOpen(true)}><UserRound size={18}/></button>}
-              {playerMode && data?.playSession?.attendanceRequired!==false && <button className="icon-btn attendance-trigger" aria-label="Open clock-in and clock-out" title={data?.playSession?.state === "EXTRA" ? "Extra play · manage session" : data?.playSession?.state === "ACTIVE" ? "Clocked in · manage session" : "Clock in"} onClick={()=>setAttendanceOpen(true)}><Clock3 size={18}/></button>}
+              {playerMode && data?.playSession?.attendanceRequired!==false && <button className="icon-btn attendance-trigger" aria-label="Open clock-in and clock-out" aria-pressed={clockTab} aria-controls="player-clock-in" title={data?.playSession?.state === "EXTRA" ? "Extra play · manage session" : data?.playSession?.state === "ACTIVE" ? "Clocked in · manage session" : "Clock in"} onClick={()=>setAttendanceOpen(true)}><Clock3 size={18}/></button>}
               {role !== "GAMER" && (
                 <span className="server-clock">
                   <span className="status-dot" />
@@ -884,8 +899,11 @@ export default function Arena({
               <button onClick={() => refresh(true)}>Retry</button>
             </div>
           )}
-          <main id="main-content" className="main-content" data-screen={screen}>
-            {children}
+          <main id="main-content" className="main-content" data-screen={clockTab?"clock-in":screen}>
+            <StaffHelpBanner help={staffHelp} compact={screen!=="dashboard"}/>
+            {staffHelp.enabled&&<div hidden={!staffHelp.open} inert={!staffHelp.open||undefined}><StaffHelpInbox key={helpScope} help={staffHelp}/></div>}
+            {clockTab && <AttendancePrompt key={data.user._id} data={data} act={act} now={clock} open close={()=>setAttendanceOpen(false)}/>}
+            <div className="workspace-page-content" hidden={clockTab || staffHelp.open} inert={clockTab || staffHelp.open || undefined}>{children}</div>
           </main>
           <footer className="workspace-footer">
             <span>
@@ -912,8 +930,7 @@ export default function Arena({
           />
         )}
         {profileOpen && data && <PlayerProfile data={data} close={()=>setProfileOpen(false)} onChooseCharacter={()=>{setProfileOpen(false);setCharacterPicker(true);}}/>}
-        {playerMode && data && !launcher && <AttendancePrompt key={data.user._id} data={data} act={act} now={clock} open={attendanceOpen} close={()=>setAttendanceOpen(false)}/>}
-        {data && !launcher && !characterPicker && !flightMode && (
+        {data && !launcher && !characterPicker && !flightMode && !clockTab && (
           <TeamCompletionAnnouncements
             key={`${data.user._id}:${data.user.teamId}`}
             data={data}
@@ -956,12 +973,12 @@ export default function Arena({
         )}
       </div>
       {showEntryLoading && <GameLoadingScreen onCancel={logout} flight={flightMode} />}
-      {playerMode && data && !flightMode && <PlayerMonitorAgent key={`monitor:${college?.id}:${user._id}`} user={data.user} screen={screen}/>}
+      {playerMode && data && !flightMode && <PlayerMonitorAgent key={`monitor:${college?.id}:${user._id}`} user={data.user} screen={clockTab?"clock-in":screen}/>}
       {playerMode && <DraftConflictDialog ownerId={user._id} screen={screen}/>}
-      {playerMode && flightMode && data && <FlightExperience key={`flight:${college?.id}:${user._id}`} data={data} connected={!error} ready={!showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen}/> }
-      {playerMode && user?._id && <><TrophyLeagueChange managed={flightMode} key={`league:${user._id}`} player={data?.user?._id === user._id ? data.user : user} ready={Boolean(data) && !rankCelebrating && !showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen} open={()=>setLeagueOpen(true)}/><ExperienceCelebration managed={flightMode} key={user._id} player={data?.user?._id === user._id ? data.user : user} ready={Boolean(data) && !showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen} onActiveChange={setRankCelebrating} /></>}
+      {playerMode && flightMode && data && <FlightExperience key={`flight:${college?.id}:${user._id}`} data={data} connected={!error} ready={!showEntryLoading && !launcher && !characterPicker && !profileOpen && !clockTab && !leagueOpen}/> }
+      {playerMode && user?._id && <><TrophyLeagueChange managed={flightMode} key={`league:${user._id}`} player={data?.user?._id === user._id ? data.user : user} ready={Boolean(data) && !rankCelebrating && !showEntryLoading && !launcher && !characterPicker && !profileOpen && !clockTab && !leagueOpen} open={()=>setLeagueOpen(true)}/><ExperienceCelebration managed={flightMode} key={user._id} player={data?.user?._id === user._id ? data.user : user} ready={Boolean(data) && !showEntryLoading && !launcher && !characterPicker && !profileOpen && !clockTab && !leagueOpen} onActiveChange={setRankCelebrating} /></>}
       {leagueOpen && data && <Modal title="Trophy leagues" kicker="THE TROPHY HALL" close={()=>setLeagueOpen(false)} wide><TrophyLeague trophies={data.user.trophies}/></Modal>}
-      {playerMode && data && <TeamHandoffNotice key={`handoff:${college?.id}:${user._id}`} ready={!showEntryLoading && !launcher && !characterPicker && !profileOpen && !attendanceOpen && !leagueOpen && !rankCelebrating}/>}
+      {playerMode && data && <TeamHandoffNotice key={`handoff:${college?.id}:${user._id}`} ready={!showEntryLoading && !launcher && !characterPicker && !profileOpen && !clockTab && !leagueOpen && !rankCelebrating}/>}
     </WorkspaceContext.Provider>
   );
 }

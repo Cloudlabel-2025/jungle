@@ -190,6 +190,12 @@ try {
     const state = (await request("/api/state", session)).json();
     assert.equal(state.college.name, college.name);
     assert.equal(state.user.name, `${college.name} ${id}`);
+    const help=await request("/api/staff-help",{...session,status:id==="usr_g01"?403:200});
+    if(id!=="usr_g01") {
+      assert.equal(help.json().cohortId,"alpha");
+      assert.equal(help.json().userId,state.user._id);
+      assert.equal(help.response.headers.get("cache-control"),"private, no-store");
+    }
     if(id==="usr_cc01")await request("/api/week1/submission-history?userId=launch-player&day=1",{...session,status:403});
     const page = await request(session.globalCC?`/platform/colleges/${college._id}/workspace/alpha/dashboard`:`/c/${college.slug}/${id === "usr_g01" ? "gamer" : "commander"}/dashboard`, { cookie });
     assert.ok(page.text.includes(college.name), "SSR carries college identity");

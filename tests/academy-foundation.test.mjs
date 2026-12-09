@@ -332,8 +332,9 @@ test(
         );
       }
       const earned = await models.User.findById(players[0]._id).lean();
-      assert.equal(earned.xp - before.xp, 540);
-      assert.equal(earned.trophies - before.trophies, 72);
+      // Three-star Level 1 (900 XP / 180 trophies) plus Level 2 (1200 / 240).
+      assert.equal(earned.xp - before.xp, 2100);
+      assert.equal(earned.trophies - before.trophies, 420);
       snapshot = await academySnapshot(players[0]);
       const retry = await act(players[0], "RETRY_LEVEL", {
         level: 1,
@@ -367,7 +368,7 @@ test(
       }
       await approveFixtureLevel(mc,teamId,1,3,1,players[0]._id);
       const retried = await models.User.findById(players[0]._id).lean();
-      assert.equal(retried.xp - earned.xp, 45);
+      assert.equal(retried.xp - earned.xp, 225); // 25% of Level 1's 900 XP.
       assert.equal(retried.trophies, earned.trophies);
       assert.ok(retry.workId);
     } finally {

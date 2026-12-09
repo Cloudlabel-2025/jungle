@@ -361,7 +361,7 @@ export default function AcademyRetryCompanion({
     : createPortal(popup, document.body);
 }
 
-function EnergyLossEffect({ charge }) {
+export function EnergyLossEffect({ charge }) {
   const [visible, setVisible] = useState(true),
     [origin, setOrigin] = useState({ x: 0, y: -200 }),
     [lifeOrigin, setLifeOrigin] = useState({ x: 0, y: -200 });
@@ -402,7 +402,7 @@ function EnergyLossEffect({ charge }) {
           ))}
         </div>
         <Zap className="academy-energy-bolt" aria-hidden="true" />
-        <strong>−1 energy</strong>
+        <strong>−{charge.energySpent ?? 1} energy</strong>
         <span>{charge.balance.energy}/3 energy remaining</span>
       </div>
       {lostLife && (
@@ -417,7 +417,7 @@ function EnergyLossEffect({ charge }) {
         >
           <div className="academy-life-ring" aria-hidden="true" />
           <Heart className="academy-life-heart" aria-hidden="true" />
-          <strong>−1 life</strong>
+          <strong>−{Math.abs(charge.lifeChange)} {charge.lifeChange===-1?"life":"lives"}</strong>
           <span>{charge.balance.hp}/5 lives remaining</span>
           <small>
             {charge.balance.hp > 0

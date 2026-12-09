@@ -21,3 +21,9 @@ Phase 2 requires an active personal clock-in to enter or retry levels, run offic
 After clock-out, players can inspect and save existing drafts. Accepted work, answers, XP, trophies, earned stars and authentication remain intact. Clock in during the next allowed window to resume assessed play. The clock-in prompt and header clock explain the current attendance state. Completion-based first-part games retain their existing play behaviour.
 
 Deploy the application changes to enable the controls in production. Do not run any migration or reset command for this feature.
+
+## Player camp arrival
+
+When an attendance-required player enters without an active session, the shell opens the Clock-in tab in the main game area. This uses server attendance state rather than whether the tutorial was seen. Active sessions and optional free-play attendance do not interrupt entry; day changes and end-of-day choices have separate arrival keys. The header clock and dashboard camp widget open the same checkpoint. Closing it or changing pages preserves the current task and device draft; assessed actions still require the existing server-side clock-in checks.
+
+The checkpoint uses the player's saved avatar, a camp background, spoken dialogue, shift/time indicators and one check-in action. It is not a modal and does not automatically submit attendance. A successful server response reveals the entry stamp and Enter camp action. Duplicate clicks are suppressed while a request is pending. Errors remain visible and allow retry. Late reason input appears only for late arrival; configured penalty rules are shown before submission. Actual server-confirmed energy/life deductions use the existing blue energy and life-colour animations. Entry sound follows the existing top-bar sound preference, and reduced motion disables arrival animation. No new rewards or attendance penalties are introduced.

@@ -6,6 +6,7 @@ import { cmsNeedsSnapshot, createCmsStateLoader } from "@/lib/cms-state-loader.j
 import { WorkspaceContext } from "./WorkspaceContext";
 import CmsShell from "./CmsShell";
 import Link from "./WorkspaceLink";
+import StaffHelpInbox, { useStaffHelpInbox, StaffHelpButton, StaffHelpBanner } from "./StaffHelpInbox";
 
 export default function CmsCollegeWorkspace({college,globalWorkspace,screen,initialUser,initialTime,children}) {
   const [data,setData]=useState(null),[error,setError]=useState(""),[toast,setToast]=useState(null),[clock,setClock]=useState(new Date(initialTime));
@@ -36,9 +37,14 @@ export default function CmsCollegeWorkspace({college,globalWorkspace,screen,init
     }catch(failure){notify(failure.message,"error");if(throwOnError)throw failure;return false;}
   },[refresh,notify]);
   const user=data?.user||initialUser;
-  return <WorkspaceContext.Provider value={{data,user,act,clock,notify,error,refresh}}><CmsShell admin={{name:globalWorkspace.adminName||initialUser.name,email:globalWorkspace.adminEmail||initialUser.email}} scope={globalWorkspace} college={college} screen={screen} actions={<Link prefetch={false} className="pa-icon" href="/centre-command/notifications" aria-label={`Notifications (${data?.notifications?.unread||0} unread)`}><Bell size={18}/></Link>}>
+  const helpScope=`${globalWorkspace.collegeId}:${globalWorkspace.cohortId}:${user?._id}`;
+  const staffHelp=useStaffHelpInbox({user,scopeKey:helpScope});
+  return <WorkspaceContext.Provider value={{data,user,act,clock,notify,error,refresh}}><CmsShell admin={{name:globalWorkspace.adminName||initialUser.name,email:globalWorkspace.adminEmail||initialUser.email}} scope={globalWorkspace} college={college} screen={screen} actions={<><StaffHelpButton help={staffHelp}/><Link prefetch={false} className="pa-icon" href="/centre-command/notifications" aria-label={`Notifications (${data?.notifications?.unread||0} unread)`}><Bell size={18}/></Link></>}>
     {error&&needsSnapshot&&<div className="pa-error" role="alert">{error}<button className="pa-text-link" onClick={()=>refresh(true)}>Try again</button></div>}
-    {!data&&!error&&needsSnapshot&&<div className="cms-loading" role="status">Loading college data…</div>}{children}
+    {!data&&!error&&needsSnapshot&&<div className="cms-loading" role="status">Loading college data…</div>}
+    <StaffHelpBanner help={staffHelp} compact={screen!=="dashboard"}/>
+    <div hidden={!staffHelp.open} inert={!staffHelp.open||undefined}><StaffHelpInbox key={helpScope} help={staffHelp}/></div>
+    <div className="workspace-page-content" hidden={staffHelp.open} inert={staffHelp.open||undefined}>{children}</div>
     {toast&&<div className={`toast ${toast.type}`} role={toast.type==="error"?"alert":"status"}>{toast.message}{toast.href&&<Link prefetch={false} href={toast.href}>{toast.label}</Link>}<button className="pa-icon" aria-label="Dismiss notification" onClick={()=>setToast(null)}><X size={16}/></button></div>}
   </CmsShell></WorkspaceContext.Provider>;
 }

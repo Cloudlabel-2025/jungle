@@ -39,6 +39,8 @@ test(
       `export {createRepository} from ${JSON.stringify(fixture)};`,
     );
     const childEnv = { ...process.env };
+    // Reuse the suite's pinned binary instead of downloading a new default.
+    childEnv.MONGOMS_VERSION = "7.0.24";
     delete childEnv.NODE_TEST_CONTEXT;
     async function run(path) {
       return new Promise((resolveResult, reject) => {

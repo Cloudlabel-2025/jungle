@@ -3,7 +3,8 @@ import SharedTaskWork from "./SharedTaskWork";
 import TeamMessages from "./TeamMessages";
 import {projectContributor} from "@/lib/shared-team-work.js";
 import {WorkspaceAnchor} from "./WorkspaceLink";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useContext } from "react";
+import { WorkspaceContext } from "./WorkspaceContext";
 import Link from "./WorkspaceLink";
 import TrophyLeague, { LeagueBadge } from "./TrophyLeague";
 import { experienceProgress } from "@/lib/rewards.js";
@@ -506,71 +507,14 @@ function SquadRoster({ data }) {
     </Panel>
   );
 }
-function PunchIn({ data, now, act }) {
-  const [reason, setReason] = useState("");
-  const attendance = data.attendance.find((a) => a.day === ist(now).day);
-  return (
-    <Panel
-      title="Daily camp check-in"
-      kicker="SHOW UP. SET THE PACE."
-      className="punch-panel"
-      action={<Clock3 size={19} />}
-    >
-      <div className="punch-clock">
-        {now.toLocaleTimeString("en-GB", {
-          timeZone: "Asia/Kolkata",
-          hour: "2-digit",
-          minute: "2-digit",
-        })}
-        <span>IST</span>
-      </div>
-      <p className="muted">
-        {attendance
-          ? `Uplink confirmed at ${fmt(attendance.clockAt)} IST.`
-          : "Your squad is counting on you. Check in by 09:00 IST."}
-      </p>
-      {attendance ? (
-        <div className="checked-in">
-          <CheckCircle2 size={18} />
-          {attendance.onTime
-            ? "ON TIME · +3 XP / +2 TROPHIES"
-            : "ATTENDANCE RECORDED"}
-        </div>
-      ) : (
-        <>
-          {ist(now).minutes > 555 && (
-            <label className="late-reason">
-              Running late? Tell Command why.
-              <textarea
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-                placeholder="A short, specific explanation…"
-                minLength={10}
-              />
-            </label>
-          )}
-          <button
-            className="btn primary full"
-            onClick={() =>
-              act(
-                "gamer/clock-in",
-                { latenessReason: reason },
-                "Attendance recorded. Welcome back to camp.",
-              )
-            }
-          >
-            <Target size={17} />
-            Check in at camp
-          </button>
-          <small className="muted punch-footnote">
-            {ist(now).minutes > 540
-              ? "Late check-in records a −1 energy attendance infraction."
-              : "On-time check-in earns +3 XP and +2 trophies."}
-          </small>
-        </>
-      )}
-    </Panel>
-  );
+function PunchIn({ data }) {
+  const workspace=useContext(WorkspaceContext);
+  const active=['ACTIVE','EXTRA'].includes(data.playSession?.state);
+  const required=data.playSession?.attendanceRequired!==false;
+  return <Panel title="Camp checkpoint" kicker="YOUR NEXT ADVENTURE STARTS HERE" className="punch-panel" action={<Clock3 size={19}/>}>
+    <p>{!required?'No clock-in is required for your current adventure.':active?'Your session is open. Manage your attendance at the camp checkpoint.':'Your avatar is waiting at camp. Open the checkpoint to check in.'}</p>
+    {required && <button className="btn primary full" onClick={()=>workspace?.openAttendance?.()} disabled={!workspace?.openAttendance || !data.playSession}>Open camp checkpoint</button>}
+  </Panel>;
 }
 export function GamerView(props) {
   const moduleScreen = programmeScreen(props.screen);

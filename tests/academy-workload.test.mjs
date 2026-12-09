@@ -5,6 +5,7 @@ import { missingFoundationTasks } from "../lib/academy-workload.js";
 import { assignmentRole, teamFoundationVersion, foundationPrerequisite } from "../lib/academy-foundation.js";
 import { individualTask } from "../lib/academy-individual-project.js";
 import { academyLevelResult, ACADEMY_TEAM_SCORE_VERSION } from "../lib/academy-results.js";
+import { taskRequirementsVersion } from "../lib/academy-task-requirements.js";
 import { models, connect } from "../lib/db.js";
 import { pilotFixture } from "./academy-fixture.mjs";
 import { academyAction, academySnapshot } from "../lib/academy.js";
@@ -27,6 +28,10 @@ test("a former player's accepted contribution stays credited but cannot be opene
     assert.equal((await academySnapshot(gamers[0],teamId,player.revision)).unchanged,true);
     const oldRevision=player.revision.replace(`${ACADEMY_TEAM_SCORE_VERSION}:`,"");
     assert.equal((await academySnapshot(gamers[0],teamId,oldRevision)).levels[0].maxStarPoints,75);
+    const staleInstructions=player.revision.replace(`${taskRequirementsVersion}:`,"");
+    const refreshed=await academySnapshot(gamers[0],teamId,staleInstructions);
+    assert.equal(refreshed.revision,player.revision);
+    assert.ok(refreshed.works.find(w=>w.userId===gamers[0]._id).puzzle.requirements.length);
     const publicMember=player.members.find(p=>p._id===gamers[0]._id);
     assert.equal(publicMember.avatar.hairColor,"#473521");
     assert.equal(publicMember.email,undefined);

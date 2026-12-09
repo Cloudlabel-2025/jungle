@@ -45,3 +45,39 @@
     font-size: 23px;
   }
 }
+
+/* Arrival is a page in the game, never a dialog overlay. */
+.workspace-page-content { display:contents; }
+.workspace-page-content[hidden] { display:none !important; }
+.camp-arrival { min-height:65vh; color:#d9e5c4; }
+.camp-arrival-heading { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px; }
+.camp-arrival-heading>span { font-size:11px; letter-spacing:2px; color:#bdcf99; }
+.camp-arrival-scene { position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(210px,.8fr) minmax(0,1.4fr); align-items:center; gap:clamp(18px,4vw,60px); min-height:560px; padding:clamp(22px,4vw,54px); border:1px solid #637b4e; border-radius:24px; overflow:hidden; background:linear-gradient(90deg,#08201955,#0b251be8 55%),url('/images/expedition-camp.webp') center/cover; box-shadow:inset 0 0 100px #06180f99; }
+.camp-arrival-avatar { position:relative; display:grid; justify-items:center; align-self:end; }
+.camp-arrival-avatar::before { content:''; position:absolute; width:90%; height:60%; bottom:10%; background:radial-gradient(ellipse,#c9db7c32,transparent 70%); z-index:-1; }
+.camp-arrival-avatar img { width:100%; max-width:340px; height:440px; object-fit:contain; filter:drop-shadow(0 16px 16px #0009); }
+.camp-arrival-avatar>span { margin-top:-12px; padding:9px 22px; border:1px solid #98a965; border-radius:22px; background:#122c1f; color:#e7d391; font-size:14px; }
+.camp-arrival-dialogue { position:relative; padding:clamp(18px,3vw,30px); border:1px solid #6b8250; border-radius:20px; background:#102a20ed; box-shadow:0 16px 35px #03140b66; }
+.camp-arrival-dialogue::before { content:''; position:absolute; left:-12px; top:30%; width:22px; height:22px; background:#102a20; border-left:1px solid #6b8250; border-bottom:1px solid #6b8250; transform:rotate(45deg); }
+.camp-arrival-eyebrow { color:#b7cc8e; font-size:10px; letter-spacing:2px; }
+.camp-arrival h1 { font-size:clamp(25px,3vw,36px); line-height:1.18; color:#f0d692; margin:12px 0 16px; }
+.camp-arrival .academy-spoken-text { font-size:clamp(16px,1.7vw,20px); line-height:1.65; margin:0 0 18px; color:#e4ebd1; }
+.camp-arrival-hud { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin:20px 0; padding:16px 0; border-block:1px solid #4c6441; font-size:13px; color:#e5d69b; }
+.camp-arrival-hud>span { display:grid; gap:7px; }
+.camp-arrival-hud small { color:#aebf98; font-size:9px; letter-spacing:1px; }
+.camp-arrival .attendance-prompt { gap:13px; font-size:13px; }
+.camp-arrival .attendance-notice { background:transparent; border:0; padding:0; color:#b8c9a4; }
+.camp-arrival .attendance-prompt label { font-size:13px; }
+.camp-arrival textarea { width:100%; box-sizing:border-box; padding:12px; border:1px solid #758a56; border-radius:10px; background:#081f16; color:#e5ebd4; font:inherit; resize:vertical; }
+.camp-arrival .btn.primary { min-height:50px; padding:14px 24px; background:linear-gradient(#dce9a5,#b5cc7b); color:#142a1a; border:1px solid #dfecac; box-shadow:0 5px 0 #526337,0 9px 20px #0004; border-radius:12px; font-size:15px; }
+.camp-arrival .btn.primary:active { transform:translateY(2px); box-shadow:0 3px 0 #526337; }
+.camp-arrival .btn:focus-visible,.camp-arrival textarea:focus-visible { outline:3px solid #f4dc8f; outline-offset:4px; }
+.camp-arrival-penalty { padding:12px; border-left:3px solid #85d9f5; background:#153e422e; color:#bfe9f5; }
+.camp-arrival-success { display:grid; justify-items:start; gap:20px; margin-top:24px; }
+.camp-arrival-stamp { display:inline-block; border:3px double #cadf8e; padding:12px 18px; border-radius:10px; letter-spacing:3px; color:#d5edaa; transform:rotate(-5deg); }
+.camp-arrival.is-checked-in .camp-arrival-dialogue { border-color:#d2c27a; box-shadow:0 0 45px #cbd57724; }
+@keyframes camp-stamp { 0% { opacity:0; transform:scale(1.8) rotate(-12deg); } 70% { opacity:1; transform:scale(.96) rotate(-5deg); } 100% { transform:scale(1) rotate(-5deg); } }
+@keyframes camp-avatar-cheer { 0%,100% { transform:translateY(0); } 40% { transform:translateY(-18px) rotate(-3deg); } 70% { transform:translateY(0) rotate(2deg); } }
+@media(prefers-reduced-motion:no-preference) { .camp-arrival-stamp { animation:camp-stamp .55s ease-out both; } .camp-arrival.is-checked-in .camp-arrival-avatar img { animation:camp-avatar-cheer .7s ease-out 2; } }
+@media(max-width:760px) { .camp-arrival-scene { grid-template-columns:minmax(0,1fr); gap:12px; padding:20px; background:linear-gradient(#08201955,#0b251be8 50%),url('/images/expedition-camp.webp') center/cover; } .camp-arrival-avatar img { height:220px; } .camp-arrival-avatar>span { font-size:12px; padding:6px 18px; } .camp-arrival-dialogue::before { left:calc(50% - 11px); top:-12px; transform:rotate(135deg); } .camp-arrival-dialogue { padding:20px 16px; } .camp-arrival-hud { gap:8px; font-size:11px; } }
+.camp-arrival-transcript { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }

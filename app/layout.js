@@ -41,6 +41,7 @@ import "./sky-journey.css";
 import "./player-profile.css";
 import "./day-one-setup.css";
 import "./attendance.css";
+import "./staff-help.css";
 import "./work-history.css";
 import "./flight-mission.css";
 import "./flight-briefing.css";
