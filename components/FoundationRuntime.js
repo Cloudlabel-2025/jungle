@@ -25,7 +25,9 @@ import {
   runtimeErrorOutput,
 } from "@/lib/foundation-runtime-status.js";
 import { foundationRuntimeFiles, needsRuntimeMarkup, runtimeSourceWarnings } from "@/lib/foundation-runtime-files.js";
-import { foundationAppRuntimeFiles } from "@/lib/foundation-runtime-preview.js";
+import { foundationAppRuntimeFiles, foundationPreviewPath } from "@/lib/foundation-runtime-preview.js";
+import LabBrowser from './LabBrowser';
+import LabTerminalOutput from './LabTerminalOutput';
 
 const stages = {
   idle: "Ready to investigate",
@@ -50,6 +52,7 @@ export default function FoundationRuntime({
   onFile,
   contract,
   workId,
+  toolbar,
 }) {
   const workspaceHref = workId ? academyWorkHref({ _id: workId, level }) : `/gamer/ide?level=${level}`;
   const runtime = useRef(null),
@@ -266,7 +269,7 @@ export default function FoundationRuntime({
         const url = await wait(Promise.race([ready, exitBeforeReady]));
         if (!current()) return;
         waiter.current = null;
-        setPreview(url);
+        setPreview(new URL(foundationPreviewPath(files),url).href);
         setStage("running");
         process.exit.then((code) => {
           if (current()) {
@@ -315,7 +318,7 @@ export default function FoundationRuntime({
       }
     }
   }
-  return (
+  return (<>
     <section
       className="foundation-runtime foundation-actual"
       aria-label="Actual output"
@@ -340,6 +343,7 @@ export default function FoundationRuntime({
       <p className="foundation-output-source">
         {lastSource.current || sourceLabel} · isolated browser runner
       </p>
+      {toolbar}
       <div className="foundation-runtime-tools">
         <button
           className="lab-tool lab-primary"
@@ -364,7 +368,7 @@ export default function FoundationRuntime({
             Stop
           </button>
         )}
-        <button className="lab-tool" onClick={() => setLogsOpen(true)}>
+        <button className="lab-tool" onClick={event => {setLogsOpen(true);event.currentTarget.dispatchEvent(new CustomEvent('codewild:lab-show-panel',{bubbles:true,detail:{panel:'terminal'}}));}}>
           <Terminal size={15} />
           Logs
         </button>
@@ -396,12 +400,9 @@ export default function FoundationRuntime({
         </p>
       )}
       {preview ? (
-        <iframe
-          className="academy-repair-preview"
+        <LabBrowser
           title="Private running full-stack application"
-          sandbox="allow-scripts allow-forms allow-same-origin"
           src={preview}
-          allow="cross-origin-isolated"
         />
       ) : (
         <div className="foundation-output-empty">
@@ -440,34 +441,16 @@ export default function FoundationRuntime({
         <ExternalLink size={14} />
         Open standalone Code Lab
       </Link>
-      {logsOpen && (
-        <FoundationPanel
-          title="Runtime logs"
-          onClose={() => setLogsOpen(false)}
-        >
+    </section>
+    <section className="foundation-terminal-pane" aria-label="Terminal output">
+          <header><strong>Terminal · {lastSource.current || sourceLabel}</strong><span>Read-only process output</span></header>
           <p>
             {contract
               ? "Test runtime uses the same task rules, boundary cases and shared-file checks as Check solution. It runs your selected code in an isolated practice environment."
               : "Tests run in a private disposable environment."}
             {" "}These practice checks do not verify a live MongoDB deployment.
           </p>
-          <section
-            className="foundation-terminal-pane"
-            aria-label="Terminal output"
-          >
-            <header>
-              <strong>{lastSource.current || sourceLabel}</strong>
-              <LabFullscreenButton
-                selector=".foundation-terminal-pane"
-                label="terminal output"
-              />
-            </header>
-            <pre className="foundation-terminal" tabIndex={0}>
-              {log || "No process started. Choose Run app or Test runtime."}
-            </pre>
-          </section>
-        </FoundationPanel>
-      )}
+          <LabTerminalOutput text={log}/>
     </section>
-  );
+  </>);
 }

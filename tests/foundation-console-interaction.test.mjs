@@ -42,6 +42,24 @@ function label(node) {
         : "";
 }
 
+test("Code Lab stays on the Play link's level even when old selection state names another level", async () => {
+  const render=await componentHarness("components/PhaseTwoAcademy.js");
+  const user={_id:"player",teamId:"crew",role:"GAMER"};
+  const work={_id:"chosen",level:3,userId:user._id,kind:"BUILD",state:"WORKING",canWork:true,feature:"Notes"};
+  const props={user,teamId:"crew",initialLevel:3,initialWorkId:work._id,codeLab:true};
+  render(props);
+  render.state[2]={enrolled:true,levels:[{number:1,name:"Earlier level",unlocked:true},{number:3,name:"Chosen level",kind:"BUILD",unlocked:true}],works:[work],members:[user]};
+  render.state[3]=1;
+  render.state[4]=work._id;
+  let tree=render(props);
+  assert.ok(find(tree,n=>n.props?.level===3&&n.props?.userId===user._id));
+  assert.equal(find(tree,n=>n.props?.['aria-label']==="Full-stack levels"),null);
+  render.state[2]={...render.state[2],levels:[{number:1,name:"Earlier level",unlocked:true}]};
+  tree=render(props);
+  assert.match(label(tree),/Level unavailable/);
+  assert.equal(find(tree,n=>n.props?.['aria-label']==="Full-stack levels"),null);
+});
+
 test("later project levels keep Code Lab focused on the selected feature and its evidence", async () => {
   for (const number of [3, 6, 10]) {
     const render = await componentHarness("components/PhaseTwoAcademy.js");
@@ -1166,7 +1184,7 @@ test("runner waits for server readiness, keeps Stop available, reuses installed 
     await first;
     tree = render(props);
     assert.equal(
-      find(tree, (node) => node.type === "iframe").props.src,
+      find(tree, (node) => node.props?.title === "Private running full-stack application").props.src,
       "https://fictional-preview.example/",
     );
     assert.ok(button(tree, "Stop"));

@@ -5,6 +5,8 @@ import { resolve } from "node:path";
 import { createRequire } from "node:module";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { publicFoundation } from "../lib/academy-foundation-project.js";
+import { teamFoundationVersion } from "../lib/academy-foundation.js";
 async function load(file){const result=await build({entryPoints:[file],bundle:true,packages:"external",platform:"node",format:"cjs",write:false,alias:{"@":resolve(".")},loader:{".js":"jsx"},jsx:"automatic"});const module={exports:{}},require=createRequire(import.meta.url);new Function("require","module","exports",result.outputFiles[0].text)(id=>id==="next/navigation"?{...require(id),useRouter:()=>({push:()=>{}})}:require(id),module,module.exports);return module.exports.default;}
 test("map levels open Objectives rather than embedding a coding workspace",async()=>{
  const Modal=await load("components/AcademyLevelMission.js");
@@ -26,4 +28,15 @@ test("CC and MC reviews open as a page with a back button, without a modal",asyn
    assert.match(html,/Back to player monitor/);
    assert.doesNotMatch(html,/<dialog|role="dialog"|aria-modal|modal-overlay|FULL-STACK MISSION/);
  }
+});
+
+test("focused Code Lab marks its single output layout and keeps the requirements in the dedicated action",async()=>{
+ const Mission=await load("components/FoundationMission.js");
+ const work={_id:"layout-check",enrollmentId:"layout",seed:"layout",assignmentVersion:teamFoundationVersion,level:1,slot:0,taskIndex:0,version:0,state:"WORKING",canWork:true};
+ work.puzzle=publicFoundation(work);
+ const html=renderToStaticMarkup(React.createElement(Mission,{work,teamId:"layout",workspaceOnly:true,staff:true,busy:false,run:async()=>{}}));
+ assert.match(html,/data-workspace-only="true"/);
+ assert.match(html,/>Requirements</);
+ assert.doesNotMatch(html,/aria-label="Required output"/);
+ assert.match(html,/class="foundation-output-column"/);
 });

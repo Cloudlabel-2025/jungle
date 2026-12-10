@@ -107,7 +107,7 @@ test("reduced motion reads immediately and screen readers receive the complete d
   assert.equal(tree.props.children[2].props["aria-hidden"], "true");
 });
 
-test("arrival places Kiko outside the clock-in panel and leaves Clock in enabled during speech", async () => {
+test("arrival uses the player's avatar in the clock-in tab and leaves check-in enabled during speech", async () => {
   const result = await build({
     entryPoints: ["components/AttendancePrompt.js"],
     bundle: true,
@@ -143,10 +143,11 @@ test("arrival places Kiko outside the clock-in panel and leaves Clock in enabled
       }),
     );
   let html = render();
-  assert.ok(html.indexOf('class="modal-companion"') < html.indexOf("<section"));
-  assert.ok(html.includes("I&#x27;m Kiko, your flight buddy"));
-  assert.equal((html.match(/aria-modal="true"/g) || []).length, 1);
-  assert.match(html, /<button class="btn primary">Clock in<\/button>/);
+  assert.ok(html.includes('aria-label="Clock-in tab"'));
+  assert.ok(html.includes('class="camp-arrival-avatar"'));
+  assert.ok(html.includes("Ready to check in and enter camp?"));
+  assert.doesNotMatch(html, /aria-modal|modal-companion-layout/);
+  assert.match(html, /<button class="btn primary">Check in &amp; enter camp<\/button>/);
   assert.ok(
     !html.includes("Welcome back. Clock in to start your play session."),
   );
@@ -178,6 +179,6 @@ test("arrival places Kiko outside the clock-in panel and leaves Clock in enabled
   data.playSession.available = false;
   data.playSession.reason = "Day not released";
   html = render();
-  assert.ok(html.includes("waiting for clearance"));
-  assert.ok(!html.includes(">Clock in</button>"));
+  assert.ok(html.includes("Day not released"));
+  assert.ok(!html.includes(">Check in &amp; enter camp</button>"));
 });

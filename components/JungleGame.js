@@ -506,7 +506,8 @@ export default function JungleGame({
           </button>
         ))}
       </div>
-      <div className="game-next">
+      <div className="game-next" role="group" aria-label="Your next expedition mission">
+        <small className="game-next-kicker">{next ? "Your next mission" : "Expedition clearance"}</small>
         <button
           className="btn primary"
           onClick={() => (next ? setSelected(next) : setPanel("extraction"))}

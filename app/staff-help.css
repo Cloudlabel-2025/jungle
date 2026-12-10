@@ -1,3 +1,126 @@
-.staff-help-trigger{display:inline-flex;align-items:center;gap:8px;flex-shrink:0;padding:9px 12px;border:1px solid #78915b;border-radius:10px;background:#183a2b;color:#dfebbf;font:inherit;font-size:12px;cursor:pointer}.staff-help-trigger strong{display:grid;place-items:center;min-width:22px;height:22px;padding:0 4px;border-radius:12px;background:#c8db94;color:#13271c}.staff-help-trigger.needs-attention{border-color:#e0c77c;background:#32462c;color:#f8e6ad;box-shadow:0 0 14px #dfc66b20}.staff-help-banner{display:flex;align-items:center;gap:16px;margin:0 0 22px;padding:20px 24px;border:1px solid #b4a568;border-left:4px solid #e8d28e;border-radius:14px;background:linear-gradient(110deg,#2b472e,#122d22);color:#efe0ac}.staff-help-banner>svg{flex-shrink:0;color:#e4ce8a}.staff-help-banner>div{flex:1}.staff-help-banner strong{font-size:17px}.staff-help-banner p{margin:6px 0 0;font-size:13px;color:#c2d2af}.staff-help-inbox{color:var(--text-primary,#dce7cb);max-width:1480px;margin:0 auto}.staff-help-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}.staff-help-heading h1{display:flex;gap:12px;align-items:center;font-size:30px;color:#e7d095;margin:8px 0}.staff-help-heading p{margin:0;color:#b7c9a5}.staff-help-summary{display:flex;flex-wrap:wrap;gap:24px;padding:18px 22px;border:1px solid #536e48;border-radius:12px;background:#173525}.staff-help-summary>span{display:flex;align-items:baseline;gap:9px;font-size:13px;color:#bacaab}.staff-help-summary strong{font-size:25px;color:#ecd694}.staff-help-filters{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:20px 0}.staff-help-filters>div{display:flex;gap:8px;flex-wrap:wrap}.staff-help-inbox button[aria-pressed=true]{border-color:#d9c886;background:#344c2d;color:#f0dfad}.staff-help-layout{display:grid;grid-template-columns:minmax(240px,330px) minmax(0,1fr);gap:20px;align-items:start}.staff-help-queue{min-width:0}.staff-help-queue-count{font-size:12px;color:#b7c9a5}.staff-help-request{display:block;width:100%;padding:16px;margin:0 0 10px;text-align:left;background:#112b20;border:1px solid #486444;border-radius:12px;color:#dbe6c7;font:inherit;cursor:pointer}.staff-help-request>span{display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:9px;letter-spacing:1px;color:#bed29b}.staff-help-request b{padding:3px 6px;background:#c4ad6250;border-radius:6px;font-size:10px;letter-spacing:0;color:#f0d89d}.staff-help-request>strong{display:block;margin:10px 0 6px;font-size:15px}.staff-help-request>p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0 0 10px;overflow-wrap:anywhere;font-size:13px;line-height:1.5}.staff-help-request>small{font-size:10px;color:#b3c59d}.staff-help-conversation{min-width:0;padding:24px;border:1px solid #5d764c;border-radius:16px;background:#112b20}.staff-help-conversation h2{font-size:23px;color:#e9d49c;margin:8px 0}.staff-help-conversation>header p{font-size:12px;color:#adc59e}.staff-help-player-message{display:flex;gap:12px;margin:24px 0;padding:20px;border-left:3px solid #c5d691;background:#1d3b2a}.staff-help-player-message>svg{flex-shrink:0;color:#c7d896}.staff-help-player-message p,.staff-help-thread p{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:15px}.staff-help-player-message small,.staff-help-thread small{font-size:11px;color:#a9be9c}.staff-help-thread>div{margin:12px 0;padding:16px 18px;background:#264231;border-radius:12px;border:1px solid #46633e}.staff-help-thread strong{color:#e1d197;font-size:13px}.staff-help-composer{display:grid;gap:12px;margin-top:24px;padding-top:20px;border-top:1px solid #4e6743}.staff-help-composer label{color:#e2d29d;font-weight:600}.staff-help-composer textarea{width:100%;box-sizing:border-box;padding:14px;background:#071e15;border:1px solid #77915c;border-radius:10px;color:#e6edd6;font:inherit;line-height:1.6;resize:vertical}.staff-help-composer>div{display:flex;gap:10px;flex-wrap:wrap}.staff-help-composer small{color:#a8bf9b;font-size:11px}.staff-help-triage{margin:20px 0;padding:18px;border:1px solid #8c8552;border-radius:12px;background:#35432a55}.staff-help-triage h3{margin:0;color:#e2d29b;font-size:17px}.staff-help-triage p{font-size:13px}.staff-help-category-buttons,.staff-help-owner-buttons{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.staff-help-error{padding:12px;border-left:3px solid #df967b;background:#4d2e2540;color:#f2c6b7}.staff-help-success{padding:12px;border-left:3px solid #bad38a;background:#243c24;color:#d9ebba}.staff-help-empty{display:flex;gap:9px;align-items:center;padding:18px;color:#b9cbaa;font-size:13px}.staff-help-paging{display:flex;justify-content:space-between;gap:10px}.staff-help-inbox :is(button,textarea):focus-visible,.staff-help-trigger:focus-visible{outline:3px solid #ecda94;outline-offset:3px}.staff-help-inbox button:disabled{opacity:.55;cursor:wait}.staff-help-inbox .btn{display:inline-flex;align-items:center;gap:8px}
-@media(max-width:800px){.staff-help-layout{grid-template-columns:minmax(0,1fr)}.staff-help-queue{max-height:340px;overflow:auto;padding-right:4px}.staff-help-conversation{padding:18px}.staff-help-banner{flex-wrap:wrap;padding:16px}.staff-help-trigger{padding:8px}.staff-help-summary{gap:15px}.staff-help-summary strong{font-size:21px}}
-.staff-help-queue{max-height:75vh;overflow:auto;overscroll-behavior:contain;padding-right:5px}.staff-help-conversation{position:sticky;top:20px;max-height:80vh;overflow:auto;overscroll-behavior:contain}.staff-help-inbox:focus-visible,.staff-help-conversation:focus-visible{outline:2px solid #ecda94;outline-offset:4px}@media(max-width:800px){.staff-help-conversation{position:static;max-height:none}.staff-help-queue{max-height:340px}}
+.staff-help-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  padding: 7px 12px 7px 7px;
+  border: 1px solid #607947;
+  border-radius: 14px;
+  background: #163425;
+  color: #e3edcd;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+}
+.staff-help-emblem { position: relative; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #8a9f60; border-radius: 10px; background: #29472e; color: #e7d18d; }
+.staff-help-emblem i { position: absolute; right: -3px; top: -3px; width: 8px; height: 8px; border: 2px solid #173425; border-radius: 50%; background: #a9c579; }
+.staff-help-trigger-label { display: grid; gap: 1px; text-align: left; font-size: 12px; font-weight: 700; }
+.staff-help-trigger-label small { font-size: 10px; font-weight: 400; color: #b3c6a0; }
+.staff-help-trigger strong { display: grid; place-items: center; min-width: 24px; height: 24px; padding: 0 5px; border-radius: 50%; background: #dcca8b; color: #13271c; font-size: 12px; }
+.staff-help-trigger.needs-attention { border-color: #c6ad65; background: #293f28; }
+.staff-help-trigger.needs-attention .staff-help-emblem i { background: #f1cf74; animation: staff-help-signal 1.8s ease-out 3; }
+.staff-help-trigger:hover { background: #304a2d; border-color: #e6cd8b; }
+.staff-help-trigger[aria-pressed=true] { border-color: #ecd698; box-shadow: inset 0 -3px #d8c183; }
+@keyframes staff-help-signal { 0%,100% { box-shadow: 0 0 0 0 #ebca7440; } 65% { box-shadow: 0 0 0 7px #ebca7400; } }
+.staff-help-banner { display: flex; align-items: center; gap: 16px; margin: 0 0 22px; padding: 20px 24px; border: 1px solid #b4a568; border-left: 4px solid #e8d28e; border-radius: 14px; background: linear-gradient(110deg,#2b472e,#122d22); color: #efe0ac; }
+.staff-help-banner>svg { flex-shrink: 0; color: #e4ce8a; }
+.staff-help-banner>.staff-help-emblem { width: 48px; height: 48px; flex-shrink: 0; border-radius: 14px; }
+.staff-help-banner>div { flex: 1; }
+.staff-help-banner strong { font-size: 17px; }
+.staff-help-banner p { margin: 6px 0 0; font-size: 13px; color: #c2d2af; }
+.staff-help-inbox { --help-gold: #e6d095; color: #dce7cb; max-width: 1360px; margin: 0 auto; min-width: 0; scroll-margin-top: 110px; }
+.staff-help-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; padding: 26px 0 24px; border-bottom: 1px solid #526842; }
+.staff-help-title { display: flex; align-items: center; gap: 20px; }
+.staff-help-crest { display: grid; place-items: center; position: relative; width: 76px; height: 76px; flex-shrink: 0; border: 1px solid #c2ad6b; border-radius: 24px 24px 24px 6px; background: linear-gradient(140deg,#3a5432,#173627); color: #edda9d; box-shadow: inset 0 0 0 5px #173023; }
+.staff-help-crest>span { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: #b6cf87; right: 5px; bottom: 7px; border: 3px solid #173023; }
+.staff-help-heading .eyebrow { font-size: 10px; letter-spacing: .16em; color: #b8c991; }
+.staff-help-heading h1 { font-size: clamp(28px,3vw,38px); line-height: 1.2; color: var(--help-gold); margin: 5px 0 8px; }
+.staff-help-heading p { margin: 0; color: #b9cbaa; font-size: 14px; }
+.staff-help-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 16px 28px; padding: 20px 0; }
+.staff-help-summary>span { display: flex; align-items: center; gap: 8px; color: #afc39d; font-size: 12px; }
+.staff-help-summary>span:first-child { color: #e8d49a; font-size: 14px; padding-right: 24px; border-right: 1px solid #587047; }
+.staff-help-summary strong { font-size: 21px; color: var(--help-gold); }
+.staff-help-summary svg { flex-shrink: 0; }
+.staff-help-filters { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 0 24px; padding-bottom: 16px; border-bottom: 1px solid #435a3b; }
+.staff-help-filters>div { display: flex; gap: 5px; flex-wrap: wrap; }
+.staff-help-filters .btn { border-color: transparent; background: transparent; border-radius: 8px; }
+.staff-help-filters button[aria-pressed=true] { color: #f0dfad; background: #314a2d; border-color: #8c965e; }
+/* Requests and conversations flow with the page. Neither owns a scroll pane. */
+.staff-help-layout { display: grid; grid-template-columns: minmax(240px,320px) minmax(0,1fr); gap: 28px; align-items: start; }
+.staff-help-queue { min-width: 0; }
+.staff-help-queue-title { margin: 0 0 6px; color: #e1d09a; font-size: 17px; }
+.staff-help-queue-count { margin: 0 0 18px; color: #aabd98; font-size: 11px; }
+.staff-help-request { display: block; width: 100%; padding: 17px; margin: 0 0 10px; text-align: left; background: #102b20; border: 1px solid #3b583b; border-radius: 12px; color: #dbe6c7; font: inherit; cursor: pointer; transition: background .15s, border-color .15s; }
+.staff-help-request:hover { border-color: #a5b777; background: #1b3626; }
+.staff-help-request.is-selected { border-color: #d1bb7e; background: #263e29; box-shadow: inset 3px 0 #e0c88a; }
+.staff-help-request>span { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 9px; letter-spacing: 1px; color: #b6c891; }
+.staff-help-request b { padding: 3px 6px; background: #3e4c2c; border-radius: 5px; font-size: 10px; letter-spacing: 0; color: #f0d89d; }
+.staff-help-request>strong { display: flex; align-items: center; gap: 9px; margin: 12px 0 9px; font-size: 15px; }
+.staff-help-request>strong>svg { margin-left: auto; flex-shrink: 0; color: #cdb87e; }
+.staff-help-initial { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; border-radius: 50%; border: 1px solid #6a8350; background: #29452e; color: #e6d29d; font-size: 12px; }
+.staff-help-request>p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 12px; overflow-wrap: anywhere; font-size: 13px; line-height: 1.6; color: #c1cfb3; }
+.staff-help-request>small { font-size: 10px; color: #a8bd95; }
+.staff-help-show-more { display: flex; justify-content: space-between; width: 100%; padding: 15px 4px; border: 0; border-bottom: 1px solid #4b6540; color: #e1ce92; background: transparent; font: inherit; font-size: 12px; cursor: pointer; }
+.staff-help-show-more span { color: #adbf9b; }
+.staff-help-conversation { min-width: 0; padding: 28px; border: 1px solid #63784d; border-radius: 18px; background: #102b20; scroll-margin-top: 110px; }
+.staff-help-conversation-heading { display: flex; gap: 15px; align-items: center; padding-bottom: 22px; border-bottom: 1px solid #425b3b; }
+.staff-help-person { display: grid; place-items: center; width: 52px; height: 52px; flex-shrink: 0; border: 1px solid #a4ad6c; border-radius: 18px 18px 18px 5px; background: #2e482d; color: #ead39a; font-size: 24px; }
+.staff-help-conversation-heading .eyebrow { font-size: 9px; letter-spacing: .12em; color: #b2c594; }
+.staff-help-conversation h2 { font-size: 23px; color: #e9d49c; margin: 7px 0; }
+.staff-help-conversation-heading p { font-size: 12px; color: #adc59e; margin: 0; }
+.staff-help-player-message { display: flex; gap: 12px; margin: 24px 0; padding: 22px; border-left: 3px solid #c5d691; border-radius: 0 12px 12px 0; background: #1c3928; }
+.staff-help-player-message>div { min-width: 0; }
+.staff-help-player-message>svg { flex-shrink: 0; color: #c7d896; margin-top: 3px; }
+.staff-help-player-message strong { color: #d9e7bc; font-size: 13px; }
+.staff-help-player-message p,.staff-help-thread p { margin: 8px 0 14px; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.75; font-size: 15px; }
+.staff-help-player-message small,.staff-help-thread small { font-size: 11px; color: #a9be9c; }
+.staff-help-thread h3 { font-size: 12px; font-weight: 500; color: #adc19a; margin: 25px 0 12px; }
+.staff-help-thread>div { margin: 12px 0 12px 24px; padding: 18px 20px; background: #203c2c; border-radius: 12px; border: 1px solid #425f3c; }
+.staff-help-thread strong { color: #e1d197; font-size: 13px; }
+.staff-help-composer { display: grid; gap: 14px; margin-top: 28px; padding-top: 24px; border-top: 1px solid #4e6743; }
+.staff-help-composer label { display: flex; align-items: center; gap: 9px; color: #e2d29d; font-size: 15px; font-weight: 600; }
+.staff-help-composer textarea { display: block; width: 100%; box-sizing: border-box; min-height: 135px; padding: 17px; background: #0a2118; border: 1px solid #647c4e; border-radius: 12px; color: #e6edd6; font: inherit; font-size: 14px; line-height: 1.7; resize: none; overflow: hidden; }
+.staff-help-composer textarea::placeholder { color: #91aa80; }
+.staff-help-composer>div { display: flex; gap: 10px; flex-wrap: wrap; }
+.staff-help-composer small { display: flex; gap: 7px; align-items: start; color: #a8bf9b; font-size: 11px; }
+.staff-help-composer small>svg { flex-shrink: 0; }
+.staff-help-triage { margin: 20px 0; padding: 18px; border: 1px solid #8c8552; border-radius: 12px; background: #35432a55; }
+.staff-help-triage h3 { margin: 0; color: #e2d29b; font-size: 17px; }
+.staff-help-triage p { font-size: 13px; }
+.staff-help-category-buttons,.staff-help-owner-buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.staff-help-category-buttons button[aria-pressed=true] { border-color: #d9c886; background: #344c2d; color: #f0dfad; }
+.staff-help-error { padding: 12px; border-left: 3px solid #df967b; background: #4d2e2540; color: #f2c6b7; }
+.staff-help-success { padding: 12px; border-left: 3px solid #bad38a; background: #243c24; color: #d9ebba; }
+.staff-help-empty { display: flex; gap: 9px; align-items: center; padding: 18px; color: #b9cbaa; font-size: 13px; }
+.staff-help-paging { display: flex; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.staff-help-inbox :is(button,textarea):focus-visible,.staff-help-trigger:focus-visible { outline: 3px solid #ecda94; outline-offset: 3px; }
+.staff-help-inbox:focus-visible,.staff-help-conversation:focus-visible { outline: 2px solid #ecda94; outline-offset: 4px; }
+.staff-help-inbox button:disabled { opacity: .55; cursor: wait; }
+.staff-help-inbox .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.staff-help-inbox .staff-help-back-to-list { display: none; }
+@media(max-width:800px) {
+  .staff-help-layout { grid-template-columns: minmax(0,1fr); }
+  .staff-help-conversation { padding: 20px; }
+  .staff-help-inbox:not(.is-reading) .staff-help-conversation { display: none; }
+  .staff-help-inbox.is-reading .staff-help-queue { display: none; }
+  .staff-help-inbox .staff-help-back-to-list { display: inline-flex; margin-bottom: 22px; }
+  .staff-help-banner { flex-wrap: wrap; padding: 16px; }
+  .staff-help-heading { padding-top: 12px; gap: 18px; }
+  .staff-help-heading>button { font-size: 12px; }
+  .staff-help-title { gap: 14px; }
+  .staff-help-crest { width: 60px; height: 60px; border-radius: 18px 18px 18px 5px; }
+  .staff-help-summary { gap: 12px 18px; }
+  .staff-help-summary>span:first-child { width: 100%; border-right: 0; padding-right: 0; }
+  .staff-help-filters { align-items: start; }
+  .staff-help-filters .btn { padding: 9px; font-size: 11px; }
+  .staff-help-person { width: 42px; height: 42px; font-size: 21px; }
+  .staff-help-conversation h2 { font-size: 20px; overflow-wrap: anywhere; }
+  .staff-help-player-message { padding: 16px; }
+  .staff-help-thread>div { margin-left: 10px; }
+  .staff-help-trigger-label small { display: none; }
+  .staff-help-trigger { gap: 7px; padding-right: 8px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .staff-help-trigger.needs-attention .staff-help-emblem i { animation: none; }
+  .staff-help-trigger,.staff-help-request { transition: none; }
+}

@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { build } from "esbuild";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import postcss from "postcss";
 const bundle = await build({
   entryPoints: ["components/StaffHelpInbox.js"],
   bundle: true,
@@ -123,6 +125,34 @@ function harness() {
     },
   };
 }
+test("request batches expand without a nested scroll area and mobile navigation preserves the reply", () => {
+  const h = harness(), help = helpFixture();
+  help.data.rows = Array.from({length: 14}, (_, i) => ({...ticket, key:`ticket:${i}`, id:String(i), name:`Player ${i}`}));
+  let view = h.render({help});
+  assert.equal(find(view, n => n.props?.className?.startsWith("staff-help-request") && text(n).includes("Player 9")), null);
+  find(view, n => n.props?.className === "staff-help-show-more").props.onClick();
+  view = h.render({help});
+  find(view, n => n.props?.className?.startsWith("staff-help-request") && text(n).includes("Player 9")).props.onClick();
+  view = h.render({help});
+  assert.match(view.props.className, /is-reading/);
+  find(view, n => n.type === "textarea").props.onChange({target:{value:"Keep this guidance while returning to requests."}});
+  view = h.render({help});
+  find(view, n => n.props?.className?.includes("staff-help-back-to-list")).props.onClick();
+  view = h.render({help});
+  assert.doesNotMatch(view.props.className, /is-reading/);
+  assert.equal(find(view, n => n.type === "textarea").props.value, "Keep this guidance while returning to requests.");
+});
+
+test("Player Help queue and conversation use page scrolling at every breakpoint", () => {
+  const css = postcss.parse(readFileSync("app/staff-help.css", "utf8"));
+  css.walkRules(rule => {
+    if (!rule.selector.split(",").some(s => /^\.staff-help-(queue|conversation)$/.test(s.trim()))) return;
+    rule.walkDecls(d => {
+      assert.ok(!(d.prop.startsWith("overflow") && /auto|scroll/.test(d.value)), `${rule.selector} must not own a scroll pane`);
+      assert.notEqual(d.prop, "max-height", `${rule.selector} must grow with its content`);
+    });
+  });
+});
 test("staff see a visible help badge and inline private reply workspace with no modal or dropdown", () => {
   const { default: Inbox, StaffHelpButton, StaffHelpBanner } = load(),
     help = helpFixture();

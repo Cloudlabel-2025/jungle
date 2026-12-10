@@ -1,5 +1,51 @@
 # Phase 2: one college, one alumni portal
 
+## Shared-project implementation and Git practice
+
+The module task definitions are in `lib/alumni-modules.js`. Every level has five
+frontend, five service, five route, five database and five integration tasks.
+Five-person teams rotate complete roles; smaller teams rotate the round-robin
+start so extra work is fair across levels: 7/6/6/6, 9/8/8, 13/12, or 25.
+
+All 450+ scaffold/course files are visible from Level 3. The studio opens on
+All project files, highlights owned files and labels owner, level and read-only
+state. Files outside the selected level are dimmed with a subtle path blur;
+hover/keyboard focus restores legibility. No section dropdown is used. Course
+tests, runner and active-level manifest are server-owned. Current-level files
+are editable only by their assigned working-task owner. Shared app entry points,
+repositories and configuration rotate to designated current-level owners.
+Earlier accepted source remains readable; future-level ownership activates only
+when the level starts. An old or forged browser request cannot override this.
+Submitted source is frozen and saves require the current project version.
+
+Git is part of each player's checkpoint evidence, not an extra task:
+
+| Level | Git practice |
+| --- | --- |
+| 3 | Create/clone repository, stage assigned files, meaningful commits and explain diffs |
+| 4 | Feature branch, commit and push |
+| 5 | Pull request and teammate review |
+| 6 | Safe conflict resolution on a practice branch when necessary |
+| 7 | Issue linked to branch, commit and PR |
+| 8 | Investigate a defect with log/show/diff and prove the regression fix |
+| 9 | GitHub Actions successful PR check and failed-check practice |
+| 10 | Release tag, release notes and revert rehearsal without rewriting shared history |
+
+Code Lab Save publishes shared source; it does not execute Git or create a
+commit. Players export/use their actual repository and include commit hashes,
+branch names, PR/run/release links and explanation in test evidence. CC/MC checks
+the evidence before approving the checkpoint and overall level grade.
+
+`npm test` and `npm run test:mongo` use `course/run-tests.js` and the protected
+`course/level.json`. Only current/earlier module course tests and team tests run;
+future unfinished files never fail an earlier assessment. Portable checks cover
+real HTTP routing, service identity/roles and published functional journeys.
+Native Mongo tests check model validation/indexes; learner-written persistence,
+boundary, race, UI, cross-module and Git evidence still requires staff review.
+Passing terminal tests alone never accepts a task. All tests sealed in submitted
+source are the same published files learners can read. A database startup error
+is an infrastructure limitation, not a claimed MongoDB pass.
+
 ## Delivery sequence
 
 Levels 1–2 remain the assessed foundation. Level 3 starts a new shared React,
@@ -19,9 +65,11 @@ from the game's college, CC and MC accounts and production data.
 | 9     | Community                  | Connections, permitted messaging, in-app notifications, unread counts and preferences                             |
 | 10    | Administration and release | Auditable moderation, insights, accessibility/security regression checks, backup/recovery and deployment          |
 
-Only Level 3 is released by this change. Levels 4–10 show the roadmap and remain
-locked until their complete requirements and tests are published. Existing teams
-already working on the earlier curriculum continue that saved curriculum.
+Levels 3–10 publish 25 checkpoints each (200 total) in one shared project.
+They open consecutively after the previous level's tasks and individual staff
+reviews are accepted. Legacy teams already working on a different curriculum
+keep it. Existing alumni teams receive the module scaffold on entering a level;
+their implemented source is retained. `alumni-modules-v1` identifies this release.
 
 ## Responsibility and assignment
 
@@ -42,7 +90,7 @@ author for staff review.
 ## Level 3 checkpoints
 
 The executable specification is `lib/alumni-curriculum.js`, copied into the
-starter's COURSE_REQUIREMENTS.md. Objectives and the staff review use that same
+starter's read-only course/requirements files, indexed by COURSE_REQUIREMENTS.md. Objectives and the staff review use that same
 specification. Each checkpoint names its contribution file, requirements and
 submission limits. Shared API/repository contracts appear in the starter README.
 
@@ -59,6 +107,35 @@ Controls must remain labelled and keyboard usable; visible focus, mobile layout
 and reduced-motion support are functional requirements.
 
 ## Assessment and progression
+
+### Assigned-file editing
+
+The shared portal is readable by every teammate. Saves are restricted on the
+server to the current owner's working checkpoints, including additions, removals
+and renames. A mixed save containing any unauthorized change is rejected in full.
+Code Lab offers **My files** and **Team files · Read only**; published course tests
+and requirements remain read-only. Submitted and accepted checkpoint files are
+locked; returning a checkpoint for correction restores its owner's editing.
+Pending-task handoffs transfer access using the saved assignment owner.
+
+Each checkpoint owns its published contribution file plus its own
+`src/support/onboarding-N/`, `server/support/onboarding-N/`,
+`tests/onboarding-N.NAME.test.js` and `mongo-tests/onboarding-N.NAME.test.js`
+locations. Shared entry files have one explicit checkpoint owner:
+
+| Checkpoint | Additional assigned files |
+| --- | --- |
+| Portal shell (5) | `index.html`, `src/main.jsx`, `src/App.jsx` |
+| Mongo repository (20) | `server/repository/memory.js` |
+| Onboarding integration (22) | `server/app.js`, `server/index.js` |
+| Release rehearsal (25) | `package.json`, `vite.config.js`, `README.md` |
+
+The package owner must preserve the published assessment commands. Runtime imports
+and restored local drafts follow the same ownership policy; incompatible old
+drafts are retained separately for download. Private shell experiments cannot be
+saved into teammate files. Existing saved project source is preserved. These
+rules apply to the released alumni curriculum; retained legacy Camp Hub teams
+keep their earlier curriculum rather than receiving an inferred ownership map.
 
 1. Read the assigned Objective and shared contracts; open that exact checkpoint
    in Code Lab. Integrate through the shared source tree with optimistic versions.

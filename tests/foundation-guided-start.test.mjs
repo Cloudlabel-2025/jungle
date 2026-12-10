@@ -109,7 +109,9 @@ test("briefs identify connected files without disclosing repair statements or li
       assert.ok(puzzle.requirements.includes(requirement), "brief includes every public acceptance requirement");
     assert.ok(
       puzzle.requirements.every(
-        (r) => !r.includes("grid-template-columns:") && !r.includes("<input"),
+        // Naming the required <input> element is part of the public contract;
+        // supplying an input implementation with attributes is replacement code.
+        (r) => !r.includes("grid-template-columns:") && !/<input\s+[^>]*>/.test(r),
       ),
       "requirements describe behaviour, not replacement code",
     );

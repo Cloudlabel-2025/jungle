@@ -858,7 +858,7 @@ export default function PhaseTwoAcademy({
     [teams, setTeams] = useState([]),
     [team, setTeam] = useState(fixedTeam || user.teamId || ""),
     [data, setData] = useState(null),
-    [selected, setSelected] = useState(initialLevel || 1),
+    [selectedState, setSelected] = useState(initialLevel || 1),
     [workId, setWorkId] = useState(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -868,6 +868,7 @@ export default function PhaseTwoAcademy({
     [labPanel, setLabPanel] = useState(null),
     [retryChat, setRetryChat] = useState(null),
     [crewCompanionRequest, setCrewCompanionRequest] = useState(0);
+  const selected = codeLab && !staff ? initialLevel : selectedState;
   function askRetry(request) {
     setLabPanel(null);
     setRetryChat({ ...request, id: Date.now() });
@@ -1268,7 +1269,7 @@ export default function PhaseTwoAcademy({
     }
   }
   const level = data?.levels.find((l) => l.number === selected),
-    work = data?.works.find((w) => w._id === workId),
+    work = data?.works.find((w) => w._id === workId && (!codeLab || w.level === selected)),
     levelWork =
       data?.works
         .filter((w) => w.level === selected)
@@ -1346,6 +1347,8 @@ export default function PhaseTwoAcademy({
   const openObjectives = (number = selected, view = "") => window.location.assign(currentCollegePortalHref(`/gamer/objectives?level=${number}${view ? `&view=${view}` : ""}`));
   if ((objectiveMode || codeLab) && !staff && !data)
     return <section className="academy"><p role="status">{error || "Opening your saved mission…"}</p>{error && <button className="btn" onClick={reload}>Try again</button>}</section>;
+  if (codeLab && !staff && !level)
+    return <section className="focused-code-lab" aria-label="Phase 2 Code Lab"><h2>Level unavailable</h2><p>The level in this Play link is unavailable. Open Objectives to choose your assigned work.</p><Link className="lab-tool" href="/gamer/objectives">View objectives</Link></section>;
   if (objectiveMode && !staff && level) return <>
     {milestoneCompanion}
     {retryChat && <AcademyRetryCompanion key={retryChat.id} request={retryChat} data={data} user={user} busy={busy} run={run} onClose={() => setRetryChat(null)} onRefresh={reload}/>}
@@ -1363,7 +1366,7 @@ export default function PhaseTwoAcademy({
   if (codeLab && !staff && level) return <section className="foundation-code-lab focused-code-lab" aria-label="Phase 2 Code Lab">
     {milestoneCompanion}
     <header className="focused-lab-heading"><Link href={`/gamer/objectives?level=${selected}`} className="lab-tool">← Objectives</Link>
-      <span>LEVEL {selected} · {level.name}</span>
+      <span className="focused-lab-caption"><strong>Code Lab</strong><small>Level {selected} · {level.name}</small></span>
       {work?.kind === "BUILD" && <div className="button-row"><button className="lab-tool" onClick={() => setLabPanel("requirements")}>Requirements</button><button className="lab-tool" onClick={() => setLabPanel("submission")}>Submit evidence</button></div>}
     </header>
     {error && <p role="alert" className="callout">{error} <button className="lab-tool" disabled={busy} onClick={reload}>Refresh saved status</button></p>}

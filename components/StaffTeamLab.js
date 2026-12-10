@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import fetch from "@/lib/college-fetch.js";
 import TeamProjectPreview from "./TeamProjectPreview.js";
+import LabWorkspace from "./LabWorkspace";
 import TeamLabReviewFeed from "./TeamLabReviewFeed.js";
 import LabFullscreenButton from "./LabFullscreenButton.js";
 const Editor = dynamic(() => import("./TeamCodeEditor.js"), { ssr: false });
@@ -237,14 +238,16 @@ export default function StaffTeamLab({ notify }) {
               </button>
             </div>
           )}
+          <LabWorkspace storageKey="staff-review" panels={[{id:"files",label:"Files",selector:".team-source-layout nav"},{id:"editor",label:"Editor",selector:".team-editor-column"},{id:"output",label:"Output",selector:".team-results"}]} flatten={[".team-workbench",".team-source",".team-source-layout"]}>
           <div className="team-workbench">
             <section className="team-source">
+              <div className="team-source-layout">
+                <nav aria-label="Reviewed project files">
               <div className="team-panel-title">
                 <strong>Saved source · v{snapshot.version} · read only</strong>
                 <LabFullscreenButton selector=".team-source" label="editor" />
               </div>
-              <div className="team-source-layout">
-                <nav aria-label="Reviewed project files">
+
                   {Object.keys(snapshot.files).map((path) => (
                     <button
                       key={path}
@@ -279,6 +282,7 @@ export default function StaffTeamLab({ notify }) {
               <TeamProjectPreview files={snapshot.files} />
             </section>
           </div>
+          </LabWorkspace>
           {canReview ? (
             <form className="team-review-form" onSubmit={review}>
               <h2>Review version {snapshot.version}</h2>

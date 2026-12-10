@@ -4,6 +4,7 @@ import Link, { WorkspaceAnchor } from "./WorkspaceLink";
 import { ArrowRight, CheckCircle2, Lock, Target } from "lucide-react";
 import AcademyLevelReviewPanel from "./AcademyLevelReviewPanel";
 import AcademyRewardPanel from "./AcademyRewardPanel";
+import RequiredResult from './RequiredResult';
 import { academyWorkHref } from "@/lib/academy-workspace.js";
 import { academyTaskStatus } from "@/lib/academy-task-status.js";
 import { academyAssignmentSummary } from "@/lib/academy-assignment-summary.js";
@@ -250,15 +251,7 @@ export default function AcademyObjectivesHub({
               {brief?.output && (
                 <section className="objectives-example">
                   <h4>Example to verify</h4>
-                  <span>Input</span>
-                  <pre>{JSON.stringify(brief.output.input, null, 2)}</pre>
-                  <span>
-                    Expected result
-                    {brief.output.status
-                      ? ` · HTTP ${brief.output.status}`
-                      : ""}
-                  </span>
-                  <pre>{JSON.stringify(brief.output.expected, null, 2)}</pre>
+                  <RequiredResult output={brief.output}/>
                 </section>
               )}
               {work.locked ? (

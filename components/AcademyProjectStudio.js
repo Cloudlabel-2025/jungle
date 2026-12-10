@@ -1,9 +1,12 @@
 "use client";
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo } from "react";
 import dynamic from "next/dynamic";
+import LabWorkspace from "./LabWorkspace";
+import LabBrowser from "./LabBrowser";
 import fetch, { collegeStorageKey } from "@/lib/college-fetch.js";
 import { Save, Download, Terminal, RefreshCw } from "lucide-react";
 import { recoverTeamDraft } from "@/lib/team-lab-merge.js";
+import { canEditProjectFile, projectFileGrant, projectFilePresentation, blockedProjectPaths, permittedProjectDraft } from "@/lib/alumni-file-rules.js";
 const Editor = dynamic(() => import("./TeamCodeEditor"), {
   ssr: false,
   loading: () => <p>Opening editor…</p>,
@@ -34,32 +37,69 @@ export default function AcademyProjectStudio({
     [newPath, setNewPath] = useState("");
   const [isolated, setIsolated] = useState(false);
   const [conflicts, setConflicts] = useState([]);
+  const [fileAccess, setFileAccess] = useState(null),
+    [fileTab, setFileTab] = useState("all"),
+    [recovery, setRecovery] = useState(null);
+  const alumni = projectKey === "alumni-onboarding-v1" || fileAccess?.restricted === true;
   useEffect(() => setIsolated(window.crossOriginIsolated), []);
   useEffect(() => { if (initialPath) setActive(initialPath); }, [initialPath]);
-  const key = collegeStorageKey(`academy-draft:${teamId}:${userId}${projectKey === "alumni-onboarding-v1" ? `:${projectKey}` : ""}`),
+  const key = collegeStorageKey(`academy-draft:${teamId}:${userId}${alumni ? ":alumni-onboarding-v1" : ""}`),
     live = useRef(true);
   const dirty = Boolean(
     files && JSON.stringify(files) !== JSON.stringify(base),
   );
   const draftRef = useRef();
+  const presentationCache=useMemo(()=>new Map(),[fileAccess,level,userId]);
+  const presentation = path => {
+    if(!presentationCache.has(path))presentationCache.set(path,projectFilePresentation(fileAccess,path,level,userId));
+    return presentationCache.get(path);
+  };
+  const editable = path => !staff && !presentation(path).outside && canEditProjectFile(fileAccess, path);
+  function selectFileTab(tab) {
+    setFileTab(tab);
+    const matches = path => tab === "all" || ((projectFileGrant(fileAccess, path)?.userId === userId) === (tab === "mine"));
+    if (!matches(active)) setActive(Object.keys(files).sort().find(matches) || active);
+  }
+  function retainRecovery(draft) {
+    setRecovery(draft);
+    try { sessionStorage.setItem(`${key}:recovery`, JSON.stringify(draft)); } catch {}
+  }
+  function acceptFiles(next) {
+    const blocked = blockedProjectPaths(fileAccess, files, next);
+    if (staff || blocked.length) throw Error(`Read-only files cannot be changed: ${blocked.join(", ") || "staff view"}. Your terminal edits remain in the private runtime; only assigned files can be imported.`);
+    setFiles(next);
+  }
   draftRef.current = { base, files, version, dirty, conflicts };
+  const loadRef = useRef();
+  loadRef.current = load;
+  useEffect(() => {
+    // Re-check authoritative ownership after returning to the lab. A handoff or
+    // staff decision can revoke editing without changing this browser's draft.
+    const refresh = () => { if (!document.hidden) loadRef.current?.(); };
+    window.addEventListener("focus", refresh);
+    return () => window.removeEventListener("focus", refresh);
+  }, [teamId, userId, projectKey, key, level]);
   async function load() {
     setBusy(true);
     try {
       const r = await fetch(
-        `/api/academy?view=project&teamId=${encodeURIComponent(teamId)}`,
+        `/api/academy?view=project&teamId=${encodeURIComponent(teamId)}&level=${level}`,
         { cache: "no-store" },
       );
       const result = await r.json();
       if (!r.ok) throw Error(result.error);
       if (!live.current) return;
+      setFileAccess(result.fileAccess);
+      setActive(path => Object.hasOwn(result.files, path) ? path :
+        Object.keys(result.files).sort().find(p => canEditProjectFile(result.fileAccess, p)) || Object.keys(result.files)[0]);
       if (dirty) {
         const merged = recoverTeamDraft(
           { base, files, conflicts },
           result.files,
         );
-        setFiles(merged.files);
-        setConflicts(merged.conflicts);
+        if (blockedProjectPaths(result.fileAccess, result.files, merged.files).length) retainRecovery({ files: merged.files, version });
+        setFiles(permittedProjectDraft(result.fileAccess, result.files, merged.files));
+        setConflicts(merged.conflicts.filter(path => canEditProjectFile(result.fileAccess, path)));
       } else {
         setFiles(result.files);
         setConflicts([]);
@@ -68,7 +108,10 @@ export default function AcademyProjectStudio({
       setVersion(result.version);
       setError("");
       try {
-        const draft = JSON.parse(sessionStorage.getItem(key) || "null");
+        const loadedKey = collegeStorageKey(`academy-draft:${teamId}:${userId}${result.fileAccess?.restricted || alumni ? ":alumni-onboarding-v1" : ""}`);
+        const retained = JSON.parse(sessionStorage.getItem(`${loadedKey}:recovery`) || "null");
+        if (retained?.files) setRecovery(retained);
+        const draft = JSON.parse(sessionStorage.getItem(loadedKey) || "null");
         if (
           draft?.files &&
           JSON.stringify(draft.files) !== JSON.stringify(result.files)
@@ -92,7 +135,7 @@ export default function AcademyProjectStudio({
           sessionStorage.setItem(key, JSON.stringify(draft));
         } catch {}
     };
-  }, [teamId]);
+  }, [teamId, userId, projectKey, key, level]);
   useEffect(() => {
     if (!dirty || staff) return;
     const timer = setTimeout(() => {
@@ -115,7 +158,9 @@ export default function AcademyProjectStudio({
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
   async function save() {
-    if (busy || !dirty || conflicts.length) return;
+    if (staff || busy || !dirty || conflicts.length) return;
+    const blocked = blockedProjectPaths(fileAccess, base, files);
+    if (blocked.length) { setError(`Read-only files cannot be changed: ${blocked.join(", ")}. Download your draft for recovery and load team changes.`); return; }
     setBusy(true);
     setError("");
     try {
@@ -124,6 +169,7 @@ export default function AcademyProjectStudio({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           action: "SAVE_PROJECT",
+          level,
           teamId,
           files,
           version,
@@ -141,20 +187,20 @@ export default function AcademyProjectStudio({
       setBusy(false);
     }
   }
-  async function download() {
+  async function download(source = files) {
     try {
       const { zipSync, strToU8 } = await import("fflate"),
         blob = new Blob([
           zipSync(
             Object.fromEntries(
-              Object.entries(files).map(([p, s]) => [p, strToU8(s)]),
+              Object.entries(source).map(([p, s]) => [p, strToU8(s)]),
             ),
           ),
         ]),
         href = URL.createObjectURL(blob),
         link = document.createElement("a");
       link.href = href;
-      link.download = `${projectKey === "alumni-onboarding-v1" ? "alumni-portal" : "camp-hub"}-v${version}${dirty ? "-draft" : ""}.zip`;
+      link.download = `${alumni ? "alumni-portal" : "camp-hub"}-v${version}${dirty ? "-draft" : ""}.zip`;
       link.click();
       setTimeout(() => URL.revokeObjectURL(href), 1000);
     } catch (e) {
@@ -165,7 +211,7 @@ export default function AcademyProjectStudio({
     <section className="academy-studio" aria-label="Full-stack project studio">
       <header>
         <div>
-          <h3>{projectKey === "alumni-onboarding-v1" ? "Alumni portal" : "Camp Hub"} · shared project</h3>
+          <h3>{alumni ? "Alumni portal" : "Camp Hub"} · shared project</h3>
           <p>
             Shared source for your Phase 2 missions. Version {version}
             {dirty ? " · Unsaved local changes" : " · Saved"}.
@@ -176,7 +222,7 @@ export default function AcademyProjectStudio({
             <RefreshCw size={16} />
             {dirty ? "Merge latest team changes" : "Load team changes"}
           </button>
-          <button className="btn" disabled={!files} onClick={download}>
+          <button className="btn" disabled={!files} onClick={() => download()}>
             <Download size={16} />
             Download project
           </button>
@@ -198,6 +244,12 @@ export default function AcademyProjectStudio({
           download your draft before reloading and merge it with the newer code.
         </p>
       )}
+      {recovery && (
+        <div className="callout" role="status">
+          <p>A recovery copy of your earlier draft is retained. Read-only files stay at the saved team version.</p>
+          <button className="btn" onClick={() => download(recovery.files)}>Download recovery draft</button>
+        </div>
+      )}
       {restore && (
         <div className="callout">
           <p>
@@ -214,8 +266,9 @@ export default function AcademyProjectStudio({
                 },
                 base,
               );
-              setFiles(merged.files);
-              setConflicts(merged.conflicts);
+              if (blockedProjectPaths(fileAccess, base, merged.files).length) retainRecovery(restore);
+              setFiles(permittedProjectDraft(fileAccess, base, merged.files));
+              setConflicts(merged.conflicts.filter(path => editable(path)));
               setRestore(null);
             }}
           >
@@ -273,24 +326,36 @@ export default function AcademyProjectStudio({
         </section>
       )}
       {files && (
-        <>
+        <LabWorkspace storageKey={`project:${userId}`} panels={[{id:"files",label:"Files",selector:".academy-code-layout nav"},{id:"editor",label:"Editor",selector:".academy-code-editor"},{id:"output",label:"Output",selector:".academy-browser-panel"},...(isolated?[{id:"terminal",label:"Terminal",selector:".team-terminal"}]:[])]} flatten={[".academy-code-layout"]}>
           <div className="academy-code-layout">
             <nav aria-label="Project files">
+              {fileAccess?.restricted && (
+                <div className="button-row academy-file-tabs" aria-label="File access">
+                  <button className={`btn${fileTab === "all" ? " primary" : ""}`} type="button" aria-pressed={fileTab === "all"} onClick={() => selectFileTab("all")}>All project files</button>
+                  <button className={`btn${fileTab === "mine" ? " primary" : ""}`} type="button" aria-pressed={fileTab === "mine"} onClick={() => selectFileTab("mine")}>My files</button>
+                  <button className={`btn${fileTab === "team" ? " primary" : ""}`} type="button" aria-pressed={fileTab === "team"} onClick={() => selectFileTab("team")}>Team files · Read only</button>
+                </div>
+              )}
               {Object.keys(files)
+                .filter(path => !fileAccess?.restricted || fileTab === "all" || (fileTab === "mine" ? projectFileGrant(fileAccess, path)?.userId === userId : projectFileGrant(fileAccess, path)?.userId !== userId))
                 .sort()
                 .map((path) => (
                   <button
                     key={path}
+                    className={`academy-project-file${presentation(path).outside ? " is-other-level" : ""}${presentation(path).mine && !presentation(path).outside ? " is-owned" : ""}`}
+                    title={`${path} · ${presentation(path).ownerName} · ${presentation(path).state}`}
                     aria-current={active === path ? "page" : undefined}
                     onClick={() => setActive(path)}
                   >
-                    {path}
+                    <span className="academy-project-file-path">{path}</span>
+                    {fileAccess?.restricted && <small>{presentation(path).level ? `Level ${presentation(path).level} · ` : ""}{presentation(path).ownerName} · {presentation(path).state}</small>}
                   </button>
                 ))}
-              {!staff && (
+              {!staff && (fileAccess?.restricted === false || (fileTab !== "team" && fileAccess?.grants.some(g => g.writable))) && (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
+                    if (!editable(newPath)) { setError("Create supporting files only in your assigned locations shown below."); return; }
                     if (newPath && !Object.hasOwn(files, newPath)) {
                       setFiles({ ...files, [newPath]: "" });
                       setActive(newPath);
@@ -303,7 +368,7 @@ export default function AcademyProjectStudio({
                     <input
                       value={newPath}
                       onChange={(e) => setNewPath(e.target.value)}
-                      placeholder="src/features/Notes.jsx"
+                      placeholder="Use an assigned supporting-file location"
                       maxLength={120}
                     />
                   </label>
@@ -314,66 +379,52 @@ export default function AcademyProjectStudio({
               )}
             </nav>
             <div className="academy-code-editor">
+              <p role="status"><strong>{active}</strong> · {presentation(active).ownerName} · {presentation(active).level ? `Level ${presentation(active).level} · ` : ""}{editable(active) ? "Assigned to you · Editable" : presentation(active).state}</p>
+              {presentation(active).outside && <p className="callout">This file belongs to Level {presentation(active).level}. You are playing Level {level}. Its source is available for reference; continue your assigned current-level files.</p>}
               <Editor
                 path={active}
                 value={files[active] || ""}
-                disabled={staff || busy}
-                onChange={(value) =>
-                  setFiles((old) => ({ ...old, [active]: value }))
-                }
+                disabled={!editable(active) || busy}
+                onChange={(value) => { if (editable(active)) setFiles((old) => ({ ...old, [active]: value })); }}
                 onSave={save}
               />
             </div>
           </div>
+          {isolated && (
+            <Runtime
+              alumni={alumni}
+              files={files}
+              setFiles={acceptFiles}
+              notify={(message) => setError(message)}
+              onPreview={setPreview}
+            />
+          )}
+          <section className="academy-browser-panel"><LabBrowser title={alumni ? "Alumni portal application preview" : "Camp Hub application preview"} src={preview}/></section>
+        </LabWorkspace>
+      )}
+      {files&&<>
+          {fileAccess?.restricted && !staff && (
+            <section aria-label="Your supporting-file locations">
+              <h4>Your supporting files</h4>
+              <p>View every team file. Edit only files belonging to your working tasks; submitted and accepted files are read-only. Ask the assigned owner to make shared changes.</p>
+              {fileAccess.grants.filter(g => g.userId === userId && g.writable && g === projectFileGrant(fileAccess, active)).map(g => <p key={g.workId}><strong>{g.assignmentId}</strong> · Supporting folders: {g.prefixes.join(", ")} · Extra tests: {g.testPrefixes.map(p => `${p}NAME.test.js`).join(", ")}</p>)}
+            </section>
+          )}
           <p>
-            {level < 5 && projectKey !== "alumni-onboarding-v1" && (
+            {level < 5 && !alumni && (
               <>
                 For Levels 3–4, open <code>/camp.html</code> on your Vite
                 preview to build with plain HTML, CSS, Bootstrap and JavaScript.
                 Convert the prototype into React components in Level 5.{" "}
               </>
             )}
-            Run <code>{projectKey === "alumni-onboarding-v1" ? "npm install --ignore-scripts" : "npm install"}</code>, <code>npm run api</code> and{" "}
+            Run <code>{alumni ? "npm install --ignore-scripts" : "npm install"}</code>, <code>npm run api</code> and{" "}
             <code>npm run dev</code> in separate terminals. Use{" "}
             <code>npm test</code> for HTTP tests. Add your own boundary and security tests.
-            {projectKey === "alumni-onboarding-v1" ? " Run npm run test:mongo in a disposable local/CI environment for real MongoDB persistence; browser tests cannot verify it. See README.md and COURSE_REQUIREMENTS.md." : " MongoDB may require a private local environment; see README."}
+            {alumni ? " Run npm run test:mongo in a disposable local/CI environment for real MongoDB persistence; browser tests cannot verify it. See README.md and COURSE_REQUIREMENTS.md." : " MongoDB may require a private local environment; see README."}
           </p>
-          {isolated ? (
-            <button className="btn" onClick={() => setTerminal(!terminal)}>
-              <Terminal size={16} />
-              {terminal
-                ? "Close terminal tools"
-                : "Open Node.js terminal & preview"}
-            </button>
-          ) : (
-            <a
-              className="btn"
-              href={`/code-studio?workspace=academy&level=${level}&team=${encodeURIComponent(teamId)}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Open full Node.js coding studio ↗
-            </a>
-          )}
-          {terminal && (
-            <Runtime
-              alumni={projectKey === "alumni-onboarding-v1"}
-              files={files}
-              setFiles={staff ? () => {} : setFiles}
-              notify={(message) => setError(message)}
-              onPreview={setPreview}
-            />
-          )}
-          {preview && (
-            <iframe
-              title={projectKey === "alumni-onboarding-v1" ? "Alumni portal application preview" : "Camp Hub application preview"}
-              src={preview}
-              sandbox="allow-scripts allow-forms allow-same-origin"
-              className="academy-app-preview"
-            />
-          )}
-        </>
-      )}
+      {!isolated&&<a className="btn" href={`/code-studio?workspace=academy&level=${level}&team=${encodeURIComponent(teamId)}`} target="_blank" rel="noopener noreferrer">Open full Node.js coding studio</a>}
+      </>}
     </section>
   );
 }

@@ -186,7 +186,7 @@ export default function AcademyLevelReviewPanel({
 
 function PlayerReview({
   player,
-  works,
+  works: assignedWorks,
   attempt,
   level,
   account,
@@ -195,6 +195,13 @@ function PlayerReview({
   run,
   renderSource,
 }) {
+  // Transferred tasks retain their curriculum slot. Review the player's visible
+  // task sequence rather than the server's original slot ordering.
+  const works = [...assignedWorks].sort((a, b) =>
+    (a.taskNumber ?? (a.taskIndex ?? 0) + 1) -
+      (b.taskNumber ?? (b.taskIndex ?? 0) + 1) ||
+    (a.slot ?? 0) - (b.slot ?? 0) || a._id.localeCompare(b._id),
+  );
   const [selected, setSelected] = useState(works[0]?._id),
     [checked, setChecked] = useState([]),
     [inspected, setInspected] = useState([]),

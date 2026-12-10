@@ -1,0 +1,167 @@
+/* Shared expedition language: forest navigation and translucent camp surfaces,
+   cream reading text and restrained leaf / lagoon / gold signals. */
+body.jungle-world {
+  --exp-canvas:#0c211b;
+  --exp-surface:#102b22ed;
+  --exp-surface-deep:#0d241eef;
+  --exp-surface-raised:#244331f2;
+  --exp-border:#4e7058;
+  --exp-text:#ece9db;
+  --exp-muted:#b8bfad;
+  --exp-heading:#f3e8c8;
+  --exp-leaf:#c4e597;
+  --exp-lagoon:#8bd7cc;
+  --exp-gold:#ebc681;
+  --exp-code-bg:#10251e;
+  --exp-code-line:#213f2d;
+  --exp-code-gutter:#0d211b;
+  --bg:var(--exp-canvas);
+  --surface:var(--exp-surface);
+  --surface-2:var(--exp-surface-raised);
+  --line:var(--exp-border);
+  --text-primary:var(--exp-text);
+  --text-secondary:var(--exp-muted);
+  --text-heading:var(--exp-heading);
+  --text-accent:var(--exp-leaf);
+  --text:var(--exp-text);
+  --muted:var(--exp-muted);
+  --lime:var(--exp-leaf);
+  --cyan:var(--exp-lagoon);
+  --amber:var(--exp-gold);
+  --scrollbar-thumb:#68765b;
+  --scrollbar-thumb-hover:#a6b88c;
+  background:var(--exp-canvas);
+  color:var(--exp-text);
+}
+/* Lower the dark overlay opacity from the old .91/.97 to .76/.84 so the
+   jungle is visible again. Text surfaces keep their own readable backdrop. */
+body.jungle-world :is(.field-mode,.lab-mode) .workspace,
+body.jungle-world .cms-workspace {
+  background:linear-gradient(#081c17c2,#081c17d6),url('/images/verdant-wilds.webp') center / cover;
+  background-attachment:scroll;
+}
+body.jungle-world .lab-mode .main-content { background:transparent; }
+body.jungle-world .main-content { line-height:1.65; }
+body.jungle-world :is(.page-heading,.objectives-hub-heading,.team-radio-heading) { margin-bottom:20px; }
+body.jungle-world .main-content :is(.page-heading,.panel-heading,.objectives-hub-heading,.focused-lab-heading,.team-radio-heading) { text-align:left; align-items:flex-start; }
+body.jungle-world .main-content :is(.page-heading,.objectives-hub-heading,.team-radio-heading)>div { min-width:0; }
+body.jungle-world .main-content :is(.page-heading,.panel-heading,.objectives-hub-heading) :is(h1,h2,h3) { margin:6px 0 10px; line-height:1.3; }
+body.jungle-world .main-content :is(.page-heading,.objectives-hub-heading,.objectives-level-summary,.objectives-task-brief) p { text-align:left; max-width:72ch; margin:8px 0 12px; line-height:1.75; }
+body.jungle-world :is(.page-heading,.objectives-hub-heading,.team-radio-heading) h1 { color:var(--exp-heading); letter-spacing:0; }
+body.jungle-world :is(.page-heading,.objectives-hub-heading,.team-radio-heading)>p { color:var(--exp-muted); }
+body.jungle-world :is(.sidebar,.cms-sidebar,.pa-sidebar) { background:#11291f; border-color:#3c5140; }
+body.jungle-world :is(.sidebar,.cms-sidebar,.pa-sidebar) :is(.nav-label,.pa-sidebar-caption,.cms-nav-context) { color:#a9bba4; }
+body.jungle-world .nav-item { border-radius:10px; margin-block:3px; padding-block:11px; }
+body.jungle-world .nav-item.active,
+body.jungle-world .cms-portal .cms-nav-link.is-active { background:#304b2e; color:#eef2d7; border-color:#a4bd75; box-shadow:inset 3px 0 #c4e597; }
+body.jungle-world .nav-item:hover,
+body.jungle-world .cms-portal .cms-nav-link:not(.is-disabled):hover { background:#263e2a; color:#f3f1e5; }
+/* Keep content below the header on working pages. Full-screen map HUDs retain
+   their own placement and scenery. No blur is needed behind a solid header. */
+body.jungle-world .arena:not(.expedition-mode):not(.arrival-mode):not(.sky-map-mode) .workspace>.topbar,
+body.jungle-world .cms-topbar { position:sticky; top:0; z-index:30; min-height:68px; background:#152a21; border-bottom:1px solid #3e4e3d; backdrop-filter:none; text-shadow:none; box-shadow:none; }
+body.jungle-world :is(.topbar,.cms-topbar) :is(.breadcrumbs strong,.pa-platform-label) { color:#e6e9d9; }
+body.jungle-world :is(.global-cc-scope,.sidebar-season) { background:#213327; border-color:#43523f; }
+body.jungle-world :is(.panel,.stat,.quest-card,.academy-objectives-hub,.objectives-task-brief,.objectives-task-list,.academy-task,.academy-studio,.academy-lesson,.support-ticket,.support-request,.support-case-preview,.support-record) {
+  background:var(--exp-surface); border-color:var(--exp-border); color:var(--exp-text); border-radius:14px; box-shadow:0 4px 14px #00000012;
+}
+body.jungle-world :is(.panel-heading,.panel>header,.team-radio-heading) { border-color:var(--exp-border); }
+body.jungle-world :is(.panel-heading,.quest-card,.academy-task,.objectives-task-brief,.support-record) :is(h2,h3,h4) { color:var(--exp-heading); }
+body.jungle-world :is(.panel,.quest-card,.objectives-task-brief,.academy-task,.support-record) :is(p,li) { line-height:1.7; }
+body.jungle-world :is(.panel,.stat,.quest-card,.objectives-task-brief,.academy-task) :is(.muted,.eyebrow,small) { color:var(--exp-muted); }
+body.jungle-world :is(.quest-card,.panel,.module-card):hover { transform:none; }
+body.jungle-world .btn { min-height:40px; padding:10px 16px; border-radius:9px; background:#244731; border:1px solid #59654b; color:#eeeede; box-shadow:none; text-shadow:none; transition:background-color .15s,border-color .15s; }
+body.jungle-world .btn:hover:not(:disabled) { background:#315a3a; border-color:#a0b57b; color:#fffdf1; }
+body.jungle-world .btn.primary { background:var(--exp-leaf); border-color:var(--exp-leaf); color:#23341c; font-weight:700; }
+body.jungle-world .btn.primary:hover:not(:disabled) { background:#d6edb4; border-color:#d6edb4; color:#23341c; }
+body.jungle-world :is(.callout,.receipt,.field-note,.objectives-example) { background:#193b2bed; border-color:#61724b; color:#d9dfc8; border-radius:10px; box-shadow:none; }
+body.jungle-world :is(.callout,.receipt) strong { color:var(--exp-heading); }
+body.jungle-world :is(.field-form,.game-form,.vow-login-form,.chat-compose,.support-searchbox) :is(input,textarea,select) { background:#0c261e; color:var(--exp-text); border-color:#5b684f; border-radius:8px; box-shadow:none; }
+body.jungle-world :is(.field-form,.game-form,.chat-compose) :is(input,textarea)::placeholder { color:#9da994; }
+body.jungle-world :is(.field-form,.game-form) label { color:var(--exp-muted); }
+body.jungle-world :is(button,a,input,textarea,select):focus-visible { outline-color:var(--exp-lagoon); outline-offset:3px; }
+body.jungle-world :is(.objectives-level-strip,.objectives-hub-tabs,.board-switcher,.team-radio-channels) button { background:#173727; border-color:#4a5740; color:#d3dbc6; border-radius:8px; }
+body.jungle-world :is(.objectives-level-strip,.objectives-hub-tabs,.board-switcher,.team-radio-channels) :is([aria-pressed=true],[aria-current=page]) { background:#315738; color:#f0f3dc; border-color:#b4cd85; }
+body.jungle-world .objectives-task-list>button { background:#153829; color:var(--exp-text); border-color:#536047; border-radius:10px; margin-block:8px; }
+body.jungle-world .objectives-task-list>button:is([aria-current=page],[aria-current=true]) { border-color:#b5ce86; background:#2c5136; box-shadow:inset 3px 0 var(--exp-leaf); }
+body.jungle-world .objectives-task-list :is(p,small) { color:var(--exp-muted); }
+body.jungle-world .academy-objectives-hub { padding:clamp(18px,2.5vw,28px); }
+body.jungle-world .objectives-hub-heading { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:20px; }
+body.jungle-world .objectives-hub-heading>svg { margin-top:5px; color:var(--exp-leaf); }
+body.jungle-world .objectives-level-strip { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; padding:16px 0 20px; }
+body.jungle-world .objectives-level-strip button { justify-content:center; min-height:42px; margin:0; }
+body.jungle-world .objectives-level-summary { padding:22px 0 8px; text-align:left; }
+body.jungle-world .objectives-level-summary h3 { margin:8px 0 12px; line-height:1.3; }
+body.jungle-world .objectives-hub-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:18px 0 24px; }
+body.jungle-world .objectives-hub-tabs button { justify-content:center; text-align:center; line-height:1.45; }
+body.jungle-world .objectives-task-list>button { margin:0; border-radius:0; padding:17px 18px; text-align:left; }
+body.jungle-world .objectives-task-brief { padding:22px; text-align:left; }
+body.jungle-world .objectives-task-brief :is(h3,h4,ul,li,pre) { text-align:left; }
+body.jungle-world .objectives-task-brief li { max-width:72ch; margin:10px 0; padding-left:3px; }
+body.jungle-world :is(.trail-objectives .board-column,.trail-objectives .panel,.objective-detail,.objective-journal>nav>button) { background:var(--exp-surface); border-color:var(--exp-border); }
+body.jungle-world :is(.trail-objectives,.academy-objectives-hub,.objective-journal) :is(.project-level-card,.level-mission-card) { background:#163a2a; border-color:#526147; }
+body.jungle-world :is(.chat-panel,.team-radio-panel,.chat-stream) { background:#102b22ed; border-color:var(--exp-border); }
+body.jungle-world .chat-message { background:#1c3f2fed; border-color:#53614a; color:var(--exp-text); border-radius:12px; }
+body.jungle-world .chat-message.own { background:#244a35; border-color:#66835b; }
+body.jungle-world .chat-compose { background:#163a2a; border-color:var(--exp-border); }
+body.jungle-world :is(.staff-help-inbox,.cc-dashboard) { color:var(--exp-text); }
+body.jungle-world :is(.staff-help-request,.staff-help-conversation,.staff-help-summary,.staff-help-triage,.support-ticket-detail) { background:var(--exp-surface); border-color:var(--exp-border); }
+body.jungle-world .staff-help-request.is-selected { background:#2a5034; border-color:#b6c98a; box-shadow:inset 3px 0 var(--exp-leaf); }
+body.jungle-world :is(.staff-help-player-message,.staff-help-thread>div) { background:#34402f; border-color:#667951; }
+body.jungle-world .staff-help-composer textarea { background:var(--exp-surface-deep); color:var(--exp-text); border-color:#647255; }
+body.jungle-world .staff-help-trigger { background:#2f432d; border-color:#829663; }
+body.jungle-world .staff-help-banner { background:linear-gradient(110deg,#3a4930,#28352a); border-color:#9baa70; }
+body.jungle-world .cc-section { --section-surface:var(--exp-surface); --section-line:var(--exp-border); --section-accent:var(--exp-leaf); }
+body.jungle-world :is(.pa-card,.pa-stat,.pa-detail-card,.support-summary,.calendar-day,.calendar-event,.cohort-calendar-grid>div) { background:var(--exp-surface); border-color:var(--exp-border); color:var(--exp-text); }
+body.jungle-world :is(.camp-arrival-dialogue,.camp-arrival-hud,.attendance-prompt,.player-profile-card) { background:#273326; border-color:#667852; color:var(--exp-text); }
+body.jungle-world :is(.vow-login-panel,.college-portal-card) { background:#202b22f5; border-color:#6b7950; color:var(--exp-text); }
+body.jungle-world .foundation-conversation-bubble { background:linear-gradient(140deg,#37432f,#242f25); border-color:#8b9d6c; }
+body.jungle-world .workspace-footer { border-color:var(--exp-border); color:var(--exp-muted); }
+
+/* Code Lab is expedition equipment, not a second blue-black application. */
+body.jungle-world :is(.code-lab-shell,.foundation-mission,.foundation-panel,.team-lab,.academy-studio) {
+  --lab-bg:var(--exp-surface-deep); --lab-surface:var(--exp-surface); --lab-raised:var(--exp-surface-raised); --lab-border:var(--exp-border); --lab-ink:var(--exp-text); --lab-muted:var(--exp-muted); --lab-cyan:var(--exp-lagoon); --lab-lime:var(--exp-leaf);
+  --scrollbar-thumb:#68765b; --scrollbar-thumb-hover:#a6b88c;
+}
+body.jungle-world .code-lab-shell { padding:0; border:0; background:transparent; }
+body.jungle-world .focused-lab-heading { justify-content:flex-start; gap:20px; padding:0 0 22px; margin-bottom:24px; border-color:#515e46; }
+body.jungle-world .focused-lab-caption { display:grid; gap:3px; margin-right:auto; }
+body.jungle-world .focused-lab-caption strong { font:600 29px/1.2 var(--display); color:var(--exp-heading); }
+body.jungle-world .focused-lab-caption small { font-size:12px; color:var(--exp-muted); }
+body.jungle-world .foundation-mission .foundation-mission-top h3 { font:600 clamp(20px,2vw,26px)/1.3 var(--display); color:var(--exp-heading); }
+body.jungle-world .foundation-mission .foundation-tools { display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; padding:14px 0; }
+body.jungle-world :is(.foundation-tool-context,.foundation-tool-actions) { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+body.jungle-world .foundation-mission .foundation-console { gap:18px; grid-template-columns:minmax(0,1.65fr) minmax(320px,1fr); }
+body.jungle-world .foundation-console .foundation-workspace { border-radius:12px; background:var(--exp-code-bg); }
+body.jungle-world .foundation-mission .foundation-files { background:#102b22; }
+body.jungle-world .foundation-mission .foundation-source h4 { background:#183b2a; color:var(--exp-heading); }
+body.jungle-world .foundation-mission .foundation-files button[aria-current=page] { background:#2b5034; color:#e4edce; box-shadow:inset 3px 0 var(--exp-leaf); }
+body.jungle-world .foundation-mission .foundation-output-mode button[aria-pressed=true] { background:#2b5034; color:#e4edce; border-color:#b0c780; }
+body.jungle-world .foundation-mission .foundation-output-empty { background:#102b22; color:var(--exp-lagoon); }
+body.jungle-world .foundation-mission .foundation-output-contract :is(pre,code) { background:#0c211a; color:#eeeada; }
+body.jungle-world .foundation-mission .foundation-action-status { background:#1d3f2c; color:#d5dec6; border-color:#57674a; }
+body.jungle-world .foundation-panel { background:var(--exp-surface); border-color:var(--exp-border); color:var(--exp-text); }
+body.jungle-world .foundation-panel .foundation-panel-surface>header { background:#193b29; border-color:var(--exp-border); }
+body.jungle-world .foundation-panel :is(h3,h4) { color:var(--exp-heading); }
+body.jungle-world :is(.foundation-panel .foundation-terminal,.team-lab .team-xterm) { background:#0e251d; color:var(--exp-text); }
+body.jungle-world .team-lab .team-source-layout nav button.active { background:#2b5034; color:#e4edce; }
+body.jungle-world .team-lab .team-panel-title>div button.selected { color:var(--exp-leaf); border-color:var(--exp-leaf); }
+body.jungle-world .academy-studio .academy-code-layout nav button[aria-current=page] { background:#2b5034; color:#e4edce; }
+body.jungle-world :is(.foundation-runtime,.foundation-terminal-pane,.team-source,.team-results,.team-terminal,.team-lab):is(.lab-expanded,:fullscreen) { background:#102b22 !important; }
+@media(max-width:1200px) {
+  body.jungle-world .foundation-mission .foundation-console { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:800px) {
+  body.jungle-world .focused-lab-heading { gap:12px; padding-bottom:16px; margin-bottom:18px; }
+  body.jungle-world .focused-lab-caption strong { font-size:25px; }
+  body.jungle-world .foundation-tool-actions { width:100%; }
+  body.jungle-world .foundation-tool-actions .lab-tool { flex:1 1 140px; }
+}
+@media(max-width:700px) {
+  body.jungle-world .objectives-level-strip { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  body.jungle-world .objectives-hub-tabs { grid-template-columns:minmax(0,1fr); }
+}
+@media(prefers-reduced-motion:reduce) { body.jungle-world .btn { transition:none; } }
+@media(forced-colors:active) {
+  body.jungle-world { --exp-canvas:Canvas; --exp-surface:Canvas; --exp-text:CanvasText; --exp-muted:CanvasText; --exp-heading:CanvasText; --exp-border:ButtonBorder; }
+}

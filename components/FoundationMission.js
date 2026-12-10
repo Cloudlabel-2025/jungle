@@ -27,6 +27,8 @@ import { repairSubmissionStatus } from "@/lib/academy-submit-status.js";
 import CodeFieldErrors, { codeCheckErrors } from "./CodeFieldErrors";
 import FoundationPanel from "./FoundationPanel";
 import FoundationBrief from "./FoundationBrief";
+import LabWorkspace from "./LabWorkspace";
+import RequiredResult from "./RequiredResult";
 import fetch from "@/lib/college-fetch.js";
 import {
   guidedStarterMode,
@@ -609,6 +611,7 @@ export default function FoundationMission({
   return (
     <section
       className="foundation-mission"
+      data-workspace-only={workspaceOnly || undefined}
       aria-label="Individual full-stack investigation"
     >
       <header className="foundation-mission-top">
@@ -641,6 +644,7 @@ export default function FoundationMission({
         role="toolbar"
         aria-label="Mission tools"
       >
+        <div className="foundation-tool-context" role="group" aria-label="Task information">
         <button
           className="lab-tool"
           onClick={() => {
@@ -677,8 +681,9 @@ export default function FoundationMission({
             </span>
           )}
         </button>}
+        </div>
         {!readOnly && (
-          <>
+          <div className="foundation-tool-actions" role="group" aria-label="Code actions">
             <button
               className="lab-tool"
               onClick={() => send("SAVE_REPAIR")}
@@ -720,7 +725,7 @@ export default function FoundationMission({
               <Send size={17} />
               Submit task
             </button>
-          </>
+          </div>
         )}
       </div>
       {!staff && (
@@ -894,6 +899,32 @@ export default function FoundationMission({
           Inspect retained draft
         </button>
       )}
+          {!workspaceOnly && <section
+            className="foundation-required"
+            data-coach={guide?.target === "required" || undefined}
+            aria-label="Required output"
+          >
+            <header>
+              <ClipboardCheck size={17} />
+              <h4>Required output</h4>
+              <span>Target behaviour</span>
+            </header>
+            <div className="foundation-required-body">
+              <h4>{puzzle.output?.title || "Mission contract"}</h4>
+              {puzzle.guidance?.observe && (
+                <p className="foundation-observation">
+                  <strong>Try it:</strong> {puzzle.guidance.observe}
+                </p>
+              )}
+              <RequiredResult output={puzzle.output}/>
+              <ul>
+                {puzzle.requirements.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          </section>}
+      <LabWorkspace storageKey={`foundation:${player?._id || work.userId}`} panels={[{id:"files",label:"Files",selector:".foundation-files"},{id:"editor",label:"Editor",selector:".foundation-source"},{id:"output",label:"Output",selector:".foundation-runtime"},{id:"terminal",label:"Terminal",selector:".foundation-terminal-pane"}]} flatten={[".foundation-console",".foundation-workspace",".foundation-output-column",".foundation-actual-slot"]}>
       <div className="foundation-console">
         <div
           className="foundation-workspace"
@@ -1039,51 +1070,7 @@ export default function FoundationMission({
           </div>
         </div>
         <aside className="foundation-output-column">
-          {!workspaceOnly && <section
-            className="foundation-required"
-            data-coach={guide?.target === "required" || undefined}
-            aria-label="Required output"
-          >
-            <header>
-              <ClipboardCheck size={17} />
-              <h4>Required output</h4>
-              <span>Target behaviour</span>
-            </header>
-            <div className="foundation-required-body">
-              <h4>{puzzle.output?.title || "Mission contract"}</h4>
-              {puzzle.guidance?.observe && (
-                <p className="foundation-observation">
-                  <strong>Try it:</strong> {puzzle.guidance.observe}
-                </p>
-              )}
-              {puzzle.output && Object.hasOwn(puzzle.output, "expected") ? (
-                <div className="foundation-output-contract">
-                  <span>Scenario input</span>
-                  <pre>{JSON.stringify(puzzle.output.input, null, 2)}</pre>
-                  <span>Required result</span>
-                  {puzzle.output.status && (
-                    <span>HTTP status: {puzzle.output.status}</span>
-                  )}
-                  <pre>{JSON.stringify(puzzle.output.expected, null, 2)}</pre>
-                </div>
-              ) : (
-                puzzle.output && (
-                  <div className="foundation-output-contract">
-                    <code>POST / GET {puzzle.output.route}</code>
-                    <span>
-                      {puzzle.output.metric}: {puzzle.output.minimum}–
-                      {puzzle.output.maximum}
-                    </span>
-                  </div>
-                )
-              )}
-              <ul>
-                {puzzle.requirements.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          </section>}
+
           <div
             className="foundation-actual-slot"
             data-coach={guide?.target === "actual" || undefined}
@@ -1099,6 +1086,7 @@ export default function FoundationMission({
           </div>
         </aside>
       </div>
+      </LabWorkspace>
       {panel && (
         <FoundationPanel
           title={

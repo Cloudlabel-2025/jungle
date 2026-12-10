@@ -1,12 +1,16 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  LifeBuoy,
   ArrowLeft,
   MessageSquare,
   AlertCircle,
   Send,
   RefreshCw,
+  Headset,
+  ChevronRight,
+  ShieldCheck,
+  Clock3,
+  UserRound,
 } from "lucide-react";
 import fetch from "@/lib/college-fetch.js";
 
@@ -128,8 +132,8 @@ export function StaffHelpButton({ help }) {
       aria-label={`Player Help${help.data ? ` (${help.data.counts.pending} awaiting reply)` : help.error ? " (unable to refresh)" : " (loading)"}`}
       onClick={help.show}
     >
-      <LifeBuoy size={18} />
-      <span>Player Help</span>
+      <span className="staff-help-emblem" aria-hidden="true"><Headset size={22} /><i /></span>
+      <span className="staff-help-trigger-label">Player Help<small>{help.error ? "Refresh needed" : help.data?.counts.pending ? "Your crew is waiting" : "Crew support"}</small></span>
       {help.data && <strong>{help.data.counts.pending}</strong>}
     </button>
   );
@@ -143,7 +147,7 @@ export function StaffHelpBanner({ help, compact = false }) {
       role={help.notice ? "status" : undefined}
       aria-label="Player help requests"
     >
-      <LifeBuoy size={25} />
+      <span className="staff-help-emblem" aria-hidden="true"><Headset size={25} /><i /></span>
       <div>
         <strong>
           {help.notice
@@ -182,6 +186,8 @@ const stamp = (value) =>
     : "";
 export default function StaffHelpInbox({ help }) {
   const [selected, setSelected] = useState(null),
+    [reading, setReading] = useState(false),
+    [visibleRequests, setVisibleRequests] = useState(6),
     [drafts, setDrafts] = useState({}),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
@@ -193,7 +199,19 @@ export default function StaffHelpInbox({ help }) {
     draft = drafts[row?.key] || "",
     cc = help.data?.role === "CENTRE_COMMAND";
   const pageNode = useRef(null),
-    threadNode = useRef(null);
+    threadNode = useRef(null),
+    composerNode = useRef(null);
+  useEffect(() => {
+    const input = composerNode.current;
+    if (!input || !help.open) return;
+    const resize = () => {
+      input.style.height = "auto";
+      input.style.height = `${input.scrollHeight}px`;
+    };
+    resize();
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
+  }, [draft, help.open, row?.key, reading]);
   useEffect(() => {
     if (help.open) {
       pageNode.current?.focus({ preventScroll: true });
@@ -201,12 +219,15 @@ export default function StaffHelpInbox({ help }) {
     }
   }, [help.open]);
   useEffect(() => {
-    if (selected) {
+    if (selected && reading) {
       threadNode.current?.focus({ preventScroll: true });
-      if (window.matchMedia("(max-width: 800px)").matches)
-        threadNode.current?.scrollIntoView({ block: "start" });
+      threadNode.current?.scrollIntoView({ block: "start" });
     }
-  }, [selected]);
+  }, [selected, reading]);
+  useEffect(() => {
+    setVisibleRequests(6);
+    setReading(false);
+  }, [help.view, help.page]);
   async function send(route, body, message, clear = false) {
     if (sending.current) return;
     sending.current = true;
@@ -247,19 +268,21 @@ export default function StaffHelpInbox({ help }) {
       : ["ASSIGNED", "IN_PROGRESS", "RESPONDED"].includes(row.status));
   return (
     <section
-      className="staff-help-inbox"
+      className={`staff-help-inbox${reading ? " is-reading" : ""}`}
       aria-label="Player Help inbox"
       ref={pageNode}
       tabIndex={-1}
     >
       <header className="staff-help-heading">
-        <div>
-          <span className="eyebrow">YOUR PLAYERS / SUPPORT</span>
+        <div className="staff-help-title">
+          <span className="staff-help-crest" aria-hidden="true"><Headset size={34} /><span /></span>
+          <div>
+          <span className="eyebrow">CREW SUPPORT / CC & MC</span>
           <h1>
-            <LifeBuoy size={28} />
             Player Help
           </h1>
-          <p>Read the request. Respond here. Keep the player moving.</p>
+          <p>A little guidance. A player back on their journey.</p>
+          </div>
         </div>
         <button
           className="btn"
@@ -272,14 +295,14 @@ export default function StaffHelpInbox({ help }) {
       </header>
       <div className="staff-help-summary">
         <span>
-          <strong>{help.data?.counts.pending ?? "—"}</strong> awaiting reply
+          <MessageSquare size={18} aria-hidden="true" /><strong>{help.data?.counts.pending ?? "—"}</strong> awaiting reply
         </span>
         <span>
-          <strong>{help.data?.counts.unassigned ?? "—"}</strong> unassigned
+          <UserRound size={16} aria-hidden="true" /><strong>{help.data?.counts.unassigned ?? "—"}</strong> unassigned
           tickets
         </span>
         <span>
-          <strong>{help.data?.counts.overdue ?? "—"}</strong> overdue
+          <Clock3 size={16} aria-hidden="true" /><strong>{help.data?.counts.overdue ?? "—"}</strong> overdue
         </span>
       </div>
       <nav className="staff-help-filters" aria-label="Help queue">
@@ -296,6 +319,7 @@ export default function StaffHelpInbox({ help }) {
               disabled={busy || help.loading}
               onClick={() => {
                 setSelected(null);
+                setReading(false);
                 setError("");
                 setSuccess("");
                 help.setView(id);
@@ -328,6 +352,7 @@ export default function StaffHelpInbox({ help }) {
       {help.data && (
         <div className="staff-help-layout">
           <nav className="staff-help-queue" aria-label="Player requests">
+            <h2 className="staff-help-queue-title">Player requests</h2>
             <p className="staff-help-queue-count">
               {help.data.total} requests · Page {help.page + 1} of{" "}
               {help.data.pages}
@@ -335,7 +360,7 @@ export default function StaffHelpInbox({ help }) {
             {!rows.length && (
               <p className="staff-help-empty">No requests in this queue.</p>
             )}
-            {rows.map((item) => (
+            {rows.slice(0, visibleRequests).map((item) => (
               <button
                 className={`staff-help-request${row?.key === item.key ? " is-selected" : ""}`}
                 key={item.key}
@@ -343,6 +368,7 @@ export default function StaffHelpInbox({ help }) {
                 disabled={busy}
                 onClick={() => {
                   setSelected(item.key);
+                  setReading(true);
                   setError("");
                   setSuccess("");
                 }}
@@ -351,7 +377,7 @@ export default function StaffHelpInbox({ help }) {
                   {item.kind === "ticket" ? "PRIVATE TICKET" : "ASK MC"}
                   {item.pending && <b>Needs reply</b>}
                 </span>
-                <strong>{item.name}</strong>
+                <strong><span className="staff-help-initial" aria-hidden="true">{item.name?.trim().charAt(0) || "P"}</span>{item.name}<ChevronRight size={16} aria-hidden="true" /></strong>
                 <p>{item.text}</p>
                 <small>
                   {item.status.replaceAll("_", " ")} · {stamp(item.createdAt)}
@@ -360,6 +386,7 @@ export default function StaffHelpInbox({ help }) {
                 </small>
               </button>
             ))}
+            {rows.length > visibleRequests && <button className="staff-help-show-more" onClick={() => setVisibleRequests(count => count + 6)}>Show more requests <span>{rows.length - visibleRequests} more</span></button>}
             {help.data.pages > 1 && (
               <div className="staff-help-paging">
                 <button
@@ -387,9 +414,16 @@ export default function StaffHelpInbox({ help }) {
             ref={threadNode}
             tabIndex={-1}
           >
+            <button type="button" className="btn small staff-help-back-to-list" onClick={() => {
+              setReading(false);
+              pageNode.current?.focus({ preventScroll: true });
+              pageNode.current?.scrollIntoView({ block: "start" });
+            }}><ArrowLeft size={16} />All player requests</button>
             {row ? (
               <>
-                <header>
+                <header className="staff-help-conversation-heading">
+                  <span className="staff-help-person" aria-hidden="true">{row.name?.trim().charAt(0) || "P"}</span>
+                  <div>
                   <span className="eyebrow">
                     {row.kind === "ticket"
                       ? "PRIVATE SUPPORT TICKET"
@@ -399,6 +433,7 @@ export default function StaffHelpInbox({ help }) {
                   <p>
                     {row.ownerName} · {row.status.replaceAll("_", " ")}
                   </p>
+                  </div>
                 </header>
                 <div className="staff-help-player-message">
                   <MessageSquare size={18} />
@@ -409,6 +444,7 @@ export default function StaffHelpInbox({ help }) {
                   </div>
                 </div>
                 <div className="staff-help-thread" aria-label="Responses">
+                  {!!row.replies.length && <h3>Conversation</h3>}
                   {row.replies.map((reply) => (
                     <div key={reply.id}>
                       <strong>{reply.by}</strong>
@@ -530,10 +566,11 @@ export default function StaffHelpInbox({ help }) {
                     }}
                   >
                     <label htmlFor="player-help-reply">
-                      Your response to {row.name}
+                      <Send size={17} aria-hidden="true" />Your response to {row.name}
                     </label>
                     <textarea
                       id="player-help-reply"
+                      ref={composerNode}
                       maxLength={4000}
                       required
                       disabled={busy}
@@ -577,6 +614,7 @@ export default function StaffHelpInbox({ help }) {
                       )}
                     </div>
                     <small>
+                      <ShieldCheck size={14} aria-hidden="true" />
                       Your response stays private. Sending a reply does not
                       approve a task or change rewards.
                     </small>

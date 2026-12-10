@@ -68,7 +68,7 @@ test("25 public checkpoints cover all responsibilities and distribute every seat
   assert.throws(() => alumniAssignments("crew", ["same", "same"]));
 });
 
-test("rollout preserves started curricula, pins versioned source and keeps unreleased modules locked", () => {
+test("rollout preserves legacy curricula and publishes consecutive alumni modules", () => {
   const enrollment = {
     _id: "crew",
     curriculumVersion: "fullstack-team-v5",
@@ -94,7 +94,7 @@ test("rollout preserves started curricula, pins versioned source and keeps unrel
   const guide = playerLevelGuide(3, "academy", alumniVersion);
   assert.match(guide.steps.join(" "), /25 core checkpoints/);
   assert.doesNotMatch(guide.steps.join(" "), /Bootstrap|camp.html/);
-  assert.ok(levels.slice(3).every((l) => l.released === false));
+  assert.ok(levels.slice(3).every((l) => l.released === true));
   assert.equal(alumniProjectId(enrollment), "crew");
   assert.equal(
     alumniProjectId({
@@ -185,16 +185,16 @@ test("starter is bounded, compilable and publishes the exact contracts and tests
   assert.equal(pkg.dependencies.bootstrap, undefined);
   assert.equal(
     pkg.scripts.test,
-    "node --test course-tests/onboarding.test.js tests/*.test.js",
+    "node course/run-tests.js",
   );
-  assert.match(pkg.scripts["test:mongo"], /mongo-tests\/\*\.test\.js/);
+  assert.equal(pkg.scripts["test:mongo"], "node course/run-tests.js --mongo");
   assert.ok(files["mongo-tests/persistence.test.js"]);
   assert.equal(files["tests/persistence.test.js"], undefined);
   for (const [path, source] of Object.entries(alumniTestFiles()))
     assert.equal(files[path], source);
   for (const task of alumniCheckpoints) {
     assert.ok(files[task.artifacts[0]]);
-    assert.ok(files["COURSE_REQUIREMENTS.md"].includes(task.requirements[0]));
+    assert.ok(files[`course/requirements/${task.id}.md`].includes(task.requirements[0]));
   }
   for (const [path, source] of Object.entries(files))
     if (/\.(jsx|js)$/.test(path))
@@ -331,7 +331,7 @@ test(
           version: 0,
           evidence,
         });
-      await academyAction(gamers[0], {
+      await assert.rejects(academyAction(gamers[0], {
         teamId,
         action: "SAVE_PROJECT",
         version: project.version,
@@ -339,7 +339,7 @@ test(
           ...project.files,
           "src/App.jsx": project.files["src/App.jsx"] + "\n// unrelated edit",
         },
-      });
+      }), error => error.status === 403 && /Read-only files/.test(error.message));
       await assert.rejects(submit(), /Save your own code contribution/);
       project = await academyProject(gamers[0], teamId);
       const artifact = target.brief.artifacts[0],
@@ -347,25 +347,45 @@ test(
           ...project.files,
           [artifact]: project.files[artifact] + "\n// own contribution",
         };
-      await academyAction(gamers[0], {
+      assert.equal(project.fileAccess.restricted, true);
+      assert.equal((await academyProject(gamers[0], teamId, project.version)).fileAccess.restricted, true,
+        "unchanged source responses still refresh ownership");
+      const teammateTask = rows.find(w => w.userId !== gamers[0]._id);
+      const teammateFile = teammateTask.brief.artifacts[0];
+      for (const operation of ["edit", "delete", "rename"]) {
+        const forged = { ...changed };
+        if (operation === "edit") forged[teammateFile] = "unauthorized source";
+        else delete forged[teammateFile];
+        if (operation === "rename") forged["src/support/onboarding-1/copied.jsx"] = project.files[teammateFile];
+        await assert.rejects(academyAction(gamers[0], {
+          teamId, action: "SAVE_PROJECT", version: project.version, files: forged,
+        }), error => error.status === 403 && error.message.includes(teammateFile));
+      }
+      // A stale browser loses permission as soon as the stored task is handed off.
+      await models.AcademyWork.updateOne({ _id: target._id }, { $set: { userId: gamers[1]._id } });
+      await assert.rejects(academyAction(gamers[0], {
+        teamId, action: "SAVE_PROJECT", version: project.version, files: changed,
+      }), error => error.status === 403);
+      await models.AcademyWork.updateOne({ _id: target._id }, { $set: { userId: gamers[0]._id } });
+      await assert.rejects(academyAction(gamers[0], {
         teamId,
         action: "SAVE_PROJECT",
         version: project.version,
         files: { ...changed, "course-tests/onboarding.test.js": "// tampered" },
-      });
-      await assert.rejects(submit(), /Restore the published course tests/);
+      }), error => error.status === 403 && /course-tests/.test(error.message));
+      assert.equal((await academyProject(gamers[0], teamId)).version, project.version, "a rejected mixed save changes nothing");
       project = await academyProject(gamers[0], teamId);
       await academyAction(gamers[0], {
         teamId,
         action: "SAVE_PROJECT",
         version: project.version,
-        files: { ...project.files, ...alumniTestFiles() },
+        files: changed,
       });
       project = await academyProject(gamers[0], teamId);
       const packageSource = project.files["package.json"];
       const bypassPackage = JSON.parse(packageSource);
       bypassPackage.scripts.test = "node -e \"console.log('pass')\"";
-      await academyAction(gamers[0], {
+      await assert.rejects(academyAction(gamers[0], {
         teamId,
         action: "SAVE_PROJECT",
         version: project.version,
@@ -373,15 +393,8 @@ test(
           ...project.files,
           "package.json": JSON.stringify(bypassPackage),
         },
-      });
-      await assert.rejects(submit(), /Keep the published test/);
+      }), error => error.status === 403);
       project = await academyProject(gamers[0], teamId);
-      await academyAction(gamers[0], {
-        teamId,
-        action: "SAVE_PROJECT",
-        version: project.version,
-        files: { ...project.files, "package.json": packageSource },
-      });
       const submitted = await submit();
       assert.equal(submitted.work.state, "REVIEW");
       await assert.rejects(
@@ -391,7 +404,7 @@ test(
       const frozen = await academySubmission(cc, teamId, target._id);
       assert.equal(frozen.evidence.files[artifact], changed[artifact]);
       project = await academyProject(gamers[0], teamId);
-      await academyAction(gamers[0], {
+      await assert.rejects(academyAction(gamers[0], {
         teamId,
         action: "SAVE_PROJECT",
         version: project.version,
@@ -399,7 +412,7 @@ test(
           ...project.files,
           [artifact]: project.files[artifact] + "\n// later shared draft",
         },
-      });
+      }), error => error.status === 403 && /Read-only files/.test(error.message));
       assert.equal(
         (await academySubmission(cc, teamId, target._id)).evidence.files[
           artifact
@@ -444,10 +457,7 @@ test(
         await models.AcademyReward.find({ enrollmentId }).lean(),
         rewards,
       );
-      await assert.rejects(
-        academyAction(gamers[0], { teamId, action: "ENTER_LEVEL", level: 4 }),
-        /requirements and tests must be published/,
-      );
+      assert.equal(snap.levels[3].unlocked,true,"Level 4 becomes available after all Level 3 approvals");
       await models.User.updateOne(
         { _id: gamers[0]._id },
         { $set: { energy: 3, hp: 5 } },

@@ -65,68 +65,8 @@ export default function FoundationOutput({ files, work, teamId, onFile }) {
       : Object.keys(project?.files || {})[0];
   return (
     <>
-      {shared && (
-        <div className="foundation-output-mode" aria-label="Output source">
-          <div role="group" aria-label="Choose code to run">
-            <button
-              type="button"
-              className="lab-tool"
-              aria-pressed={mode === "private"}
-              onClick={() => setMode("private")}
-            >
-              <UserRound size={15} />
-              My draft
-            </button>
-            <button
-              type="button"
-              className="lab-tool"
-              aria-pressed={mode === "team"}
-              onClick={() => setMode("team")}
-            >
-              <Users size={15} />
-              Team build
-            </button>
-          </div>
-          {mode === "team" && (
-            <>
-              <p role="status">
-                {project
-                  ? `Team revision ${project.version} · ${Object.keys(project.contributions).length}/${project.taskCount} repairs published${project.updatedByName ? ` · ${project.updatedByName}` : ""}`
-                  : "Loading team build…"}
-              </p>
-              <p>
-                One shared project, run on this device. Unfinished team repairs
-                may prevent it from starting. Your draft stays private.
-              </p>
-              <div role="group" aria-label="Team build tools">
-                <button
-                  className="lab-tool"
-                  type="button"
-                  onClick={() => setRefresh((n) => n + 1)}
-                >
-                  <RefreshCw size={14} />
-                  Refresh build
-                </button>
-                <button
-                  className="lab-tool"
-                  type="button"
-                  disabled={!project}
-                  onClick={() => setInspect(true)}
-                >
-                  <Files size={14} />
-                  Team code
-                </button>
-              </div>
-              {error && (
-                <p role="alert">
-                  {error} Your last loaded build and private draft are retained.
-                </p>
-              )}
-            </>
-          )}
-        </div>
-      )}
       <Runtime
+        toolbar={shared&&<div className="foundation-output-mode" aria-label="Output source"><div role="group" aria-label="Choose code to run"><button type="button" className="lab-tool" aria-pressed={mode==='private'} onClick={()=>setMode('private')}><UserRound size={15}/>My draft</button><button type="button" className="lab-tool" aria-pressed={mode==='team'} onClick={()=>setMode('team')}><Users size={15}/>Team build</button></div>{mode==='team'&&<><p role="status">{project?`Team revision ${project.version} · ${Object.keys(project.contributions||{}).length}/${project.taskCount} repairs published${project.updatedByName?` · ${project.updatedByName}`:''}`:'Loading team build…'}</p><p>One shared project, run on this device. Unfinished repairs may prevent startup. Your draft stays private.</p><button type="button" className="lab-tool" onClick={()=>setRefresh(n=>n+1)}><RefreshCw size={14}/>Refresh build</button><button type="button" className="lab-tool" disabled={!project} onClick={()=>setInspect(true)}><Files size={14}/>Team code</button>{error&&<p role="alert">{error} Your last build and draft are retained.</p>}</>}</div>}
         workId={work._id}
         contract={mode === "team" ? project?.runtimeContract : work.puzzle?.runtimeContract}
         onFile={onFile}

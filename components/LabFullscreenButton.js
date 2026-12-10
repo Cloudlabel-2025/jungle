@@ -4,10 +4,11 @@ import { Maximize2, Minimize2 } from "lucide-react";
 export default function LabFullscreenButton({ selector, label }) {
   const button = useRef(),
     [active, setActive] = useState(false);
+  const targetElement=()=>{const target=button.current?.closest(selector);return target?.dataset?.labFlatten==='true'?(target.querySelector('[data-lab-panel="editor"]')||target):target;};
   useEffect(() => {
-    const mountedTarget = button.current?.closest(selector);
+    const mountedTarget = targetElement();
     const update = () => {
-      const target = button.current?.closest(selector);
+      const target = targetElement();
       setActive(
         Boolean(
           target &&
@@ -35,7 +36,7 @@ export default function LabFullscreenButton({ selector, label }) {
     };
   }, [selector]);
   async function toggle() {
-    const target = button.current?.closest(selector);
+    const target = targetElement();
     if (!target) return;
     if (active) {
       if (document.fullscreenElement === target)

@@ -21,12 +21,29 @@
   flex: 1;
   min-height: 0;
 }
-.jungle-world .player-arena.expedition-mode .main-content > .jungle-game {
+.jungle-world .player-arena.expedition-mode .main-content > .jungle-game,
+.jungle-world .player-arena.expedition-mode .main-content > .workspace-page-content > .jungle-game {
   height: 100dvh;
   min-height: 100dvh;
   flex: 1;
   border: 0;
   border-radius: 0;
+}
+/* Keep the next mission distinct from the terrain's numbered level cards. */
+.expedition-mode .game-next {
+  max-width: min(290px, calc(100vw - 36px));
+  padding: 12px 14px;
+  border: 1px solid #819762;
+  border-radius: 12px;
+  background: #102b22f2;
+  text-align: right;
+  box-shadow: 0 6px 24px #04181055;
+}
+.game-next-kicker {
+  color: #c4d6ad;
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
 }
 @media (max-width: 767px) {
   .player-arena.expedition-mode .game-map-heading {

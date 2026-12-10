@@ -17,6 +17,7 @@ import {
   applicationCodeLoad,
 } from "@/lib/assessed-editor.js";
 import { inputPolicyMessage } from "@/lib/assessed-input-policy.js";
+import {formatCode,codeParser} from '@/lib/code-format.js';
 
 const language = (path) =>
   path.endsWith(".css")
@@ -28,18 +29,18 @@ const language = (path) =>
         : javascript({ jsx: true });
 const syntax = syntaxHighlighting(
   HighlightStyle.define([
-    { tag: [tags.keyword, tags.modifier], color: "#d7bafa" },
-    { tag: tags.comment, color: "#91ac84" },
-    { tag: tags.string, color: "#c8dd9b" },
-    { tag: [tags.number, tags.bool, tags.null], color: "#efc18b" },
-    { tag: [tags.variableName, tags.propertyName], color: "#dfebd8" },
+    { tag: [tags.keyword, tags.modifier], color: "#569cd6" },
+    { tag: tags.comment, color: "#7e996e" },
+    { tag: tags.string, color: "#ce9178" },
+    { tag: [tags.number, tags.bool, tags.null], color: "#b5cea8" },
+    { tag: [tags.variableName, tags.propertyName], color: "#9cdcfe" },
     {
       tag: [tags.function(tags.variableName), tags.function(tags.propertyName)],
-      color: "#93d8cf",
+      color: "#dcdcaa",
     },
-    { tag: [tags.tagName, tags.typeName], color: "#c0d894" },
-    { tag: tags.attributeName, color: "#e7ca91" },
-    { tag: tags.operator, color: "#e2d2a5" },
+    { tag: [tags.tagName, tags.typeName], color: "#4ec9b0" },
+    { tag: tags.attributeName, color: "#9cdcfe" },
+    { tag: tags.operator, color: "#d4d4d4" },
   ]),
 );
 const theme = EditorView.theme(
@@ -48,41 +49,44 @@ const theme = EditorView.theme(
       height: "100%",
       minHeight: "0",
       minWidth: "0",
-      backgroundColor: "#101d17",
-      color: "#dce7d5",
-      fontSize: "13px",
+      backgroundColor: "#1e1e1e",
+      color: "#d4d4d4",
+      fontSize: "var(--lab-editor-font-size,14px)",
     },
     ".cm-scroller": {
-      fontFamily: '"JetBrains Mono",monospace',
+      fontFamily: '"Roboto Mono",Consolas,monospace',
+      fontVariantLigatures: "none",
+      fontFeatureSettings: '"liga" 0, "calt" 0',
+      lineHeight: "var(--lab-editor-line-height,1.7)",
       overflow: "auto",
       minHeight: "0",
       maxHeight: "100%",
       scrollbarWidth: "thin",
-      scrollbarColor: "#617b54 #101d17",
+      scrollbarColor: "#68765b transparent",
     },
     ".cm-scroller::-webkit-scrollbar": { width: "6px", height: "6px" },
-    ".cm-scroller::-webkit-scrollbar-track": { backgroundColor: "#101d17" },
+    ".cm-scroller::-webkit-scrollbar-track": { backgroundColor: "transparent" },
     ".cm-scroller::-webkit-scrollbar-thumb": {
-      backgroundColor: "#617b54",
+      backgroundColor: "#68765b",
       borderRadius: "6px",
     },
     ".cm-scroller::-webkit-scrollbar-thumb:hover": {
-      backgroundColor: "#8da773",
+      backgroundColor: "#a6b88c",
     },
-    ".cm-scroller::-webkit-scrollbar-corner": { backgroundColor: "#101d17" },
-    ".cm-content": { padding: "18px 0", caretColor: "#e8cb88" },
+    ".cm-scroller::-webkit-scrollbar-corner": { backgroundColor: "transparent" },
+    ".cm-content": { padding: "16px 0", caretColor: "var(--exp-lagoon, #8bd7cc)" },
     ".cm-gutters": {
-      backgroundColor: "#101d17",
-      color: "#708575",
-      borderRight: "1px solid #304436",
+      backgroundColor: "#1e1e1e",
+      color: "#858585",
+      borderRight: "1px solid #333333",
     },
-    ".cm-activeLine,.cm-activeLineGutter": { backgroundColor: "#1b3023" },
-    ".cm-cursor": { borderLeftColor: "#e8cb88" },
-    ".cm-selectionBackground": { backgroundColor: "#38513b !important" },
+    ".cm-activeLine,.cm-activeLineGutter": { backgroundColor: "#282828" },
+    ".cm-cursor": { borderLeftColor: "#aeafad" },
+    ".cm-selectionBackground": { backgroundColor: "#264f78 !important" },
     ".cm-tooltip": {
-      backgroundColor: "#203526",
-      color: "#edf0da",
-      border: "1px solid #506247",
+      backgroundColor: "var(--exp-surface-raised, #343c30)",
+      color: "var(--exp-text, #ece9db)",
+      border: "1px solid var(--exp-border, #4a5442)",
     },
   },
   { dark: true },
@@ -104,6 +108,8 @@ export default function TeamCodeEditor({
     configs = useRef({ lang: new Compartment(), edit: new Compartment() }),
     docs = useRef(new Map());
   const [inputNotice, setInputNotice] = useState("");
+  const [formatNotice,setFormatNotice]=useState(''),[formatting,setFormatting]=useState(false);
+  async function format(){if(disabled||formatting)return;const start={path,value};setFormatting(true);setFormatNotice('');try{const next=await formatCode(path,value);if(current.current.path!==start.path||current.current.value!==start.value){setFormatNotice('Code changed while formatting. Try again.');return;}if(!current.current.disabled)current.current.onChange(next);}catch(error){setFormatNotice(`Cannot format yet: ${error.message}`);}finally{setFormatting(false);}}
   const lastSignal = useRef({});
   current.current = {
     path,
@@ -223,7 +229,8 @@ export default function TeamCodeEditor({
         ]),
       ],
     });
-    instance.contentDOM.setAttribute("aria-label", `Edit ${path}`);
+    instance.contentDOM.setAttribute("aria-label", `${disabled ? "Read" : "Edit"} ${path}`);
+    instance.contentDOM.setAttribute("aria-readonly", String(Boolean(disabled)));
     instance.contentDOM.setAttribute("aria-invalid", String(invalid));
     if (describedBy)
       instance.contentDOM.setAttribute("aria-describedby", describedBy);
@@ -231,6 +238,8 @@ export default function TeamCodeEditor({
   }, [path, value, disabled, assessed, invalid, describedBy]);
   return (
     <div className="team-code-editor-shell">
+      <div className="lab-editor-tools"><span>{path.split('.').at(-1)?.toUpperCase()} · UTF-8 · 2 spaces</span><button type="button" disabled={disabled||formatting||!codeParser(path)} onClick={format}>{formatting?'Formatting…':'Format code'}</button></div>
+      {formatNotice&&<p className="lab-format-notice" role="status">{formatNotice}</p>}
       <div className="team-code-editor" ref={host} />
       {assessed && inputNotice && (
         <div className="code-input-notice" role="status" aria-live="polite">

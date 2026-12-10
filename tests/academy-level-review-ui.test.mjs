@@ -62,6 +62,11 @@ test("level review shows the learner waiting and lets staff inspect explanations
     );
   assert.match(panel({ staff: false }), /Awaiting CC\/MC approval/);
   const staff = panel({ staff: true });
+  const shuffled=[6,1,2,3,4,5].map(taskNumber=>({...work,_id:`abinesh-${taskNumber}`,userId:"abinesh",taskNumber,slot:taskNumber===6?0:1}));
+  const ordered=panel({staff:true,initialPlayerId:"abinesh",data:{...data,members:[{_id:"abinesh",name:"Abinesh"}],works:shuffled}});
+  assert.deepEqual([...ordered.matchAll(/<strong>Task (\d+)<\/strong>/g)].map(m=>Number(m[1])),[1,2,3,4,5,6]);
+  assert.match(ordered.replace(/<!--.*?-->/g,""),/What Abinesh learnt · Task\s+1/);
+  assert.deepEqual(shuffled.map(w=>w.taskNumber),[6,1,2,3,4,5],"Review sorting must not mutate snapshot assignments");
   assert.match(staff, /I traced and repaired the request/);
   assert.match(staff, /Inspect saved source snapshot/);
   assert.match(staff, /Overall individual stars/);

@@ -5,7 +5,72 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { build } from "esbuild";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
+import { readFile } from "node:fs/promises";
 import { academyRewardReceipt } from "../lib/academy-reward-receipts.js";
+
+test("the reward button accepts pointer clicks inside the click-through celebration", async () => {
+  const css = await readFile("app/academy-companion.css", "utf8");
+  assert.match(css, /\.academy-celebration-scene\s*\{[^}]*pointer-events:\s*none/s);
+  assert.match(css, /\.academy-reveal-rewards\s*\{[^}]*pointer-events:\s*auto/s);
+});
+
+test("revealing counts the credited receipt, flies rewards to the HUD and cannot credit them twice", async (t) => {
+  const output = await build({
+    entryPoints: ["components/AcademyRewardReveal.js"], bundle: true,
+    packages: "external", platform: "node", format: "cjs", write: false,
+    alias: { "@": resolve(".") }, loader: { ".js": "jsx" }, jsx: "automatic",
+  });
+  const values = [], events = [], saved = new Map(), frames = new Map();
+  let cursor = 0, frameId = 0;
+  const rect = { left: 100, top: 200, width: 300, height: 160 };
+  const react = { ...React,
+    useState(initial) {
+      const i = cursor++;
+      if (!(i in values)) values[i] = initial;
+      return [values[i], value => { values[i] = typeof value === "function" ? value(values[i]) : value; }];
+    },
+    useRef(initial) {
+      const i = cursor++;
+      return values[i] ??= { current: initial === null ? { getBoundingClientRect: () => rect } : initial };
+    },
+    useEffect() {},
+  };
+  function mockGlobal(name, value) {
+    const original = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+    t.after(() => original ? Object.defineProperty(globalThis, name, original) : delete globalThis[name]);
+  }
+  mockGlobal("requestAnimationFrame", callback => { frames.set(++frameId, callback); return frameId; });
+  mockGlobal("cancelAnimationFrame", id => frames.delete(id));
+  mockGlobal("window", { innerWidth: 1200, innerHeight: 800, matchMedia: () => ({ matches: false }), dispatchEvent: e => events.push(e) });
+  mockGlobal("document", { querySelectorAll: () => [], body: {} });
+  mockGlobal("localStorage", { setItem: (k, v) => saved.set(k, v) });
+  const require = createRequire(import.meta.url), module = { exports: {} };
+  new Function("require", "module", "exports", output.outputFiles[0].text)(
+    id => id === "react" ? react : id === "react-dom" ? { createPortal: node => node } : require(id), module, module.exports,
+  );
+  const render = () => { cursor = 0; return module.exports.default({ receipt: { id: "level-two", level: 2, xp: 1200, trophies: 240 }, playerId: "player" }); };
+  function find(node, predicate) {
+    if (Array.isArray(node)) return node.map(n => find(n, predicate)).find(Boolean);
+    if (!node?.props) return null;
+    return predicate(node) ? node : find(node.props.children, predicate);
+  }
+  const reveal = find(render(), n => n.props.className === "academy-reveal-rewards").props.onClick;
+  reveal();
+  assert.equal(render().props.className, "academy-reward-reveal is-counting");
+  assert.ok(find(render(), n => n.props.className === "academy-reward-flight"));
+  const step = time => { const callbacks = [...frames.values()]; frames.clear(); callbacks.forEach(fn => fn(time)); };
+  step(0); step(900);
+  assert.ok(values[1].xp > 0 && values[1].xp < 1200);
+  step(1800);
+  assert.equal(render().props.className, "academy-reward-reveal is-complete");
+  assert.deepEqual(values[1], { xp: 1200, trophies: 240 });
+  assert.equal(find(render(), n => n.props.className === "academy-reward-flight"), undefined);
+  reveal();
+  assert.equal(events.length, 1);
+  assert.equal(saved.size, 1);
+  assert.equal(frames.size, 0);
+});
 
 test("reward reveals use the exact player, level and attempt receipt, never cumulative retry earnings", () => {
   const data = {

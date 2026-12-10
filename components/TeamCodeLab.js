@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
+import LabWorkspace from "./LabWorkspace";
+import LabBrowser from "./LabBrowser";
 import {
   Download,
   Save,
@@ -409,8 +411,11 @@ export default function TeamCodeLab({ data, notify, studio = false }) {
           ))}
         </section>
       )}
+      <LabWorkspace storageKey={`team:${data.user._id}`} panels={[{id:"files",label:"Files",selector:".team-source-layout nav"},{id:"editor",label:"Editor",selector:".team-editor-column"},{id:"output",label:"Output",selector:".team-results"},...(studio?[{id:"terminal",label:"Terminal",selector:".team-terminal"}]:[])]} flatten={[".team-workbench",".team-source",".team-source-layout"]}>
       <div className="team-workbench">
         <section className="team-source">
+          <div className="team-source-layout">
+            <nav aria-label="Project files">
           <div className="team-panel-title">
             <LabFullscreenButton selector=".team-source" label="editor" />
             <strong>
@@ -435,8 +440,7 @@ export default function TeamCodeLab({ data, notify, studio = false }) {
               New file
             </button>
           </div>
-          <div className="team-source-layout">
-            <nav aria-label="Project files">
+
               {Object.keys(files).map((path) => (
                 <button
                   className={active === path ? "active" : ""}
@@ -538,19 +542,9 @@ export default function TeamCodeLab({ data, notify, studio = false }) {
                 </p>
               )}
               {previewUrl ? (
-                <iframe
-                  title="Team project Node preview"
-                  src={previewUrl}
-                  sandbox="allow-scripts allow-same-origin allow-forms allow-downloads"
-                  allow="cross-origin-isolated"
-                />
+                <LabBrowser title="Team project Node preview" src={previewUrl}/>
               ) : doc ? (
-                <iframe
-                  title="Team project quick preview"
-                  ref={previewFrame}
-                  srcDoc={doc}
-                  sandbox="allow-scripts"
-                />
+                <LabBrowser title="Team project quick preview" frameRef={previewFrame} srcDoc={doc}/>
               ) : (
                 <p>Preparing your project preview…</p>
               )}
@@ -584,6 +578,38 @@ export default function TeamCodeLab({ data, notify, studio = false }) {
           )}
         </section>
       </div>
+      {studio && (
+        <NodeRuntime
+          files={files}
+          setFiles={setFiles}
+          notify={notify}
+          onPreview={(url) => {
+            setPreviewUrl(url);
+            setPanel("preview");
+          }}
+        />
+      )}
+      </LabWorkspace>
+      {!studio && (
+        <div className="team-studio-invite">
+          <Code2 size={21} />
+          <div>
+            <strong>Ready to run the whole project?</strong>
+            <p>
+              The coding studio has your own Node terminal, package installs and
+              a live server preview.
+            </p>
+          </div>
+          <a
+            className="btn primary small"
+            href="/code-studio"
+            target="_blank"
+            rel="noopener"
+          >
+            Enter coding studio <ArrowUpRight size={14} />
+          </a>
+        </div>
+      )}
       <LocalLabSync work={work} ownerId={data.user._id} notify={notify} />
       <TeamLabReviewFeed
         reviews={work.meta.reviews}
@@ -644,36 +670,6 @@ export default function TeamCodeLab({ data, notify, studio = false }) {
             </button>
           </form>
         </Modal>
-      )}
-      {studio ? (
-        <NodeRuntime
-          files={files}
-          setFiles={setFiles}
-          notify={notify}
-          onPreview={(url) => {
-            setPreviewUrl(url);
-            setPanel("preview");
-          }}
-        />
-      ) : (
-        <div className="team-studio-invite">
-          <Code2 size={21} />
-          <div>
-            <strong>Ready to run the whole project?</strong>
-            <p>
-              The coding studio has your own Node terminal, package installs and
-              a live server preview.
-            </p>
-          </div>
-          <a
-            className="btn primary small"
-            href="/code-studio"
-            target="_blank"
-            rel="noopener"
-          >
-            Enter coding studio <ArrowUpRight size={14} />
-          </a>
-        </div>
       )}
       <footer className="team-lab-footer">
         Saved changes reach teammates in about 2–3 seconds while the lab is

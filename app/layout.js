@@ -10,6 +10,7 @@ import "@fontsource-variable/geist";
 import "@fontsource/rajdhani/600.css";
 import "@fontsource/rajdhani/700.css";
 import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/roboto-mono/400.css";
 import "./jungle.css";
 import "./game-map.css";
 import "./expedition-pages.css";
@@ -87,6 +88,9 @@ import "./college-lifecycle.css";
 import "./player-password-reset.css";
 import "./investigation-deck.css";
 import "./final-flight-ui.css";
+import "./code-lab-theme.css";
+import "./expedition-theme.css";
+import "./lab-workspace.css";
 import { brand } from "@/lib/brand.js";
 export const metadata = {
   title: brand.title,

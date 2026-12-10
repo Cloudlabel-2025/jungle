@@ -458,7 +458,7 @@ var requiredTeamPaths = [
 function validateTeamFiles(files) {
   return validateSourceTree(files, requiredTeamPaths, 32);
 }
-function validateSourceTree(files, requiredPaths, maxFiles) {
+function validateSourceTree(files, requiredPaths, maxFiles, maxSource = 2e5) {
   if (!files || typeof files !== "object" || Array.isArray(files)) return false;
   const entries = Object.entries(files);
   return entries.length > 0 && entries.length <= maxFiles && !entries.some(
@@ -475,7 +475,7 @@ function validateSourceTree(files, requiredPaths, maxFiles) {
         ".env.local"
       ].includes(segment)
     ) && typeof s === "string" && s.length <= 5e4
-  ) && entries.reduce((n, [p, s]) => n + p.length + s.length, 0) <= 2e5;
+  ) && entries.reduce((n, [p, s]) => n + p.length + s.length, 0) <= maxSource;
 }
 
 // lib/local-lab-sync.js

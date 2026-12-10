@@ -1,0 +1,791 @@
+{
+  "checkedAt": "2026-12-09T14:51:53.548Z",
+  "colleges": [
+    {
+      "college": "chc",
+      "cohort": {
+        "_id": "alpha",
+        "currentWeek": 1,
+        "name": "Initial cohort",
+        "startDate": "2026-11-27"
+      },
+      "players": {
+        "total": 5,
+        "active": 4
+      },
+      "program": {
+        "keys": [
+          "settings",
+          "rules",
+          "faq",
+          "groups",
+          "rounds",
+          "challenges",
+          "teamRequests",
+          "specialistReviews",
+          "publications",
+          "progressionMode",
+          "flightLaunch",
+          "signoff",
+          "flightGraduation",
+          "teamMembershipOverrides"
+        ],
+        "correction": false,
+        "publications": 0,
+        "rules": 0,
+        "days": [],
+        "recovery": {
+          "keys": [],
+          "published": false,
+          "participants": 0
+        },
+        "flightGraduation": {
+          "policy": "FIVE_LEVEL_COMPLETION",
+          "entries": 5,
+          "releases": [
+            {
+              "at": "2026-11-28T14:38:48.219Z",
+              "teams": [
+                {
+                  "id": "wild-14ed0d43-1",
+                  "members": 5
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "weekOneRelease": {
+        "revision": 2532,
+        "days": [
+          {
+            "day": 1,
+            "state": "CLOSED",
+            "officialStart": "2026-11-26T03:30:00.000Z",
+            "scheduledEnd": "2026-11-26T11:30:00.000Z",
+            "keys": [
+              "day",
+              "title",
+              "state",
+              "contentVersion",
+              "officialStart",
+              "scheduledEnd",
+              "content",
+              "preparedAt",
+              "preparedBy",
+              "openedAt",
+              "openedBy",
+              "closedAt",
+              "closedBy"
+            ],
+            "contentKeys": [
+              "name",
+              "timeZone",
+              "day",
+              "startTime",
+              "endTime",
+              "availableAt",
+              "officialStart",
+              "clockCutoff",
+              "closingCutoff",
+              "revealAfter",
+              "weekdays",
+              "holidays",
+              "durationMinutes",
+              "genres",
+              "rubric",
+              "rubricVersion",
+              "rewardVersion",
+              "markingInstructions",
+              "championPrompt",
+              "inaccessiblePolicy",
+              "selectionMode",
+              "researchGroups",
+              "questionSelection",
+              "bankApproval",
+              "bankVersion",
+              "version",
+              "researchRoundId",
+              "releasedAt"
+            ]
+          },
+          {
+            "day": 2,
+            "state": "CLOSED",
+            "officialStart": "2026-11-27T03:30:00.000Z",
+            "scheduledEnd": "2026-11-27T11:30:00.000Z",
+            "keys": [
+              "day",
+              "title",
+              "state",
+              "contentVersion",
+              "officialStart",
+              "scheduledEnd",
+              "content",
+              "preparedAt",
+              "preparedBy",
+              "contentSource",
+              "completionPinnedAt",
+              "closedAt",
+              "closedBy",
+              "classes"
+            ],
+            "contentKeys": [
+              "day",
+              "timeZone",
+              "officialStart",
+              "closingCutoff",
+              "activities",
+              "discovery",
+              "nudgeAt",
+              "version"
+            ]
+          },
+          {
+            "day": 3,
+            "state": "CLOSED",
+            "officialStart": "2026-11-28T03:30:00.000Z",
+            "scheduledEnd": "2026-11-28T11:30:00.000Z",
+            "keys": [
+              "day",
+              "title",
+              "state",
+              "contentVersion",
+              "officialStart",
+              "scheduledEnd",
+              "content",
+              "preparedAt",
+              "preparedBy",
+              "contentSource",
+              "completionPinnedAt",
+              "closedAt",
+              "closedBy"
+            ],
+            "contentKeys": [
+              "day",
+              "timeZone",
+              "officialStart",
+              "closingCutoff",
+              "activities",
+              "discovery",
+              "nudgeAt",
+              "version"
+            ]
+          },
+          {
+            "day": 4,
+            "state": "CLOSED",
+            "officialStart": "2026-11-29T03:30:00.000Z",
+            "scheduledEnd": "2026-11-29T11:30:00.000Z",
+            "keys": [
+              "day",
+              "title",
+              "state",
+              "contentVersion",
+              "officialStart",
+              "scheduledEnd",
+              "content",
+              "preparedAt",
+              "preparedBy",
+              "contentSource",
+              "completionPinnedAt",
+              "closedAt",
+              "closedBy"
+            ],
+            "contentKeys": [
+              "day",
+              "timeZone",
+              "officialStart",
+              "closingCutoff",
+              "activities",
+              "discovery",
+              "nudgeAt",
+              "version"
+            ]
+          },
+          {
+            "day": 5,
+            "state": "CLOSED",
+            "officialStart": "2026-11-30T03:30:00.000Z",
+            "scheduledEnd": "2026-11-30T11:30:00.000Z",
+            "keys": [
+              "day",
+              "title",
+              "state",
+              "contentVersion",
+              "officialStart",
+              "scheduledEnd",
+              "content",
+              "preparedAt",
+              "preparedBy",
+              "contentSource",
+              "completionPinnedAt",
+              "closedAt",
+              "closedBy"
+            ],
+            "contentKeys": [
+              "day",
+              "timeZone",
+              "officialStart",
+              "closingCutoff",
+              "activities",
+              "version"
+            ]
+          }
+        ]
+      },
+      "dayOne": {
+        "draft": true,
+        "released": true,
+        "revision": 612,
+        "releasedKeys": [
+          "name",
+          "timeZone",
+          "day",
+          "startTime",
+          "endTime",
+          "availableAt",
+          "officialStart",
+          "clockCutoff",
+          "closingCutoff",
+          "revealAfter",
+          "weekdays",
+          "holidays",
+          "durationMinutes",
+          "genres",
+          "rubric",
+          "rubricVersion",
+          "rewardVersion",
+          "markingInstructions",
+          "championPrompt",
+          "inaccessiblePolicy",
+          "selectionMode",
+          "researchGroups",
+          "questionSelection",
+          "bankApproval",
+          "bankVersion",
+          "version",
+          "researchRoundId",
+          "releasedAt"
+        ]
+      },
+      "sprints": [],
+      "academy": [
+        {
+          "id": "academy:wild-14ed0d43-1",
+          "teamId": "wild-14ed0d43-1",
+          "curriculum": "fullstack-team-v5",
+          "roster": 5,
+          "createdAt": "2026-11-30T01:01:55.756Z",
+          "definitionKeys": [
+            "levels",
+            "stack",
+            "projectVersion"
+          ]
+        }
+      ],
+      "collections": {
+        "pilottasks": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotreviews": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotclients": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotdailies": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotledgers": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotpolicies": {
+          "count": 0,
+          "states": {},
+          "types": []
+        },
+        "pilotevidences": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotbatches": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotrecoveries": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotbanks": {
+          "count": 0,
+          "states": {}
+        },
+        "weekoneattempts": {
+          "count": 40,
+          "states": {
+            "UNSET": 40
+          },
+          "submitted": 40
+        },
+        "dayonerecords": {
+          "count": 5,
+          "states": {
+            "UNSET": 5
+          },
+          "submitted": 5
+        },
+        "weekonelearners": {
+          "count": 5,
+          "states": {
+            "UNSET": 5
+          }
+        },
+        "weekonetickets": {
+          "count": 2,
+          "states": {
+            "UNSET": 2
+          }
+        },
+        "weekonebatches": {
+          "count": 0,
+          "states": {}
+        },
+        "weekonedeliveries": {
+          "count": 0,
+          "states": {}
+        },
+        "weekonelevels": {
+          "count": 20,
+          "states": {
+            "UNSET": 20
+          }
+        },
+        "flightopenings": {
+          "count": 5,
+          "states": {
+            "UNSET": 5
+          }
+        },
+        "crasharrivals": {
+          "count": 5,
+          "states": {
+            "UNSET": 5
+          }
+        },
+        "academyworks": {
+          "count": 110,
+          "states": {
+            "WORKING": 52,
+            "ACCEPTED": 57,
+            "REVIEW": 1
+          },
+          "levels": [
+            {
+              "level": 1,
+              "active": {
+                "ACCEPTED": 25
+              },
+              "archived": 35
+            },
+            {
+              "level": 2,
+              "active": {
+                "ACCEPTED": 25
+              },
+              "archived": 0
+            },
+            {
+              "level": 3,
+              "active": {
+                "WORKING": 24,
+                "REVIEW": 1
+              },
+              "archived": 0
+            }
+          ]
+        },
+        "academycertificates": {
+          "count": 0,
+          "states": {}
+        }
+      }
+    },
+    {
+      "college": "college-for-test",
+      "cohort": {
+        "_id": "alpha",
+        "currentWeek": 1,
+        "name": "Alpha Cohort 2026",
+        "startDate": "2026-10-24"
+      },
+      "players": {
+        "total": 27,
+        "active": 27
+      },
+      "program": {
+        "keys": [
+          "settings",
+          "rules",
+          "faq",
+          "groups",
+          "rounds",
+          "challenges",
+          "teamRequests",
+          "specialistReviews",
+          "publications",
+          "progressionMode",
+          "signoff"
+        ],
+        "correction": false,
+        "publications": 0,
+        "rules": 1,
+        "days": [],
+        "recovery": {
+          "keys": [],
+          "published": false,
+          "participants": 0
+        },
+        "flightGraduation": {
+          "entries": 0
+        }
+      },
+      "weekOneRelease": {
+        "revision": 1352,
+        "days": [
+          {
+            "day": 1,
+            "state": "OPEN",
+            "officialStart": "2026-11-14T08:01:00.000Z",
+            "scheduledEnd": "2026-11-14T18:29:00.000Z",
+            "keys": [
+              "day",
+              "title",
+              "state",
+              "contentVersion",
+              "officialStart",
+              "scheduledEnd",
+              "content",
+              "preparedAt",
+              "preparedBy",
+              "openedAt",
+              "openedBy",
+              "rulesVersion",
+              "agenda",
+              "closedAt",
+              "closedBy"
+            ],
+            "contentKeys": [
+              "name",
+              "timeZone",
+              "day",
+              "startTime",
+              "endTime",
+              "availableAt",
+              "officialStart",
+              "clockCutoff",
+              "closingCutoff",
+              "revealAfter",
+              "weekdays",
+              "holidays",
+              "durationMinutes",
+              "genres",
+              "rubric",
+              "rubricVersion",
+              "rewardVersion",
+              "markingInstructions",
+              "championPrompt",
+              "inaccessiblePolicy",
+              "version",
+              "releasedAt",
+              "selectionMode",
+              "researchGroups",
+              "bankApproval",
+              "questionSelection",
+              "bankVersion",
+              "researchRoundId"
+            ]
+          },
+          {
+            "day": 2,
+            "state": "PREPARED",
+            "officialStart": "2026-11-15T08:01:00.000Z",
+            "scheduledEnd": "2026-11-15T16:01:00.000Z",
+            "keys": [
+              "day",
+              "title",
+              "state",
+              "openedAt",
+              "openedBy",
+              "closedAt",
+              "closedBy",
+              "agenda",
+              "contentVersion",
+              "officialStart",
+              "scheduledEnd",
+              "content",
+              "preparedAt",
+              "preparedBy",
+              "contentSource",
+              "draft",
+              "completionPinnedAt"
+            ],
+            "contentKeys": [
+              "day",
+              "timeZone",
+              "officialStart",
+              "closingCutoff",
+              "activities",
+              "discovery",
+              "nudgeAt",
+              "version"
+            ]
+          },
+          {
+            "day": 3,
+            "state": "PREPARED",
+            "officialStart": "2026-11-16T08:01:00.000Z",
+            "scheduledEnd": "2026-11-16T16:01:00.000Z",
+            "keys": [
+              "day",
+              "title",
+              "state",
+              "openedAt",
+              "openedBy",
+              "closedAt",
+              "closedBy",
+              "agenda",
+              "contentVersion",
+              "officialStart",
+              "scheduledEnd",
+              "content",
+              "preparedAt",
+              "preparedBy",
+              "contentSource",
+              "draft",
+              "completionPinnedAt"
+            ],
+            "contentKeys": [
+              "day",
+              "timeZone",
+              "officialStart",
+              "closingCutoff",
+              "activities",
+              "discovery",
+              "nudgeAt",
+              "version"
+            ]
+          },
+          {
+            "day": 4,
+            "state": "PREPARED",
+            "officialStart": "2026-11-17T08:01:00.000Z",
+            "scheduledEnd": "2026-11-17T16:01:00.000Z",
+            "keys": [
+              "day",
+              "title",
+              "state",
+              "openedAt",
+              "openedBy",
+              "closedAt",
+              "closedBy",
+              "agenda",
+              "contentVersion",
+              "officialStart",
+              "scheduledEnd",
+              "content",
+              "preparedAt",
+              "preparedBy",
+              "contentSource",
+              "draft"
+            ],
+            "contentKeys": [
+              "day",
+              "timeZone",
+              "officialStart",
+              "closingCutoff",
+              "activities",
+              "discovery",
+              "nudgeAt",
+              "version"
+            ]
+          },
+          {
+            "day": 5,
+            "state": "PREPARED",
+            "officialStart": "2026-11-18T08:01:00.000Z",
+            "scheduledEnd": "2026-11-18T16:01:00.000Z",
+            "keys": [
+              "day",
+              "title",
+              "state",
+              "openedAt",
+              "openedBy",
+              "closedAt",
+              "closedBy",
+              "agenda",
+              "contentVersion",
+              "officialStart",
+              "scheduledEnd",
+              "content",
+              "preparedAt",
+              "preparedBy",
+              "contentSource",
+              "draft"
+            ],
+            "contentKeys": [
+              "day",
+              "timeZone",
+              "officialStart",
+              "closingCutoff",
+              "activities",
+              "version"
+            ]
+          }
+        ]
+      },
+      "dayOne": {
+        "draft": true,
+        "released": true,
+        "revision": 1164,
+        "releasedKeys": [
+          "name",
+          "timeZone",
+          "day",
+          "startTime",
+          "endTime",
+          "availableAt",
+          "officialStart",
+          "clockCutoff",
+          "closingCutoff",
+          "revealAfter",
+          "weekdays",
+          "holidays",
+          "durationMinutes",
+          "genres",
+          "rubric",
+          "rubricVersion",
+          "rewardVersion",
+          "markingInstructions",
+          "championPrompt",
+          "inaccessiblePolicy",
+          "version",
+          "releasedAt",
+          "selectionMode",
+          "researchGroups",
+          "bankApproval",
+          "questionSelection",
+          "bankVersion",
+          "researchRoundId"
+        ]
+      },
+      "sprints": [],
+      "academy": [],
+      "collections": {
+        "pilottasks": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotreviews": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotclients": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotdailies": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotledgers": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotpolicies": {
+          "count": 0,
+          "states": {},
+          "types": []
+        },
+        "pilotevidences": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotbatches": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotrecoveries": {
+          "count": 0,
+          "states": {}
+        },
+        "pilotbanks": {
+          "count": 0,
+          "states": {}
+        },
+        "weekoneattempts": {
+          "count": 4,
+          "states": {
+            "UNSET": 4
+          },
+          "submitted": 3
+        },
+        "dayonerecords": {
+          "count": 2,
+          "states": {
+            "UNSET": 2
+          },
+          "submitted": 2
+        },
+        "weekonelearners": {
+          "count": 1,
+          "states": {
+            "UNSET": 1
+          }
+        },
+        "weekonetickets": {
+          "count": 0,
+          "states": {}
+        },
+        "weekonebatches": {
+          "count": 0,
+          "states": {}
+        },
+        "weekonedeliveries": {
+          "count": 0,
+          "states": {}
+        },
+        "weekonelevels": {
+          "count": 2,
+          "states": {
+            "UNSET": 2
+          }
+        },
+        "flightopenings": {
+          "count": 2,
+          "states": {
+            "UNSET": 2
+          }
+        },
+        "crasharrivals": {
+          "count": 0,
+          "states": {}
+        },
+        "academyworks": {
+          "count": 0,
+          "states": {},
+          "levels": []
+        },
+        "academycertificates": {
+          "count": 0,
+          "states": {}
+        }
+      }
+    }
+  ]
+}

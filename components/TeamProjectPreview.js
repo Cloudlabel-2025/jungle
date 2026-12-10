@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import fetch from "@/lib/college-fetch.js";
 import { labDocument } from "@/lib/lab-runtime.js";
+import LabBrowser from './LabBrowser';
 export default function TeamProjectPreview({ files }) {
   const [doc, setDoc] = useState(""),
     [error, setError] = useState(""),
@@ -64,10 +65,9 @@ export default function TeamProjectPreview({ files }) {
         </p>
       )}
       {doc ? (
-        <iframe
-          ref={frame}
+        <LabBrowser
+          frameRef={frame}
           title="Reviewed project preview"
-          sandbox="allow-scripts"
           srcDoc={doc}
         />
       ) : (

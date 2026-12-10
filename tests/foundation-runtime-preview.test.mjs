@@ -4,6 +4,16 @@ import vm from 'node:vm';
 import { foundationAppRuntimeFiles } from '../lib/foundation-runtime-preview.js';
 import { runtimeErrorOutput } from '../lib/foundation-runtime-status.js';
 
+test('neutral runtime shell styling never changes saved source, tests or task preview documents',()=>{
+ const files={'public/assignment.json':'{}','public/learning-client.js':'old client','public/index.html':'<html><head></head><body><div id="learning-output"></div></body></html>','public/styles.css':'body{background:pink}','public/missions/frontend/task.html':'<main style="background:orange">My design</main>','test/learning.test.js':'keep this test'};
+ const before=JSON.stringify(files), mounted=foundationAppRuntimeFiles(files);
+ assert.equal(JSON.stringify(files),before);
+ assert.match(mounted['public/index.html'],/data-runtime-shell/);
+ for(const path of ['public/styles.css','public/missions/frontend/task.html','test/learning.test.js']) assert.equal(mounted[path],files[path]);
+ assert.match(mounted['public/learning-client.js'],/background:#f6f8fa;color:#24292f/);
+ assert.doesNotMatch(mounted['public/index.html'],/#0c211b/);
+});
+
 async function preview(respond) {
   const elements = [], windowHandlers = {}, calls = [];
   function element(tag) {

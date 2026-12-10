@@ -49,7 +49,7 @@ async function handle(request) {
         q.get("workId"),
       );
     else if (request.method === "POST")
-      result = await academyAction(actor, await boundedJson(request, 1250000));
+      result = await academyAction(actor, await boundedJson(request, 5000000));
     else if (q.get("view") === "teams") result = await academyTeams(actor);
     else if (q.get("view") === "map")
       result = await scopedAcademyMap(actor, q.get("teamId") || undefined);
@@ -65,6 +65,7 @@ async function handle(request) {
         actor,
         q.get("teamId"),
         q.has("version") ? q.get("version") : undefined,
+        q.has("level") ? Number(q.get("level")) : undefined,
       );
     else if (q.get("view") === "history")
       result = await academyHistory(

@@ -118,15 +118,16 @@ export default function TeamNodeRuntime({
         ]),
       );
       if (!alive.current) return;
+      const palette = getComputedStyle(host.current);
       const term = new Terminal({
         convertEol: true,
-        fontFamily: '"JetBrains Mono",monospace',
-        fontSize: 12,
+        fontFamily: '"Roboto Mono",Consolas,monospace',
+        fontSize: 14,
+        lineHeight: 1.4,
         cursorBlink: true,
         theme: {
-          background: "#0b140f",
-          foreground: "#dce7d5",
-          cursor: "#e8cb88",
+          background:'#181818',foreground:'#d4d4d4',cursor:'#aeafad',selectionBackground:'#264f78',
+          black:'#1e1e1e',red:'#f48771',green:'#89d185',yellow:'#dcdcaa',blue:'#569cd6',magenta:'#c586c0',cyan:'#4ec9b0',white:'#d4d4d4',brightBlack:'#858585',brightRed:'#f48771',brightGreen:'#b5cea8',brightYellow:'#d7ba7d',brightBlue:'#9cdcfe',brightMagenta:'#d670d6',brightCyan:'#4fc1ff',brightWhite:'#fff',
         },
         scrollback: 1500,
       });
@@ -186,17 +187,23 @@ export default function TeamNodeRuntime({
       const input = term.onData((value) =>
         writer.current?.write(value).catch(() => {}),
       );
-      const resize = new ResizeObserver(() => {
+      const syncGeometry=()=>{
         try {
+          if(!host.current?.clientWidth)return;
+          const size=parseFloat(getComputedStyle(host.current).getPropertyValue('--lab-editor-font-size'))||14;
+          if(term.options.fontSize!==size)term.options.fontSize=size;
           fit.fit();
           shell.current?.resize({ cols: term.cols, rows: term.rows });
         } catch {}
-      });
+      };
+      const resize = new ResizeObserver(syncGeometry);
+      window.addEventListener('codewild:lab-layout',syncGeometry);
       resize.observe(host.current);
       cleanup.current = () => {
         off();
         input.dispose();
         resize.disconnect();
+        window.removeEventListener('codewild:lab-layout',syncGeometry);
         shell.current?.kill();
         writer.current?.releaseLock();
       };
@@ -236,16 +243,16 @@ export default function TeamNodeRuntime({
               "pnpm-lock.yaml",
               "yarn.lock",
             ].includes(entry.name) ||
-            entry.name.startsWith(".")
+            (entry.name.startsWith(".") && !(alumni && entry.name === ".github"))
           )
             continue;
           const path = dir ? `${dir}/${entry.name}` : entry.name;
           if (entry.isDirectory()) {
             if (path.split("/").length < 6) await read(path);
           } else if (entry.isFile()) {
-            if (Object.keys(disk).length >= 32)
+            if (Object.keys(disk).length >= (alumni ? 640 : 32))
               throw new Error(
-                "Import supports up to 32 source files. Download larger generated artifacts from the runtime separately.",
+                `Import supports up to ${alumni ? 640 : 32} source files. Download larger generated artifacts from the runtime separately.`,
               );
             disk[path] = await runtime.current.fs.readFile(path, "utf-8");
           }

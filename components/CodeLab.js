@@ -1,28 +1,25 @@
 "use client";
-import { useState, useEffect } from "react";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import Link from "./WorkspaceLink";
 import { defaultPhaseTwoTrail } from "@/lib/academy-map.js";
 const ExistingLab = dynamic(() => import("./TeamCodeLab"));
 const MissionWorkspace = dynamic(() => import("./PhaseTwoAcademy"));
 export default function CodeLab(props) {
-  const [selection, setSelection] = useState(null),
-    [ready, setReady] = useState(false);
-  useEffect(() => {
-    const query = new URLSearchParams(window.location.search),
-      level = Number(query.get("level"));
-    if (Number.isInteger(level) && level >= 1 && level <= 10)
-      setSelection({ level, workId: query.get("workId") || undefined });
-    setReady(true);
-  }, []);
-  if (!ready) return <p role="status">Opening Code Lab…</p>;
+  return <Suspense fallback={<p role="status">Opening Code Lab…</p>}><SelectedCodeLab {...props}/></Suspense>;
+}
+function SelectedCodeLab(props) {
+  const query = useSearchParams(), level = Number(query?.get("level"));
+  const selection = Number.isInteger(level) && level >= 1 && level <= 10
+    ? {level, workId:query.get("workId") || undefined} : null;
   if (
     props.data.user.role !== "GAMER" ||
     (!selection && defaultPhaseTwoTrail(props.data) === "legacy")
   )
-    return <ExistingLab {...props} />;
+    return <section className="code-lab-shell" aria-label="Code Lab workspace"><ExistingLab {...props} /></section>;
   return (
-    <>
+    <section className="code-lab-shell" aria-label="Code Lab workspace">
       {props.data.playSession &&
         !["ACTIVE", "EXTRA"].includes(props.data.playSession.state) && (
           <p className="callout">
@@ -57,6 +54,6 @@ export default function CodeLab(props) {
           </Link>
         </section>
       )}
-    </>
+    </section>
   );
 }
