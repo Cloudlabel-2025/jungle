@@ -2,11 +2,12 @@
 
 ## CC/MC-managed team repository
 
-New assignments require **Connect GitHub → Verify & assign**. The server verifies
-the connected account's email and Admin/Maintain access before saving the URL or
-creating a team notification. Players click **Select team repository**, rather
-than entering a repository URL. See [GitHub setup](github-team-repository-setup.md)
-for the required one-time OAuth app configuration and legacy assignment handling.
+CC/MC pastes a clean HTTPS repository root and clicks **Assign repository**.
+GitHub connection, managing email and OAuth app settings are not required.
+The server validates the URL format and college/team scope; it does not claim to
+verify repository existence, permissions or account/email ownership. Successful
+assignment creates an in-app team notification. Players click **Select team
+repository** instead of typing the provided URL.
 
 ### Player hand-in
 
@@ -39,10 +40,8 @@ grant Git-provider access or publish a player's files.
 In **Player monitor → Team repositories**, CC or the team's assigned MC creates
 the repository externally using a college-managed Git account/organization,
 invites players as collaborators through their own Git accounts, and records the
-repository root URL after connecting GitHub. The email comes from the verified
-GitHub account. The inline setup also appears in the team's Phase 2 review page.
-New assignments require GitHub verification. OAuth tokens are encrypted on the
-server and never exposed to players. The portal does not store Git passwords,
+repository root URL. The inline setup also appears in the team's Phase 2 review page.
+GitHub, GitLab and Bitbucket repository roots are supported. The portal does not store Git passwords,
 create external accounts, send Git invitations or automatically revoke provider
 access; staff handles invitations and access removal in GitHub.
 
@@ -53,7 +52,7 @@ requires the player's specific commit or pull/merge-request URL from that same
 repository. Only clean HTTPS evidence links without credentials, queries or
 fragments are accepted. Staff verifies authorship, changes and tests; a valid
 link alone is not proof of authorship. Existing frozen submissions are preserved.
-Repository replacement requires a reason, uses optimistic version checks and is
+Repository replacement uses optimistic version checks and is
 audited. It never rewrites earlier submission or certificate evidence.
 
 ## Shared-project implementation and Git practice

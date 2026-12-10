@@ -6,42 +6,35 @@ import {pilotFixture} from './academy-fixture.mjs';
 import {academyAction,academyProject,academySnapshot,academySubmission,academyBuildReadiness} from '../lib/academy.js';
 import {snapshot as workspaceSnapshot} from '../lib/snapshot.js';
 import {markNotificationsRead} from '../lib/notification-store.js';
-import {githubFixture} from './github-fixture.mjs';
 
 test('staff-only team repository assignment, scope, concurrency, submission binding and immutable historical Git evidence',
  {skip:!process.env.TEST_MONGODB_URI,timeout:180000},async t=>{
  const uri=new URL(process.env.TEST_MONGODB_URI);uri.pathname=`/team_repository_${Date.now()}`;process.env.MONGODB_URI=uri.toString();await connect();
  try{
   const {cc,mc,otherMC,gamers,teams}=await pilotFixture(2),teamId=teams[0].id,second=teams[1].id,enrollmentId=`academy:${teamId}`;
-  await assert.rejects(academyAction(cc,{teamId,action:'SET_TEAM_REPOSITORY',version:0,repository:{url:'https://github.com/college/crew-one'}}),/Connect GitHub/);
-  assert.equal(await models.TeamRepository.countDocuments(),0,'no connection cannot assign or notify');
-  const github=await githubFixture(t,[cc,mc]);
-  const set=(actor,url,version=0,extra={},team=teamId)=>academyAction(actor,{teamId:team,action:'SET_TEAM_REPOSITORY',version,repository:{url,ownerEmail:'college-git@example.edu'},...extra});
+  const originalFetch=globalThis.fetch;let providerRequests=0;
+  globalThis.fetch=(url,init)=>{if(String(url).includes('github.com')){providerRequests++;throw Error('No GitHub request is needed for URL-only assignment');}return originalFetch(url,init);};
+  t.after(()=>{globalThis.fetch=originalFetch;});
+  const set=(actor,url,version=0,extra={},team=teamId)=>academyAction(actor,{teamId:team,action:'SET_TEAM_REPOSITORY',version,repository:{url},...extra});
   const root='https://github.com/college/crew-one';
   const link=(actor,version=2,team=teamId)=>academyAction(actor,{teamId:team,action:'USE_TEAM_REPOSITORY',version});
   const initial=await academySnapshot(gamers[0],teamId);
   await assert.rejects(set(gamers[0],root),e=>e.status===403);
   await assert.rejects(set(otherMC,root),e=>e.status===403);
   await assert.rejects(set(mc,'https://github.com/college/other',0,{},'other-team'),e=>e.status===403);
-  for(const mode of ['unverified-email','read-only','not-found','timeout']){
-   github.verified=mode!=='unverified-email';github.admin=mode!=='read-only';github.failure=mode==='not-found'?404:mode==='timeout'?503:0;
-   await assert.rejects(set(cc,root));
-   assert.equal(await models.TeamRepository.countDocuments(),0,'failed verification cannot assign or notify');
-   assert.equal(await models.AcademyEvent.countDocuments({kind:'TEAM_REPOSITORY_ASSIGNED'}),0);
-  }
-  github.verified=true;github.admin=true;github.failure=0;
-  await assert.rejects(academyAction(cc,{teamId,action:'SET_TEAM_REPOSITORY',version:0,repository:{url:root,ownerEmail:'wrong@example.edu'}}),e=>e.status===400);
+  await assert.rejects(set(cc,'javascript:alert(1)'),e=>e.status===400);
+  assert.equal(await models.TeamRepository.countDocuments(),0,'invalid URLs do not assign or notify');
   await set(cc,root);
-  assert.equal((await models.TeamRepository.findById(teamId).lean()).verification.provider,'github');
+  assert.equal((await models.TeamRepository.findById(teamId).lean()).verification.method,'url-only');assert.equal(providerRequests,0);assert.equal(await models.GitHubConnection.countDocuments(),0);
   await assert.rejects(link(gamers[0],1),e=>e.status===409&&/prepare/.test(e.message));
   await assert.rejects(link(cc,1),e=>e.status===403);
   await assert.rejects(link(gamers[5],1),e=>e.status===403);
   assert.equal(await models.AcademyEnrollment.countDocuments(),0,'Staff can assign repositories before a team starts Phase 2');
   const student=await academySnapshot(gamers[0],teamId,initial.revision);assert.equal(student.teamRepository.url,root);assert.equal(student.teamRepository.ownerEmail,undefined);assert.notEqual(student.revision,initial.revision);
-  const staff=await academySnapshot(mc,teamId);assert.equal(staff.teamRepository.ownerEmail,'college-git@example.edu');
+  const staff=await academySnapshot(mc,teamId);assert.equal(staff.teamRepository.ownerEmail,null);
   assert.equal((await academySnapshot(gamers[5],second)).teamRepository,null);
   await assert.rejects(academySnapshot(gamers[5],teamId),e=>e.status===403);
-  await assert.rejects(set(cc,root,0,{},second),e=>e.status===409);
+  await assert.rejects(set(cc,root,0,{},second),e=>e.status===409&&e.message.includes(teams[0].id));
   await set(mc,'https://github.com/college/crew-two',0,{},second);
   const concurrent=await Promise.allSettled([set(cc,root,1),set(mc,root,1)]);
   assert.equal(concurrent.filter(r=>r.status==='fulfilled').length,1);assert.equal(concurrent.filter(r=>r.status==='rejected'&&r.reason.status===409).length,1);
@@ -94,8 +87,7 @@ test('staff-only team repository assignment, scope, concurrency, submission bind
   await submit(evidence);
   const stored=await models.AcademyWork.findById(work._id).lean();assert.equal(stored.state,'REVIEW');assert.equal(stored.evidence.repositoryUrl,root);assert.equal(stored.evidence.repositoryVersion,2);assert.equal(stored.evidence.contributionUrl,evidence.contributionUrl);
   const frozen=JSON.stringify(stored.evidence);
-  await assert.rejects(set(cc,'https://github.com/college/crew-one-replacement',2),e=>e.status===400);
-  await set(cc,'https://github.com/college/crew-one-replacement',2,{reason:'The college moved the repository to its managed account.'});
+  await set(cc,'https://github.com/college/crew-one-replacement',2);
   const updated=(await workspaceSnapshot(gamers[0])).notifications.items.find(item=>item.id===`team-repository:${teamId}:3`);
   assert.equal(updated.read,false);assert.equal(updated.repository.projectLinked,false);
   assert.equal(updated.repository.url,'https://github.com/college/crew-one-replacement');

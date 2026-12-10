@@ -25,5 +25,5 @@ export default function GitHubConnect({onConnection}){
    expiry=setTimeout(()=>{clear();popup.close();if(mounted.current){setBusy(false);setNotice('GitHub sign-in expired. Connect again.');}},600000);
   }catch(error){clear();popup.close();if(mounted.current){setBusy(false);setNotice(error.message);}}
  }
- return <div className="github-connect"><button type="button" className="btn" disabled={busy} onClick={connect}><Github size={16}/>{busy?'Connecting…':connection?.connected?'Reconnect GitHub':'Connect GitHub'}</button>{connection?.connected&&<p className="github-verified"><CheckCircle2 size={16}/><strong>@{connection.login}</strong> · {connection.email} · Verified email</p>}{connection?.setupError&&<p role="status">{connection.setupError}</p>}{notice&&<p role="status">{notice}</p>}</div>;
+ return <div className="github-connect"><button type="button" className="btn" disabled={busy} onClick={connect}><Github size={16}/>{busy?'Connecting…':connection?.connected?'Reconnect GitHub':'Connect GitHub'}</button>{connection?.connected&&<p className="github-verified"><CheckCircle2 size={16}/><strong>@{connection.login}</strong> · {connection.email} · Verified email</p>}{connection?.setupError&&<p role="status">{connection.setupError}</p>}{notice&&notice!==connection?.setupError&&<p role="status">{notice}</p>}</div>;
 }

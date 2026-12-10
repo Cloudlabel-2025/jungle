@@ -38,7 +38,7 @@ test('team repository notices retain read receipts, show the URL and renew after
  data.teamRepositoryNotice.projectLinked=true;assert.equal(buildNotifications(data).items[0].requiresAttention,false);
  data.user.role='CENTRE_COMMAND';assert.equal(buildNotifications(data).items.some(item=>item.repository),false);
  data.user.role='GAMER';data.teamRepositoryNotice.verified=false;
- assert.equal(buildNotifications(data).items.some(item=>item.repository),false,'legacy unverified URLs do not generate team notifications');
+ assert.equal(buildNotifications(data).items.some(item=>item.repository),true,'staff-assigned URLs notify the team without GitHub authentication');
 });
 
 test("level review notifications identify the reviewer and changed score, retain revalidations and respect receipts and privacy",()=>{
