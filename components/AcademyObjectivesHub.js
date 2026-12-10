@@ -5,6 +5,7 @@ import { ArrowRight, CheckCircle2, Lock, Target } from "lucide-react";
 import AcademyLevelReviewPanel from "./AcademyLevelReviewPanel";
 import AcademyRewardPanel from "./AcademyRewardPanel";
 import RequiredResult from './RequiredResult';
+import TeamRepositoryPanel from './TeamRepositoryPanel';
 import { academyWorkHref } from "@/lib/academy-workspace.js";
 import { academyTaskStatus } from "@/lib/academy-task-status.js";
 import { academyAssignmentSummary } from "@/lib/academy-assignment-summary.js";
@@ -91,6 +92,7 @@ export default function AcademyObjectivesHub({
           </button>
         ))}
       </nav>
+      {selected>=3&&<TeamRepositoryPanel repository={data.teamRepository} team={data.team} compact/>}
       <div className="objectives-level-summary">
         <span className="eyebrow">
           LEVEL {selected} · {level.skills}
@@ -234,26 +236,27 @@ export default function AcademyObjectivesHub({
               <p>{brief?.goal || work.featureGoal || level.mission}</p>
               {brief?.artifacts && (
                 <p>
-                  Your contribution file:{" "}
-                  <code>{brief.artifacts.join(", ")}</code>. Read
-                  COURSE_REQUIREMENTS.md and README.md in Code Lab for shared
-                  API and test contracts.
+                  Your editable files:{" "}
+                  <code>{(brief.fileAccess?.files||brief.artifacts).join(", ")}</code>. Build the targets below.
+                  Your CSS, layout and animations are your choice.
                 </p>
               )}
-              <h4>What your work must do</h4>
+              <h4>Your mission targets</h4>
               <ul>
-                {(brief?.requirements || level.criteria || []).map(
+                {(brief?.fileAccess ? brief.requirements.slice(0,-1) : brief?.requirements || level.criteria || []).map(
                   (text, i) => (
                     <li key={i}>{text}</li>
                   ),
                 )}
               </ul>
+              {brief?.fileAccess&&<p className="objectives-file-rules">Only your assigned files can be edited. Current-level teammate files are read-only; blurred files are locked. Optional helpers: <code>{brief.fileAccess.prefixes.join(', ')}</code>. Extra tests: <code>{brief.fileAccess.testPrefixes.map(path=>`${path}NAME.test.js`).join(', ')}</code>. Submitted files lock until CC/MC returns them for correction.</p>}
               {brief?.output && (
                 <section className="objectives-example">
                   <h4>Example to verify</h4>
                   <RequiredResult output={brief.output}/>
                 </section>
               )}
+              {work.kind==='BUILD'&&<section className="objectives-example"><h4>How to submit</h4><p>In Code Lab, use What I learnt to add your learning notes (30–4000 characters) and a test result (20–8000 characters). Use Git link for your commit or pull request, then Submit task. Your code saves before sending to CC/MC.{selected>=9?' Add the live application URL too.':''}</p></section>}
               {work.locked ? (
                 <p className="callout">
                   <Lock size={15} /> Complete your previous assigned task to

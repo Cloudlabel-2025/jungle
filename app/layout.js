@@ -1,4 +1,5 @@
 import "./globals.css";
+import "./build-hand-in.css";
 import "./player-monitor.css";
 import "./global-cc.css";
 import "./college-management.css";
@@ -91,6 +92,7 @@ import "./final-flight-ui.css";
 import "./code-lab-theme.css";
 import "./expedition-theme.css";
 import "./lab-workspace.css";
+import "./team-repository.css";
 import { brand } from "@/lib/brand.js";
 export const metadata = {
   title: brand.title,

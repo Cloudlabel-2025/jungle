@@ -26,6 +26,21 @@ const fixture = () => ({
   energy: [],
 });
 
+test('team repository notices retain read receipts, show the URL and renew after replacement',()=>{
+ const data=fixture();data.user={...data.user,teamId:'crew',drops:0};
+ data.teamRepositoryNotice={url:'https://github.com/college/crew',version:1,verified:true,assignedAt:'2026-12-10T06:00:00Z',projectLinked:false};
+ const notice=buildNotifications(data).items[0];
+ assert.equal(notice.id,'team-repository:crew:1');assert.equal(notice.repository.url,data.teamRepositoryNotice.url);
+ assert.equal(notice.href,'/gamer/objectives?level=3');assert.equal(notice.requiresAttention,true);
+ const receipts=[{notificationId:notice.id}];assert.equal(buildNotifications(data,receipts).unread,0);
+ data.teamRepositoryNotice={...data.teamRepositoryNotice,version:2};
+ assert.equal(buildNotifications(data,receipts).unread,1);
+ data.teamRepositoryNotice.projectLinked=true;assert.equal(buildNotifications(data).items[0].requiresAttention,false);
+ data.user.role='CENTRE_COMMAND';assert.equal(buildNotifications(data).items.some(item=>item.repository),false);
+ data.user.role='GAMER';data.teamRepositoryNotice.verified=false;
+ assert.equal(buildNotifications(data).items.some(item=>item.repository),false,'legacy unverified URLs do not generate team notifications');
+});
+
 test("level review notifications identify the reviewer and changed score, retain revalidations and respect receipts and privacy",()=>{
   const data=fixture();data.user.drops=0;data.story={flight:true};
   const notice={_id:"review-1",userId:"self",cohortId:"alpha",day:2,actorId:"mc",actorName:"Mira",actorRole:"MISSION_COMMANDER",operation:"result",before:{completed:true,stars:3},after:{completed:true,stars:2},reason:"Verified evidence supports two stars.",createdAt:"2026-11-27T12:00:00Z"};

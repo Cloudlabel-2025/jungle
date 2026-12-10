@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { alumniAssignments, alumniBrief } from "../lib/alumni-curriculum.js";
 import { alumniStarter } from "../lib/alumni-starter.js";
 import { alumniProjectFileAccess, assertAlumniProjectSave } from "../lib/alumni-file-access.js";
-import { canEditProjectFile, projectFileGrant, blockedProjectPaths, permittedProjectDraft } from "../lib/alumni-file-rules.js";
+import { canEditProjectFile, projectFileGrant, projectFilePresentation, blockedProjectPaths, permittedProjectDraft } from "../lib/alumni-file-rules.js";
 
 function fixture(size = 5) {
   const members = Array.from({ length: size }, (_, i) => ({ _id: `p${i}`, name: `Player ${i}` }));
@@ -85,4 +85,18 @@ test("archived work cannot grant access and only the latest retry may own a chec
   assert.equal(canEditProjectFile(alumniProjectFileAccess(works, members, actor, [3]), path), true);
   work.archivedAt = new Date();
   assert.equal(canEditProjectFile(alumniProjectFileAccess(works, members, actor, [3]), path), false);
+});
+
+test("current-level ownership takes precedence over shared paths in another level", () => {
+  const {members,works,actor}=fixture();
+  works.push(...alumniAssignments('team',members.map(m=>m._id),4).map(w=>({...w,state:'WORKING'})));
+  const owner=members.find(m=>m._id===works.find(w=>w.assignmentId==='onboarding-5').userId);
+  const access=alumniProjectFileAccess(works,members,{...owner,role:'GAMER'},[3,4],3);
+  assert.equal(projectFileGrant(access,'src/App.jsx').level,3);
+  assert.equal(canEditProjectFile(access,'src/App.jsx'),true);
+  assert.equal(projectFilePresentation(access,'src/App.jsx',3,owner._id).outside,false);
+  assert.equal(projectFilePresentation(access,'course/level.json',3,actor._id).outside,true);
+  const current=projectFileGrant(access,'src/pages/Register.jsx');
+  assert.equal(current.taskNumber,1);
+  assert.equal(projectFilePresentation(access,'src/pages/Register.jsx',3,actor._id).taskNumber,1);
 });

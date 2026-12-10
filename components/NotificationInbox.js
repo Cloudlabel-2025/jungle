@@ -5,6 +5,7 @@ import { Bell, CheckCheck, AlertTriangle } from "lucide-react";
 import { useWorkspace } from "./WorkspaceContext";
 import ExpeditionHeading from "./ExpeditionHeading";
 import { TeamHandoffDetails } from "./TeamHandoffNotice";
+import TeamRepositoryPanel from './TeamRepositoryPanel';
 
 export default function NotificationInbox() {
   const { data, act } = useWorkspace();
@@ -108,6 +109,7 @@ export default function NotificationInbox() {
               <h2>{item.title}</h2>
               <p>{item.message}</p>
               {item.handoff && <TeamHandoffDetails notice={item.handoff} userId={data.user._id}/>}
+              {item.repository && <TeamRepositoryPanel repository={item.repository} team={{id:item.teamId}} compact/>}
               <div className="button-row">
                 <Link
                   href={item.href}
@@ -116,7 +118,7 @@ export default function NotificationInbox() {
                     if (!item.read) void mark([item.id]);
                   }}
                 >
-                  Open details
+                  {item.repository ? 'Open project objectives' : 'Open details'}
                 </Link>
                 {!item.read && (
                   <button

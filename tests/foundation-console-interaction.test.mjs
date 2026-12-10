@@ -60,6 +60,18 @@ test("Code Lab stays on the Play link's level even when old selection state name
   assert.equal(find(tree,n=>n.props?.['aria-label']==="Full-stack levels"),null);
 });
 
+test("viewing a submitted alumni task leaves other working files editable through server grants", async()=>{
+ const render=await componentHarness('components/PhaseTwoAcademy.js');
+ const user={_id:'player',teamId:'crew',role:'GAMER'};
+ const work={_id:'submitted',level:3,userId:user._id,kind:'BUILD',state:'REVIEW',canWork:true,feature:'Register'};
+ const props={user,teamId:'crew',initialLevel:3,initialWorkId:work._id,codeLab:true};
+ render(props);
+ render.state[2]={enrolled:true,levels:[{number:3,name:'Onboarding',kind:'BUILD',version:'alumni-onboarding-v1',unlocked:true}],works:[work],members:[user]};
+ render.state[4]=work._id;
+ const studio=find(render(props),n=>n.props?.projectKey==='alumni-onboarding-v1');
+ assert.ok(studio);assert.equal(studio.props.staff,false,'selected submission must not lock every file');
+});
+
 test("later project levels keep Code Lab focused on the selected feature and its evidence", async () => {
   for (const number of [3, 6, 10]) {
     const render = await componentHarness("components/PhaseTwoAcademy.js");
@@ -77,11 +89,14 @@ test("later project levels keep Code Lab focused on the selected feature and its
     assert.equal(studio.props.staff, false);
     assert.equal(button(tree, "Rewards"), null);
     assert.equal(button(tree, "Tasks"), null);
-    button(tree, "Submit evidence").props.onClick();
-    tree = render(props);
+    assert.equal(button(tree, "Hand in task"),null,"submission does not need a separate page-opening action");
     const submission = find(tree, n => n.props?.work?._id === work._id && n.props?.run);
     assert.ok(submission, "The evidence panel stays bound to the selected saved work");
     assert.equal(submission.props.player, user);
+    let saves=0;
+    studio.props.onRegisterSave(()=>{saves++;});
+    await submission.props.onBeforeSubmit();
+    assert.equal(saves,1,"the inline submit controls save the visible editor first");
   }
 });
 

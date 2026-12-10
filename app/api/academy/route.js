@@ -8,6 +8,7 @@ import {
   academySnapshot,
   academyAction,
   academyProject,
+  academyBuildReadiness,
   academyFoundationProject,
   recordAcademyInputSignal,
   academyInputSignals,
@@ -67,6 +68,8 @@ async function handle(request) {
         q.has("version") ? q.get("version") : undefined,
         q.has("level") ? Number(q.get("level")) : undefined,
       );
+    else if (q.get("view") === "build-readiness")
+      result = await academyBuildReadiness(actor,q.get('teamId'),q.get('workId'));
     else if (q.get("view") === "history")
       result = await academyHistory(
         actor,

@@ -1,5 +1,61 @@
 # Phase 2: one college, one alumni portal
 
+## CC/MC-managed team repository
+
+New assignments require **Connect GitHub → Verify & assign**. The server verifies
+the connected account's email and Admin/Maintain access before saving the URL or
+creating a team notification. Players click **Select team repository**, rather
+than entering a repository URL. See [GitHub setup](github-team-repository-setup.md)
+for the required one-time OAuth app configuration and legacy assignment handling.
+
+### Player hand-in
+
+Code Lab shows simple buttons beside a small player-avatar message:
+**What I learnt**, **Git link**, **Save code**, and **Submit task**. There are
+no step screens or modal. Notes and Git proof expand inline; the editor stays
+visible and mounted. Before readiness and final submission, it saves outstanding
+Code Lab edits; conflicts stop the hand-in without discarding code or notes.
+Players write learning notes (30–4000 characters), describe one real test and
+its outcome (20–8000 characters), and provide their own commit/pull-request link
+from the staff-assigned repository. Levels 9–10 also require a deployed HTTPS URL.
+The client shows these limits next to the fields and uses the server's limits.
+Code readiness and SUBMIT share the same saved-contribution, required-file and
+protected-test checks. Saving any file assigned to this task, including an
+assigned helper or test file, counts as a contribution. Readiness checks saving
+and project integrity; it does not run tests or award stars. CC/MC still reviews
+the frozen source, test evidence and learning notes. Reloading an old project
+updates protected course tests without replacing player implementations.
+
+Assigning or replacing a repository creates an in-app team notification with the
+URL and a **Select team repository** action. All teammates receive the latest
+assignment; reading is tracked per player. Once Level 3 has been prepared, any
+active teammate may add the staff-assigned URL to the shared project. The server
+checks team membership and assignment version, stores the project link and audits
+the action atomically. Repeated clicks do not create duplicate links. Replacing
+the assignment produces a fresh unread notice and requires adding the new URL;
+earlier submission evidence remains unchanged. Adding a URL does not clone code,
+grant Git-provider access or publish a player's files.
+
+In **Player monitor → Team repositories**, CC or the team's assigned MC creates
+the repository externally using a college-managed Git account/organization,
+invites players as collaborators through their own Git accounts, and records the
+repository root URL after connecting GitHub. The email comes from the verified
+GitHub account. The inline setup also appears in the team's Phase 2 review page.
+New assignments require GitHub verification. OAuth tokens are encrypted on the
+server and never exposed to players. The portal does not store Git passwords,
+create external accounts, send Git invitations or automatically revoke provider
+access; staff handles invitations and access removal in GitHub.
+
+One repository is assigned to one team within its college. Players cannot assign
+or replace it. It is visible read-only in Objectives, Code Lab and submission.
+For new Level 3–10 build submissions, the server supplies this assigned URL and
+requires the player's specific commit or pull/merge-request URL from that same
+repository. Only clean HTTPS evidence links without credentials, queries or
+fragments are accepted. Staff verifies authorship, changes and tests; a valid
+link alone is not proof of authorship. Existing frozen submissions are preserved.
+Repository replacement requires a reason, uses optimistic version checks and is
+audited. It never rewrites earlier submission or certificate evidence.
+
 ## Shared-project implementation and Git practice
 
 The module task definitions are in `lib/alumni-modules.js`. Every level has five
@@ -153,7 +209,7 @@ keep their earlier curriculum rather than receiving an inferred ownership map.
    security/boundary/concurrent-use tests specified in the checkpoint. Published
    smoke tests are a baseline; passing them alone does not certify every rule.
 6. Submit a learning summary (30–4000 characters), actual test evidence
-   (20–8000 characters), and HTTPS repository URL. Submission freezes the entire
+   (20–8000 characters), and your commit/pull-request URL from the assigned team repository. The repository URL is automatic. Submission freezes the entire
    source revision. Later shared edits cannot rewrite submitted evidence.
 7. CC/MC independently accepts/returns every checkpoint using the same displayed
    requirements. Course test files must remain byte-identical to the published

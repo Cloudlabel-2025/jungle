@@ -1,4 +1,5 @@
 import test from "node:test";
+import {githubFixture} from './github-fixture.mjs';
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { connect, models } from "../lib/db.js";
@@ -125,7 +126,7 @@ test("behaviour checks accept equivalent repairs and cannot execute server code"
 test(
   "versioned academy preserves live games, enforces evidence/reviews, and issues exactly one qualified certificate",
   { skip: !process.env.TEST_MONGODB_URI, timeout: 180000 },
-  async () => {
+  async t => {
     const uri = new URL(process.env.TEST_MONGODB_URI);
     uri.pathname = `academy_${Date.now()}`;
     process.env.MONGODB_URI = uri.toString();
@@ -133,6 +134,7 @@ test(
     try {
       const { cc, mc, otherMC, gamers, teams } = await pilotFixture(1),
         teamId = teams[0].id;
+      await githubFixture(t,[cc,mc]);
       await models.TeamLab.create({
         _id: "legacy-lab",
         teamId,
@@ -177,6 +179,7 @@ test(
         (e) => e.status === 409,
       );
       await act(cc, "ENROLL");
+      await act(cc,'SET_TEAM_REPOSITORY',{version:0,repository:{url:'https://github.com/college/legacy-portal',ownerEmail:'college-git@example.edu'}});
       await pinLegacyAcademy(teamId);
       await act(cc, "ENROLL");
       assert.equal(await models.AcademyEnrollment.countDocuments(), 1);
@@ -298,7 +301,7 @@ test(
                 "Synthetic individually built feature and walkthrough evidence for isolated tests.",
               testEvidence:
                 "Synthetic successful tests plus validation, ownership and failure boundary checks.",
-              repositoryUrl: "https://example.invalid/repository",
+              contributionUrl: "https://github.com/college/legacy-portal/pull/12",
               deploymentUrl: "https://example.invalid/camp",
             };
             await act(player, "SUBMIT", {

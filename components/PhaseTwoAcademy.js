@@ -1,5 +1,8 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import TeamRepositoryPanel from './TeamRepositoryPanel';
+import BuildHandInQuest from './BuildHandInQuest';
+import {teamContributionUrl} from '@/lib/team-repository.js';
 import AcademyStars from "./AcademyStars";
 import AcademyObjectivesHub from "./AcademyObjectivesHub";
 import { requestedAcademyWork } from "@/lib/academy-workspace.js";
@@ -587,73 +590,13 @@ function GapRepairMission({ work, run, busy, staff, player, cue }) {
     </section>
   );
 }
-function BuildMission({ work, level, run, busy, staff, teamId, player, cue }) {
-  const retryBlocked = useRetryDiscard(work._id);
-  const [stars, setStars] = useState(3);
-  const [summary, setSummary] = useState(work.evidence?.summary || ""),
-    [tests, setTests] = useState(work.evidence?.testEvidence || ""),
-    [repository, setRepository] = useState(work.evidence?.repositoryUrl || ""),
-    [deployment, setDeployment] = useState(work.evidence?.deploymentUrl || ""),
-    [checks, setChecks] = useState([]),
-    [reason, setReason] = useState("");
-  const [edited, setEdited] = useState(false),
-    proofKey = collegeStorageKey(`academy-proof:${work._id}`);
-  useEffect(() => {
-    if (staff || retryBlocked || work.state !== "WORKING") return;
-    try {
-      const d = JSON.parse(sessionStorage.getItem(proofKey) || "null");
-      if (d && d.version === work.version) {
-        setSummary(d.summary);
-        setTests(d.tests);
-        setRepository(d.repository);
-        setDeployment(d.deployment);
-        setEdited(true);
-      }
-    } catch {}
-  }, []);
-  useEffect(() => {
-    if (
-      !edited ||
-      staff ||
-      retryWorkBlocked(work._id) ||
-      work.state !== "WORKING"
-    )
-      return;
-    try {
-      sessionStorage.setItem(
-        proofKey,
-        JSON.stringify({
-          version: work.version,
-          summary,
-          tests,
-          repository,
-          deployment,
-        }),
-      );
-    } catch {}
-  }, [
-    summary,
-    tests,
-    repository,
-    deployment,
-    edited,
-    staff,
-    work.state,
-    work.version,
-    proofKey,
-  ]);
+function BuildMission(props){
+  return props.staff ? <StaffBuildMission {...props}/> : <BuildHandInQuest {...props}/>;
+}
+function StaffBuildMission({ work, level, run, busy, staff, teamId, player, cue, teamRepository }) {
+  const [stars,setStars]=useState(3),[checks,setChecks]=useState([]),[reason,setReason]=useState('');
   return (
     <section className="academy-build">
-      {!staff && (
-        <MissionDialogue
-          work={work}
-          level={level}
-          player={player}
-          busy={busy}
-          explanation={summary}
-          cue={cue}
-        />
-      )}
       <h3>
         {work.feature} · {level.skills}
       </h3>
@@ -661,6 +604,7 @@ function BuildMission({ work, level, run, busy, staff, teamId, player, cue }) {
       <p>
         {work.featureGoal}
       </p>
+      {!staff&&<TeamRepositoryPanel repository={teamRepository} compact/>}
       {work.evidence?.summary && (
         <article>
           <h4>Submitted evidence · revision {work.submissionVersion}</h4>
@@ -688,88 +632,8 @@ function BuildMission({ work, level, run, busy, staff, teamId, player, cue }) {
           )}
           <p>Saved project snapshot: version {work.evidence.projectVersion}</p>
           <SourceReview teamId={teamId} workId={work._id} />
+          {work.evidence.contributionUrl&&<p className="academy-git-evidence"><a href={work.evidence.contributionUrl} target="_blank" rel="noopener noreferrer">Player's commit / pull request</a></p>}
         </article>
-      )}
-      {work.canWork && !staff && !retryBlocked && work.state === "WORKING" && (
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            await run({
-              action: "SUBMIT",
-              workId: work._id,
-              version: work.version,
-              evidence: {
-                summary,
-                testEvidence: tests,
-                repositoryUrl: repository,
-                deploymentUrl: deployment,
-              },
-            });
-          }}
-        >
-          <p>
-            Build and save your code in the project studio below. Submit real
-            evidence; your Guide will inspect the saved source and verify these
-            outcomes.
-          </p>
-          <label>
-            What did you build, verify and learn?
-            <textarea
-              required
-              minLength={30}
-              maxLength={4000}
-              value={summary}
-              onChange={(e) => {
-                setSummary(e.target.value);
-                setEdited(true);
-              }}
-            />
-          </label>
-          <label>
-            Test results, boundary cases and how to reproduce them
-            <textarea
-              required
-              minLength={20}
-              maxLength={8000}
-              value={tests}
-              onChange={(e) => {
-                setTests(e.target.value);
-                setEdited(true);
-              }}
-            />
-          </label>
-          <div className="academy-form-row">
-            <label>
-              Repository URL
-              <input
-                required
-                type="url"
-                value={repository}
-                onChange={(e) => {
-                  setRepository(e.target.value);
-                  setEdited(true);
-                }}
-              />
-            </label>
-            {level.number >= 9 && (
-              <label>
-                Deployed application URL
-                <input
-                  required
-                  type="url"
-                  value={deployment}
-                  onChange={(e) => {
-                    setDeployment(e.target.value);
-                    setEdited(true);
-                  }}
-                />
-              </label>
-            )}
-          </div>
-          <button className="btn primary" disabled={busy}>
-            Submit saved feature for review <ArrowRight size={16} />
-          </button>
-        </form>
       )}
       {staff && work.state === "REVIEW" && (
         <form
@@ -853,6 +717,7 @@ export default function PhaseTwoAcademy({
   onProgress,
   initialPlayerId,
   playSession,
+  repositoryOnly = false,
 }) {
   const staff = user.role !== "GAMER",
     [teams, setTeams] = useState([]),
@@ -880,6 +745,8 @@ export default function PhaseTwoAcademy({
   }, [missionCue]);
   const generation = useRef(0);
   const actionSequence = useRef(0);
+  const projectSave = useRef(null);
+  function registerProjectSave(save){projectSave.current=save;}
   useEffect(
     () => () => {
       generation.current++;
@@ -1241,6 +1108,7 @@ export default function PhaseTwoAcademy({
       if (n === generation.current) setError(e.message);
       if (
         (body.files && body.workId) ||
+        (body.action === "SUBMIT" && work?.kind === "BUILD") ||
         ["RETRY_LEVEL", "CANCEL_RETRY"].includes(body.action)
       )
         throw e;
@@ -1367,19 +1235,17 @@ export default function PhaseTwoAcademy({
     {milestoneCompanion}
     <header className="focused-lab-heading"><Link href={`/gamer/objectives?level=${selected}`} className="lab-tool">← Objectives</Link>
       <span className="focused-lab-caption"><strong>Code Lab</strong><small>Level {selected} · {level.name}</small></span>
-      {work?.kind === "BUILD" && <div className="button-row"><button className="lab-tool" onClick={() => setLabPanel("requirements")}>Requirements</button><button className="lab-tool" onClick={() => setLabPanel("submission")}>Submit evidence</button></div>}
+      {work?.kind === "BUILD" && <div className="button-row"><button className="lab-tool" onClick={() => setLabPanel("requirements")}>Requirements</button></div>}
     </header>
     {error && <p role="alert" className="callout">{error} <button className="lab-tool" disabled={busy} onClick={reload}>Refresh saved status</button></p>}
+    {level.unlocked && work?.kind === 'BUILD' && <BuildMission key={work._id} work={work} level={level} run={run} busy={busy} staff={false} teamId={team} player={user} teamRepository={data.teamRepository} onBeforeSubmit={()=>projectSave.current?.()}/>}
     {!level.unlocked ? <p className="callout">Complete the previous level and wait for CC/MC approval before opening this workspace.</p>
       : !work ? <section className="objectives-task-brief"><h3>Choose your objective first</h3><p>Read your assigned task, then open it here to code.</p><Link className="btn primary" href={`/gamer/objectives?level=${selected}`}>View objectives</Link></section>
       : work.kind === "FOUNDATION" ? work.puzzle ? <FoundationMission key={work._id} teamId={team} work={work} run={run} busy={busy} staff={false} player={user} cue={missionCue} workspaceOnly onCrewProgress={() => openObjectives(selected, "team")}/>
         : <p className="callout">This task is locked. Open Objectives to see its prerequisites.</p>
       : work.kind === "REPAIR" ? <RepairMission key={work._id} work={work} run={run} busy={busy} staff={false} player={user} cue={missionCue}/>
-      : <><h3 className="focused-project-title">{work.feature} · {level.skills}</h3><Studio teamId={team} userId={user._id} staff={work.state !== "WORKING" || !work.canWork || retryWorkBlocked(work._id)} level={selected} projectKey={level.version} initialPath={work.brief?.artifacts?.[0]}/></>}
-    {work && labPanel && <FoundationPanel title={labPanel === "submission" ? "Submit your objective" : "Task requirements"} onClose={() => setLabPanel(null)}>
-      {labPanel === "submission" ? <BuildMission key={work._id} work={work} level={level} run={run} busy={busy} staff={false} teamId={team} player={user} cue={missionCue}/>
-        : <><p>{work.featureGoal || level.mission}</p><ul>{(work.brief?.requirements || level.criteria).map((text,i) => <li key={i}>{text}</li>)}</ul>{work.brief?.artifacts && <p>Contribution file: <code>{work.brief.artifacts.join(", ")}</code></p>}</>}
-    </FoundationPanel>}
+      : <div><h3 className="focused-project-title">{work.feature} · {level.skills}</h3><Studio teamId={team} userId={user._id} staff={level.version === "alumni-onboarding-v1" ? false : work.state !== "WORKING" || !work.canWork || retryWorkBlocked(work._id)} level={selected} projectKey={level.version} initialPath={work.brief?.artifacts?.[0]} teamRepository={data.teamRepository} onRegisterSave={registerProjectSave}/></div>}
+    {work && labPanel === 'requirements' && <section className="build-hand-in-surface" aria-label="Task requirements"><button type="button" className="lab-tool" onClick={()=>setLabPanel(null)}>Close requirements</button><p>{work.featureGoal || level.mission}</p><ul>{(work.brief?.requirements || level.criteria).map((text,i)=><li key={i}>{text}</li>)}</ul></section>}
   </section>;
 
   if (staff) return (
@@ -1388,7 +1254,7 @@ export default function PhaseTwoAcademy({
         {teams.map(t => <button type="button" className="lab-tool" key={t.id} disabled={busy}
           aria-pressed={team === t.id} onClick={() => setTeam(t.id)}>{t.name}</button>)}
       </div>}
-      <div className="academy-review-toolbar">
+      {!repositoryOnly&&<div className="academy-review-toolbar">
         <nav aria-label="Choose a level to review">
           {data?.levels.filter(l => data.works.some(w => w.level === l.number)).map(l => (
             <button type="button" className="lab-tool" key={l.number} disabled={busy}
@@ -1396,10 +1262,12 @@ export default function PhaseTwoAcademy({
           ))}
         </nav>
         {team && <button type="button" className="lab-tool" disabled={busy} onClick={reload}>Refresh review</button>}
-      </div>
+      </div>}
       {error && <p className="academy-error" role="alert">{error}</p>}
+      {repositoryOnly&&team&&<button type="button" className="lab-tool" disabled={busy} onClick={reload}>Refresh repository assignments</button>}
+      {data&&<TeamRepositoryPanel key={team} repository={data.teamRepository} team={data.team} members={data.members} staff busy={busy} run={run}/>}
       {!data && !error && <p role="status">{team ? "Loading player work…" : "Choose a team to review."}</p>}
-      {data && level && <AcademyLevelReviewPanel key={`${team}:${selected}`} data={data} level={level}
+      {!repositoryOnly && data && level && <AcademyLevelReviewPanel key={`${team}:${selected}`} data={data} level={level}
         user={user} staff busy={busy} run={run} initialPlayerId={initialPlayerId}
         renderSource={(w, onInspect) => <SourceReview key={`${w._id}:${w.version}`} teamId={team} workId={w._id} onInspect={onInspect}/>}
       />}
@@ -1673,6 +1541,7 @@ export default function PhaseTwoAcademy({
                   userId={user._id}
                   staff={staff}
                   level={selected}
+                  teamRepository={data.teamRepository}
                 />
               ) : (
                 <>
@@ -1855,6 +1724,7 @@ export default function PhaseTwoAcademy({
                         />
                       ) : (
                         <BuildMission
+                          teamRepository={data.teamRepository}
                           work={work}
                           level={level}
                           run={run}

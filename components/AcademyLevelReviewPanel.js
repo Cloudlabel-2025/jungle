@@ -389,6 +389,7 @@ function PlayerReview({
                 ? "Accepted task evidence"
                 : "Not yet passed / not submitted"}
           </p>
+          {work.kind==='BUILD'&&work.evidence?.repositoryUrl&&<div className="academy-git-evidence"><a href={work.evidence.repositoryUrl} target="_blank" rel="noopener noreferrer">Submitted team repository</a>{work.evidence.contributionUrl?<a href={work.evidence.contributionUrl} target="_blank" rel="noopener noreferrer">Player's commit / pull request</a>:<span>Earlier submission · no separate Git contribution link recorded</span>}</div>}
           {work.state === "WORKING" && work.review?.decision === "RETURN" && (
             <p className="academy-correction-status">
               Returned for corrections by CC/MC. The earlier submission is

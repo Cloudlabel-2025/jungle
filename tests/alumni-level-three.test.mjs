@@ -1,4 +1,5 @@
 import test from "node:test";
+import {githubFixture} from './github-fixture.mjs';
 import assert from "node:assert/strict";
 import mongoose from "mongoose";
 import { transform } from "esbuild";
@@ -210,7 +211,7 @@ test("starter is bounded, compilable and publishes the exact contracts and tests
 test(
   "Mongo-backed Level 3: exact assignments, sealed contributions, independent review and idempotent release",
   { skip: !process.env.TEST_MONGODB_URI, timeout: 180000 },
-  async () => {
+  async t => {
     const uri = new URL(process.env.TEST_MONGODB_URI);
     uri.pathname = `/alumni_level3_${Date.now()}`;
     process.env.MONGODB_URI = uri.toString();
@@ -219,6 +220,8 @@ test(
       const { gamers, cc, teams } = await pilotFixture(1),
         teamId = teams[0].id,
         enrollmentId = `academy:${teamId}`;
+      await githubFixture(t,[cc]);
+      await academyAction(cc,{teamId,action:'SET_TEAM_REPOSITORY',version:0,repository:{url:'https://github.com/college/alumni',ownerEmail:'college-git@example.edu'}});
       await models.User.updateMany(
         { _id: { $in: gamers.slice(3).map((p) => p._id) } },
         { $set: { active: false } },
@@ -320,7 +323,7 @@ test(
           "I implemented this checkpoint and learned how its integration contract works.",
         testEvidence:
           "Actual synthetic test evidence recorded for staff validation of this checkpoint.",
-        repositoryUrl: "https://example.test/alumni",
+        contributionUrl: "https://github.com/college/alumni/commit/abcdef1234567",
       };
       const submit = () =>
         academyAction(gamers[0], {
@@ -340,7 +343,7 @@ test(
           "src/App.jsx": project.files["src/App.jsx"] + "\n// unrelated edit",
         },
       }), error => error.status === 403 && /Read-only files/.test(error.message));
-      await assert.rejects(submit(), /Save your own code contribution/);
+      await assert.rejects(submit(), /Save a change to one of this task/);
       project = await academyProject(gamers[0], teamId);
       const artifact = target.brief.artifacts[0],
         changed = {

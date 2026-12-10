@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import dynamic from 'next/dynamic';
 import {
   Radio,
   MonitorPlay,
@@ -14,6 +15,7 @@ import FoundationPanel from "./FoundationPanel";
 import AcademyLevelMission from "./AcademyLevelMission";
 import { useWorkspace } from "./WorkspaceContext";
 import AvatarPortrait from "./AvatarPortrait";
+const TeamRepositories=dynamic(()=>import('./PhaseTwoAcademy'));
 
 function LiveViewer({ player, onClose }) {
   const video = useRef(null),
@@ -212,6 +214,7 @@ export default function PlayerMonitor() {
     data?.players.filter((p) =>
       `${p.name} ${p.team}`.toLowerCase().includes(query.toLowerCase()),
     ) || [];
+  if(view?.kind==='repositories')return <section className="academy-review-page"><header className="academy-review-page-heading"><div><small>PHASE 2 / TEAM SETUP</small><h1>Team repositories</h1></div><button type="button" className="lab-tool" onClick={()=>setView(null)}>Back to player monitor</button></header><TeamRepositories user={user} repositoryOnly/></section>;
   if (view?.kind === "review")
     return (
       <AcademyLevelMission
@@ -238,6 +241,7 @@ export default function PlayerMonitor() {
           </p>
         </div>
         <div className="monitor-summary">
+          <button className="lab-tool" type="button" onClick={()=>setView({kind:'repositories'})}>Team repositories</button>
           <Users size={19} />
           {data?.players.filter((p) => p.status === "ACTIVE").length || 0}{" "}
           active · {data?.players.length || 0} players

@@ -1,0 +1,43 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import React from 'react';
+import {build} from 'esbuild';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {githubIdentity,githubRepository,githubJson} from '../lib/github-api.js';
+import {githubState,readGithubState,sealGithub,openGithub} from '../lib/github-crypto.js';
+test('OAuth state expires, tampering fails and credentials are encrypted',t=>{
+ const old=process.env.SESSION_SECRET;process.env.SESSION_SECRET='github-crypto-test-key-at-least-32-characters';t.after(()=>{if(old===undefined)delete process.env.SESSION_SECRET;else process.env.SESSION_SECRET=old;});
+ const state=githubState('https://portal.example',1000);assert.equal(readGithubState(state,1001).origin,'https://portal.example');
+ assert.throws(()=>readGithubState(state,601001));assert.throws(()=>readGithubState(state+'x',1001));assert.throws(()=>githubState('https://portal.example/path'));
+ const encrypted=sealGithub('test-private-token');assert.equal(openGithub(encrypted),'test-private-token');assert.ok(!JSON.stringify(encrypted).includes('test-private-token'));assert.throws(()=>openGithub({...encrypted,data:'bad'}));
+});
+test('GitHub requires a verified account email and current management permission, never just public repository existence',async()=>{
+ const requests=[],fetch=async(url,init)=>{requests.push({url,init});return {ok:true,json:async()=>url.includes('/user/emails')?[{email:'wrong@example.edu',verified:false,primary:true},{email:'verified@example.edu',verified:true}]:url.endsWith('/user')?{id:12,login:'manager'}:{id:34,html_url:'https://github.com/college/portal',full_name:'college/portal',permissions:{admin:true}}};};
+ assert.equal((await githubIdentity('private-token',{fetch})).email,'verified@example.edu');
+ assert.equal((await githubRepository('private-token','https://github.com/college/portal',{fetch})).permission,'admin');
+ assert.ok(requests.every(r=>r.init.redirect==='error'&&r.init.headers.authorization==='Bearer private-token'));
+ await assert.rejects(githubRepository('x','https://gitlab.com/college/portal',{fetch}),/require a GitHub/);
+ await assert.rejects(githubRepository('x','https://github.com/college/portal',{fetch:async()=>({ok:true,json:async()=>({permissions:{pull:true}})})}),/Admin or Maintain/);
+ await assert.rejects(githubIdentity('x',{fetch:async url=>({ok:true,json:async()=>url.includes('emails')?[]:{id:1,login:'public',email:'unproven@example.edu'}})}),/Verify an email/);
+ for(const status of [401,403,404,429,500])await assert.rejects(githubJson('/user','x',{fetch:async()=>({ok:false,status})}),error=>!error.message.includes('private-token'));
+ await assert.rejects(githubJson('/user','x',{fetch:async()=>{throw Error('sensitive network detail');}}),error=>error.status===503&&!error.message.includes('sensitive'));
+});
+const text=node=>typeof node==='string'?node:Array.isArray(node)?node.map(text).join(''):node?.props?text(node.props.children):'';
+const find=(node,predicate)=>Array.isArray(node)?node.map(n=>find(n,predicate)).find(Boolean):node?.props?(predicate(node)?node:find(node.props.children,predicate)):undefined;
+test('Connect GitHub accepts only its own popup, callback origin and matching state',async t=>{
+ const output=await build({entryPoints:['components/GitHubConnect.js'],bundle:true,packages:'external',platform:'node',format:'cjs',write:false,alias:{'@':resolve('.')},loader:{'.js':'jsx'},jsx:'automatic'});
+ const values=[],refs=[];let cursor=0,refCursor=0,listener;
+ const react={...React,useEffect(){},useRef(initial){return refs[refCursor++]||=( {current:initial});},useState(initial){const index=cursor++;if(!(index in values))values[index]=initial;return[values[index],value=>values[index]=value];}};
+ const module={exports:{}},require=createRequire(import.meta.url);new Function('require','module','exports',output.outputFiles[0].text)(id=>id==='react'?react:require(id),module,module.exports);
+ const oldWindow=globalThis.window,oldFetch=globalThis.fetch,actions=[];
+ const popup={location:{href:'about:blank'},closed:false,close(){this.closed=true;}};
+ globalThis.window={open:()=>popup,addEventListener:(name,fn)=>{listener=fn;},removeEventListener(){}};
+ globalThis.fetch=async(url,init)=>{const body=JSON.parse(init.body);actions.push(body);return{ok:true,json:async()=>body.action==='connect'?{authorizationUrl:'https://github.com/login/oauth/authorize',callbackOrigin:'https://app.example',state:'known-state'}:{connected:true,login:'college',email:'verified@example.edu'}};};
+ t.after(()=>{refs[0]?.current?.();if(oldWindow===undefined)delete globalThis.window;else globalThis.window=oldWindow;globalThis.fetch=oldFetch;});
+ let connected;const render=()=>{cursor=0;refCursor=0;return module.exports.default({onConnection:value=>{connected=value;}});};
+ await find(render(),n=>n.type==='button'&&text(n).includes('Connect GitHub')).props.onClick();
+ const event={source:popup,origin:'https://app.example',data:{type:'vow-github-complete',state:'known-state',code:'one-time-code'}};
+ await listener({...event,origin:'https://evil.example'});await listener({...event,source:{}});await listener({...event,data:{...event.data,state:'wrong'}});assert.equal(actions.length,1);
+ await listener(event);assert.equal(actions.length,2);assert.equal(connected.email,'verified@example.edu');assert.equal(popup.closed,true);assert.match(text(render()),/Email verified/);
+});

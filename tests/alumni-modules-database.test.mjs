@@ -5,6 +5,7 @@ import {connect,models} from '../lib/db.js';
 import {pilotFixture} from './academy-fixture.mjs';
 import {academyAction,academyProject,academySnapshot} from '../lib/academy.js';
 import {alumniProjectId} from '../lib/alumni-curriculum.js';
+import {canEditProjectFile,projectFilePresentation} from '../lib/alumni-file-rules.js';
 
 test('Mongo-backed progression through all alumni levels retains one project, 25 tasks, ownership and staff gates',
  {skip:!process.env.TEST_MONGODB_URI,timeout:180000},async()=>{
@@ -36,6 +37,10 @@ test('Mongo-backed progression through all alumni levels retains one project, 25
    assert.equal(JSON.parse(project.files['course/level.json']).level,level);
    for(const [path,value] of Object.entries(retained))assert.equal(project.files[path],value,'Earlier source is preserved');
    const own=rows.find(w=>w.userId===active[0]._id),other=rows.find(w=>w.userId!==active[0]._id),path=own.brief.artifacts[0],otherPath=other.brief.artifacts[0];
+   const scoped=await academyProject(active[0],teamId,undefined,level);
+   assert.equal(canEditProjectFile(scoped.fileAccess,path),true,'current-level assigned source is editable');
+   assert.equal(canEditProjectFile(scoped.fileAccess,otherPath),false,'teammate source stays read-only');
+   assert.equal(projectFilePresentation(scoped.fileAccess,path,level,active[0]._id).taskNumber,own.taskNumber,'file overlay matches the Objectives task number');
    await assert.rejects(academyAction(active[0],{teamId,action:'SAVE_PROJECT',version:project.version,files:{...project.files,[otherPath]:'forged teammate change'}}),e=>e.status===403);
    await assert.rejects(academyAction(active[0],{teamId,action:'SAVE_PROJECT',version:project.version,files:{...project.files,'course/level.json':'{"level":10}'}}),e=>e.status===403);
    const changed={...project.files,[path]:project.files[path]+`\n// player contribution level ${level}`};

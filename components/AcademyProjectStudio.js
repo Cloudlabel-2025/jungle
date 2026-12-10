@@ -3,10 +3,12 @@ import { useEffect, useState, useRef, useMemo } from "react";
 import dynamic from "next/dynamic";
 import LabWorkspace from "./LabWorkspace";
 import LabBrowser from "./LabBrowser";
+import TeamRepositoryPanel from './TeamRepositoryPanel';
 import fetch, { collegeStorageKey } from "@/lib/college-fetch.js";
 import { Save, Download, Terminal, RefreshCw } from "lucide-react";
 import { recoverTeamDraft } from "@/lib/team-lab-merge.js";
 import { canEditProjectFile, projectFileGrant, projectFilePresentation, blockedProjectPaths, permittedProjectDraft } from "@/lib/alumni-file-rules.js";
+import { retryWorkBlocked } from "@/lib/academy-retry-client.js";
 const Editor = dynamic(() => import("./TeamCodeEditor"), {
   ssr: false,
   loading: () => <p>Opening editor…</p>,
@@ -24,6 +26,8 @@ export default function AcademyProjectStudio({
   level = 5,
   projectKey = "legacy",
   initialPath,
+  teamRepository,
+  onRegisterSave,
 }) {
   const [files, setFiles] = useState(null),
     [base, setBase] = useState(null),
@@ -40,6 +44,7 @@ export default function AcademyProjectStudio({
   const [fileAccess, setFileAccess] = useState(null),
     [fileTab, setFileTab] = useState("all"),
     [recovery, setRecovery] = useState(null);
+  const [fileHint, setFileHint] = useState(null);
   const alumni = projectKey === "alumni-onboarding-v1" || fileAccess?.restricted === true;
   useEffect(() => setIsolated(window.crossOriginIsolated), []);
   useEffect(() => { if (initialPath) setActive(initialPath); }, [initialPath]);
@@ -54,11 +59,27 @@ export default function AcademyProjectStudio({
     if(!presentationCache.has(path))presentationCache.set(path,projectFilePresentation(fileAccess,path,level,userId));
     return presentationCache.get(path);
   };
-  const editable = path => !staff && !presentation(path).outside && canEditProjectFile(fileAccess, path);
+  const editable = path => !staff && !presentation(path).outside && canEditProjectFile(fileAccess, path) && !retryWorkBlocked(projectFileGrant(fileAccess,path)?.workId);
+  const openable = path => staff || !presentation(path).outside;
+  const fileState = path => openable(path) ? presentation(path).state : "Locked · Unavailable in this level";
+  function fileLabel(path) {
+    const info=presentation(path);
+    return `${info.level ? `Level ${info.level}${info.taskNumber ? ` · Task ${info.taskNumber}` : ""}` : "Shared course file"} · ${info.ownerName} · ${fileState(path)}`;
+  }
+  function showFileHint(event,path) {
+    const rect=event.currentTarget.getBoundingClientRect();
+    setFileHint({path,left:Math.max(12,Math.min(rect.right+12,window.innerWidth-332)),top:Math.max(12,Math.min(rect.top,window.innerHeight-100))});
+  }
   function selectFileTab(tab) {
     setFileTab(tab);
-    const matches = path => tab === "all" || ((projectFileGrant(fileAccess, path)?.userId === userId) === (tab === "mine"));
-    if (!matches(active)) setActive(Object.keys(files).sort().find(matches) || active);
+    setFileHint(null);
+    const matches = path => matchesFileTab(path,tab);
+    if (!matches(active) || !openable(active)) setActive(Object.keys(files).sort().find(path => matches(path) && openable(path)) || "");
+  }
+  function matchesFileTab(path,tab=fileTab) {
+    if (!fileAccess?.restricted || tab === "all") return true;
+    if (tab === "current") return presentation(path).level === level;
+    return (projectFileGrant(fileAccess,path)?.userId === userId) === (tab === "mine");
   }
   function retainRecovery(draft) {
     setRecovery(draft);
@@ -89,9 +110,10 @@ export default function AcademyProjectStudio({
       const result = await r.json();
       if (!r.ok) throw Error(result.error);
       if (!live.current) return;
-      setFileAccess(result.fileAccess);
-      setActive(path => Object.hasOwn(result.files, path) ? path :
-        Object.keys(result.files).sort().find(p => canEditProjectFile(result.fileAccess, p)) || Object.keys(result.files)[0]);
+      setFileAccess({...result.fileAccess,teamRepository:result.teamRepository});
+      const allowed = path => staff || !projectFilePresentation(result.fileAccess,path,level,userId).outside;
+      setActive(path => Object.hasOwn(result.files,path) && allowed(path) ? path :
+        Object.keys(result.files).sort().find(p => allowed(p) && canEditProjectFile(result.fileAccess,p)) || Object.keys(result.files).sort().find(allowed) || "");
       if (dirty) {
         const merged = recoverTeamDraft(
           { base, files, conflicts },
@@ -157,10 +179,16 @@ export default function AcademyProjectStudio({
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
-  async function save() {
-    if (staff || busy || !dirty || conflicts.length) return;
+  useEffect(()=>{
+    onRegisterSave?.(()=>save(true));
+    return ()=>onRegisterSave?.(null);
+  },[onRegisterSave,files,base,version,busy,conflicts,fileAccess,staff]);
+  async function save(forSubmission=false) {
+    const strict=forSubmission===true;
+    if (staff || busy || conflicts.length) { if(strict)throw Error('Finish loading or resolve the team changes in Code Lab before handing in.'); return; }
+    if (!dirty) return true;
     const blocked = blockedProjectPaths(fileAccess, base, files);
-    if (blocked.length) { setError(`Read-only files cannot be changed: ${blocked.join(", ")}. Download your draft for recovery and load team changes.`); return; }
+    if (blocked.length) { const message=`Read-only files cannot be changed: ${blocked.join(", ")}. Download your draft for recovery and load team changes.`; setError(message); if(strict)throw Error(message); return; }
     setBusy(true);
     setError("");
     try {
@@ -181,8 +209,10 @@ export default function AcademyProjectStudio({
       setBase(files);
       sessionStorage.removeItem(key);
       onSaved?.();
+      return true;
     } catch (e) {
       setError(e.message);
+      if(strict)throw e;
     } finally {
       setBusy(false);
     }
@@ -226,7 +256,7 @@ export default function AcademyProjectStudio({
             <Download size={16} />
             Download project
           </button>
-          {!staff && (
+          {!staff && !onRegisterSave && (
             <button
               className="btn primary"
               disabled={!dirty || busy || conflicts.length > 0}
@@ -328,27 +358,32 @@ export default function AcademyProjectStudio({
       {files && (
         <LabWorkspace storageKey={`project:${userId}`} panels={[{id:"files",label:"Files",selector:".academy-code-layout nav"},{id:"editor",label:"Editor",selector:".academy-code-editor"},{id:"output",label:"Output",selector:".academy-browser-panel"},...(isolated?[{id:"terminal",label:"Terminal",selector:".team-terminal"}]:[])]} flatten={[".academy-code-layout"]}>
           <div className="academy-code-layout">
-            <nav aria-label="Project files">
+            <nav aria-label="Project files" onScroll={() => setFileHint(null)}>
               {fileAccess?.restricted && (
                 <div className="button-row academy-file-tabs" aria-label="File access">
                   <button className={`btn${fileTab === "all" ? " primary" : ""}`} type="button" aria-pressed={fileTab === "all"} onClick={() => selectFileTab("all")}>All project files</button>
+                  <button className={`btn${fileTab === "current" ? " primary" : ""}`} type="button" aria-pressed={fileTab === "current"} onClick={() => selectFileTab("current")}>Current level · {level}</button>
                   <button className={`btn${fileTab === "mine" ? " primary" : ""}`} type="button" aria-pressed={fileTab === "mine"} onClick={() => selectFileTab("mine")}>My files</button>
                   <button className={`btn${fileTab === "team" ? " primary" : ""}`} type="button" aria-pressed={fileTab === "team"} onClick={() => selectFileTab("team")}>Team files · Read only</button>
                 </div>
               )}
               {Object.keys(files)
-                .filter(path => !fileAccess?.restricted || fileTab === "all" || (fileTab === "mine" ? projectFileGrant(fileAccess, path)?.userId === userId : projectFileGrant(fileAccess, path)?.userId !== userId))
+                .filter(path => matchesFileTab(path))
                 .sort()
                 .map((path) => (
                   <button
                     key={path}
                     className={`academy-project-file${presentation(path).outside ? " is-other-level" : ""}${presentation(path).mine && !presentation(path).outside ? " is-owned" : ""}`}
-                    title={`${path} · ${presentation(path).ownerName} · ${presentation(path).state}`}
+                    aria-label={`${path} · ${fileLabel(path)}`}
+                    onMouseEnter={event => showFileHint(event,path)}
+                    onMouseLeave={() => setFileHint(null)}
+                    onFocus={event => showFileHint(event,path)}
+                    onBlur={() => setFileHint(null)}
                     aria-current={active === path ? "page" : undefined}
-                    onClick={() => setActive(path)}
+                    aria-disabled={!openable(path) || undefined}
+                    onClick={() => { if (openable(path)) setActive(path); }}
                   >
                     <span className="academy-project-file-path">{path}</span>
-                    {fileAccess?.restricted && <small>{presentation(path).level ? `Level ${presentation(path).level} · ` : ""}{presentation(path).ownerName} · {presentation(path).state}</small>}
                   </button>
                 ))}
               {!staff && (fileAccess?.restricted === false || (fileTab !== "team" && fileAccess?.grants.some(g => g.writable))) && (
@@ -379,15 +414,14 @@ export default function AcademyProjectStudio({
               )}
             </nav>
             <div className="academy-code-editor">
-              <p role="status"><strong>{active}</strong> · {presentation(active).ownerName} · {presentation(active).level ? `Level ${presentation(active).level} · ` : ""}{editable(active) ? "Assigned to you · Editable" : presentation(active).state}</p>
-              {presentation(active).outside && <p className="callout">This file belongs to Level {presentation(active).level}. You are playing Level {level}. Its source is available for reference; continue your assigned current-level files.</p>}
-              <Editor
+              <p role="status"><strong>{active}</strong> · {fileLabel(active)}{editable(active) ? " · Editable" : ""}</p>
+              {!openable(active) || !active ? <p className="callout">This file is locked. Open a current Level {level} file to continue.</p> : <Editor
                 path={active}
                 value={files[active] || ""}
                 disabled={!editable(active) || busy}
                 onChange={(value) => { if (editable(active)) setFiles((old) => ({ ...old, [active]: value })); }}
                 onSave={save}
-              />
+              />}
             </div>
           </div>
           {isolated && (
@@ -402,11 +436,12 @@ export default function AcademyProjectStudio({
           <section className="academy-browser-panel"><LabBrowser title={alumni ? "Alumni portal application preview" : "Camp Hub application preview"} src={preview}/></section>
         </LabWorkspace>
       )}
+      {level>=3&&<TeamRepositoryPanel repository={teamRepository??fileAccess?.teamRepository} compact/>}
       {files&&<>
           {fileAccess?.restricted && !staff && (
             <section aria-label="Your supporting-file locations">
               <h4>Your supporting files</h4>
-              <p>View every team file. Edit only files belonging to your working tasks; submitted and accepted files are read-only. Ask the assigned owner to make shared changes.</p>
+              <p>Open current-level files only. Teammates’ files, submitted and accepted files are read-only. Edit files belonging to your working tasks. Blurred files are locked.</p>
               {fileAccess.grants.filter(g => g.userId === userId && g.writable && g === projectFileGrant(fileAccess, active)).map(g => <p key={g.workId}><strong>{g.assignmentId}</strong> · Supporting folders: {g.prefixes.join(", ")} · Extra tests: {g.testPrefixes.map(p => `${p}NAME.test.js`).join(", ")}</p>)}
             </section>
           )}
@@ -425,6 +460,11 @@ export default function AcademyProjectStudio({
           </p>
       {!isolated&&<a className="btn" href={`/code-studio?workspace=academy&level=${level}&team=${encodeURIComponent(teamId)}`} target="_blank" rel="noopener noreferrer">Open full Node.js coding studio</a>}
       </>}
+      {fileHint && <div role="tooltip" className="academy-file-hint" style={{left:fileHint.left,top:fileHint.top}}>
+        <strong>{fileLabel(fileHint.path).split(" · ").slice(0,presentation(fileHint.path).taskNumber ? 2 : 1).join(" · ")}</strong>
+        <span>{presentation(fileHint.path).ownerName}</span>
+        <span>{fileState(fileHint.path)}</span>
+      </div>}
     </section>
   );
 }
