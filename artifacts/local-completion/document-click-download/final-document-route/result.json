@@ -1,0 +1,63 @@
+{
+  "passed": false,
+  "syntheticOnly": true,
+  "checks": [
+    {
+      "label": "anonymous passport denied",
+      "status": 401
+    },
+    {
+      "label": "GAMER authorized passport",
+      "status": 200
+    },
+    {
+      "label": "MISSION_COMMANDER authorized passport",
+      "status": 200
+    },
+    {
+      "label": "CENTRE_COMMAND authorized passport",
+      "status": 200
+    },
+    {
+      "label": "peer private document denied",
+      "status": 403
+    },
+    {
+      "label": "unassigned MC denied",
+      "status": 403
+    },
+    {
+      "label": "GAMER authorized certificate",
+      "status": 200
+    },
+    {
+      "label": "MISSION_COMMANDER authorized certificate",
+      "status": 200
+    },
+    {
+      "label": "CENTRE_COMMAND authorized certificate",
+      "status": 200
+    },
+    {
+      "label": "peer private document denied",
+      "status": 403
+    },
+    {
+      "label": "unassigned MC denied",
+      "status": 403
+    },
+    {
+      "label": "browser authenticated PDF bytes",
+      "status": 200
+    }
+  ],
+  "failure": {
+    "message": "click target is visible and unobstructed: a[href=\"/api/pilot/files/937fabc7-71e7-46a5-ba2f-e6e470fe3949\"]"
+  },
+  "browserState": {
+    "url": "http://127.0.0.1:3194/gamer/rewards?programme=rewards",
+    "text": "↻\nTurn your phone to play\n\nVOW is played in landscape. Rotate your phone to continue your journey."
+  },
+  "browserErrors": [],
+  "externalChecks": "BLOCKED"
+}

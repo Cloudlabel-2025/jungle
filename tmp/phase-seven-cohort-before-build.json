@@ -1,0 +1,130 @@
+{
+  "checkedAt": "2026-12-11T07:21:15.687Z",
+  "readOnly": true,
+  "colleges": [
+    {
+      "college": "college-for-test",
+      "cohorts": [
+        {
+          "id": "alpha",
+          "name": "Alpha Cohort 2026",
+          "currentWeek": 1,
+          "progressionMode": "COMPLETION",
+          "graduationPolicy": null,
+          "recoveryPublished": false,
+          "publications": 0,
+          "sprints": [],
+          "academy": [],
+          "baselineRecords": 2,
+          "fingerprints": {
+            "programs": "74d1b1304079448f59b7f90d3ddba7e7e3be113f19398a2b8c142739c52270e3",
+            "sprints": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "enrollments": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "works": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "assignments": "d6afa27d83067079b8b7a7c363d54b4183a96b73badead6225db61b647b8aa66",
+            "dayOneSetups": "204171f782b79ab73543a4b8d8a58118ae2c1fe0ff4562c41e06f81e43c8546a",
+            "dayOneRecords": "690250a9ad0dc8d51d36bcd6f1de56ea51520901efbfc80a693d13c6edf10f5e",
+            "researchSelections": "f18286961627a585aacb453cb32132a540236e7852d0a16557282d386e8adb08"
+          },
+          "players": 27
+        }
+      ]
+    },
+    {
+      "college": "second-college",
+      "cohorts": [
+        {
+          "id": "alpha",
+          "name": "2026 - Batch",
+          "currentWeek": 1,
+          "progressionMode": null,
+          "graduationPolicy": null,
+          "recoveryPublished": false,
+          "publications": 0,
+          "sprints": [],
+          "academy": [],
+          "baselineRecords": 0,
+          "fingerprints": {
+            "programs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "sprints": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "enrollments": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "works": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "assignments": "f91c9ce3bc2130a0d9fe9443f20a90cd0dcd28adf31acce1c9e7a6a6bff85b0a",
+            "dayOneSetups": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "dayOneRecords": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "researchSelections": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "players": 0
+        }
+      ]
+    },
+    {
+      "college": "abc-college",
+      "cohorts": [
+        {
+          "id": "alpha",
+          "name": "Initial cohort",
+          "currentWeek": 1,
+          "progressionMode": null,
+          "graduationPolicy": null,
+          "recoveryPublished": false,
+          "publications": 0,
+          "sprints": [],
+          "academy": [],
+          "baselineRecords": 0,
+          "fingerprints": {
+            "programs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "sprints": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "enrollments": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "works": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "assignments": "126892c404c13dfa797c4aaff632a6577daf4396f106743f10c287898ea1271d",
+            "dayOneSetups": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "dayOneRecords": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "researchSelections": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+          },
+          "players": 0
+        }
+      ]
+    },
+    {
+      "college": "chc",
+      "cohorts": [
+        {
+          "id": "alpha",
+          "name": "Initial cohort",
+          "currentWeek": 1,
+          "progressionMode": "COMPLETION",
+          "graduationPolicy": "FIVE_LEVEL_COMPLETION",
+          "recoveryPublished": false,
+          "publications": 0,
+          "sprints": [],
+          "academy": [
+            {
+              "id": "academy:wild-14ed0d43-1",
+              "teamId": "wild-14ed0d43-1",
+              "curriculumVersion": "fullstack-team-v5",
+              "projectVersion": "alumni-onboarding-v1",
+              "works": {
+                "ACCEPTED": 50,
+                "WORKING": 22,
+                "REVIEW": 3
+              }
+            }
+          ],
+          "baselineRecords": 5,
+          "fingerprints": {
+            "programs": "4ca8b22de969fed84524c3c8adcdcff373eff59bc110ab187fd19e35df71594e",
+            "sprints": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "enrollments": "b528eaab5f6617f49d0eeab9750abc2d8ad11749a59fda4130b81f1bc85f1d71",
+            "works": "42a3f6757f5a8b06431d03981b8bd73fdd0e8953aeebb0e38f187fc52f1ec4ef",
+            "assignments": "abc3837b037b790ab4107a42d5388ad24f450e7046449ba291f191ff7c184318",
+            "dayOneSetups": "bff0926d5fd0150936508820fd990c766443e30fe9873633122ac3819123b5b0",
+            "dayOneRecords": "8a37ce82afff0aa62e1124e83dd96e35753885fd3e0a8a73112f1963cd77cf9b",
+            "researchSelections": "975f67caaaa14c68e9958ab7514691bc2adf7fa4feffb748bcf9fddf76e86b3a"
+          },
+          "players": 5
+        }
+      ]
+    }
+  ]
+}

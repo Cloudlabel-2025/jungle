@@ -1,0 +1,2509 @@
+{
+  "dbName": "week1_program_1797004058035",
+  "collections": [
+    {
+      "name": "academycertificates",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "enrollmentId": 1,
+            "userId": 1
+          },
+          "name": "enrollmentId_1_userId_1",
+          "unique": true,
+          "partialFilterExpression": {
+            "status": "ISSUED"
+          }
+        }
+      ]
+    },
+    {
+      "name": "academyenrollments",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "academyevents",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "enrollmentId": 1,
+            "workId": 1,
+            "createdAt": -1
+          },
+          "name": "enrollmentId_1_workId_1_createdAt_-1"
+        },
+        {
+          "v": 2,
+          "key": {
+            "enrollmentId": 1,
+            "actorId": 1,
+            "kind": 1,
+            "createdAt": -1
+          },
+          "name": "enrollmentId_1_actorId_1_kind_1_createdAt_-1"
+        }
+      ]
+    },
+    {
+      "name": "academyprojects",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "academyrewards",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "enrollmentId": 1,
+            "userId": 1
+          },
+          "name": "enrollmentId_1_userId_1"
+        }
+      ]
+    },
+    {
+      "name": "academytasktimes",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "teamId": 1,
+            "workId": 1,
+            "userId": 1
+          },
+          "name": "cohortId_1_teamId_1_workId_1_userId_1"
+        }
+      ]
+    },
+    {
+      "name": "academyworks",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "enrollmentId": 1,
+            "level": 1,
+            "core": 1,
+            "state": 1
+          },
+          "name": "enrollmentId_1_level_1_core_1_state_1"
+        }
+      ]
+    },
+    {
+      "name": "attendancecorrections",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "day": 1,
+            "userId": 1,
+            "createdAt": -1
+          },
+          "name": "cohortId_1_day_1_userId_1_createdAt_-1"
+        }
+      ]
+    },
+    {
+      "name": "attendanceenergydecisions",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "userId": 1,
+            "day": 1
+          },
+          "name": "cohortId_1_userId_1_day_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "attendanceenergyevents",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "userId": 1,
+            "at": -1
+          },
+          "name": "cohortId_1_userId_1_at_-1"
+        }
+      ]
+    },
+    {
+      "name": "attendanceresults",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "userId": 1,
+            "day": 1
+          },
+          "name": "cohortId_1_userId_1_day_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "attendances",
+      "options": {},
+      "count": 125,
+      "sha256": "70e4fe8b2ccd7919e784b457c7a435e254b823f61a913ac5a043cc822a018bc2",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "userId": 1,
+            "day": 1
+          },
+          "name": "userId_1_day_1",
+          "unique": true
+        },
+        {
+          "v": 2,
+          "key": {
+            "sessionState": 1,
+            "checkDueAt": 1
+          },
+          "name": "sessionState_1_checkDueAt_1"
+        }
+      ]
+    },
+    {
+      "name": "calendarevents",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "date": 1,
+            "createdAt": -1
+          },
+          "name": "cohortId_1_date_1_createdAt_-1"
+        }
+      ]
+    },
+    {
+      "name": "caseversions",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "caseId": 1,
+            "version": 1
+          },
+          "name": "caseId_1_version_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "challengeevents",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "challengeId": 1,
+            "createdAt": 1
+          },
+          "name": "challengeId_1_createdAt_1"
+        }
+      ]
+    },
+    {
+      "name": "challenges",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "clearances",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "clientevents",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "coachings",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "cohorts",
+      "options": {},
+      "count": 1,
+      "sha256": "96b824ad3972f934086d481e656c54f07024a07764dff37809b9ecd5eaea9e77",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "crasharrivals",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "credentials",
+      "options": {},
+      "count": 26,
+      "sha256": "314f800a98476fcd47538974fcbd9c47899d32c4873a03a916c57031f31c733d",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "cwQuestionQuestQuestions",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "week": 1,
+            "gamerId": 1,
+            "slot": 1
+          },
+          "name": "cohortId_1_week_1_gamerId_1_slot_1",
+          "unique": true,
+          "partialFilterExpression": {
+            "entryKind": "COMPETITION"
+          }
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "gamerId": 1,
+            "requestId": 1
+          },
+          "name": "cohortId_1_gamerId_1_requestId_1",
+          "unique": true
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "week": 1,
+            "groupId": 1,
+            "createdAt": -1,
+            "_id": -1
+          },
+          "name": "cohortId_1_week_1_groupId_1_createdAt_-1__id_-1"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "week": 1,
+            "gamerId": 1,
+            "createdAt": -1,
+            "_id": -1
+          },
+          "name": "cohortId_1_week_1_gamerId_1_createdAt_-1__id_-1"
+        }
+      ]
+    },
+    {
+      "name": "cwQuestionQuestWall",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "week": 1,
+            "dayKey": 1
+          },
+          "name": "cohortId_1_week_1_dayKey_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "cwQuestionQuestWinners",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "week": 1
+          },
+          "name": "cohortId_1_week_1",
+          "unique": true
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "state": 1
+          },
+          "name": "cohortId_1_state_1",
+          "unique": true,
+          "partialFilterExpression": {
+            "state": "OPEN"
+          }
+        }
+      ]
+    },
+    {
+      "name": "dayoneevents",
+      "options": {},
+      "count": 302,
+      "sha256": "3dfe8cbc940f4b1e146c79d422ec5ac8242dd656aea2ecbb0a0db0dd3119f126",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "createdAt": 1
+          },
+          "name": "cohortId_1_createdAt_1"
+        }
+      ]
+    },
+    {
+      "name": "dayonerecords",
+      "options": {},
+      "count": 25,
+      "sha256": "17e6192f8783c3243c82898ea145ea33783f54501d611943894669cc9ce77aee",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "userId": 1
+          },
+          "name": "cohortId_1_userId_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "dayonesetups",
+      "options": {},
+      "count": 1,
+      "sha256": "a2c349b603088a67efc93629d3a24a1afa267cac62fcbb6c8a3f38c9c5e06f27",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "discoverybaselines",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "userId": 1
+          },
+          "name": "userId_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "discussiongrants",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "userId": 1,
+            "week": 1,
+            "groupId": 1
+          },
+          "name": "cohortId_1_userId_1_week_1_groupId_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "effortsessions",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "learnerId": 1,
+            "startedAt": 1
+          },
+          "name": "learnerId_1_startedAt_1"
+        }
+      ]
+    },
+    {
+      "name": "effortwrites",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "energy",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "eventKey": 1
+          },
+          "name": "eventKey_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "experiences",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "eventKey": 1
+          },
+          "name": "eventKey_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "extraplaysessions",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "userId": 1
+          },
+          "name": "userId_1",
+          "unique": true,
+          "partialFilterExpression": {
+            "state": "ACTIVE"
+          }
+        },
+        {
+          "v": 2,
+          "key": {
+            "userId": 1,
+            "startAt": -1
+          },
+          "name": "userId_1_startAt_-1"
+        }
+      ]
+    },
+    {
+      "name": "flightopenings",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "githubconnections",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "githuboauthattempts",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "expiresAt": 1
+          },
+          "name": "expiresAt_1",
+          "expireAfterSeconds": 0
+        }
+      ]
+    },
+    {
+      "name": "growthreports",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "userId": 1
+          },
+          "name": "userId_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "helptickets",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "assignedTo": 1,
+            "createdAt": -1
+          },
+          "name": "cohortId_1_assignedTo_1_createdAt_-1"
+        }
+      ]
+    },
+    {
+      "name": "journals",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "userId": 1,
+            "day": 1
+          },
+          "name": "userId_1_day_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "knowledgecases",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "labcheckpoints",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "userId": 1,
+            "savedAt": -1
+          },
+          "name": "userId_1_savedAt_-1"
+        }
+      ]
+    },
+    {
+      "name": "labs",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "levelonerewards",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "maplayouts",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "messagedispatches",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "senderId": 1,
+            "createdAt": -1
+          },
+          "name": "cohortId_1_senderId_1_createdAt_-1"
+        }
+      ]
+    },
+    {
+      "name": "messages",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "teamId": 1,
+            "createdAt": -1
+          },
+          "name": "teamId_1_createdAt_-1"
+        }
+      ]
+    },
+    {
+      "name": "migrations",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "monitoraudits",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "monitorpresences",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "expiresAt": 1
+          },
+          "name": "expiresAt_1",
+          "expireAfterSeconds": 0
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "teamId": 1
+          },
+          "name": "cohortId_1_teamId_1"
+        }
+      ]
+    },
+    {
+      "name": "monitorrecordings",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "teamId": 1,
+            "userId": 1,
+            "createdAt": -1
+          },
+          "name": "teamId_1_userId_1_createdAt_-1"
+        }
+      ]
+    },
+    {
+      "name": "monitorsessions",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "userId": 1,
+            "state": 1,
+            "expiresAt": 1
+          },
+          "name": "userId_1_state_1_expiresAt_1"
+        },
+        {
+          "v": 2,
+          "key": {
+            "userId": 1
+          },
+          "name": "userId_1",
+          "unique": true,
+          "partialFilterExpression": {
+            "open": true
+          }
+        }
+      ]
+    },
+    {
+      "name": "monitorviewers",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "sessionId": 1,
+            "expiresAt": 1
+          },
+          "name": "sessionId_1_expiresAt_1"
+        }
+      ]
+    },
+    {
+      "name": "notificationreceipts",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "userId": 1
+          },
+          "name": "userId_1"
+        }
+      ]
+    },
+    {
+      "name": "pilotbanks",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "sprintId": 1,
+            "teamId": 1,
+            "state": 1
+          },
+          "name": "cohortId_1_sprintId_1_teamId_1_state_1"
+        }
+      ]
+    },
+    {
+      "name": "pilotbatches",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "sprintId": 1,
+            "teamId": 1,
+            "state": 1
+          },
+          "name": "cohortId_1_sprintId_1_teamId_1_state_1"
+        }
+      ]
+    },
+    {
+      "name": "pilotclients",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "sprintId": 1,
+            "teamId": 1,
+            "state": 1
+          },
+          "name": "cohortId_1_sprintId_1_teamId_1_state_1"
+        }
+      ]
+    },
+    {
+      "name": "pilotdailies",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "sprintId": 1,
+            "teamId": 1,
+            "state": 1
+          },
+          "name": "cohortId_1_sprintId_1_teamId_1_state_1"
+        }
+      ]
+    },
+    {
+      "name": "pilotevents",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "sprintId": 1,
+            "teamId": 1,
+            "state": 1
+          },
+          "name": "cohortId_1_sprintId_1_teamId_1_state_1"
+        }
+      ]
+    },
+    {
+      "name": "pilotevidences",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "sprintId": 1,
+            "teamId": 1,
+            "state": 1
+          },
+          "name": "cohortId_1_sprintId_1_teamId_1_state_1"
+        }
+      ]
+    },
+    {
+      "name": "pilothandovers",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "sprintId": 1,
+            "teamId": 1,
+            "state": 1
+          },
+          "name": "cohortId_1_sprintId_1_teamId_1_state_1"
+        }
+      ]
+    },
+    {
+      "name": "pilotledgers",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "sprintId": 1,
+            "teamId": 1,
+            "state": 1
+          },
+          "name": "cohortId_1_sprintId_1_teamId_1_state_1"
+        }
+      ]
+    },
+    {
+      "name": "pilotnotices",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "sprintId": 1,
+            "teamId": 1,
+            "state": 1
+          },
+          "name": "cohortId_1_sprintId_1_teamId_1_state_1"
+        }
+      ]
+    },
+    {
+      "name": "pilotpolicies",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "sprintId": 1,
+            "teamId": 1,
+            "state": 1
+          },
+          "name": "cohortId_1_sprintId_1_teamId_1_state_1"
+        }
+      ]
+    },
+    {
+      "name": "pilotrecoveries",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "sprintId": 1,
+            "teamId": 1,
+            "state": 1
+          },
+          "name": "cohortId_1_sprintId_1_teamId_1_state_1"
+        }
+      ]
+    },
+    {
+      "name": "pilotreviews",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "sprintId": 1,
+            "teamId": 1,
+            "state": 1
+          },
+          "name": "cohortId_1_sprintId_1_teamId_1_state_1"
+        }
+      ]
+    },
+    {
+      "name": "pilotsprints",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "sprintId": 1,
+            "teamId": 1,
+            "state": 1
+          },
+          "name": "cohortId_1_sprintId_1_teamId_1_state_1"
+        }
+      ]
+    },
+    {
+      "name": "pilottasks",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "sprintId": 1,
+            "teamId": 1,
+            "state": 1
+          },
+          "name": "cohortId_1_sprintId_1_teamId_1_state_1"
+        }
+      ]
+    },
+    {
+      "name": "pipprogresses",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "platformmanagementevents",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "playerresultnotices",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "userId": 1,
+            "createdAt": -1
+          },
+          "name": "cohortId_1_userId_1_createdAt_-1"
+        }
+      ]
+    },
+    {
+      "name": "privatereportfiles",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "expiresAt": 1
+          },
+          "name": "expiresAt_1",
+          "expireAfterSeconds": 0
+        }
+      ]
+    },
+    {
+      "name": "progresses",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "userId": 1,
+            "moduleId": 1
+          },
+          "name": "userId_1_moduleId_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "projectattempts",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "teamId": 1,
+            "levelId": 1
+          },
+          "name": "teamId_1_levelId_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "projectevents",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "attemptId": 1,
+            "createdAt": 1
+          },
+          "name": "attemptId_1_createdAt_1"
+        }
+      ]
+    },
+    {
+      "name": "projectlevelevents",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "projectlevels",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "proposals",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "rescues",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "researchselections",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "rewardmigrations",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "userId": 1
+          },
+          "name": "userId_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "ruleversions",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "supportattempts",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "ticketId": 1,
+            "createdAt": 1
+          },
+          "name": "ticketId_1_createdAt_1"
+        }
+      ]
+    },
+    {
+      "name": "supportevents",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "ticketId": 1,
+            "createdAt": 1
+          },
+          "name": "ticketId_1_createdAt_1"
+        }
+      ]
+    },
+    {
+      "name": "supportinterventions",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "ticketId": 1,
+            "createdAt": 1
+          },
+          "name": "ticketId_1_createdAt_1"
+        }
+      ]
+    },
+    {
+      "name": "taskevents",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "taskId": 1,
+            "createdAt": 1
+          },
+          "name": "taskId_1_createdAt_1"
+        }
+      ]
+    },
+    {
+      "name": "tasks",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "teamId": 1,
+            "dueAt": 1
+          },
+          "name": "teamId_1_dueAt_1"
+        },
+        {
+          "v": 2,
+          "key": {
+            "projectAttemptId": 1,
+            "targetRole": 1
+          },
+          "name": "projectAttemptId_1_targetRole_1",
+          "unique": true,
+          "partialFilterExpression": {
+            "projectAttemptId": {
+              "$type": "string"
+            }
+          }
+        },
+        {
+          "v": 2,
+          "key": {
+            "challengeId": 1,
+            "definitionId": 1,
+            "teamId": 1
+          },
+          "name": "challengeId_1_definitionId_1_teamId_1",
+          "unique": true,
+          "partialFilterExpression": {
+            "challengeId": {
+              "$type": "string"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "teamlablocalgrants",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "expiresAt": 1
+          },
+          "name": "expiresAt_1",
+          "expireAfterSeconds": 0
+        },
+        {
+          "v": 2,
+          "key": {
+            "userId": 1,
+            "projectId": 1
+          },
+          "name": "userId_1_projectId_1"
+        }
+      ]
+    },
+    {
+      "name": "teamlabpresences",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "projectId": 1,
+            "expiresAt": 1
+          },
+          "name": "projectId_1_expiresAt_1"
+        },
+        {
+          "v": 2,
+          "key": {
+            "expiresAt": 1
+          },
+          "name": "expiresAt_1",
+          "expireAfterSeconds": 0
+        }
+      ]
+    },
+    {
+      "name": "teamlabreviews",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "projectId": 1,
+            "sequence": -1
+          },
+          "name": "projectId_1_sequence_-1"
+        },
+        {
+          "v": 2,
+          "key": {
+            "projectId": 1,
+            "version": 1,
+            "sequence": -1
+          },
+          "name": "projectId_1_version_1_sequence_-1"
+        }
+      ]
+    },
+    {
+      "name": "teamlabrevisions",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "projectId": 1,
+            "version": -1
+          },
+          "name": "projectId_1_version_-1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "teamlabs",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "teammembershipevents",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "teamId": 1,
+            "createdAt": -1
+          },
+          "name": "cohortId_1_teamId_1_createdAt_-1"
+        }
+      ]
+    },
+    {
+      "name": "teamrepositories",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "url": 1
+          },
+          "name": "url_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "teams",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "technicalissues",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "trophies",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "eventKey": 1
+          },
+          "name": "eventKey_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "trophyconducts",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "eventKey": 1
+          },
+          "name": "eventKey_1",
+          "unique": true
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "userId": 1,
+            "createdAt": -1
+          },
+          "name": "cohortId_1_userId_1_createdAt_-1"
+        }
+      ]
+    },
+    {
+      "name": "users",
+      "options": {},
+      "count": 28,
+      "sha256": "88a9c0a6ff2ddea5d74fe13b834e0f56644d1a875759591260ea611bf219b749",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "email": 1
+          },
+          "name": "email_1",
+          "unique": true
+        },
+        {
+          "v": 2,
+          "key": {
+            "username": 1
+          },
+          "name": "username_1",
+          "unique": true,
+          "partialFilterExpression": {
+            "username": {
+              "$type": "string"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "verifiedcomparisons",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "status": 1
+          },
+          "name": "cohortId_1_status_1"
+        },
+        {
+          "v": 2,
+          "key": {
+            "originalTicketId": 1,
+            "repeatTicketId": 1
+          },
+          "name": "originalTicketId_1_repeatTicketId_1"
+        }
+      ]
+    },
+    {
+      "name": "weekoneattempts",
+      "options": {},
+      "count": 300,
+      "sha256": "ecd979bab6ae3b05dcfff8d3d21bb721e42e1c11ea66adb1b304a2a024521c26",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "userId": 1,
+            "activityId": 1
+          },
+          "name": "cohortId_1_userId_1_activityId_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "weekonebatches",
+      "options": {},
+      "count": 8,
+      "sha256": "b96e46f0f1625f9292e1ae6c395bdf5e01e4fdd2b5f6a5013eb7aaf9f9ddb4e2",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1
+          },
+          "name": "cohortId_1"
+        }
+      ]
+    },
+    {
+      "name": "weekonedeliveries",
+      "options": {},
+      "count": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "weekoneevents",
+      "options": {},
+      "count": 2315,
+      "sha256": "b6990ede146868326d3d22dae57fdf0a558563deb3582434dcea7b484b1dffce",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "createdAt": 1
+          },
+          "name": "cohortId_1_createdAt_1"
+        }
+      ]
+    },
+    {
+      "name": "weekonelearners",
+      "options": {},
+      "count": 25,
+      "sha256": "766643d6d514b26b219bc793e567d8677e2b7e303e9697afab01dc9f7a2400ad",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1,
+            "userId": 1
+          },
+          "name": "cohortId_1_userId_1",
+          "unique": true
+        }
+      ]
+    },
+    {
+      "name": "weekonelevels",
+      "options": {},
+      "count": 100,
+      "sha256": "0c0d8ce950345108358ca6b522edccc66659e032c4de541d00d8d513559e6ff4",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "weekoneprograms",
+      "options": {},
+      "count": 1,
+      "sha256": "8cbb97bb7f967d61ea500f5271ab4b9763c40adae73c106bc1b187a8bdca159e",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "weekonereleases",
+      "options": {},
+      "count": 1,
+      "sha256": "5013cfca633a91985b6d7e5315ac09818a9032ea764a0bcfe5fccc9abbdc3592",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        }
+      ]
+    },
+    {
+      "name": "weekonetickets",
+      "options": {},
+      "count": 3,
+      "sha256": "9468b5163530ee76fb813fb831c4104055beb8fec720260c6a2d61e33e6d46c6",
+      "indexes": [
+        {
+          "v": 2,
+          "key": {
+            "_id": 1
+          },
+          "name": "_id_"
+        },
+        {
+          "v": 2,
+          "key": {
+            "cohortId": 1
+          },
+          "name": "cohortId_1"
+        }
+      ]
+    }
+  ]
+}

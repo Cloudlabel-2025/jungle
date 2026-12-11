@@ -1,0 +1,136 @@
+{
+  "startedAt": "2026-12-11T14:39:54.949Z",
+  "syntheticOnly": true,
+  "build": {
+    "buildId": "HxdokNuxWoOgtnb80dSAw",
+    "appSourceSha256": "b0caae2615b481cef9e72ec58061576ad6e32f2b91643c1d166cb9dd96989a3d",
+    "head": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176"
+  },
+  "groups": [
+    {
+      "id": "transport-guard",
+      "files": [
+        "phase-twenty-offline.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 2,
+      "guardProcesses": 1,
+      "status": "LOCAL_CHECKS_PASSED"
+    },
+    {
+      "id": "linked-journey",
+      "files": [
+        "phase-twenty-linked.test.mjs"
+      ],
+      "exitCode": 1,
+      "tests": 5,
+      "passed": 3,
+      "failed": 2,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 1,
+      "status": "CHECK_FAILURE"
+    },
+    {
+      "id": "entry-baseline",
+      "files": [
+        "scheduled-baseline.test.mjs",
+        "attendance-arrival.test.mjs",
+        "phase-two-attendance.test.mjs",
+        "programme-authority.test.mjs",
+        "phase-eighteen-followups.test.mjs",
+        "week-one-program-database.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 6,
+      "status": "LOCAL_CHECKS_PASSED"
+    },
+    {
+      "id": "quest-recovery-teams",
+      "files": [
+        "question-quest.test.mjs",
+        "question-quest-results.test.mjs",
+        "group-discussion.test.mjs",
+        "recovery-database.test.mjs",
+        "scheduled-formation.test.mjs",
+        "scheduled-teams.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 38,
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 6,
+      "status": "LOCAL_CHECKS_PASSED"
+    },
+    {
+      "id": "sprint-source-review",
+      "files": [
+        "scheduled-daily-database.test.mjs",
+        "scheduled-execution.test.mjs",
+        "scheduled-delivery.test.mjs",
+        "scheduled-protected-uat.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 20,
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 4,
+      "status": "LOCAL_CHECKS_PASSED"
+    },
+    {
+      "id": "final-private-documents",
+      "files": [
+        "scheduled-final-assessment.test.mjs",
+        "pilot-part-b.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 2,
+      "status": "LOCAL_CHECKS_PASSED"
+    },
+    {
+      "id": "retained-policy-branches",
+      "files": [
+        "academy-continuity.test.mjs",
+        "academy-handoff.test.mjs",
+        "academy-save-recovery.test.mjs",
+        "programme-flow-store.test.mjs",
+        "state-read-freshness.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 5,
+      "status": "LOCAL_CHECKS_PASSED"
+    }
+  ],
+  "phase19Performance": "OPEN: realistic state reads still exceed diagnostic limits; no new capacity acceptance",
+  "externalChecks": "BLOCKED",
+  "d05": "PENDING",
+  "deploymentOrLiveDataChanged": false,
+  "fullSixWeekContiguousAcceptance": false,
+  "hostedHumanAcceptance": false,
+  "completed": true,
+  "localChecksPassed": false,
+  "finishedAt": "2026-12-11T14:44:23.579Z"
+}

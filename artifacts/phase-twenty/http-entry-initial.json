@@ -1,0 +1,11 @@
+{
+  "syntheticOnly": true,
+  "passed": false,
+  "steps": [],
+  "externalChecks": "BLOCKED",
+  "d05": "PENDING",
+  "failure": {
+    "name": "AssertionError",
+    "message": "/api/auth/password: Reload this page before saving college data.\n\n409 !== 400\n"
+  }
+}

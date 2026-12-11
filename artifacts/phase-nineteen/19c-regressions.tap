@@ -1,0 +1,83 @@
+TAP version 13
+# Subtest: Levels 2–5 score real submission evidence, effort, deadlines and progressive XP rewards
+ok 1 - Levels 2–5 score real submission evidence, effort, deadlines and progressive XP rewards
+  ---
+  duration_ms: 44.4026
+  type: 'test'
+  ...
+# Subtest: copied notes, wrong component order, weak quiz and recycled chat cannot earn three stars
+ok 2 - copied notes, wrong component order, weak quiz and recycled chat cannot earn three stars
+  ---
+  duration_ms: 2.9377
+  type: 'test'
+  ...
+# (node:3284) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:3284) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:3284) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:3284) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:3284) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:3284) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:3284) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:3284) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# Subtest: draft writes are independent across players, missions share 30 minutes, and retries/legacy clocks remain safe
+ok 3 - draft writes are independent across players, missions share 30 minutes, and retries/legacy clocks remain safe
+  ---
+  duration_ms: 3821.3018
+  type: 'test'
+  ...
+# Subtest: Phase 19 refuses remote databases, other local servers and non-fixture namespaces
+ok 4 - Phase 19 refuses remote databases, other local servers and non-fixture namespaces
+  ---
+  duration_ms: 1.2619
+  type: 'test'
+  ...
+# Subtest: Phase 19 child environment does not inherit provider credentials or live database settings
+ok 5 - Phase 19 child environment does not inherit provider credentials or live database settings
+  ---
+  duration_ms: 0.9464
+  type: 'test'
+  ...
+# Subtest: idle reconciliation avoids transactions while due deadlines and closed days still settle
+ok 6 - idle reconciliation avoids transactions while due deadlines and closed days still settle
+  ---
+  duration_ms: 2277.9489
+  type: 'test'
+  ...
+# (node:28032) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 15 flight players read fresh private snapshots without repeatedly loading the same cohort content
+ok 7 - 15 flight players read fresh private snapshots without repeatedly loading the same cohort content
+  ---
+  duration_ms: 1938.7814
+  type: 'test'
+  ...
+# {"players":15,"totalReadQueries":300,"elapsedMs":222,"readQueries":{"users":45,"weekoneattempts":30,"cohorts":15,"weekonereleases":15,"weekoneprograms":15,"dayonerecords":15,"trophyconducts":15,"playerresultnotices":15,"flightopenings":15,"crasharrivals":15,"pipprogresses":15,"notificationreceipts":15,"weekonelearners":15,"weekonetickets":15,"dayonesetups":15,"weekonelevels":15,"dayoneevents":15}}
+# Subtest: routine staff refreshes omit repeated audit snapshots while preserving evidence and full history
+ok 8 - routine staff refreshes omit repeated audit snapshots while preserving evidence and full history
+  ---
+  duration_ms: 1945.3617
+  type: 'test'
+  ...
+# {"fullBytes":3976726,"compactBytes":43877,"reductionPercent":99}
+# Subtest: cold tenant model sets compile only requested models and retain provisioning enumeration
+ok 9 - cold tenant model sets compile only requested models and retain provisioning enumeration
+  ---
+  duration_ms: 135.5082
+  type: 'test'
+  ...
+# Subtest: unchanged polls keep workspace state stable while actual progress, tenant and presence changes remain visible
+ok 10 - unchanged polls keep workspace state stable while actual progress, tenant and presence changes remain visible
+  ---
+  duration_ms: 0.6542
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10629.0789

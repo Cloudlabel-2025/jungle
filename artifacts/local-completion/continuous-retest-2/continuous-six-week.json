@@ -1,0 +1,32 @@
+{
+  "passed": false,
+  "syntheticOnly": true,
+  "milestones": [
+    {
+      "stage": "FOUNDATION",
+      "source": "Actual five-day release, submissions, assessment import/review, showcase, MC signoff and CC publication in the calling test",
+      "players": 25,
+      "publicationVersion": 1
+    },
+    {
+      "stage": "QUEST_FINALIZED",
+      "week": 1,
+      "source": "Actual baseline seals, prepared roster, private submissions, MC judgement and CC review/finalization"
+    },
+    {
+      "stage": "FORMAL_TEAM",
+      "teamId": "crew:bd739c6c-4181-4304-bd6b-865823ec156d:1",
+      "members": [
+        "g06",
+        "g01",
+        "g10",
+        "g12",
+        "g21"
+      ],
+      "source": "Actual MC-reviewed, CC-published formation from earned Friday results"
+    }
+  ],
+  "sourceChecks": [],
+  "externalChecks": "BLOCKED",
+  "hostedHumanAcceptance": false
+}

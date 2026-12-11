@@ -1,0 +1,37 @@
+{
+  "allow100": false,
+  "queuedSessionRevocationPassed": true,
+  "stableActorCounts": [],
+  "repeatsPerSize": 2,
+  "build": {
+    "buildId": "HxdokNuxWoOgtnb80dSAw",
+    "appSourceSha256": "b0caae2615b481cef9e72ec58061576ad6e32f2b91643c1d166cb9dd96989a3d",
+    "head": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176"
+  },
+  "proof": [
+    {
+      "size": 25,
+      "repeat": 1,
+      "stable": true,
+      "path": "D:\\Projects\\Jungle\\artifacts\\populated-state-tuning\\repeats\\25-run-1"
+    },
+    {
+      "size": 25,
+      "repeat": 2,
+      "stable": false,
+      "path": "D:\\Projects\\Jungle\\artifacts\\populated-state-tuning\\repeats\\25-run-2"
+    },
+    {
+      "size": 50,
+      "repeat": 1,
+      "stable": false,
+      "path": "D:\\Projects\\Jungle\\artifacts\\populated-state-tuning\\repeats\\50-run-1"
+    },
+    {
+      "size": 50,
+      "repeat": 2,
+      "stable": false,
+      "path": "D:\\Projects\\Jungle\\artifacts\\populated-state-tuning\\repeats\\50-run-2"
+    }
+  ]
+}

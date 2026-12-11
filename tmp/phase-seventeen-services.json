@@ -1,0 +1,109 @@
+{
+  "checkedAt": "2026-12-11T12:16:45.759Z",
+  "scope": "local effective production-mode environment; hosted secrets not inspected",
+  "networkRequested": true,
+  "readOnly": true,
+  "d05": "PENDING",
+  "configuration": {
+    "MONGODB_URI": "present",
+    "MASTER_MONGODB_URI": "missing",
+    "TENANT_MONGODB_URI": "missing",
+    "SESSION_SECRET": "present",
+    "APP_ORIGIN": "present",
+    "CMS_PUBLIC_ORIGIN": "present",
+    "SMTP_HOST": "present",
+    "SMTP_PORT": "present",
+    "SMTP_USER": "present",
+    "CMS_EMAIL_FROM": "present",
+    "SMTP_TENANT_ID": "missing",
+    "SMTP_CLIENT_ID": "missing",
+    "SMTP_CLIENT_SECRET": "missing",
+    "CRON_SECRET": "missing",
+    "LIVEKIT_URL": "missing",
+    "LIVEKIT_API_KEY": "missing",
+    "LIVEKIT_API_SECRET": "missing",
+    "MONITOR_JOB_SECRET": "missing",
+    "MONITOR_S3_BUCKET": "missing",
+    "MONITOR_S3_REGION": "missing",
+    "MONITOR_S3_ACCESS_KEY": "missing",
+    "MONITOR_S3_SECRET_KEY": "missing",
+    "GITHUB_CLIENT_ID": "missing",
+    "GITHUB_CLIENT_SECRET": "missing",
+    "GITHUB_CALLBACK_URL": "missing",
+    "BLOB_READ_WRITE_TOKEN": "missing",
+    "WEEK1_NOTIFICATION_WEBHOOK_URL": "missing",
+    "WEEK1_NOTIFICATION_WEBHOOK_TOKEN": "missing",
+    "WEEK1_COLLEGE_CONTACTS_JSON": "missing"
+  },
+  "flags": {
+    "tenancy": "true",
+    "demo": "true",
+    "recording": false,
+    "sessionSecretMinimumLength": true
+  },
+  "probes": {
+    "applicationTarget": {
+      "local": false
+    },
+    "registryTarget": {
+      "local": false
+    },
+    "tenantDatabase": {
+      "status": "inherits-MONGODB_URI",
+      "activeMappingsCheckedSeparately": true
+    },
+    "applicationHealth": {
+      "status": "failed",
+      "codes": [
+        "TypeError",
+        "Error",
+        "ECONNREFUSED"
+      ]
+    },
+    "publicRecoveryOriginHealth": {
+      "status": "passed",
+      "http": 200,
+      "tenancy": true,
+      "noStore": true,
+      "meaning": "Health only; not deployed revision, authenticated workflow or provider acceptance"
+    },
+    "smtpTls": {
+      "status": "passed",
+      "meaning": "SMTP/TLS handshake only; no authentication or email delivery attempted"
+    },
+    "mappedTenantTarget": {
+      "local": false
+    },
+    "registryDatabase": {
+      "status": "passed",
+      "ping": true,
+      "transactionalRead": true
+    },
+    "applicationDatabase": {
+      "status": "passed",
+      "ping": true,
+      "transactionalRead": true
+    },
+    "activeTenantMappings": {
+      "status": "passed",
+      "activeMappings": 4,
+      "passed": 4,
+      "failures": []
+    }
+  },
+  "mail": {
+    "ready": false,
+    "missing": [
+      "SMTP_TENANT_ID",
+      "SMTP_CLIENT_ID",
+      "SMTP_CLIENT_SECRET"
+    ],
+    "mode": "oauth2"
+  },
+  "storage": "MongoDB fallback; Blob not required",
+  "contacts": {
+    "validObject": true,
+    "mappingsPresent": false,
+    "authorizedRecipientsVerified": false
+  }
+}

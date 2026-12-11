@@ -1,0 +1,9 @@
+{
+  "passed": false,
+  "syntheticOnly": true,
+  "checks": [],
+  "failure": {
+    "message": "anonymous passport denied: private response must not be cached"
+  },
+  "externalChecks": "BLOCKED"
+}

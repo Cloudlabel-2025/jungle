@@ -1,0 +1,489 @@
+{
+  "syntheticOnly": true,
+  "users": 25,
+  "elapsedMs": 5954,
+  "hottest": [
+    {
+      "functionName": "writeBuffer",
+      "scriptId": "0",
+      "url": "",
+      "lineNumber": -1,
+      "columnNumber": -1,
+      "selfMs": 508
+    },
+    {
+      "functionName": "post",
+      "scriptId": "127",
+      "url": "node:inspector",
+      "lineNumber": 114,
+      "columnNumber": 6,
+      "selfMs": 332
+    },
+    {
+      "functionName": "runMicrotasks",
+      "scriptId": "0",
+      "url": "",
+      "lineNumber": -1,
+      "columnNumber": -1,
+      "selfMs": 203
+    },
+    {
+      "functionName": "(idle)",
+      "scriptId": "0",
+      "url": "",
+      "lineNumber": -1,
+      "columnNumber": -1,
+      "selfMs": 159
+    },
+    {
+      "functionName": "(program)",
+      "scriptId": "0",
+      "url": "",
+      "lineNumber": -1,
+      "columnNumber": -1,
+      "selfMs": 137
+    },
+    {
+      "functionName": "(garbage collector)",
+      "scriptId": "0",
+      "url": "",
+      "lineNumber": -1,
+      "columnNumber": -1,
+      "selfMs": 118
+    },
+    {
+      "functionName": "ist",
+      "scriptId": "193",
+      "url": "file:///D:/Projects/Jungle/lib/rules.js",
+      "lineNumber": 0,
+      "columnNumber": 19,
+      "selfMs": 108
+    },
+    {
+      "functionName": "response",
+      "scriptId": "158",
+      "url": "file:///D:/Projects/Jungle/lib/snapshot.js",
+      "lineNumber": 44,
+      "columnNumber": 19,
+      "selfMs": 88
+    },
+    {
+      "functionName": "serializeInto",
+      "scriptId": "334",
+      "url": "file:///D:/Projects/Jungle/node_modules/bson/lib/bson.cjs",
+      "lineNumber": 4102,
+      "columnNumber": 22,
+      "selfMs": 87
+    },
+    {
+      "functionName": "onData",
+      "scriptId": "475",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/wire_protocol/on_data.js",
+      "lineNumber": 11,
+      "columnNumber": 15,
+      "selfMs": 59
+    },
+    {
+      "functionName": "localParts",
+      "scriptId": "213",
+      "url": "file:///D:/Projects/Jungle/lib/day-one-rules.js",
+      "lineNumber": 178,
+      "columnNumber": 26,
+      "selfMs": 55
+    },
+    {
+      "functionName": "localParts",
+      "scriptId": "213",
+      "url": "file:///D:/Projects/Jungle/lib/day-one-rules.js",
+      "lineNumber": 178,
+      "columnNumber": 26,
+      "selfMs": 53
+    },
+    {
+      "functionName": "maybeTracedQueryExec",
+      "scriptId": "731",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongoose/lib/query.js",
+      "lineNumber": 4860,
+      "columnNumber": 55,
+      "selfMs": 50
+    },
+    {
+      "functionName": "command",
+      "scriptId": "479",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/sdam/server.js",
+      "lineNumber": 148,
+      "columnNumber": 17,
+      "selfMs": 49
+    },
+    {
+      "functionName": "localParts",
+      "scriptId": "213",
+      "url": "file:///D:/Projects/Jungle/lib/day-one-rules.js",
+      "lineNumber": 178,
+      "columnNumber": 26,
+      "selfMs": 49
+    },
+    {
+      "functionName": "localParts",
+      "scriptId": "213",
+      "url": "file:///D:/Projects/Jungle/lib/day-one-rules.js",
+      "lineNumber": 178,
+      "columnNumber": 26,
+      "selfMs": 43
+    },
+    {
+      "functionName": "cursorInit",
+      "scriptId": "390",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cursor/abstract_cursor.js",
+      "lineNumber": 556,
+      "columnNumber": 20,
+      "selfMs": 40
+    },
+    {
+      "functionName": "localParts",
+      "scriptId": "213",
+      "url": "file:///D:/Projects/Jungle/lib/day-one-rules.js",
+      "lineNumber": 178,
+      "columnNumber": 26,
+      "selfMs": 40
+    },
+    {
+      "functionName": "snapshot",
+      "scriptId": "158",
+      "url": "file:///D:/Projects/Jungle/lib/snapshot.js",
+      "lineNumber": 41,
+      "columnNumber": 30,
+      "selfMs": 37
+    },
+    {
+      "functionName": "prepareCommand",
+      "scriptId": "471",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection.js",
+      "lineNumber": 174,
+      "columnNumber": 18,
+      "selfMs": 37
+    },
+    {
+      "functionName": "localParts",
+      "scriptId": "213",
+      "url": "file:///D:/Projects/Jungle/lib/day-one-rules.js",
+      "lineNumber": 178,
+      "columnNumber": 26,
+      "selfMs": 35
+    },
+    {
+      "functionName": "assignValue",
+      "scriptId": "334",
+      "url": "file:///D:/Projects/Jungle/node_modules/bson/lib/bson.cjs",
+      "lineNumber": 3336,
+      "columnNumber": 20,
+      "selfMs": 33
+    },
+    {
+      "functionName": "ConnectionPoolMonitoringEvent",
+      "scriptId": "481",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection_pool_events.js",
+      "lineNumber": 12,
+      "columnNumber": 15,
+      "selfMs": 32
+    },
+    {
+      "functionName": "get id",
+      "scriptId": "347",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/wire_protocol/responses.js",
+      "lineNumber": 180,
+      "columnNumber": 10,
+      "selfMs": 32
+    },
+    {
+      "functionName": "CursorResponse",
+      "scriptId": "347",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/wire_protocol/responses.js",
+      "lineNumber": 161,
+      "columnNumber": 15,
+      "selfMs": 31
+    },
+    {
+      "functionName": "executeOperationWithRetries",
+      "scriptId": "367",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/operations/execute_operation.js",
+      "lineNumber": 164,
+      "columnNumber": 42,
+      "selfMs": 31
+    },
+    {
+      "functionName": "fromString",
+      "scriptId": "348",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/utils.js",
+      "lineNumber": 248,
+      "columnNumber": 21,
+      "selfMs": 31
+    },
+    {
+      "functionName": "buildOptions",
+      "scriptId": "401",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/operations/find.js",
+      "lineNumber": 27,
+      "columnNumber": 16,
+      "selfMs": 30
+    },
+    {
+      "functionName": "makeFindCommand",
+      "scriptId": "401",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/operations/find.js",
+      "lineNumber": 44,
+      "columnNumber": 24,
+      "selfMs": 29
+    },
+    {
+      "functionName": "sendCommand",
+      "scriptId": "471",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection.js",
+      "lineNumber": 283,
+      "columnNumber": 22,
+      "selfMs": 28
+    },
+    {
+      "functionName": "_find",
+      "scriptId": "731",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongoose/lib/query.js",
+      "lineNumber": 2453,
+      "columnNumber": 44,
+      "selfMs": 27
+    },
+    {
+      "functionName": "readMany",
+      "scriptId": "471",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection.js",
+      "lineNumber": 447,
+      "columnNumber": 19,
+      "selfMs": 26
+    },
+    {
+      "functionName": "ConnectionPoolMonitoringEvent",
+      "scriptId": "481",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection_pool_events.js",
+      "lineNumber": 12,
+      "columnNumber": 15,
+      "selfMs": 25
+    },
+    {
+      "functionName": "serialize",
+      "scriptId": "334",
+      "url": "file:///D:/Projects/Jungle/node_modules/bson/lib/bson.cjs",
+      "lineNumber": 4775,
+      "columnNumber": 18,
+      "selfMs": 25
+    },
+    {
+      "functionName": "readMany",
+      "scriptId": "471",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection.js",
+      "lineNumber": 447,
+      "columnNumber": 19,
+      "selfMs": 23
+    },
+    {
+      "functionName": "AbstractCursor",
+      "scriptId": "390",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cursor/abstract_cursor.js",
+      "lineNumber": 41,
+      "columnNumber": 15,
+      "selfMs": 21
+    },
+    {
+      "functionName": "cast",
+      "scriptId": "605",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongoose/lib/cast.js",
+      "lineNumber": 39,
+      "columnNumber": 30,
+      "selfMs": 21
+    },
+    {
+      "functionName": "AbstractCursor",
+      "scriptId": "390",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cursor/abstract_cursor.js",
+      "lineNumber": 41,
+      "columnNumber": 15,
+      "selfMs": 21
+    },
+    {
+      "functionName": "localParts",
+      "scriptId": "213",
+      "url": "file:///D:/Projects/Jungle/lib/day-one-rules.js",
+      "lineNumber": 178,
+      "columnNumber": 26,
+      "selfMs": 21
+    },
+    {
+      "functionName": "getBigInt64LE",
+      "scriptId": "334",
+      "url": "file:///D:/Projects/Jungle/node_modules/bson/lib/bson.cjs",
+      "lineNumber": 565,
+      "columnNumber": 17,
+      "selfMs": 20
+    },
+    {
+      "functionName": "processTicksAndRejections",
+      "scriptId": "30",
+      "url": "node:internal/process/task_queues",
+      "lineNumber": 71,
+      "columnNumber": 34,
+      "selfMs": 19
+    },
+    {
+      "functionName": "sendWire",
+      "scriptId": "471",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection.js",
+      "lineNumber": 247,
+      "columnNumber": 19,
+      "selfMs": 19
+    },
+    {
+      "functionName": "endSession",
+      "scriptId": "395",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/sessions.js",
+      "lineNumber": 118,
+      "columnNumber": 20,
+      "selfMs": 18
+    },
+    {
+      "functionName": "deserializeObject",
+      "scriptId": "334",
+      "url": "file:///D:/Projects/Jungle/node_modules/bson/lib/bson.cjs",
+      "lineNumber": 3356,
+      "columnNumber": 26,
+      "selfMs": 18
+    },
+    {
+      "functionName": "_findOne",
+      "scriptId": "731",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongoose/lib/query.js",
+      "lineNumber": 2809,
+      "columnNumber": 50,
+      "selfMs": 17
+    },
+    {
+      "functionName": "deserializeObject",
+      "scriptId": "334",
+      "url": "file:///D:/Projects/Jungle/node_modules/bson/lib/bson.cjs",
+      "lineNumber": 3356,
+      "columnNumber": 26,
+      "selfMs": 17
+    },
+    {
+      "functionName": "makeFrame",
+      "scriptId": "334",
+      "url": "file:///D:/Projects/Jungle/node_modules/bson/lib/bson.cjs",
+      "lineNumber": 4050,
+      "columnNumber": 18,
+      "selfMs": 17
+    },
+    {
+      "functionName": "executeOperation",
+      "scriptId": "367",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/operations/execute_operation.js",
+      "lineNumber": 39,
+      "columnNumber": 31,
+      "selfMs": 17
+    },
+    {
+      "functionName": "getElement",
+      "scriptId": "363",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/wire_protocol/on_demand/document.js",
+      "lineNumber": 56,
+      "columnNumber": 14,
+      "selfMs": 17
+    },
+    {
+      "functionName": "getElement",
+      "scriptId": "363",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/wire_protocol/on_demand/document.js",
+      "lineNumber": 56,
+      "columnNumber": 14,
+      "selfMs": 17
+    },
+    {
+      "functionName": "onStreamRead",
+      "scriptId": "121",
+      "url": "node:internal/stream_base_commons",
+      "lineNumber": 165,
+      "columnNumber": 21,
+      "selfMs": 16
+    },
+    {
+      "functionName": "NativeCollection.<computed>",
+      "scriptId": "376",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongoose/lib/drivers/node-mongodb-native/collection.js",
+      "lineNumber": 89,
+      "columnNumber": 42,
+      "selfMs": 16
+    },
+    {
+      "functionName": "localParts",
+      "scriptId": "213",
+      "url": "file:///D:/Projects/Jungle/lib/day-one-rules.js",
+      "lineNumber": 178,
+      "columnNumber": 26,
+      "selfMs": 16
+    },
+    {
+      "functionName": "localParts",
+      "scriptId": "213",
+      "url": "file:///D:/Projects/Jungle/lib/day-one-rules.js",
+      "lineNumber": 178,
+      "columnNumber": 26,
+      "selfMs": 16
+    },
+    {
+      "functionName": "mapToMap",
+      "scriptId": "375",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/sort.js",
+      "lineNumber": 71,
+      "columnNumber": 17,
+      "selfMs": 15
+    },
+    {
+      "functionName": "insert",
+      "scriptId": "10",
+      "url": "node:internal/timers",
+      "lineNumber": 367,
+      "columnNumber": 15,
+      "selfMs": 15
+    },
+    {
+      "functionName": "Query._optionsForExec",
+      "scriptId": "731",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongoose/lib/query.js",
+      "lineNumber": 2139,
+      "columnNumber": 42,
+      "selfMs": 15
+    },
+    {
+      "functionName": "unenroll",
+      "scriptId": "34",
+      "url": "node:timers",
+      "lineNumber": 75,
+      "columnNumber": 17,
+      "selfMs": 15
+    },
+    {
+      "functionName": "FindOperation",
+      "scriptId": "401",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/operations/find.js",
+      "lineNumber": 11,
+      "columnNumber": 15,
+      "selfMs": 15
+    },
+    {
+      "functionName": "localParts",
+      "scriptId": "213",
+      "url": "file:///D:/Projects/Jungle/lib/day-one-rules.js",
+      "lineNumber": 178,
+      "columnNumber": 26,
+      "selfMs": 15
+    }
+  ],
+  "externalServices": "BLOCKED",
+  "d05": "PENDING"
+}

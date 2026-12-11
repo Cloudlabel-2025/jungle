@@ -22,7 +22,7 @@ test(
     const teamId = teams[0].id;
     const reason = "Synthetic isolated acceptance guard test.";
     const evidence = "https://example.invalid/sprint5/qa";
-    let now = new Date("2026-12-07T07:00:00Z");
+    let now = new Date("2026-12-05T07:00:00Z");
     const act = (actor, action, body = {}) =>
       pilotAction(actor, action, { requestId: randomUUID(), reason, ...body }, now);
     const teamAct = (actor, action, body = {}) =>
@@ -75,6 +75,7 @@ test(
       { $set: { "data.acceptances": [{ teamId, decision: "ACCEPTED", key: "Key 4" }] } },
     );
     await act(cc, "load");
+    now = new Date("2026-12-07T07:00:00Z");
     await teamAct(mc, "kickoff", { evidence: reason });
     const loaded = await snapshot(cc);
     assert.deepEqual(loaded.sprint.data.template, final);

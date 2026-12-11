@@ -3,9 +3,12 @@ import { useState } from "react";
 import Link, { useWorkspaceRouter } from "./WorkspaceLink";
 import PhaseTwoFieldGuide from "./PhaseTwoFieldGuide";
 import { buildAcademyMap } from "@/lib/academy-map.js";
+import { programmeFlow } from "@/lib/programme-flow.js";
 
 export default function PhaseTwoFieldGuidePage({ data }) {
-  const [trail, setTrail] = useState("academy");
+  const flow = programmeFlow(data);
+  const [chosenTrail, setTrail] = useState(null);
+  const trail = flow.trails.includes(chosenTrail) ? chosenTrail : flow.trail;
   const router = useWorkspaceRouter();
   const academy = data.academyMap?.length
     ? data.academyMap
@@ -33,7 +36,7 @@ export default function PhaseTwoFieldGuidePage({ data }) {
           Return to expedition map
         </Link>
       </div>
-      {legacy.some((level) => level.sprintId) && (
+      {flow.trails.length > 1 && (
         <nav className="academy-switch" aria-label="Choose expedition guide">
           <button
             type="button"

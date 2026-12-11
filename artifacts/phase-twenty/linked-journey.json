@@ -1,0 +1,40 @@
+{
+  "passed": true,
+  "syntheticOnly": true,
+  "observations": [
+    {
+      "stage": "BASELINE",
+      "players": 5,
+      "source": "real service transitions",
+      "rubricDisposition": "D05 pending; no new marks policy approved"
+    },
+    {
+      "stage": "QUEST",
+      "baselineIds": [
+        "p20-g0",
+        "p20-g1",
+        "p20-g2",
+        "p20-g3",
+        "p20-g4"
+      ],
+      "source": "same baseline revisions; real seal/open/submit/judge/correct services"
+    },
+    {
+      "stage": "TEAM_PUBLICATION",
+      "teamId": "crew:0b512cf8-9446-4ead-8ed9-f7c3bebbd305:1",
+      "checkpoint": "Seeded Friday publication only; readiness/recovery assessment mechanics tested in separate journeys"
+    }
+  ],
+  "negativeCases": [
+    "MC cannot release baseline",
+    "Quest blocked before baseline seal",
+    "CC cannot perform initial MC judgement",
+    "sealed baseline cannot be silently resubmitted",
+    "CC publication requires MC review",
+    "work cannot start during Saturday preview"
+  ],
+  "retainedCompletionCanaryUnchanged": true,
+  "externalChecks": "BLOCKED",
+  "d05": "PENDING",
+  "fullSixWeekContiguousAcceptance": false
+}

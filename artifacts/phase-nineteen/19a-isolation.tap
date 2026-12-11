@@ -1,0 +1,307 @@
+TAP version 13
+# Subtest: the studio edits owned files, shows teammate files read-only and blocks terminal imports and new files outside assignments
+ok 1 - the studio edits owned files, shows teammate files read-only and blocks terminal imports and new files outside assignments
+  ---
+  duration_ms: 748.4148
+  type: 'test'
+  ...
+# Subtest: restoring an old draft keeps teammate code unchanged and retains an independent recovery copy
+ok 2 - restoring an old draft keeps teammate code unchanged and retains an independent recovery copy
+  ---
+  duration_ms: 141.4754
+  type: 'test'
+  ...
+# Subtest: blurred files cannot open while current-level teammates remain viewable
+ok 3 - blurred files cannot open while current-level teammates remain viewable
+  ---
+  duration_ms: 229.962
+  type: 'test'
+  ...
+# Subtest: current-level filter hides other levels while retaining teammate read-only access
+ok 4 - current-level filter hides other levels while retaining teammate read-only access
+  ---
+  duration_ms: 147.4252
+  type: 'test'
+  ...
+# Subtest: all roster sizes have one owner per contribution and shared entry file, with private supporting locations
+ok 5 - all roster sizes have one owner per contribution and shared entry file, with private supporting locations
+  ---
+  duration_ms: 123.3719
+  type: 'test'
+  ...
+# Subtest: server rejects mixed saves, teammate modifications, deletion, rename and unassigned files atomically
+ok 6 - server rejects mixed saves, teammate modifications, deletion, rename and unassigned files atomically
+  ---
+  duration_ms: 39.1188
+  type: 'test'
+  ...
+# Subtest: review and acceptance lock files, returns reopen them, and handoffs revoke the original owner's access
+ok 7 - review and acceptance lock files, returns reopen them, and handoffs revoke the original owner's access
+  ---
+  duration_ms: 14.3663
+  type: 'test'
+  ...
+# Subtest: archived work cannot grant access and only the latest retry may own a checkpoint
+ok 8 - archived work cannot grant access and only the latest retry may own a checkpoint
+  ---
+  duration_ms: 7.3521
+  type: 'test'
+  ...
+# Subtest: current-level ownership takes precedence over shared paths in another level
+ok 9 - current-level ownership takes precedence over shared paths in another level
+  ---
+  duration_ms: 4.4291
+  type: 'test'
+  ...
+# Subtest: college portals use Lims-style local/subdomain URLs and a hosted path fallback
+ok 10 - college portals use Lims-style local/subdomain URLs and a hosted path fallback
+  ---
+  duration_ms: 4.9683
+  type: 'test'
+  ...
+# (node:16248) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:16248) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# Subtest: College adoption preserves data; concurrent models, transactions, IDs, files, sessions and workers stay isolated
+ok 11 - College adoption preserves data; concurrent models, transactions, IDs, files, sessions and workers stay isolated
+  ---
+  duration_ms: 16407.2035
+  type: 'test'
+  ...
+# Subtest: discussion-only API permissions deny all learner, staff and Quest authority
+ok 12 - discussion-only API permissions deny all learner, staff and Quest authority
+  ---
+  duration_ms: 1.0817
+  type: 'test'
+  ...
+# Subtest: temporary group rooms reuse messages, restrict lecturers and protect Question Hour baselines
+    # Subtest: CC creates a restricted login without enrolling a lecturer or converting existing accounts
+    ok 1 - CC creates a restricted login without enrolling a lecturer or converting existing accounts
+      ---
+      duration_ms: 540.6677
+      type: 'test'
+      ...
+    # Subtest: named grants isolate groups and cannot unlock scoring, private questions, broadcasts or other cohorts
+    ok 2 - named grants isolate groups and cannot unlock scoring, private questions, broadcasts or other cohorts
+      ---
+      duration_ms: 219.9586
+      type: 'test'
+      ...
+    # Subtest: temporary-group learners need sealed, currently verified baselines before reading or sending
+    ok 3 - temporary-group learners need sealed, currently verified baselines before reading or sending
+      ---
+      duration_ms: 175.8809
+      type: 'test'
+      ...
+    # Subtest: revocation is versioned, audited and blocks subsequent reads and sends while retaining messages
+    ok 4 - revocation is versioned, audited and blocks subsequent reads and sends while retaining messages
+      ---
+      duration_ms: 131.5117
+      type: 'test'
+      ...
+    # Subtest: 15-minute human Question Hour follows baseline and requires selected question plus protected catch-up
+    ok 5 - 15-minute human Question Hour follows baseline and requires selected question plus protected catch-up
+      ---
+      duration_ms: 454.1631
+      type: 'test'
+      ...
+    # Subtest: formal rooms follow current membership and MC assignment without exposing former-room history
+    ok 6 - formal rooms follow current membership and MC assignment without exposing former-room history
+      ---
+      duration_ms: 205.2804
+      type: 'test'
+      ...
+    # Subtest: old policies, assignments, history and baseline assessment fields are preserved
+    ok 7 - old policies, assignments, history and baseline assessment fields are preserved
+      ---
+      duration_ms: 15.9295
+      type: 'test'
+      ...
+    1..7
+ok 13 - temporary group rooms reuse messages, restrict lecturers and protect Question Hour baselines
+  ---
+  duration_ms: 2630.2589
+  type: 'test'
+  ...
+# Subtest: lecturer grants and messages with identical IDs stay isolated across college databases
+ok 14 - lecturer grants and messages with identical IDs stay isolated across college databases
+  ---
+  duration_ms: 982.9938
+  type: 'test'
+  ...
+# Subtest: exact Small-Crew ties, sincere-zero participation and Week 1 history stay separate
+ok 15 - exact Small-Crew ties, sincere-zero participation and Week 1 history stay separate
+  ---
+  duration_ms: 17.671
+  type: 'test'
+  ...
+# Subtest: wall, reviewed finalization and reasoned replacements preserve privacy and previous results
+    # Subtest: only the assigned MC selects one current daily wall entry; other question content stays private
+    ok 1 - only the assigned MC selects one current daily wall entry; other question content stays private
+      ---
+      duration_ms: 202.0956
+      type: 'test'
+      ...
+    # Subtest: closed-week review requires every competition judgement and explicit roster-change acceptance
+    ok 2 - closed-week review requires every competition judgement and explicit roster-change acceptance
+      ---
+      duration_ms: 224.9013
+      type: 'test'
+      ...
+    # Subtest: finalization, winners and notification metadata commit together; exact ties are joint
+    ok 3 - finalization, winners and notification metadata commit together; exact ties are joint
+      ---
+      duration_ms: 120.657
+      type: 'test'
+      ...
+    # Subtest: reopening names affected entries, preserves the announcement and never restores submission slots
+    ok 4 - reopening names affected entries, preserves the announcement and never restores submission slots
+      ---
+      duration_ms: 316.7294
+      type: 'test'
+      ...
+    # Subtest: six-week championships keep formal points from Week 2 and append history after an earlier-week correction
+    ok 5 - six-week championships keep formal points from Week 2 and append history after an earlier-week correction
+      ---
+      duration_ms: 406.1864
+      type: 'test'
+      ...
+    # Subtest: existing source, rosters, baseline marks, deadlines and account rewards are preserved
+    ok 6 - existing source, rosters, baseline marks, deadlines and account rewards are preserved
+      ---
+      duration_ms: 7.854
+      type: 'test'
+      ...
+    1..6
+ok 16 - wall, reviewed finalization and reasoned replacements preserve privacy and previous results
+  ---
+  duration_ms: 2243.869
+  type: 'test'
+  ...
+# Subtest: Quest rubric and baseline clearance are independent from core marks
+ok 17 - Quest rubric and baseline clearance are independent from core marks
+  ---
+  duration_ms: 3.2681
+  type: 'test'
+  ...
+# Subtest: Private Quest lifecycle, concurrency, access and preservation
+    # Subtest: completion/academy cohorts do not inherit Quest policy
+    ok 1 - completion/academy cohorts do not inherit Quest policy
+      ---
+      duration_ms: 82.8181
+      type: 'test'
+      ...
+    # Subtest: unconfigured cohorts stay disabled; only CC pins saved groups
+    ok 2 - unconfigured cohorts stay disabled; only CC pins saved groups
+      ---
+      duration_ms: 134.0413
+      type: 'test'
+      ...
+# (node:18120) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:18120) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+    # Subtest: sealing pins evidence and never changes marks/deadline; no minimum score
+    ok 3 - sealing pins evidence and never changes marks/deadline; no minimum score
+      ---
+      duration_ms: 364.5573
+      type: 'test'
+      ...
+    # Subtest: invalid and failed submissions consume no slots; concurrent submissions consume exactly two
+    ok 4 - invalid and failed submissions consume no slots; concurrent submissions consume exactly two
+      ---
+      duration_ms: 803.1752
+      type: 'test'
+      ...
+    # Subtest: only author/current assigned MC/CC access private question; TL is not a scoring role
+    ok 5 - only author/current assigned MC/CC access private question; TL is not a scoring role
+      ---
+      duration_ms: 266.2797
+      type: 'test'
+      ...
+    # Subtest: MC judgements, sincere zero, CC corrections and follow-ups preserve history and slots
+    ok 6 - MC judgements, sincere zero, CC corrections and follow-ups preserve history and slots
+      ---
+      duration_ms: 2015.605
+      type: 'test'
+      ...
+    # Subtest: baseline verification revocation and staffing revocation close access
+    ok 7 - baseline verification revocation and staffing revocation close access
+      ---
+      duration_ms: 75.1728
+      type: 'test'
+      ...
+    # Subtest: Week 2 uses saved formal/sprint roster; earlier temporary history remains unchanged
+    ok 8 - Week 2 uses saved formal/sprint roster; earlier temporary history remains unchanged
+      ---
+      duration_ms: 336.0216
+      type: 'test'
+      ...
+    # Subtest: unrelated persisted policies, assignments, results and deadlines remain unchanged
+    ok 9 - unrelated persisted policies, assignments, results and deadlines remain unchanged
+      ---
+      duration_ms: 20.6606
+      type: 'test'
+      ...
+    1..9
+ok 18 - Private Quest lifecycle, concurrency, access and preservation
+  ---
+  duration_ms: 4832.1061
+  type: 'test'
+  ...
+# Subtest: Quest duplicate IDs remain isolated in parallel tenant contexts
+ok 19 - Quest duplicate IDs remain isolated in parallel tenant contexts
+  ---
+  duration_ms: 959.4919
+  type: 'test'
+  ...
+# Subtest: same-site login works with localhost, alternate ports and a stale configured origin
+ok 20 - same-site login works with localhost, alternate ports and a stale configured origin
+  ---
+  duration_ms: 49.2375
+  type: 'test'
+  ...
+# Subtest: deployed HTTPS and preview hosts work behind a TLS proxy
+ok 21 - deployed HTTPS and preview hosts work behind a TLS proxy
+  ---
+  duration_ms: 1.2202
+  type: 'test'
+  ...
+# Subtest: configured public origin supports proxies retaining an internal Host
+ok 22 - configured public origin supports proxies retaining an internal Host
+  ---
+  duration_ms: 0.3893
+  type: 'test'
+  ...
+# Subtest: unrelated origins, wrong ports, protocol downgrade and malformed origins stay blocked
+ok 23 - unrelated origins, wrong ports, protocol downgrade and malformed origins stay blocked
+  ---
+  duration_ms: 1.6566
+  type: 'test'
+  ...
+# Subtest: non-browser requests without Origin retain existing behavior
+ok 24 - non-browser requests without Origin retain existing behavior
+  ---
+  duration_ms: 0.3037
+  type: 'test'
+  ...
+# Subtest: chat: concurrent repeats create one post; scoped CC/MC broadcasts deliver once per team and respect permissions
+ok 25 - chat: concurrent repeats create one post; scoped CC/MC broadcasts deliver once per team and respect permissions
+  ---
+  duration_ms: 5573.0291
+  type: 'test'
+  ...
+# Subtest: identical chat IDs and request keys remain isolated across college databases
+ok 26 - identical chat IDs and request keys remain isolated across college databases
+  ---
+  duration_ms: 921.0979
+  type: 'test'
+  ...
+1..26
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 28518.7776

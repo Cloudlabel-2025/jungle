@@ -6,6 +6,8 @@ import fetch from "@/lib/college-fetch.js";
 
 import { useEffect, useState, useCallback, useRef, startTransition } from "react";
 import { workspaceStateSignature } from "@/lib/workspace-state-signature.js";
+import { stateRequestHeaders, decodeStateResponse } from "@/lib/state-client-transport.js";
+import { programmeFlow } from "@/lib/programme-flow.js";
 import {applyMissionSubmission} from "@/lib/mission-submission.js";
 import Link from "./WorkspaceLink";
 import { useWorkspaceRouter as useRouter } from "./WorkspaceLink";
@@ -73,6 +75,7 @@ import { monitoringRequired, claimSignInNotice } from "@/lib/notifications.js";
 import GameLoadingScreen, { useGameEntryLoading } from "./GameLoadingScreen";
 import ExpeditionLogin from "./ExpeditionLogin";
 import InitialPasswordChange from "./InitialPasswordChange";
+import {watchSessionEnd} from "@/lib/session-privacy.js";
 import DraftConflictDialog from "./DraftConflictDialog";
 import VowBrand, { VowEmblem } from "./VowBrand";
 const icons = {
@@ -133,12 +136,15 @@ export default function Arena({
     activeSession = useRef(!!initialUser),
     stateRequest = useRef(null);
   const stateSignature = useRef(null);
+  const stateCatalogue = useRef(null);
+  useEffect(() => { stateCatalogue.current = null; }, [user?._id]);
   const lastBroadcast = useRef(null),
     broadcastInitialized = useRef(false),
     audio = useRef(null);
   const challengeInbox = useRef({ userId: null, ids: new Set() });
   const evaluatedSignIn = useRef(null);
   const role = user?.role || "GAMER";
+  useEffect(()=>watchSessionEnd(()=>{activeSession.current=false;sessionGeneration.current++;stateRequest.current?.abort();stateCatalogue.current=null;setUser(null);setData(null);setError("");setLauncher(false);setProfileOpen(false);setCharacterPicker(false);setAttendanceOpen(false);}),[]);
   const playerMode = role === "GAMER";
   const helpScope=`${college?.id||"legacy"}:${user?.cohortId||"alpha"}:${user?._id}`;
   const staffHelp=useStaffHelpInbox({user,scopeKey:helpScope});
@@ -207,6 +213,7 @@ export default function Arena({
     ...(data?.story?.introComplete ? [["O1", "objectives", "Level objectives", "BookOpen"], ["C1", "calendar", "Calendar", "CalendarDays"]] : []),
     ["N1", "notifications", "Notifications", "Bell"],
   ] : workspaceNavigation(role, {
+    data,
     includeManagement: tenancy && role !== "GAMER" &&
       (!Array.isArray(user?.permissions) || user.permissions.includes("roster:write")),
   });
@@ -317,11 +324,19 @@ export default function Arena({
       stateRequest.current = controller;
       const pending = (async () => {
         try {
-          const response = await fetch("/api/state", {
+          let response = await fetch("/api/state", {
             cache: "no-store",
             signal: controller.signal,
+            headers: stateRequestHeaders(stateCatalogue.current),
           });
-          const result = await response.json();
+          let result = await response.json();
+          if (response.ok && result.stateTransport?.projectLevelsOmitted &&
+              stateCatalogue.current?.version !== result.stateTransport.projectLevelsVersion) {
+            stateCatalogue.current = null;
+            response = await fetch("/api/state", { cache: "no-store", signal: controller.signal,
+              headers: stateRequestHeaders(null) });
+            result = await response.json();
+          }
           if (
             controller.signal.aborted ||
             stateRequest.current !== controller ||
@@ -334,6 +349,7 @@ export default function Arena({
             activeSession.current = false;
             setUser(null);
             stateSignature.current = null;
+            stateCatalogue.current = null;
             setData(null);
             setError("");
             setLauncher(false);
@@ -343,8 +359,11 @@ export default function Arena({
             );
             return;
           }
-          if (result.code === "PASSWORD_CHANGE_REQUIRED") { setUser(previous => ({ ...previous, mustChangePassword: true })); stateSignature.current = null; setData(null); setError(""); return; }
+          if (result.code === "PASSWORD_CHANGE_REQUIRED") { setUser(previous => ({ ...previous, mustChangePassword: true })); stateSignature.current = null; stateCatalogue.current=null; setData(null); setError(""); return; }
           if (!response.ok) throw new Error(result.error);
+          const decoded = decodeStateResponse(result, stateCatalogue.current);
+          result = decoded.state;
+          stateCatalogue.current = decoded.catalogue;
           offset.current = new Date(result.serverTime).getTime() - Date.now();
           const signature = workspaceStateSignature(result);
           if (!force && stateSignature.current === signature) { setError(""); return; }
@@ -903,7 +922,10 @@ export default function Arena({
             <StaffHelpBanner help={staffHelp} compact={screen!=="dashboard"}/>
             {staffHelp.enabled&&<div hidden={!staffHelp.open} inert={!staffHelp.open||undefined}><StaffHelpInbox key={helpScope} help={staffHelp}/></div>}
             {clockTab && <AttendancePrompt key={data.user._id} data={data} act={act} now={clock} open close={()=>setAttendanceOpen(false)}/>}
-            <div className="workspace-page-content" hidden={clockTab || staffHelp.open} inert={clockTab || staffHelp.open || undefined}>{children}</div>
+            <div className="workspace-page-content" hidden={clockTab || staffHelp.open} inert={clockTab || staffHelp.open || undefined}>
+              {data?.programme && (!playerMode || !["dashboard", "week-one-games"].includes(screen)) && <p className="field-brief" aria-label="Current programme"><strong>{programmeFlow(data).label}</strong><span>{programmeFlow(data).progression}</span></p>}
+              {children}
+            </div>
           </main>
           <footer className="workspace-footer">
             <span>

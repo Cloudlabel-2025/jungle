@@ -1,0 +1,54 @@
+{
+  "passed": false,
+  "syntheticOnly": true,
+  "checks": [
+    {
+      "label": "anonymous passport denied",
+      "status": 401
+    },
+    {
+      "label": "GAMER authorized passport",
+      "status": 200
+    },
+    {
+      "label": "MISSION_COMMANDER authorized passport",
+      "status": 200
+    },
+    {
+      "label": "CENTRE_COMMAND authorized passport",
+      "status": 200
+    },
+    {
+      "label": "peer private document denied",
+      "status": 403
+    },
+    {
+      "label": "unassigned MC denied",
+      "status": 403
+    },
+    {
+      "label": "GAMER authorized certificate",
+      "status": 200
+    },
+    {
+      "label": "MISSION_COMMANDER authorized certificate",
+      "status": 200
+    },
+    {
+      "label": "CENTRE_COMMAND authorized certificate",
+      "status": 200
+    },
+    {
+      "label": "peer private document denied",
+      "status": 403
+    },
+    {
+      "label": "unassigned MC denied",
+      "status": 403
+    }
+  ],
+  "failure": {
+    "message": "issued passport link visible to owner"
+  },
+  "externalChecks": "BLOCKED"
+}

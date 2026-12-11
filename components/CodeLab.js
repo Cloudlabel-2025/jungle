@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import Link from "./WorkspaceLink";
 import { defaultPhaseTwoTrail } from "@/lib/academy-map.js";
+import { programmeFlow } from "@/lib/programme-flow.js";
 const ExistingLab = dynamic(() => import("./TeamCodeLab"));
 const MissionWorkspace = dynamic(() => import("./PhaseTwoAcademy"));
 export default function CodeLab(props) {
@@ -15,6 +16,7 @@ function SelectedCodeLab(props) {
     ? {level, workId:query.get("workId") || undefined} : null;
   if (
     props.data.user.role !== "GAMER" ||
+    !programmeFlow(props.data).trails.includes("academy") ||
     (!selection && defaultPhaseTwoTrail(props.data) === "legacy")
   )
     return <section className="code-lab-shell" aria-label="Code Lab workspace"><ExistingLab {...props} /></section>;

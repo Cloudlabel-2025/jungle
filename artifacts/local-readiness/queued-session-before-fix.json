@@ -1,0 +1,11 @@
+{
+  "passed": false,
+  "syntheticOnly": true,
+  "cases": [],
+  "externalChecks": "BLOCKED",
+  "d05": "PENDING",
+  "failure": {
+    "name": "SyntaxError",
+    "message": "Unexpected end of JSON input"
+  }
+}

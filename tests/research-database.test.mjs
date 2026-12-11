@@ -13,6 +13,7 @@ import {
 } from "./week-one-program-fixture.mjs";
 import { bank, version } from "../lib/research-bank.js";
 import { validateDayContent } from "../lib/week-one-program-rules.js";
+import { seedHistoricalResearchRelease } from "./historical-research-fixture.mjs";
 
 test("research bank has 17 genres and 51 unique versioned questions", () => {
   assert.equal(bank.length, 17);
@@ -106,7 +107,7 @@ test(
       await assert.rejects(
         call(cc, "release", { config: duplicate, revision: 0 }),
       );
-      await call(cc, "release", { config, revision: 0 });
+      await seedHistoricalResearchRelease(cc, config, time);
       assert.equal(await models.ResearchSelection.countDocuments(), 5);
       await publishFixtureRules(cc, time);
       await programAction(

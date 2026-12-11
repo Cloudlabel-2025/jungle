@@ -370,6 +370,8 @@ test(
       assert.equal((await project(gamers[22], 170)).team.length, 0);
       await assert.rejects(call(cc, "recovery-lock-teams", {}, 170));
       await call(mc, "recovery-team-review", {}, 170);
+      for (const team of (await data()).recovery.proposals.at(-1).teams.filter(team => team.members.length < 5))
+        await call(cc, "recovery-team-policy", { teamId: team.id, supportPlan: "MC provides the documented daily shared support for this fallback crew." }, 170);
       await assert.rejects(
         call(mc, "recovery-publish-teams", {}, 170),
         (e) => e.status === 403,
@@ -417,6 +419,8 @@ test(
       await call(mc, "recovery-team-review", { teams }, 179);
       await assert.rejects(call(cc, "recovery-lock-teams", {}, 179));
       await call(cc, "recovery-team-override", { approve: true }, 180);
+      for (const team of (await data()).recovery.proposals.at(-1).teams.filter(team => team.members.length < 5))
+        await call(cc, "recovery-team-policy", { teamId: team.id, supportPlan: "Renewed MC support plan for the amended roster." }, 180);
       await call(cc, "recovery-lock-teams", {}, 181);
       await call(
         cc,

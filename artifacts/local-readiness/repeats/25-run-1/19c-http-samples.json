@@ -1,0 +1,2510 @@
+[
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 1229,
+    "status": 200,
+    "bytes": 806,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 1234,
+    "status": 200,
+    "bytes": 809,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 1237,
+    "status": 200,
+    "bytes": 805,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 1248,
+    "status": 200,
+    "bytes": 814,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 1250,
+    "status": 200,
+    "bytes": 809,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 389,
+    "status": 200,
+    "bytes": 805,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 391,
+    "status": 200,
+    "bytes": 814,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 392,
+    "status": 200,
+    "bytes": 809,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 408,
+    "status": 200,
+    "bytes": 809,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 446,
+    "status": 200,
+    "bytes": 806,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 362,
+    "status": 200,
+    "bytes": 809,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 364,
+    "status": 200,
+    "bytes": 808,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 365,
+    "status": 200,
+    "bytes": 812,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 372,
+    "status": 200,
+    "bytes": 817,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 420,
+    "status": 200,
+    "bytes": 812,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 322,
+    "status": 200,
+    "bytes": 812,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 322,
+    "status": 200,
+    "bytes": 809,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 332,
+    "status": 200,
+    "bytes": 812,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 332,
+    "status": 200,
+    "bytes": 808,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 391,
+    "status": 200,
+    "bytes": 817,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 331,
+    "status": 200,
+    "bytes": 817,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 331,
+    "status": 200,
+    "bytes": 808,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 332,
+    "status": 200,
+    "bytes": 812,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 340,
+    "status": 200,
+    "bytes": 812,
+    "expected": true
+  },
+  {
+    "stage": 0,
+    "label": "login",
+    "ms": 379,
+    "status": 200,
+    "bytes": 809,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "first-state",
+    "ms": 894,
+    "status": 200,
+    "bytes": 415934,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 1028,
+    "status": 200,
+    "bytes": 210896,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 1105,
+    "status": 200,
+    "bytes": 415980,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 1308,
+    "status": 200,
+    "bytes": 416070,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 1318,
+    "status": 200,
+    "bytes": 416049,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 507,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 452,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 429,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 441,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 369,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 364,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 1944,
+    "status": 200,
+    "bytes": 416090,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 279,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 282,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 275,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 151,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 2835,
+    "status": 200,
+    "bytes": 415934,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 2856,
+    "status": 200,
+    "bytes": 415969,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 2983,
+    "status": 200,
+    "bytes": 416020,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 3238,
+    "status": 200,
+    "bytes": 416070,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 447,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 450,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 434,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 301,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 277,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 3614,
+    "status": 200,
+    "bytes": 416090,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 381,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 226,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 185,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 226,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 116,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4453,
+    "status": 200,
+    "bytes": 416284,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4641,
+    "status": 200,
+    "bytes": 416319,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4777,
+    "status": 200,
+    "bytes": 416370,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4923,
+    "status": 200,
+    "bytes": 416420,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 506,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 473,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 284,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 491,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 5341,
+    "status": 200,
+    "bytes": 416440,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 443,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 286,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 182,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 282,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 307,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 114,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 6157,
+    "status": 200,
+    "bytes": 416284,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 6465,
+    "status": 200,
+    "bytes": 416359,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 6475,
+    "status": 200,
+    "bytes": 416380,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 6498,
+    "status": 200,
+    "bytes": 416410,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 443,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 373,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 246,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 399,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 411,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 6999,
+    "status": 200,
+    "bytes": 416440,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 260,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 225,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 201,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 202,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 136,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 7767,
+    "status": 200,
+    "bytes": 416290,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 7925,
+    "status": 200,
+    "bytes": 416420,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 7935,
+    "status": 200,
+    "bytes": 416404,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 7946,
+    "status": 200,
+    "bytes": 416399,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 182,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 121,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 144,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 215,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 213,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 168,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 8247,
+    "status": 200,
+    "bytes": 416440,
+    "expected": true,
+    "definitionsOmitted": false
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 105,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 97,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 60,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 31,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 863,
+    "status": 200,
+    "bytes": 211072,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 917,
+    "status": 200,
+    "bytes": 211062,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 946,
+    "status": 200,
+    "bytes": 211406,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 967,
+    "status": 200,
+    "bytes": 211056,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 314,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 275,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 399,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 418,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 459,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 1638,
+    "status": 200,
+    "bytes": 211412,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 420,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 1680,
+    "status": 200,
+    "bytes": 211412,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 1689,
+    "status": 200,
+    "bytes": 211062,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 1696,
+    "status": 200,
+    "bytes": 211406,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 378,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 446,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 292,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 294,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 311,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 305,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 439,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 386,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 2425,
+    "status": 200,
+    "bytes": 211422,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 439,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 2447,
+    "status": 200,
+    "bytes": 211051,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 455,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 2464,
+    "status": 200,
+    "bytes": 211052,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 2493,
+    "status": 200,
+    "bytes": 211412,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 332,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 300,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 275,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 330,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 452,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 3236,
+    "status": 200,
+    "bytes": 211406,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 3244,
+    "status": 200,
+    "bytes": 211422,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 492,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 479,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 522,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 3293,
+    "status": 200,
+    "bytes": 211402,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 3302,
+    "status": 200,
+    "bytes": 211401,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 282,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 293,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 273,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 332,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 413,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 436,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4056,
+    "status": 200,
+    "bytes": 211422,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4063,
+    "status": 200,
+    "bytes": 211401,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 545,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 447,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4126,
+    "status": 200,
+    "bytes": 211056,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4169,
+    "status": 200,
+    "bytes": 211402,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 326,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 319,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 314,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 391,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4775,
+    "status": 200,
+    "bytes": 211072,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4784,
+    "status": 200,
+    "bytes": 211051,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 479,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 480,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 389,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 375,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4923,
+    "status": 200,
+    "bytes": 211401,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4934,
+    "status": 200,
+    "bytes": 211052,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 225,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 246,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 232,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 225,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 163,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 186,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 5236,
+    "status": 200,
+    "bytes": 211402,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 83,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 98,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 45,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 29,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 927,
+    "status": 200,
+    "bytes": 211056,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 947,
+    "status": 200,
+    "bytes": 211072,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 973,
+    "status": 200,
+    "bytes": 211051,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 986,
+    "status": 200,
+    "bytes": 211062,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 293,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 315,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 310,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 365,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 411,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 451,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 343,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 1703,
+    "status": 200,
+    "bytes": 211052,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 1738,
+    "status": 200,
+    "bytes": 211056,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 480,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 1802,
+    "status": 200,
+    "bytes": 211072,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 1830,
+    "status": 200,
+    "bytes": 211051,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 342,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 307,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 245,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 334,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 419,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 2507,
+    "status": 200,
+    "bytes": 211052,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 475,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 489,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 463,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 2616,
+    "status": 200,
+    "bytes": 211062,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 2673,
+    "status": 200,
+    "bytes": 211401,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 2687,
+    "status": 200,
+    "bytes": 211406,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 392,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 287,
+    "status": 200,
+    "bytes": 9936,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 367,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 375,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 3272,
+    "status": 200,
+    "bytes": 211412,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 383,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 457,
+    "status": 200,
+    "bytes": 15155,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 405,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 3469,
+    "status": 200,
+    "bytes": 211406,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 3493,
+    "status": 200,
+    "bytes": 211412,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 3499,
+    "status": 200,
+    "bytes": 211422,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 460,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 382,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 337,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 352,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 392,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 378,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4148,
+    "status": 200,
+    "bytes": 211402,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 409,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 464,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 417,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4319,
+    "status": 200,
+    "bytes": 211406,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4349,
+    "status": 200,
+    "bytes": 211422,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 4362,
+    "status": 200,
+    "bytes": 211401,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 372,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 321,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 328,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 390,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 465,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 5036,
+    "status": 200,
+    "bytes": 211402,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 455,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 426,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 5165,
+    "status": 200,
+    "bytes": 211401,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 419,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 5175,
+    "status": 200,
+    "bytes": 211402,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 5184,
+    "status": 200,
+    "bytes": 211422,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 230,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 152,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 171,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 165,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 208,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 176,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 146,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 153,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "state-read",
+    "ms": 5511,
+    "status": 200,
+    "bytes": 211412,
+    "expected": true,
+    "definitionsOmitted": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-read",
+    "ms": 46,
+    "status": 200,
+    "bytes": 9954,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-read",
+    "ms": 33,
+    "status": 200,
+    "bytes": 15215,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 356,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 423,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 95,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 486,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 98,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 540,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 81,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 599,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 81,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 659,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 82,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 716,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 82,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 772,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 73,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 830,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 85,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 892,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 96,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 964,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 125,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 1040,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 100,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 1105,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 71,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 1157,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 74,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 1215,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 76,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 1266,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 87,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 1331,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 85,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 1383,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 85,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 1448,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 87,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 1511,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 85,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 1580,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 80,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 1629,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 73,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 1686,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 80,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 1737,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 82,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-write",
+    "ms": 1795,
+    "status": 200,
+    "bytes": 116,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 78,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-write",
+    "ms": 49,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "message-idempotent-retry",
+    "ms": 40,
+    "status": 200,
+    "bytes": 133,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "quest-idempotent-retry",
+    "ms": 39,
+    "status": 200,
+    "bytes": 60,
+    "expected": true
+  },
+  {
+    "stage": 25,
+    "label": "foreground-poll",
+    "ms": 49,
+    "status": 200,
+    "bytes": 10211,
+    "expected": true
+  }
+]

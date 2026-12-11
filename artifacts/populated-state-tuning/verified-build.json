@@ -1,0 +1,9 @@
+{
+  "buildId": "HxdokNuxWoOgtnb80dSAw",
+  "appSourceSha256": "b0caae2615b481cef9e72ec58061576ad6e32f2b91643c1d166cb9dd96989a3d",
+  "head": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176",
+  "productionBuildPassed": true,
+  "buildLog": "build.log",
+  "recordedAt": "2026-12-11T14:22:03.254Z",
+  "appChange": "Batched scoped project/support/history reads; existing content, filters, ordering, limits and policies retained"
+}

@@ -1,0 +1,34 @@
+{
+  "startedAt": "2026-12-11T15:23:59.424Z",
+  "syntheticOnly": true,
+  "build": {
+    "buildId": "Rr1IDODSgpepoy3Q94n0d",
+    "appSourceSha256": "8c2abc4636a21b786bba0349a7d7f8cf601abcbbecddb56483546fba072b5a4e",
+    "head": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176"
+  },
+  "groups": [
+    {
+      "id": "continuous-six-week",
+      "files": [
+        "week-one-program-database.test.mjs"
+      ],
+      "exitCode": 1,
+      "tests": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 1,
+      "status": "CHECK_FAILURE"
+    }
+  ],
+  "phase19Performance": "OPEN: realistic state reads still exceed diagnostic limits; no new capacity acceptance",
+  "externalChecks": "BLOCKED",
+  "d05": "APPROVED",
+  "deploymentOrLiveDataChanged": false,
+  "fullSixWeekContiguousAcceptance": false,
+  "hostedHumanAcceptance": false,
+  "completed": true,
+  "localChecksPassed": false,
+  "finishedAt": "2026-12-11T15:25:29.964Z"
+}

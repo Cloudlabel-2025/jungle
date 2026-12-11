@@ -1,0 +1,9 @@
+{
+  "buildId": "I_GqxpCBi9TBGx63RbLTc",
+  "appSourceSha256": "5d13c79d6f4a2597f7b9b5d98891fb7689417560cae24a08b9b7803e1899321c",
+  "head": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176",
+  "productionBuildPassed": true,
+  "buildLog": "build.log",
+  "recordedAt": "2026-12-11T16:18:34.134Z",
+  "appChange": "Read-only version-aware programme reward/penalty guidance; scoring and charge logic unchanged"
+}

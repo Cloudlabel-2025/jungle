@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: continue opens a player's unfinished task, skips completed work, and never chooses another active teammate
+ok 1 - continue opens a player's unfinished task, skips completed work, and never chooses another active teammate
+  ---
+  duration_ms: 5.5607
+  type: 'test'
+  ...
+# Subtest: writing the explanation after passing checks permits completion; changing code requires new checks
+ok 2 - writing the explanation after passing checks permits completion; changing code requires new checks
+  ---
+  duration_ms: 1596.972
+  type: 'test'
+  ...
+# Subtest: handoff ranks quality before speed and divides pending tasks best-to-least without losing task order
+ok 3 - handoff ranks quality before speed and divides pending tasks best-to-least without losing task order
+  ---
+  duration_ms: 41.0167
+  type: 'test'
+  ...
+# Subtest: task timing counts bounded active pulses, excludes idle gaps and freezes completed work
+ok 4 - task timing counts bounded active pulses, excludes idle gaps and freezes completed work
+  ---
+  duration_ms: 4730.8756
+  type: 'test'
+  ...
+# Subtest: handoff preserves submitted, accepted and archived work, pauses empty crews and has deterministic missing-history ties
+ok 5 - handoff preserves submitted, accepted and archived work, pauses empty crews and has deterministic missing-history ties
+  ---
+  duration_ms: 1.4865
+  type: 'test'
+  ...
+# Subtest: membership handoff atomically transfers foundation files, invalidates stale previews, and leaves accepted work intact
+ok 6 - membership handoff atomically transfers foundation files, invalidates stale previews, and leaves accepted work intact
+  ---
+  duration_ms: 3948.7488
+  type: 'test'
+  ...
+# Subtest: a temporary storage failure reconciles a transferred draft before retrying its unchanged version once
+ok 7 - a temporary storage failure reconciles a transferred draft before retrying its unchanged version once
+  ---
+  duration_ms: 99.2504
+  type: 'test'
+  ...
+# Subtest: a save already committed before a storage error is acknowledged without another mutation
+ok 8 - a save already committed before a storage error is acknowledged without another mutation
+  ---
+  duration_ms: 3.0904
+  type: 'test'
+  ...
+# Subtest: recovery never overwrites another revision or a changed learning explanation
+ok 9 - recovery never overwrites another revision or a changed learning explanation
+  ---
+  duration_ms: 7.4804
+  type: 'test'
+  ...
+# Subtest: persistent outages are bounded and uncertain submissions never repeat automatically
+ok 10 - persistent outages are bounded and uncertain submissions never repeat automatically
+  ---
+  duration_ms: 6.1739
+  type: 'test'
+  ...
+# Subtest: storage diagnostics are specific without leaking server details; validation and unknown failures are preserved
+ok 11 - storage diagnostics are specific without leaking server details; validation and unknown failures are preserved
+  ---
+  duration_ms: 1.1377
+  type: 'test'
+  ...
+# Subtest: programme projection isolates college/cohort/team and preserves saved work and assignments
+ok 12 - programme projection isolates college/cohort/team and preserves saved work and assignments
+  ---
+  duration_ms: 1686.1122
+  type: 'test'
+  ...
+# Subtest: queued state reads recheck account access; independent reads see current policy and preserve assigned records
+ok 13 - queued state reads recheck account access; independent reads see current policy and preserve assigned records
+  ---
+  duration_ms: 4771.568
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19004.3886

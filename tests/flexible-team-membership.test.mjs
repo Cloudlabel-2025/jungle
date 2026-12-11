@@ -67,6 +67,9 @@ test(
       const { cc, mc, otherMC, gamers, teams } = await pilotFixture(1),
         teamId = teams[0].id,
         person = gamers[0];
+      // Exercise the existing completion roster contract; new scheduled rules
+      // have their own preview/activation and formation acceptance suite.
+      await models.WeekOneProgram.updateOne({ _id: "alpha" }, { $set: { "data.progressionMode": "COMPLETION" } });
       const now = new Date("2026-11-10T10:00:00Z");
       let clock = 0;
       const act = (action, body = {}) =>

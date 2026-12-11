@@ -366,7 +366,7 @@ function QuestDetail({ task, data, close, act, staff = false }) {
     </Modal>
   );
 }
-function Board({ data, now, act, staff = false, trail = false }) {
+function Board({ data, now, act, staff = false, trail = false, projectOnly = false }) {
   const [selected, setSelected] = useState(null),
     [team, setTeam] = useState(trail ? data.teams[0]?._id || "all" : "all"),
     [challenge, setChallenge] = useState("all"),
@@ -379,7 +379,7 @@ function Board({ data, now, act, staff = false, trail = false }) {
   return (
     <div className={trail ? "trail-project-board" : undefined}>
       {trail && <div className="trail-board-toolbar"><label>Team<select value={team} onChange={e => { setTeam(e.target.value); setChallenge("all"); setSelected(null); }}>{data.teams.map(t => <option key={t._id} value={t._id}>{t.name}</option>)}{!data.teams.length && <option value="all">No assigned teams</option>}</select></label><p aria-live="polite"><strong>{tasks.filter(t => t.status === "Review").length}</strong> awaiting review <span>·</span> {tasks.filter(t => t.status === "Done").length}/{tasks.length} tasks approved</p></div>}
-      <ProjectBoard data={data} act={act} compact={trail} selectedTeam={trail ? team : undefined} />
+      <ProjectBoard data={data} act={act} compact={trail} selectedTeam={trail ? team : undefined} savedOnly={projectOnly} />
       {trail ? <details className="trail-challenges"><summary>Challenge assignments <span>{(data.challenges || []).filter(c => c.status === "PUBLISHED").length} published</span></summary><ChallengeProgress data={{...data, tasks: data.tasks.filter(t => team === "all" || t.teamId === team)}} selected={challenge} onSelect={setChallenge} /></details> : <ChallengeProgress
         data={data}
         selected={challenge}
@@ -540,7 +540,7 @@ export function GamerView(props) {
     </>
   );
 }
-function GamerCore({ screen, data, act, now }) {
+function GamerCore({ screen, data, act, now, objectiveTrack }) {
   const [selected, setSelected] = useState(null);
   if (screen === "dashboard")
     return (
@@ -590,7 +590,7 @@ function GamerCore({ screen, data, act, now }) {
             completed work.
           </p>
         </div>
-        <PilotBoardSlot data={data}><Board data={data} now={now} act={act} /></PilotBoardSlot>
+        <PilotBoardSlot data={data} preferredBoard={objectiveTrack === "legacy" ? "project" : undefined}><Board data={data} now={now} act={act} /></PilotBoardSlot>
       </>
     );
   if (screen === "before-you-board")
@@ -1699,6 +1699,7 @@ function Approvals({ data, act }) {
         </div>
       ) : tab === "D18 rules" ? (
         <Panel title="The field manual" kicker="19 RULES / ONE SHARED STANDARD">
+          <p>These are general account-energy rules. Scheduled daily records, shift lateness and sprint decisions use their applicable saved policies; a missing SOD, late submission or warning is not automatically a confirmed −1 energy deduction. Check the programme Rewards and penalties guide before recording a consequence.</p>
           {data.rules.map((r) => (
             <div className="rule-row" key={r._id}>
               <span className="mono">{String(r._id).padStart(2, "0")}</span>

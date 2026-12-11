@@ -1,0 +1,44 @@
+# Phase 14: Question Quest wall, championships and finalized corrections
+
+Implemented locally on 11 December 2026 under explicit approval of D13: “Approve D13 as recommended and start implementing Phase 14. Preserve existing policies, assignments, progress, deadlines and history. Keep D05 pending.” D09 was already approved. Not deployed, migrated or released to a real cohort. D05 remains pending the original rubric; D10 lecturer access remains pending.
+
+Subsequent update: D10 was explicitly approved for [Phase 15](phase-fifteen.md). The remaining sections preserve Phase 14's original scope and status; use the current decision register for remaining approvals.
+
+## Implemented flow
+
+1. The assigned MC selects a judged competition question for the current working date in the saved cohort timezone. A unique daily record and expected versions enforce one selected question per cohort/week/day. Replacing that selection requires the current selection version and a reason; earlier selections remain in private staff history. Help questions cannot be published as scored questions.
+2. Authorized cohort participants who pass the baseline gate see only selected question text, author, saved group/team and current points. Other question text, individual judgement notes, grades and private follow-ups are absent from public results. Historical selected questions remain visible by day; replacing a selection does not expose its old text through the public wall.
+3. Weekly standings derive from stored competition awards, not client counters or reward balances. All-member genuine participation determines weekly team eligibility: 5/5 in the standard category; 3/3 or 4/4 in the approved separate Small-Crew category. A sincere zero counts; spam does not. Small-Crew comparison uses exact integer fractions and includes unused slots in the maximum. Exact ties have joint winners. Recognition adds no core marks, XP, trophies, energy or slots. Other exceptional sizes retain their points with a separate-review status rather than an invented award rule.
+4. Individual totals carry through Weeks 1–6. Week 1 group totals stay attached to their original temporary groups. Formal-team cumulative totals start at Week 2; Week 1 points are never transferred. All formal teams' raw totals remain visible. D09 provides weekly Small-Crew recognition, not a new cumulative percentage award. The five-player formal-team championship is reported separately from Small-Crew recognition, without inventing extra points or a minimum score.
+5. CC closes submissions, then reviews complete judging and the pinned/current roster comparison. Any changed membership needs explicit acknowledgement that the original award roster and denominators remain in force. A changed award or current membership invalidates a stale review. Finalization requires that CC's current review and creates an immutable numbered weekly decision with the totals, eligibility and joint winners.
+6. Once all six weeks are finalized, publish a versioned championship snapshot with individual and formal-team totals/leaders and the exact six weekly decision revisions. A shared Week 6 write fence prevents concurrent finalizations of different weeks from missing that completed championship. A later correction appends another championship publication; it retains the earlier publication and individual totals.
+
+## D13 correction lifecycle
+
+- CC alone reopens finalized results, providing a reason and 1–100 named existing, judged competition entries. The state becomes `UNDER_REVIEW`. Previous finalization and championship records remain stored and visible; the UI marks current results as under review.
+- Reopening is for correction of those entries. It does not reopen submissions, restore competition slots, replace the weekly roster, move deadlines or alter the independent baseline. Attempts to correct other entries or publish new submissions are rejected.
+- CC corrections append to the question's judgement history. The public selected question's points and live standings follow the corrected award, while previous finalized totals remain separately visible as last confirmed results. Private correction notes never enter the public projection.
+- CC reviews the corrected awards and membership again and publishes a new finalization revision. If all six weeks are finalized again, a new championship snapshot is appended as well. The original result is never overwritten.
+- Finalization/reopening audit events also supply durable recipient-scoped in-app notifications for current authorized cohort participants/staff associated with the saved Quest weeks. The existing inbox and read receipts are reused. Notices contain week/revision/status, not question text, judgement notes or private correction reasons. Audit/notice metadata, state and result publication commit in the same tenant transaction; rollback cannot leave an award without its notice event. No email, push provider or external message is sent.
+
+## Application and storage
+
+- [Result commands and projections](../../lib/question-quest-results.js) and [exact standings rules](../../lib/question-quest-standings.js) extend the [existing Quest store](../../lib/question-quest.js) and authenticated [API](../../app/api/question-quest/route.js).
+- [Result controls](../../components/QuestionQuestResults.js) are embedded in [the existing Quest panel](../../components/QuestionQuest.js), with visible sections, buttons and tables. CC can inspect membership differences, finalization history, affected entries and championship history. No dropdown section controls or disclosure triangles were added.
+- Tenant-local `QuestWall` uses `cwQuestionQuestWall`. `QuestWeek` retains its existing `cwQuestionQuestWinners` lifecycle envelope and now stores reviews, reopening scope, weekly decisions and championship publication history. `QuestQuestion` keeps the private source and judgement revisions. No legacy result or reward migration was run.
+- Public results have a dedicated `view=results` projection on the existing route. Foreground polling every four seconds refreshes that projection, rather than repeatedly loading private queues. Reads stop when the tab is hidden; scope changes/obsolete requests are discarded and authorization failures clear rendered content. This is near-live polling, not a guaranteed latency or concurrent-classroom certification. Staff without a private queue can still load the authorized cohort results projection.
+- The existing [snapshot](../../lib/snapshot.js) and [notification builder](../../lib/notifications.js) load Quest notices only for explicitly scheduled cohorts. Completion/academy snapshots retain their existing read budget and authority.
+
+## Preservation and verification
+
+No real cohort was opened, closed, finalized, corrected or migrated during implementation. Existing programme policies, assignments, progress, baseline marks, deadlines, reward balances and history were not rewritten. New behaviour executes only through explicit authorized Quest commands; existing unconfigured cohorts remain unconfigured.
+
+Tests use isolated MongoDB replica-set/tenant fixtures and fictional questions/judgements. They cover one selected wall entry, scoped/public projections, baseline gating, role/tenant privacy, exact 3-/4-player ties, sincere zeros, unused-slot maxima, pending judging, membership review, stale/concurrent finalization, audit/notification rollback, named-only reopening, unchanged slots, retained weekly decisions and versioned six-week championship publications. UI rendering checks cover safe selected text, explicit controls and CC roster comparison. Existing private Quest, notifications/read receipts, baseline, tenancy, programme-flow and snapshot performance regressions are included.
+
+Final targeted suite: **42 passing checks, no failures or skips** (`tmp/phase-fourteen-regressions.log`). The completion-flight regression retains its 300-read budget for 15 private refreshes. The suite is synthetic verification, not a classroom latency benchmark. `npm run build`, local documentation link checks and `git diff --check` also passed. Production-build evidence is recorded in `tmp/phase-fourteen-build.log`.
+
+The read-only live-cohort inspection failed with `ECONNREFUSED` (`tmp/phase-fourteen-inspection.log`). Therefore no successful live before/after fingerprint comparison is claimed. Tests do not certify real learner judgements, classroom latency, browser/device acceptance or deployment. No original source-kit test claim is certified.
+
+## Next step
+
+Phase 15 integrates temporary-group discussion and Question Hour coordination into existing TeamMessages. Lecturer authorization still needs D10 approval; no lecturer was granted MC or private-queue access here. D05 remains pending the original 33/34-mark rubric.

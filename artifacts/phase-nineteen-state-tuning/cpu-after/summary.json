@@ -1,0 +1,489 @@
+{
+  "syntheticOnly": true,
+  "users": 25,
+  "elapsedMs": 1881,
+  "hottest": [
+    {
+      "functionName": "writeBuffer",
+      "scriptId": "0",
+      "url": "",
+      "lineNumber": -1,
+      "columnNumber": -1,
+      "selfMs": 254
+    },
+    {
+      "functionName": "post",
+      "scriptId": "127",
+      "url": "node:inspector",
+      "lineNumber": 114,
+      "columnNumber": 6,
+      "selfMs": 173
+    },
+    {
+      "functionName": "(idle)",
+      "scriptId": "0",
+      "url": "",
+      "lineNumber": -1,
+      "columnNumber": -1,
+      "selfMs": 63
+    },
+    {
+      "functionName": "runMicrotasks",
+      "scriptId": "0",
+      "url": "",
+      "lineNumber": -1,
+      "columnNumber": -1,
+      "selfMs": 60
+    },
+    {
+      "functionName": "response",
+      "scriptId": "158",
+      "url": "file:///D:/Projects/Jungle/lib/snapshot.js",
+      "lineNumber": 44,
+      "columnNumber": 19,
+      "selfMs": 59
+    },
+    {
+      "functionName": "(garbage collector)",
+      "scriptId": "0",
+      "url": "",
+      "lineNumber": -1,
+      "columnNumber": -1,
+      "selfMs": 51
+    },
+    {
+      "functionName": "(program)",
+      "scriptId": "0",
+      "url": "",
+      "lineNumber": -1,
+      "columnNumber": -1,
+      "selfMs": 31
+    },
+    {
+      "functionName": "serializeInto",
+      "scriptId": "335",
+      "url": "file:///D:/Projects/Jungle/node_modules/bson/lib/bson.cjs",
+      "lineNumber": 4102,
+      "columnNumber": 22,
+      "selfMs": 23
+    },
+    {
+      "functionName": "onData",
+      "scriptId": "476",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/wire_protocol/on_data.js",
+      "lineNumber": 11,
+      "columnNumber": 15,
+      "selfMs": 22
+    },
+    {
+      "functionName": "snapshot",
+      "scriptId": "158",
+      "url": "file:///D:/Projects/Jungle/lib/snapshot.js",
+      "lineNumber": 41,
+      "columnNumber": 30,
+      "selfMs": 21
+    },
+    {
+      "functionName": "serialize",
+      "scriptId": "335",
+      "url": "file:///D:/Projects/Jungle/node_modules/bson/lib/bson.cjs",
+      "lineNumber": 4775,
+      "columnNumber": 18,
+      "selfMs": 18
+    },
+    {
+      "functionName": "sendCommand",
+      "scriptId": "472",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection.js",
+      "lineNumber": 283,
+      "columnNumber": 22,
+      "selfMs": 16
+    },
+    {
+      "functionName": "fromString",
+      "scriptId": "349",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/utils.js",
+      "lineNumber": 248,
+      "columnNumber": 21,
+      "selfMs": 14
+    },
+    {
+      "functionName": "command",
+      "scriptId": "480",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/sdam/server.js",
+      "lineNumber": 148,
+      "columnNumber": 17,
+      "selfMs": 14
+    },
+    {
+      "functionName": "sendWire",
+      "scriptId": "472",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection.js",
+      "lineNumber": 247,
+      "columnNumber": 19,
+      "selfMs": 13
+    },
+    {
+      "functionName": "buildOptions",
+      "scriptId": "402",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/operations/find.js",
+      "lineNumber": 27,
+      "columnNumber": 16,
+      "selfMs": 12
+    },
+    {
+      "functionName": "Query._optionsForExec",
+      "scriptId": "732",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongoose/lib/query.js",
+      "lineNumber": 2139,
+      "columnNumber": 42,
+      "selfMs": 12
+    },
+    {
+      "functionName": "ist",
+      "scriptId": "192",
+      "url": "file:///D:/Projects/Jungle/lib/rules.js",
+      "lineNumber": 1,
+      "columnNumber": 19,
+      "selfMs": 12
+    },
+    {
+      "functionName": "executeOperationWithRetries",
+      "scriptId": "368",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/operations/execute_operation.js",
+      "lineNumber": 164,
+      "columnNumber": 42,
+      "selfMs": 11
+    },
+    {
+      "functionName": "prepareCommand",
+      "scriptId": "472",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection.js",
+      "lineNumber": 174,
+      "columnNumber": 18,
+      "selfMs": 11
+    },
+    {
+      "functionName": "AbstractCursor",
+      "scriptId": "391",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cursor/abstract_cursor.js",
+      "lineNumber": 41,
+      "columnNumber": 15,
+      "selfMs": 10
+    },
+    {
+      "functionName": "selectServer",
+      "scriptId": "512",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/sdam/topology.js",
+      "lineNumber": 274,
+      "columnNumber": 22,
+      "selfMs": 10
+    },
+    {
+      "functionName": "maybeTracedQueryExec",
+      "scriptId": "732",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongoose/lib/query.js",
+      "lineNumber": 4860,
+      "columnNumber": 55,
+      "selfMs": 10
+    },
+    {
+      "functionName": "command",
+      "scriptId": "480",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/sdam/server.js",
+      "lineNumber": 148,
+      "columnNumber": 17,
+      "selfMs": 9
+    },
+    {
+      "functionName": "afterWriteDispatched",
+      "scriptId": "121",
+      "url": "node:internal/stream_base_commons",
+      "lineNumber": 153,
+      "columnNumber": 29,
+      "selfMs": 9
+    },
+    {
+      "functionName": "selectServer",
+      "scriptId": "512",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/sdam/topology.js",
+      "lineNumber": 274,
+      "columnNumber": 22,
+      "selfMs": 8
+    },
+    {
+      "functionName": "assignValue",
+      "scriptId": "335",
+      "url": "file:///D:/Projects/Jungle/node_modules/bson/lib/bson.cjs",
+      "lineNumber": 3336,
+      "columnNumber": 20,
+      "selfMs": 8
+    },
+    {
+      "functionName": "_initialize",
+      "scriptId": "400",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cursor/find_cursor.js",
+      "lineNumber": 44,
+      "columnNumber": 21,
+      "selfMs": 8
+    },
+    {
+      "functionName": "command",
+      "scriptId": "472",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection.js",
+      "lineNumber": 345,
+      "columnNumber": 17,
+      "selfMs": 8
+    },
+    {
+      "functionName": "cursorInit",
+      "scriptId": "391",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cursor/abstract_cursor.js",
+      "lineNumber": 556,
+      "columnNumber": 20,
+      "selfMs": 8
+    },
+    {
+      "functionName": "close",
+      "scriptId": "391",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cursor/abstract_cursor.js",
+      "lineNumber": 655,
+      "columnNumber": 22,
+      "selfMs": 8
+    },
+    {
+      "functionName": "getElement",
+      "scriptId": "364",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/wire_protocol/on_demand/document.js",
+      "lineNumber": 56,
+      "columnNumber": 14,
+      "selfMs": 8
+    },
+    {
+      "functionName": "CursorResponse",
+      "scriptId": "348",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/wire_protocol/responses.js",
+      "lineNumber": 161,
+      "columnNumber": 15,
+      "selfMs": 8
+    },
+    {
+      "functionName": "assignValue",
+      "scriptId": "335",
+      "url": "file:///D:/Projects/Jungle/node_modules/bson/lib/bson.cjs",
+      "lineNumber": 3336,
+      "columnNumber": 20,
+      "selfMs": 8
+    },
+    {
+      "functionName": "processTicksAndRejections",
+      "scriptId": "30",
+      "url": "node:internal/process/task_queues",
+      "lineNumber": 71,
+      "columnNumber": 34,
+      "selfMs": 7
+    },
+    {
+      "functionName": "Query.then",
+      "scriptId": "732",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongoose/lib/query.js",
+      "lineNumber": 4981,
+      "columnNumber": 31,
+      "selfMs": 7
+    },
+    {
+      "functionName": "sendWire",
+      "scriptId": "472",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection.js",
+      "lineNumber": 247,
+      "columnNumber": 19,
+      "selfMs": 7
+    },
+    {
+      "functionName": "endSession",
+      "scriptId": "396",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/sessions.js",
+      "lineNumber": 118,
+      "columnNumber": 20,
+      "selfMs": 7
+    },
+    {
+      "functionName": "processWaitQueue",
+      "scriptId": "481",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection_pool.js",
+      "lineNumber": 486,
+      "columnNumber": 20,
+      "selfMs": 7
+    },
+    {
+      "functionName": "now",
+      "scriptId": "0",
+      "url": "",
+      "lineNumber": -1,
+      "columnNumber": -1,
+      "selfMs": 7
+    },
+    {
+      "functionName": "AbstractCursor",
+      "scriptId": "391",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cursor/abstract_cursor.js",
+      "lineNumber": 41,
+      "columnNumber": 15,
+      "selfMs": 7
+    },
+    {
+      "functionName": "getElement",
+      "scriptId": "364",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/wire_protocol/on_demand/document.js",
+      "lineNumber": 56,
+      "columnNumber": 14,
+      "selfMs": 7
+    },
+    {
+      "functionName": "deserializeObject",
+      "scriptId": "335",
+      "url": "file:///D:/Projects/Jungle/node_modules/bson/lib/bson.cjs",
+      "lineNumber": 3356,
+      "columnNumber": 26,
+      "selfMs": 6
+    },
+    {
+      "functionName": "ConnectionPoolMonitoringEvent",
+      "scriptId": "482",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection_pool_events.js",
+      "lineNumber": 12,
+      "columnNumber": 15,
+      "selfMs": 6
+    },
+    {
+      "functionName": "Writable.write",
+      "scriptId": "116",
+      "url": "node:internal/streams/writable",
+      "lineNumber": 503,
+      "columnNumber": 35,
+      "selfMs": 6
+    },
+    {
+      "functionName": "checkIn",
+      "scriptId": "481",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection_pool.js",
+      "lineNumber": 233,
+      "columnNumber": 11,
+      "selfMs": 6
+    },
+    {
+      "functionName": "writeOrBuffer",
+      "scriptId": "116",
+      "url": "node:internal/streams/writable",
+      "lineNumber": 547,
+      "columnNumber": 22,
+      "selfMs": 6
+    },
+    {
+      "functionName": "_executePostHooks",
+      "scriptId": "732",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongoose/lib/query.js",
+      "lineNumber": 4915,
+      "columnNumber": 32,
+      "selfMs": 6
+    },
+    {
+      "functionName": "makeFindCommand",
+      "scriptId": "402",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/operations/find.js",
+      "lineNumber": 44,
+      "columnNumber": 24,
+      "selfMs": 6
+    },
+    {
+      "functionName": "writeBuffer",
+      "scriptId": "0",
+      "url": "",
+      "lineNumber": -1,
+      "columnNumber": -1,
+      "selfMs": 5
+    },
+    {
+      "functionName": "toBin",
+      "scriptId": "342",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/commands.js",
+      "lineNumber": 361,
+      "columnNumber": 9,
+      "selfMs": 5
+    },
+    {
+      "functionName": "selectServer",
+      "scriptId": "512",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/sdam/topology.js",
+      "lineNumber": 274,
+      "columnNumber": 22,
+      "selfMs": 5
+    },
+    {
+      "functionName": "",
+      "scriptId": "118",
+      "url": "node:internal/streams/transform",
+      "lineNumber": 170,
+      "columnNumber": 35,
+      "selfMs": 5
+    },
+    {
+      "functionName": "readMany",
+      "scriptId": "472",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection.js",
+      "lineNumber": 447,
+      "columnNumber": 19,
+      "selfMs": 5
+    },
+    {
+      "functionName": "",
+      "scriptId": "0",
+      "url": "",
+      "lineNumber": -1,
+      "columnNumber": -1,
+      "selfMs": 5
+    },
+    {
+      "functionName": "_findOne",
+      "scriptId": "732",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongoose/lib/query.js",
+      "lineNumber": 2809,
+      "columnNumber": 50,
+      "selfMs": 5
+    },
+    {
+      "functionName": "",
+      "scriptId": "481",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cmap/connection_pool.js",
+      "lineNumber": 250,
+      "columnNumber": 23,
+      "selfMs": 5
+    },
+    {
+      "functionName": "syncAttendance",
+      "scriptId": "268",
+      "url": "file:///D:/Projects/Jungle/lib/attendance-session.js",
+      "lineNumber": 18,
+      "columnNumber": 36,
+      "selfMs": 5
+    },
+    {
+      "functionName": "trackCursor",
+      "scriptId": "391",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/cursor/abstract_cursor.js",
+      "lineNumber": 159,
+      "columnNumber": 15,
+      "selfMs": 5
+    },
+    {
+      "functionName": "applySession",
+      "scriptId": "396",
+      "url": "file:///D:/Projects/Jungle/node_modules/mongodb/lib/sessions.js",
+      "lineNumber": 806,
+      "columnNumber": 21,
+      "selfMs": 5
+    }
+  ],
+  "externalServices": "BLOCKED",
+  "d05": "PENDING"
+}

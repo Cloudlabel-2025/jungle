@@ -1,0 +1,40 @@
+{
+  "allow100": true,
+  "queuedSessionRevocationPassed": true,
+  "stableActorCounts": [
+    25,
+    50
+  ],
+  "repeatsPerSize": 2,
+  "build": {
+    "buildId": "rO5D-HoSCAEzs-pFBCMlL",
+    "appSourceSha256": "ace10af3d5a583ca55cf340ea74db15d85c9949dc47a104abdbff717a7d4714a",
+    "head": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176"
+  },
+  "proof": [
+    {
+      "size": 25,
+      "repeat": 1,
+      "stable": true,
+      "path": "D:\\Projects\\Jungle\\artifacts\\local-completion\\repeats\\25-run-1"
+    },
+    {
+      "size": 25,
+      "repeat": 2,
+      "stable": true,
+      "path": "D:\\Projects\\Jungle\\artifacts\\local-completion\\repeats\\25-run-2"
+    },
+    {
+      "size": 50,
+      "repeat": 1,
+      "stable": true,
+      "path": "D:\\Projects\\Jungle\\artifacts\\local-completion\\repeats\\50-run-1"
+    },
+    {
+      "size": 50,
+      "repeat": 2,
+      "stable": true,
+      "path": "D:\\Projects\\Jungle\\artifacts\\local-completion\\repeats\\50-run-2"
+    }
+  ]
+}

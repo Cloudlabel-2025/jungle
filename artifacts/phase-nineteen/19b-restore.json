@@ -1,0 +1,42 @@
+{
+  "syntheticOnly": true,
+  "externalServices": "BLOCKED",
+  "d05": "PENDING",
+  "databases": [
+    {
+      "kind": "registry",
+      "collections": 3,
+      "documents": 4,
+      "backupAndRestoreMs": 350,
+      "verified": true
+    },
+    {
+      "kind": "tenant",
+      "collections": 112,
+      "documents": 42,
+      "backupAndRestoreMs": 4878,
+      "verified": true
+    },
+    {
+      "kind": "tenant",
+      "collections": 112,
+      "documents": 42,
+      "backupAndRestoreMs": 5411,
+      "verified": true
+    }
+  ],
+  "checks": [
+    "registry mappings and unique indexes preserved",
+    "tenant 1: Quest, discussion, private bytes and credential verification after restore",
+    "tenant 1: TTL definition and expiry boundary retained",
+    "tenant 2: Quest, discussion, private bytes and credential verification after restore",
+    "tenant 2: TTL definition and expiry boundary retained",
+    "corrupt backup refused before target writes",
+    "truncated backup refused before target writes",
+    "missing backup refused before target writes",
+    "all source contents, collection options and indexes unchanged"
+  ],
+  "passed": true,
+  "actualProviderRestore": false,
+  "fixtureBackups": "D:\\Projects\\Jungle\\.data\\phase-nineteen-backups\\p19_b_a55174e68a1f4ae4b9c3d41d261e4a33"
+}

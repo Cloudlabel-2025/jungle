@@ -1,0 +1,59 @@
+{
+  "passed": false,
+  "syntheticOnly": true,
+  "checks": [
+    {
+      "label": "anonymous passport denied",
+      "status": 401
+    },
+    {
+      "label": "GAMER authorized passport",
+      "status": 200
+    },
+    {
+      "label": "MISSION_COMMANDER authorized passport",
+      "status": 200
+    },
+    {
+      "label": "CENTRE_COMMAND authorized passport",
+      "status": 200
+    },
+    {
+      "label": "peer private document denied",
+      "status": 403
+    },
+    {
+      "label": "unassigned MC denied",
+      "status": 403
+    },
+    {
+      "label": "GAMER authorized certificate",
+      "status": 200
+    },
+    {
+      "label": "MISSION_COMMANDER authorized certificate",
+      "status": 200
+    },
+    {
+      "label": "CENTRE_COMMAND authorized certificate",
+      "status": 200
+    },
+    {
+      "label": "peer private document denied",
+      "status": 403
+    },
+    {
+      "label": "unassigned MC denied",
+      "status": 403
+    }
+  ],
+  "failure": {
+    "message": "issued passport link visible to owner"
+  },
+  "browserState": {
+    "url": "http://127.0.0.1:3194/gamer/rewards",
+    "text": "QG\nQA Gamer 0\nFull-stack explorer\nLevel 1\n0 / 100 XP\nLife\nEnergy\npilot-team-0\nUnranked\n0 trophies\n0\nDay streak\n2\n\nSix-week sprint programme\nFollow the approved sprint schedule, independent task reviews and seven CC acceptance gates. Existing assignments and progress are retained.\n\npilot-team-0\n5 /5 helicopter assemblies\nReturn to map\nTHE VAULT / EARNED HONOURS\nRelics & honours\n\nYour experience tells your story. Your trophies mark your victories.\n\nTrophies determine standings. XP measures your personal level. Perks recognise your contribution.\nNO LEAGUE YET\nG06 / VOW EXPEDITION\nNo league earned yet\nUnranked\n\nYour first league is earned at 300 trophies.\n\n0\ntotal trophies\n300 trophies to Scout I\n0 / 300\n\nEarn 300 trophies to enter Scout. Until then, you remain unranked and receive no league badge.\n\nScout\n300+\nTrailblazer\n750+\nRanger\n1,500+\nPathfinder\n3,000+\nGuardian\n5,000+\nLegend\n8,000+\nHow promotion and demotion work\nTrophies, divisions and fair play\nAsk about a result correction\nYour experience · Level 1\n\n0 XP · 100 XP to your next level. Experience has no leaderboard.\n\n0 trophies\nTROPHIES ONLY / LIVE\nTrophy leaderboard\n01\nQG\nQA Gamer 0\npilot-team-0\nUnranked\n0 trophies\n0 trophies\n01\nQG\nQA Gamer 1\npilot-team-0\nUnranked\n0 trophies\n0 trophies\n01\nQG\nQA Gamer 2\npilot-team-0\nUnranked\n0 trophies\n0 trophies\n01\nQG\nQA Gamer 3\npilot-team-0\nUnranked\n0 trophies\n0 trophies\n01\nQG\nQA Gamer 4\npilot-team-0\nUnranked\n0 trophies\n0 trophies\nAPPEND-ONLY / DAILY CAP 50 TROPHIES\nTrophy ledger\nYour story starts at zero\nComplete foundations, check in on time, and deliver approved quests to earn XP and trophies separately.\nTWO COMMAND SEALS REQUIRED\nYour unlocked perks\nRecognition is on the horizon\nCommanders nominate perks. Two Centre Command leads approve them. Trophies are never spent.\n13 WAYS TO GO FURTHER\nThe perk vault\nFIELD\nMentor power hour\n\nDedicated guidance from a specialist.\n\nCommander nomination\nFIELD\nArchitecture clinic\n\nA focused session to accelerate your next milestone.\n\nCommander nomination\nFIELD\nPair programming pass\n\nRecognition for consistent delivery and squad contribution.\n\nCommander nomination\nFIELD\nDesign critique\n\nDedicated guidance from a specialist.\n\nCommander nomination\nFIELD\nCode review priority\n\nA focused session to accelerate your next milestone.\n\nCommander nomination\nELITE\nLearning resource grant\n\nRecognition for consistent delivery and squad contribution.\n\nCommander nomination\nELITE\nTech talk spotlight\n\nDedicated guidance from a specialist.\n\nCommander nomination\nELITE\nSquad showcase\n\nA focused session to accelerate your next milestone.\n\nCommander nomination\nELITE\nLeadership shadow\n\nRecognition for consistent delivery and squad contribution.\n\nCommander nomination\nELITE\nInterview practice\n\nDedicated guidance from a specialist.\n\nCommander nomination\nLEGEND\nPortfolio review\n\nA focused session to accelerate your next milestone.\n\nCommander nomination\nLEGEND\nConference session\n\nRecognition for consistent delivery and squad contribution.\n\nCommander nomination\nLEGEND\nExcellence certificate\n\nDedicated guidance from a specialist.\n\nCommander nomination\nWeekly programme work\nProgramme rewards and final documents\nCAMP RADIO CONNECTED\nASIA / KOLKATA\nVoyage of Wilderness · VOW © 2026\nCrew\nTHE EXPLORER'S HIDEOUT\nYour explorer. Every emotion.\nMADE FOR YOUR VOYAGE\nFull look\nFace detail\nReady\nCelebrate\nTry again\nQA Gamer 0\nFace scan\nFace & hair\nWardrobe\nExpressions\nProfile picture\nChoose your style\nMale\nFemale\nSkin tone\nReset\n\nChoose your skin tone for your explorer and profile picture.\n\nCustom\nA little more like you\n\nTake a photo to suggest your face shape, skin tone, hair colour and closest hairstyle. Clear facial hair can be suggested too. This creates a stylized likeness, not an exact replica.\n\nYour camera is off\nEnable camera\nOr choose a photo from this device\n\nCamera access is optional. Face the camera alone, with your whole face in even light. The snapshot and landmarks stay on this device and are discarded after scanning. Only your editable avatar settings are saved.\n\nCustomize manually\nUndo\nRedo\nReset look\nSave my avatar"
+  },
+  "browserErrors": [],
+  "externalChecks": "BLOCKED"
+}

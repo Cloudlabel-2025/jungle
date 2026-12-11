@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import Link from "./WorkspaceLink";
 import { Badge, Panel } from "./ui";
 import { defaultSetup } from "@/lib/day-one-rules.js";
+import { SCHEDULED_BASELINE_POLICY } from "@/lib/day-one-policy.js";
 import {
   buildDayOneSetup,
   suggestedResearchGroups,
@@ -26,8 +27,8 @@ export default function DayOneSetup({ data, act }) {
     >
       <div className="day-setup-body">
         <p className="day-setup-intro">
-          Set the schedule and check your research groups. The game handles the
-          scoring rules and research timer.
+          Set the schedule and review the questions before preparing Day 1.
+          Existing player assignments and results retain their released policy.
         </p>
         {feedback && (
           <p
@@ -129,11 +130,12 @@ function SetupForm({ data, act, report }) {
   const locked = ["OPEN", "CLOSED"].includes(d.state);
   const base = locked ? d.preparedConfig || d.config || d.draft : d.draft;
   const roster = d.roster || [];
+  const scheduled = d.setupPolicy === SCHEDULED_BASELINE_POLICY;
   const [values, setValues] = useState({
     day: base.day || "",
     startTime: base.startTime || "09:00",
     endTime: base.endTime || "17:00",
-    selectionMode: base.selectionMode || (base.version ? "legacy" : RESEARCH),
+    selectionMode: scheduled && !locked ? "legacy" : base.selectionMode || (base.version ? "legacy" : RESEARCH),
   });
   const [groups, setGroups] = useState(() =>
     suggestedResearchGroups(roster, base.researchGroups),
@@ -162,7 +164,7 @@ function SetupForm({ data, act, report }) {
         const submitted = Object.fromEntries(
           ["day", "startTime", "endTime", "selectionMode"].map((key) => [
             key,
-            String(fields.get(key) || ""),
+            key === "selectionMode" && scheduled ? "legacy" : String(fields.get(key) || ""),
           ]),
         );
         const submittedGroups = editingGroups
@@ -188,6 +190,7 @@ function SetupForm({ data, act, report }) {
               : { ...base, genres: submittedLegacy },
             {
               ...submitted,
+              setupPolicy: d.setupPolicy,
               groups: submittedGroups,
               roster,
               reviewed: fields.get("reviewed") === "on",
@@ -258,10 +261,9 @@ function SetupForm({ data, act, report }) {
         </div>
         <p className="day-setup-note">
           Times use {base.timeZone || "Asia/Kolkata"}. Clock-in closes 30
-          minutes after the start. Each new level has 30 minutes total; submissions and
-          reflections close at the finish time.
+          minutes after the start. {scheduled && !locked ? "New scheduled baselines have 90 minutes from Start." : `This released baseline has ${base.durationMinutes || 30} minutes from Start.`} {scheduled && !locked ? "Baseline submissions close when the timer ends; reflections close at the finish time." : "Submissions and reflections close at the finish time."}
         </p>
-        <label className="day-setup-mode">
+        {scheduled ? <p>{locked && base.selectionMode === RESEARCH ? "Existing bank-based release · saved questions and timing retained." : "Scheduled six-week baseline · four CC-approved configurable genres/questions."}</p> : <label className="day-setup-mode">
           Research game
           <select
             name="selectionMode"
@@ -275,7 +277,7 @@ function SetupForm({ data, act, report }) {
               Four configured questions · existing game
             </option>
           </select>
-        </label>
+        </label>}
         {research ? (
           <>
             <div className="day-setup-group-heading">
@@ -382,11 +384,11 @@ function SetupForm({ data, act, report }) {
             </div>
           </>
         ) : (
-          <details className="day-setup-legacy">
-            <summary>Edit the four existing questions</summary>
+          <section className="day-setup-legacy" aria-label="Four configured baseline questions">
+            <h3>Four configured baseline questions</h3>
             <p>
-              The saved questions are retained. Use the seven-genre game for the
-              new research flow.
+              CC approves these genres and questions before preparing the baseline.
+              Existing player assignments retain their saved questions.
             </p>
             {legacyQuestions.map((g, i) => (
               <div key={g.id}>
@@ -423,7 +425,7 @@ function SetupForm({ data, act, report }) {
                 </label>
               </div>
             ))}
-          </details>
+          </section>
         )}
         {!locked && (
           <div className="day-setup-actions">

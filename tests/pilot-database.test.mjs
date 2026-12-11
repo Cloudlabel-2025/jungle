@@ -41,6 +41,7 @@ test(
       await call(cc, "draft", { config: sprintConfig(teams, mc) });
       await assert.rejects(call(cc, "load"), (e) => e.status === 409);
       await call(cc, "approve");
+      await assert.rejects(call(mc, "load"), (e) => e.status === 403);
       await call(cc, "load");
       let s = await snap(cc);
       assert.equal(s.tasks.length, 100);
@@ -109,7 +110,7 @@ test(
         const appeal = (await snap(cc)).reviews.find(
           (v) => v.data.kind === "APPEAL" && v.state === "PENDING",
         );
-        await call(cc, "review", { reviewId: appeal._id, decision: "OK" });
+        await call(i % 2 === 0 ? cc : cc2, "review", { reviewId: appeal._id, decision: "OK" });
       }
       await assert.rejects(
         call(gamers[0], "reassess", {
@@ -225,13 +226,34 @@ test(
         ),
       );
       for (const t of teams) {
-        for (let i = 1; i <= 7; i++)
+        await assert.rejects(call(mc, "gate", { teamId: t.id, index: 1, decision: "PASS",
+          evidence: "https://example.invalid/executed-tests" }), (e) => e.status === 403);
+        for (let i = 1; i <= 7; i++) {
+          if (i === 7) await assert.rejects(call(cc, "accept", { teamId: t.id, decision: "ACCEPTED" }),
+            /All seven latest client gates/);
           await call(cc, "gate", {
             teamId: t.id,
             index: i,
             decision: "PASS",
             evidence: "https://example.invalid/executed-tests",
           });
+        }
+        await assert.rejects(call(mc, "accept", { teamId: t.id, decision: "ACCEPTED" }), (e) => e.status === 403);
+        if (t.id === teams[0].id) {
+          await models.PilotSprint.updateOne({ _id: s.sprint._id }, { $unset: { "data.gates.0.evidenceDigest": 1 } });
+          await assert.rejects(call(cc, "accept", { teamId: t.id, decision: "ACCEPTED" }), /predates this review policy/);
+          await call(cc, "gate", { teamId: t.id, index: 1, decision: "PASS", evidence: "https://example.invalid/rechecked-gate" });
+          await models.PilotTask.updateOne({ sprintId: s.sprint._id, teamId: t.id }, { $inc: { version: 1 } });
+          await assert.rejects(call(cc, "accept", { teamId: t.id, decision: "ACCEPTED" }), /Sprint evidence changed/);
+          for (let index = 1; index <= 7; index++) await call(cc, "gate", {
+            teamId: t.id, index, decision: "PASS", evidence: "https://example.invalid/rechecked-gate" });
+          await models.User.updateOne({ _id: mc._id }, { $set: { active: false } });
+          await assert.rejects(call(cc, "accept", { teamId: t.id, decision: "ACCEPTED" }), /Current authorised staff/);
+          await models.User.updateOne({ _id: mc._id }, { $set: { active: true } });
+          await models.User.updateOne({ _id: cc._id }, { $set: { permissions: ["game:write"] } });
+          await assert.rejects(call(cc2, "accept", { teamId: t.id, decision: "ACCEPTED" }), /Current authorised staff/);
+          await models.User.updateOne({ _id: cc._id }, { $unset: { permissions: 1 } });
+        }
         await call(cc, "accept", { teamId: t.id, decision: "ACCEPTED" });
         await call(cc, "core-results", {
           teamId: t.id,
@@ -245,6 +267,7 @@ test(
       await call(cc, "close");
       await call(cc, "draft", { config: sprintConfig(teams, mc, 2) });
       await call(cc, "approve");
+      now = new Date("2026-11-14T07:00:00Z");
       await call(cc, "load");
       now = new Date("2026-11-16T07:00:00Z");
       for (const t of teams)

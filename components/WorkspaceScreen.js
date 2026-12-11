@@ -7,11 +7,13 @@ import { useWorkspace } from "./WorkspaceContext";
 import { defaultPhaseTwoTrail } from "@/lib/academy-map.js";
 import { Busy, Empty } from "./ui";
 import WorkflowOverview from "./WorkflowOverview";
-import PhaseTwoObjectives from "./PhaseTwoObjectives";
+import ProgrammeObjectives from "./ProgrammeObjectives";
 import PhaseTwoFieldGuidePage from "./PhaseTwoFieldGuidePage";
 import PlayerObjectives from "./PlayerObjectives";
 import { flightScreens } from "@/lib/flight-rules.js";
 import FlightLockedPage from "./FlightLockedPage";
+import QuestionQuest from "./QuestionQuest";
+import GroupDiscussion from "./GroupDiscussion";
 
 const GamerView = dynamic(() => import("./Views").then((m) => m.GamerView), {
   loading: () => <Busy label="Opening this page…" />,
@@ -50,15 +52,35 @@ const TeamMessages = dynamic(() => import("./TeamMessages"), {
   loading: () => <Busy label="Opening team messages…" />,
 });
 
-export default function WorkspaceScreen({
-  screen,
-  objectives,
-  objectiveLevel,
-}) {
+export default function WorkspaceScreen(props) {
+  const { user } = useWorkspace();
+  return (
+    <>
+      {props.screen !== "question-quest" && <WorkspaceBody {...props} />}
+      {user &&
+        ["dashboard", "setup", "week-one-ask-mc", "question-quest"].includes(
+          props.screen,
+        ) && (
+          <>
+            <QuestionQuest
+              key={`${user._id}:${user.cohortId}:${user.role}`}
+              user={user}
+            />
+            <GroupDiscussion
+              key={`discussion:${user._id}:${user.cohortId}:${user.role}`}
+              user={user}
+            />
+          </>
+        )}
+    </>
+  );
+}
+function WorkspaceBody({ screen, objectives, objectiveLevel }) {
   const { data, user, act, clock, notify, error, refresh } = useWorkspace();
   // These staff tools load their own scoped data and do not need the game snapshot.
   if (user && user.role !== "GAMER") {
-    if (screen === "messages") return <TeamMessages key={user._id} user={user} />;
+    if (screen === "messages")
+      return <TeamMessages key={user._id} user={user} />;
     if (screen === "monitor") return <PlayerMonitor key={user._id} />;
     if (screen === "attendance") return <AttendanceRegister key={user._id} />;
     if (screen === "calendar") return <CohortCalendar key={user._id} />;
@@ -99,9 +121,11 @@ export default function WorkspaceScreen({
     return <PhaseTwoFieldGuidePage key={user._id} data={data} />;
   if (screen === "objectives" && role === "GAMER" && !data.story?.flight)
     return (
-      <PhaseTwoObjectives
+      <ProgrammeObjectives
         key={user._id}
         data={data}
+        act={act}
+        now={clock}
         initialLevel={objectiveLevel}
       />
     );

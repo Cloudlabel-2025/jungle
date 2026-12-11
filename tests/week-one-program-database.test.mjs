@@ -13,10 +13,11 @@ import {
 import { fixtureConfig } from "./day-one-fixture.mjs";
 import { checkPassword } from "../lib/password.js";
 import { localQaCheckpoint } from "./local-qa-checkpoint.mjs";
+import { blankProgram } from '../lib/week-one-program-rules.js';
 
 test(
-  "complete 25-Gamer Week 1: releases, privacy, Rules, queries, games, AI batches, Showcase, readiness, publication and rescue",
-  { skip: !process.env.TEST_MONGODB_URI, timeout: 240000 },
+  process.env.P20_CONTINUOUS === 'true' ? 'continuous synthetic six-week foundation, five earned sprint keys and private final documents' : "complete 25-Gamer Week 1: releases, privacy, Rules, queries, games, AI batches, Showcase, readiness, publication and rescue",
+  { skip: !process.env.TEST_MONGODB_URI, timeout: process.env.P20_CONTINUOUS === 'true' ? 1200000 : 240000 },
   async () => {
     const uri = new URL(process.env.TEST_MONGODB_URI);
     uri.pathname = `/week1_program_${Date.now()}`;
@@ -53,7 +54,7 @@ test(
       dayOneAction(user, action, body, at(1, minutes));
     const control = async (action, day, minutes, body = {}) =>
       weekOneAction(
-        mc,
+        cc,
         action,
         { day, revision: (await weekOneSnapshot(mc)).revision, ...body },
         at(day, minutes),
@@ -81,6 +82,7 @@ test(
         call(gamers[0], "settings", { settings: settingsFixture() }),
         (e) => e.status === 403,
       );
+      if (process.env.P20_CONTINUOUS === 'true') await models.WeekOneProgram.create({_id:'alpha',version:0,data:{...blankProgram(),progressionMode:'SCHEDULED'}});
       await call(
         cc,
         "settings",
@@ -88,6 +90,7 @@ test(
         1,
         -60,
       );
+      if (process.env.P20_CONTINUOUS === 'true') await call(cc, 'recovery-policy', {reason:'Initialize the approved 60-point recovery policy on a new disposable scheduled baseline.'}, 1, -60);
       const accounts = gamers.map((g) => ({
         name: g.name,
         email: g.email,
@@ -909,6 +912,11 @@ test(
       );
       const personal = await programSnapshot(gamers[0], at(5, 491)),
         rescue = await programSnapshot(gamers[24], at(5, 491));
+      if (process.env.P20_CONTINUOUS === 'true') {
+        const { continueSixWeekProgramme } = await import('./local-six-week-journey.mjs');
+        await continueSixWeekProgramme({ cc, mc, gamers });
+        return;
+      }
       assert.equal(personal.results.length, 1);
       assert.equal(personal.results[0].userId, gamers[0]._id);
       assert.equal(personal.results[0].baseline.maximum, 33);

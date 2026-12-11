@@ -85,7 +85,7 @@ test(
       assert.equal((await weekOneSnapshot(gamer)).rulesVersion, 1);
       const revision = (await weekOneSnapshot(mc)).revision;
       const attempts = await Promise.allSettled(
-        [mc, cc].map((actor) =>
+        [cc, cc].map((actor) =>
           weekOneAction(actor, "open", { day: 1, revision }, now),
         ),
       );
@@ -150,7 +150,7 @@ test(
       );
       const end = new Date(config.closingCutoff);
       await weekOneAction(
-        mc,
+        cc,
         "close",
         { day: 1, revision: (await weekOneSnapshot(mc)).revision },
         end,

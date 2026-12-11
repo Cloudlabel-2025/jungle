@@ -1,0 +1,14 @@
+{
+  "syntheticOnly": true,
+  "passed": true,
+  "steps": [
+    "initial sign-in → forced password change → old-session revocation",
+    "welcome → attendance clock-in → baseline selection/ack/start → rejected blank submit → valid submitted revision",
+    "same submitted baseline verified/sealed → CC opens Quest → same authenticated player submits and reads private help"
+  ],
+  "externalChecks": "BLOCKED",
+  "d05": "PENDING",
+  "checks": 20,
+  "baselineDeadlinePreserved": true,
+  "accountVersion": 2
+}

@@ -94,6 +94,8 @@ import "./expedition-theme.css";
 import "./lab-workspace.css";
 import "./team-repository.css";
 import { brand } from "@/lib/brand.js";
+import OrientationFrame from "@/components/OrientationFrame";
+import "./question-quest-mobile.css";
 export const metadata = {
   title: brand.title,
   applicationName: brand.name,
@@ -108,20 +110,7 @@ export default function RootLayout({ children }) {
         <style>{`:where(html){background:#071d14;color:#c1cfac}:where(body){margin:0;font-family:Arial,sans-serif}:where(.landscape-required){display:none}`}</style>
       </head>
       <body className="jungle-world">
-        <section
-          className="landscape-required"
-          aria-label="Landscape orientation required"
-        >
-          <span className="landscape-phone" aria-hidden="true">
-            ↻
-          </span>
-          <h2>Turn your phone to play</h2>
-          <p>
-            VOW is played in landscape. Rotate your phone to continue your
-            journey.
-          </p>
-        </section>
-        <div className="landscape-app-content">{children}</div>
+        <OrientationFrame>{children}</OrientationFrame>
       </body>
     </html>
   );

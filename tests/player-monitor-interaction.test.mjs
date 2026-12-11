@@ -77,7 +77,7 @@ async function harness(entry = "components/PlayerMonitorAgent.js") {
           b.onResolve(
             {
               filter:
-                /\/(FoundationPanel|CrewStatus|CrewTeamBuild|AcademyLevelMission|AvatarPortrait)$/,
+                /\/(FoundationPanel|CrewStatus|CrewTeamBuild|AcademyLevelMission|PhaseTwoAcademy|AvatarPortrait)$/,
             },
             () => ({ path: "panel", namespace: "monitor-test" }),
           );
@@ -86,9 +86,10 @@ async function harness(entry = "components/PlayerMonitorAgent.js") {
             namespace: "monitor-test",
           }));
           b.onLoad({ filter: /.*/, namespace: "monitor-test" }, ({ path }) => ({
+            resolveDir: resolve("."),
             contents:
               path === "workspace"
-                ? "export const useWorkspace=()=>({user:{_id:'mc',role:'MISSION_COMMANDER'}})"
+                ? "import {createContext} from 'react';export const WorkspaceContext=createContext(null);export const useWorkspace=()=>({user:{_id:'mc',role:'MISSION_COMMANDER'},data:{user:{_id:'mc',role:'MISSION_COMMANDER'}}})"
                 : path === "api"
                   ? "export const monitorApi=(...args)=>globalThis.monitorTest.api(...args)"
                   : path === "sdk"

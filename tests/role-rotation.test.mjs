@@ -38,12 +38,13 @@ test("flight projections conceal historical roles and rotation metadata", () => 
   assert.equal(hidden.roleRotation, null);
   assert.equal(playerRole({ ...person, story: { flight: true } }), null);
 });
-test("MongoDB: jungle entry assigns roles; draft and approval do not rotate them; each release rotates atomically and preserves old work", { skip: !process.env.TEST_MONGODB_URI }, async () => {
+test("MongoDB completion programme: jungle entry assigns roles; draft and approval do not rotate them; release preserves old work", { skip: !process.env.TEST_MONGODB_URI }, async () => {
   const uri = new URL(process.env.TEST_MONGODB_URI);
   uri.pathname = `/role_rotation_${Date.now()}`;
   process.env.MONGODB_URI = uri.toString();
   try {
     const { cc, mc, gamers, teams } = await pilotFixture(1);
+    await models.WeekOneProgram.updateOne({ _id: "alpha" }, { $set: { "data.progressionMode": "COMPLETION" } });
     const first = gamers[0];
     await models.FlightOpening.create({ _id: JSON.stringify(["alpha", first._id]), cohortId: "alpha", userId: first._id, completedAt: new Date() });
     assert.equal((await publicPlayer(first)).teamRoleCode, null);

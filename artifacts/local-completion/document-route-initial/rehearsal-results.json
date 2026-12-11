@@ -1,0 +1,35 @@
+{
+  "startedAt": "2026-12-11T15:13:41.706Z",
+  "syntheticOnly": true,
+  "build": {
+    "buildId": "rO5D-HoSCAEzs-pFBCMlL",
+    "appSourceSha256": "ace10af3d5a583ca55cf340ea74db15d85c9949dc47a104abdbff717a7d4714a",
+    "head": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176"
+  },
+  "groups": [
+    {
+      "id": "final-private-documents",
+      "files": [
+        "scheduled-final-assessment.test.mjs",
+        "pilot-part-b.test.mjs"
+      ],
+      "exitCode": 1,
+      "tests": 5,
+      "passed": 3,
+      "failed": 2,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 2,
+      "status": "CHECK_FAILURE"
+    }
+  ],
+  "phase19Performance": "OPEN: realistic state reads still exceed diagnostic limits; no new capacity acceptance",
+  "externalChecks": "BLOCKED",
+  "d05": "APPROVED",
+  "deploymentOrLiveDataChanged": false,
+  "fullSixWeekContiguousAcceptance": false,
+  "hostedHumanAcceptance": false,
+  "completed": true,
+  "localChecksPassed": false,
+  "finishedAt": "2026-12-11T15:14:00.342Z"
+}

@@ -41,7 +41,7 @@ async function renderPage({ params, searchParams }, college) {
     if (
       story.flight &&
       !story.introComplete &&
-      !["dashboard", "week-one-ask-mc", "notifications"].includes(screen)
+      !["dashboard", "week-one-ask-mc", "notifications","question-quest"].includes(screen)
     )
       await collegeRedirect("/gamer/dashboard");
   }

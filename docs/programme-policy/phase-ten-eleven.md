@@ -1,0 +1,55 @@
+# Phases 10–11: frozen source handoffs and final assessment
+
+Implemented locally on 11 December 2026. Authorization: “Go ahead and implement Phases 10–11 together. Preserve existing policies, assignments, progress, deadlines and history. Keep D05 pending. First plan how u r gonna implement and start implementing”. Not deployed. D05 remains pending the original rubric; D06/D10/D12/D13 remain pending. Phase 12 has not started.
+
+## Plan followed
+
+1. Inspect existing Code Lab saves, repository assignments, academy source freezing, sprint reviews, final arenas and private document workflows. Preserve working functionality and saved contracts.
+2. Connect scheduled task submissions to immutable saved source and full Git commit claims, followed by independent source/runtime verification and traceable rework.
+3. Add structured incident/rollback, protected UAT and 28-regression evidence; verify staffing, defence history and final document issuance within the existing human assessment policy.
+4. Expose the handoffs with explicit buttons/forms, verify current and historical contracts, run the production build and compare live cohort fingerprints using read-only inspection.
+
+## Version and preservation boundary
+
+New scheduled packages derive `scheduled-delivery-v1` at draft time, alongside their existing scheduled team/execution policies. Existing loaded packages keep their saved markers. An explicitly preserved programme baseline of `scheduledDeliveryPolicy: scheduled-execution-v1` retains its Phase 9 delivery contract, including when testing that historical contract. The client cannot add a delivery marker to a loaded package or replace a frozen source record through a task command. Completion/academy programmes keep their existing enrolments, submissions, source snapshots, repository policies and review authority.
+
+The historical pilot fixture now explicitly identifies its existing Phase 9 baseline; the new delivery/final-assessment fixtures identify the current delivery baseline and exercise the complete additional requirements. This distinction avoids silently changing historical fixture policies or claiming that old fixtures tested the new source contract.
+
+No migration changes existing assignments, rosters, saved code, progress, deadlines, marks, earned balances, issued documents or history. Existing timing/rubric versions are retained. No 33/34-mark conversion, invented criterion, automatic LLM grading or student removal is included.
+
+## Phase 10 application changes
+
+- The owner of a working task, or an authorized contributor to shared work, captures source from the **server-saved team Code Lab** at the expected source version. Request-supplied files cannot stand in for that saved project. Stale task/source versions are rejected.
+- A checkpoint retains exact file contents, source version, actor, capture time, assigned repository/version, a full immutable SHA, a contribution URL, attribution notes, executed-test description and runtime evidence reference. Specific commit URLs must agree with the supplied full SHA; branch/root/wrong-repository links are rejected. PR/MR links require the separate full SHA because their heads can move.
+- Source checkpoints are immutable, bounded and deduplicated by their server digest. Capturing a correction retains the earlier checkpoint pointer/history and files. Later Code Lab saves do not replace submitted source. A changed repository assignment requires a new checkpoint for a subsequent submission.
+- Final submission seals its exact checkpoint into the review. The evidence fingerprint used by final reviews, appeals and assessment export/import includes the frozen delivery receipt. Capturing changed source supersedes an obsolete pending appeal. Rework/resubmission creates a fresh receipt and review without rewriting the earlier finding or target date.
+- Independent final acceptance requires explicit staff verification of source/Git correspondence, individual attribution and actual runtime/test results, with a runtime evidence URL and findings. A learner-supplied checkbox cannot grant acceptance. The verification records `HUMAN_VERIFIED`; capture remains an unverified claim until that review.
+- The new source inspector displays the frozen files and evidence on demand and can download the preserved project for reproduction. It resets/gates its displayed source across user/college/path scope changes and aborts obsolete requests. Source is displayed as text, not executed on the application server. Existing Code Lab sandbox/terminal test facilities remain available; a test description or source hash is not treated as proof that the learner application passed.
+- `/api/pilot/source` uses the existing session, college and cohort wrappers with private/no-store responses. Current team members, the assigned MC and appropriately authorized CC can inspect source; unrelated teams/MCs and discontinued membership cannot. Routine snapshots omit source-file bytes in MongoDB before returning daily metadata, while preserving generated-PDF metadata. Raw files are fetched only through the authorized source endpoint.
+
+Git URL/SHA consistency is validated locally. This does **not** impersonate a Git provider verification, prove authorship automatically or contact GitHub/GitLab/Bitbucket. Real repository access, the actual commit/source match and executed runtime evidence are verified by the human reviewer under the existing repository policy. Account/provider activation remains Phase 17 work. No credential, invitation or repository write is performed by this batch.
+
+## Phase 11 application changes
+
+- MC records append-only assessment evidence for the appropriate sprint: isolated incident reproduction/baseline/rollback in Sprint 3; protected Client's Chair evidence in Sprint 4; the 28 prior acceptance criteria and final release smoke/rollback in Sprint 5. CC independently verifies the current record with a named PASS/FAIL/BLOCKED finding. New MC records invalidate the previous approval pointer while retaining the earlier record and decision history.
+- All 28 regression IDs are derived from the original frozen Sprints 1–4 criteria, with a separate outcome, actual observation and evidence reference for every criterion. Missing, duplicate or unrun rows cannot be reported as a completed record. Failed/blocked regressions and failed rollback/privacy/window checks remain recordable findings and cannot be approved as PASS.
+- Incident/release evidence requires isolated staging or an isolated branch and preservation of the accepted shared release. The application records evidence; it does not inject a live fault or perform a production rollback. Before a key, current assessment approval must match the frozen, independently accepted release commit and current authorized MC/CC verification.
+- Starting a new scheduled Client's Chair reserves **150 working minutes**, including the saved calendar's break/off-day handling. The reserved time is separate from the saved task deadline. Client proposals, common releases and work cannot interrupt the reserved player; common releases record ineligibility rather than forcing an assignment. The original task/sprint targets are not moved.
+- The standard final plan retains five distinct authorized human assessors. Passing defences are recorded by the assigned persona assessor, with actual start/end within the booked window, a five-minute minimum, no player/assessor overlap, approved question version and the frozen final release commit. Current staffed-arena evidence is required before Key 5.
+- Repeated witness findings retain earlier results; question changes retain prior witness evidence and require renewed verification. Affected gates are marked review-required with history rather than losing their prior decision records. A changed final plan also changes the new package's gate/report evidence fingerprint.
+- Generated and manually uploaded private PDF pairs retain the existing assigned-MC review → independent CC issue flow. New baseline reviews pin the current assessment source even for manual PDFs. Issuance checks the current MC authorization and complete evidence-backed final criterion profile, alongside the existing core result, passing defence, Key 5 and stale-evidence checks. Generation/review/reopening retains prior document references and decisions. Recipient-only learner downloads and authorized staff access are preserved.
+- Optional extensions, discoveries and Administrator's Chair remain separate from mandatory completion and core marks. Optional resubmissions retain earlier evidence/review history. The new acceptance test completes the core key and document issue with **no Administrator's Chair award**.
+
+## Verification and limits
+
+- `tmp/phase-ten-eleven-database-tests.log`: 39 passing checks, no skips. Covers the new delivery, protected UAT and final-assessment flows plus older scheduled execution/lifecycle, frozen final sprint, real private PDF bytes and access, private uploads, team-lab merge/isolation, repository assignments, academy source/review/objectives and snapshot performance.
+- `tmp/phase-ten-eleven-ui-tests.log`: 21 passing checks, no skips, covering rendered entry points, SHA/repository/path validation, complete regression criteria, existing hand-in/Git guidance and team-lab/repository rules.
+- `tmp/phase-ten-eleven-final-verification.log`: 10 passing checks, no skips, for source, UAT, final-assessment and PDF workflows after the routine-read projection change. These overlap the broader suite. Workflow fixtures use disposable databases and explicitly fictional observations; they do not certify real learner applications or complete the runbook's human UAT rows.
+- The existing PDF regression exercises actual two-page Passport/private PDF generation, review, issuance, retrieval and correction without Blob credentials. It does not apply a real signature or issue a real learner certificate.
+- Browser/device UAT, actual staff execution of learner tests, external provider activation and deployment remain separate. No live cohort is released, migrated or regraded to exercise these tests.
+- Final `npm run build` and `git diff --check` passed; the new private source route is present in the production build. Evidence: `tmp/phase-ten-eleven-build.log`.
+- All 32 preservation fingerprints matched across four registered cohorts before/after the final build and against Phase 9. Evidence: `tmp/phase-ten-eleven-cohort-before-build.json` and `tmp/phase-ten-eleven-cohort-after-build.json`. Inspection uses the existing read-only native driver without model initialization or database writes. It covers programme/sprint records, enrollments, projected work progress, assignments, Day 1 setup/results and research selections.
+
+## Next step
+
+Phase 12 inspects the actual Question Quest source kit and maps its authentication, tenant DB, week/day, baseline and historical-roster integration hooks. The handover README alone is not the implementation kit. Dependent Quest entry, quota, lecturer and finalization decisions remain D06/D12/D10/D13 respectively. D05 remains deferred independently.

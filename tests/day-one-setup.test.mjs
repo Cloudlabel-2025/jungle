@@ -13,6 +13,8 @@ import { models, connect } from "../lib/db.js";
 import { dayOneAction, dayOneSnapshot } from "../lib/day-one.js";
 import { weekOneAction, weekOneSnapshot } from "../lib/week-one.js";
 import { publishFixtureRules } from "./week-one-program-fixture.mjs";
+import { SCHEDULED_BASELINE_POLICY } from "../lib/day-one-policy.js";
+import { fixtureConfig } from "./day-one-fixture.mjs";
 
 const roster = Array.from({ length: 25 }, (_, i) => ({
   _id: `setup-${i}`,
@@ -137,7 +139,7 @@ test("legacy questions and future recognition timing survive editing the schedul
   assert.equal(validateSetup(config).genres.length, 4);
 });
 test(
-  "MongoDB simple setup: draft stays locked, prepare stays hidden, open enables seven-card research and blocks later replacement",
+  "MongoDB scheduled setup: draft stays locked, prepare stays hidden, open enables four configured questions and blocks replacement",
   { skip: !process.env.TEST_MONGODB_URI },
   async () => {
     const uri = new URL(process.env.TEST_MONGODB_URI);
@@ -155,7 +157,7 @@ test(
     const now = new Date("2026-11-13T03:35:00Z");
     try {
       await models.User.insertMany([...roster, cc]);
-      const config = buildDayOneSetup(defaultSetup(), values());
+      const config = buildDayOneSetup(fixtureConfig(), { ...values(), selectionMode: "legacy", setupPolicy: SCHEDULED_BASELINE_POLICY });
       await dayOneAction(cc, "save-setup", { config, revision: 0 }, now);
       assert.equal((await dayOneSnapshot(roster[0], now)).state, "LOCKED");
       await dayOneAction(cc, "release", { config, revision: 1 }, now);
@@ -165,7 +167,8 @@ test(
         preparedSetupMatches(staffView.draft, staffView.preparedConfig),
         true,
       );
-      assert.equal(staffView.preparedConfig.researchGroups.length, 5);
+      assert.equal(staffView.preparedConfig.genres.length, 4);
+      assert.equal(staffView.preparedConfig.durationMinutes, 90);
       assert.equal(
         (await dayOneSnapshot(roster[0], now)).preparedConfig,
         undefined,
@@ -183,10 +186,8 @@ test(
         now,
       );
       await dayOneAction(roster[0], "clock", {}, now);
-      assert.equal(
-        (await dayOneAction(roster[0], "genre-offer", {}, now)).genres.length,
-        7,
-      );
+      await dayOneAction(roster[0], "genre", { genreId: "genre-1" }, now);
+      assert.equal((await dayOneSnapshot(roster[0], now)).records[0].genreId, "genre-1");
       await assert.rejects(
         dayOneAction(cc, "release", { config, revision: 2 }, now),
         (e) => e.status === 409,

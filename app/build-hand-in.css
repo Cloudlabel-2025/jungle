@@ -17,4 +17,14 @@
 .build-hand-in-stage>a {color:#8edadd;overflow-wrap:anywhere;font-size:13px}
 .build-hand-in-error {padding:10px 12px;margin-bottom:0;border-left:3px solid #f2b379;background:#5a33242b;line-height:1.6;color:#ffcfaa;font-size:13px}
 .build-hand-in-save-status {margin-bottom:0}
+.git-first-time {font-size:13px;line-height:1.65;color:#c3cfc5}
+.git-first-time>p {margin:4px 0 10px}
+.git-first-time code {font:12px/1.7 var(--font-code,monospace);color:#9ee7e5;overflow-wrap:anywhere;white-space:normal}
+.git-first-time-body {margin-top:12px;padding:14px 16px;border-left:2px solid #80d9dc;background:#0c211f;border-radius:0 8px 8px 0}
+.git-first-time-body h4 {margin:0 0 12px;color:#f2d795;font:600 20px/1.3 var(--display,sans-serif)}
+.git-first-time-body ol {padding-left:22px;margin:0 0 14px;display:grid;gap:12px}
+.git-first-time-body li {padding-left:5px;max-width:80ch}
+.git-first-time-body strong {color:#eee1ba}
+.git-first-time-body>a {color:#9ee7e5}
+.git-first-time-note {color:#d7c18c}
 @media(max-width:600px){.build-hand-in.is-compact{padding:12px}.build-hand-in-actions{gap:6px}.build-hand-in-actions .btn.primary{margin-left:0}.build-hand-in-guide img{width:44px;height:54px}}

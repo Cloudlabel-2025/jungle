@@ -6,6 +6,7 @@ import { deduct, reconcile } from "../lib/engine.js";
 import { localParts } from "../lib/day-one-rules.js";
 import { dayOneAction, dayOneSnapshot, dayOneSignIn } from "../lib/day-one.js";
 import { fixtureConfig } from "./day-one-fixture.mjs";
+import { seedHistoricalDayOneRelease } from "./historical-research-fixture.mjs";
 import { weekOneAction, weekOneSnapshot } from "../lib/week-one.js";
 import { publishFixtureRules } from "./week-one-program-fixture.mjs";
 
@@ -59,7 +60,7 @@ test(
         call(gamers[0], "release", { config, revision: 0 }),
         (e) => e.status === 403,
       );
-      await call(cc, "release", { config, revision: 0 });
+      await seedHistoricalDayOneRelease(cc, config);
       assert.equal((await dayOneSnapshot(gamers[0])).config, null);
       assert.equal((await weekOneSnapshot(gamers[0])).days[0].state, "LOCKED");
       await assert.rejects(call(gamers[0], "clock"), (e) => e.status === 409);
@@ -79,8 +80,8 @@ test(
         (e) => e.status === 403,
       );
       await publishFixtureRules(cc, new Date("2026-11-02T02:59:00Z"));
-      await control(mc, "open", 1, "2026-11-02T03:00:00Z");
-      await control(mc, "publish-agenda", 1, config.officialStart, {
+      await control(cc, "open", 1, "2026-11-02T03:00:00Z");
+      await control(cc, "publish-agenda", 1, config.officialStart, {
         text: "Independent research, classroom orientation, Showcase and reflection.",
       });
       await dayOneSignIn(gamers[0]);
@@ -236,7 +237,7 @@ test(
         ccState.records.find((r) => r.userId === "g1").assessment.max,
         33,
       );
-      await control(mc, "close", 1, config.closingCutoff);
+      await control(cc, "close", 1, config.closingCutoff);
       await assert.rejects(
         call(gamers[0], "sod", { text: "Cannot amend a closed day." }),
         (e) => e.status === 409,
@@ -322,7 +323,7 @@ test(
           cohortId: "corrections",
         };
       await models.User.insertMany([other, otherCC]);
-      await call(otherCC, "release", { config, revision: 0 });
+      await seedHistoricalDayOneRelease(otherCC, config);
       await publishFixtureRules(otherCC, new Date("2026-11-02T02:59:00Z"));
       await control(otherCC, "open", 1, "2026-11-02T03:00:00Z");
       await call(other, "clock", {}, "2026-11-02T03:30:00Z");

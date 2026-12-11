@@ -15,9 +15,10 @@ test("legacy deadlines and authorised extensions are retained without retroactiv
  const continuing=flightLevelTimer(later(20),[old]);assert.equal(continuing.deadline,later(50).toISOString());assert.equal(continuing.timerPolicy,"legacy-level-continuation");assert.deepEqual(old,before);
  const shared=flightLevelTimer(now);const extended=flightLevelTimer(later(20),[{data:{...shared,deadline:later(45).toISOString()}}]);assert.equal(extended.deadline,later(45).toISOString());
 });
-test("future launch screens display 30 minutes while pinned record configurations retain their original limit",()=>{
+test("pinned Day 1 record configurations retain their original limit before and after Start",()=>{
  const config={...defaultSetup(),durationMinutes:90};const base={_id:"p",data:{config,submissions:[],ledger:[]}};
- assert.equal(projectRecord(base,"GAMER").config.durationMinutes,30);
+ assert.equal(projectRecord(base,"GAMER").config.durationMinutes,90);
+ assert.equal(projectRecord(base,"GAMER",undefined,undefined,{completion:true}).config.durationMinutes,30);
  const active={...base,data:{...base.data,startedAt:now.toISOString(),deadline:later(90).toISOString()}};
  assert.equal(projectRecord(active,"GAMER").config.durationMinutes,90);assert.equal(projectRecord(active,"GAMER").deadline,later(90).toISOString());
  const a={id:"D5-F01",day:5,durationMinutes:90};assert.equal(publicActivity(a).durationMinutes,90);assert.equal(publicActivity(a,true).durationMinutes,30);

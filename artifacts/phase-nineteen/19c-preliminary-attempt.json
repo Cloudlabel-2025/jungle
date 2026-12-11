@@ -1,0 +1,116 @@
+{
+  "syntheticOnly": true,
+  "externalServices": "BLOCKED",
+  "d05": "PENDING",
+  "base": "http://127.0.0.1:3195",
+  "stages": [
+    {
+      "actors": 25,
+      "requests": 279,
+      "p50ms": 954,
+      "p95ms": 6322,
+      "maxMs": 6764,
+      "errors": 0,
+      "totalBytes": 20562122,
+      "endpoints": {
+        "first-state": {
+          "requests": 1,
+          "p50ms": 889,
+          "p95ms": 889,
+          "maxMs": 889,
+          "errors": 0,
+          "totalBytes": 249286
+        },
+        "state-read": {
+          "requests": 75,
+          "p50ms": 4272,
+          "p95ms": 6685,
+          "maxMs": 6764,
+          "errors": 0,
+          "totalBytes": 18708445
+        },
+        "quest-read": {
+          "requests": 75,
+          "p50ms": 956,
+          "p95ms": 2424,
+          "maxMs": 2482,
+          "errors": 0,
+          "totalBytes": 1558050
+        },
+        "message-read": {
+          "requests": 75,
+          "p50ms": 540,
+          "p95ms": 694,
+          "maxMs": 985,
+          "errors": 0,
+          "totalBytes": 20700
+        },
+        "message-write": {
+          "requests": 25,
+          "p50ms": 4817,
+          "p95ms": 5777,
+          "maxMs": 5891,
+          "errors": 0,
+          "totalBytes": 2900
+        },
+        "quest-write": {
+          "requests": 25,
+          "p50ms": 160,
+          "p95ms": 812,
+          "maxMs": 945,
+          "errors": 0,
+          "totalBytes": 1500
+        },
+        "message-idempotent-retry": {
+          "requests": 1,
+          "p50ms": 51,
+          "p95ms": 51,
+          "maxMs": 51,
+          "errors": 0,
+          "totalBytes": 133
+        },
+        "quest-idempotent-retry": {
+          "requests": 1,
+          "p50ms": 41,
+          "p95ms": 41,
+          "maxMs": 41,
+          "errors": 0,
+          "totalBytes": 60
+        },
+        "foreground-poll": {
+          "requests": 1,
+          "p50ms": 94,
+          "p95ms": 94,
+          "maxMs": 94,
+          "errors": 0,
+          "totalBytes": 21048
+        }
+      },
+      "elapsedMs": 31222,
+      "metricsAvailable": true,
+      "runtime": {
+        "queryOperations": 11489,
+        "readOperations": 10399,
+        "writeOperations": 1090,
+        "cpuMs": 30469,
+        "peakServerRssMiB": 284,
+        "peakServerHeapMiB": 206,
+        "eventLoopP95Ms": 105,
+        "eventLoopMaxMs": 3314
+      }
+    }
+  ],
+  "scope": "Authenticated loopback HTTP, synthetic scheduled cohort. Not browser/device, production, provider or capacity acceptance.",
+  "stopRules": {
+    "unexpectedErrors": 0,
+    "p95ms": 6000,
+    "peakServerRssMiB": 1536
+  },
+  "lastForegroundPollMs": 4095,
+  "stoppedBeforeFurtherScaling": true,
+  "stopReason": "Bounded diagnostic stop: unexpected response, p95 latency or server RSS limit exceeded",
+  "harnessFailure": {
+    "name": "AssertionError",
+    "message": "Protected programme, team assignments, baseline deadlines/results/history changed\n+ actual - expected\n\n+ '995ca86dee36f39a654097b44e8a4a39cd83ea15ade9331118a27ee7d02259b1'\n- 'f11ee059d8fb532df94bce20d097b44e972e4d0773963e51c46a1e18eb7df038'\n"
+  }
+}

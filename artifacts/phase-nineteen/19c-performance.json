@@ -1,0 +1,217 @@
+{
+  "syntheticOnly": true,
+  "externalServices": "BLOCKED",
+  "d05": "PENDING",
+  "base": "http://127.0.0.1:3195",
+  "stages": [
+    {
+      "actors": 25,
+      "requests": 279,
+      "p50ms": 295,
+      "p95ms": 1889,
+      "maxMs": 2048,
+      "errors": 0,
+      "totalBytes": 19418062,
+      "endpoints": {
+        "first-state": {
+          "requests": 1,
+          "p50ms": 259,
+          "p95ms": 259,
+          "maxMs": 259,
+          "errors": 0,
+          "totalBytes": 249286
+        },
+        "state-read": {
+          "requests": 75,
+          "p50ms": 1481,
+          "p95ms": 2019,
+          "maxMs": 2048,
+          "errors": 0,
+          "totalBytes": 18708565
+        },
+        "quest-read": {
+          "requests": 75,
+          "p50ms": 296,
+          "p95ms": 848,
+          "maxMs": 867,
+          "errors": 0,
+          "totalBytes": 428925
+        },
+        "message-read": {
+          "requests": 75,
+          "p50ms": 175,
+          "p95ms": 262,
+          "maxMs": 278,
+          "errors": 0,
+          "totalBytes": 20700
+        },
+        "message-write": {
+          "requests": 25,
+          "p50ms": 976,
+          "p95ms": 1669,
+          "maxMs": 1749,
+          "errors": 0,
+          "totalBytes": 2900
+        },
+        "quest-write": {
+          "requests": 25,
+          "p50ms": 29,
+          "p95ms": 148,
+          "maxMs": 150,
+          "errors": 0,
+          "totalBytes": 1500
+        },
+        "message-idempotent-retry": {
+          "requests": 1,
+          "p50ms": 17,
+          "p95ms": 17,
+          "maxMs": 17,
+          "errors": 0,
+          "totalBytes": 133
+        },
+        "quest-idempotent-retry": {
+          "requests": 1,
+          "p50ms": 15,
+          "p95ms": 15,
+          "maxMs": 15,
+          "errors": 0,
+          "totalBytes": 60
+        },
+        "foreground-poll": {
+          "requests": 1,
+          "p50ms": 33,
+          "p95ms": 33,
+          "maxMs": 33,
+          "errors": 0,
+          "totalBytes": 5993
+        }
+      },
+      "elapsedMs": 12729,
+      "metricsAvailable": true,
+      "runtime": {
+        "queryOperations": 11029,
+        "readOperations": 10071,
+        "writeOperations": 958,
+        "cpuMs": 9594,
+        "peakServerRssMiB": 337,
+        "peakServerHeapMiB": 229,
+        "eventLoopP95Ms": 40,
+        "eventLoopMaxMs": 940
+      },
+      "expectedWriteLockCounters": 52,
+      "protectedFixtureStateUnchanged": true,
+      "changedProtectedPaths": []
+    },
+    {
+      "actors": 50,
+      "requests": 554,
+      "p50ms": 900,
+      "p95ms": 8396,
+      "maxMs": 10981,
+      "errors": 0,
+      "totalBytes": 39337057,
+      "endpoints": {
+        "first-state": {
+          "requests": 1,
+          "p50ms": 245,
+          "p95ms": 245,
+          "maxMs": 245,
+          "errors": 0,
+          "totalBytes": 249286
+        },
+        "state-read": {
+          "requests": 150,
+          "p50ms": 3753,
+          "p95ms": 3997,
+          "maxMs": 4152,
+          "errors": 0,
+          "totalBytes": 37419290
+        },
+        "quest-read": {
+          "requests": 150,
+          "p50ms": 895,
+          "p95ms": 1355,
+          "maxMs": 1508,
+          "errors": 0,
+          "totalBytes": 1607100
+        },
+        "message-read": {
+          "requests": 150,
+          "p50ms": 523,
+          "p95ms": 748,
+          "maxMs": 780,
+          "errors": 0,
+          "totalBytes": 41400
+        },
+        "message-write": {
+          "requests": 50,
+          "p50ms": 8686,
+          "p95ms": 10738,
+          "maxMs": 10981,
+          "errors": 0,
+          "totalBytes": 5800
+        },
+        "quest-write": {
+          "requests": 50,
+          "p50ms": 183,
+          "p95ms": 1046,
+          "maxMs": 1220,
+          "errors": 0,
+          "totalBytes": 3000
+        },
+        "message-idempotent-retry": {
+          "requests": 1,
+          "p50ms": 28,
+          "p95ms": 28,
+          "maxMs": 28,
+          "errors": 0,
+          "totalBytes": 133
+        },
+        "quest-idempotent-retry": {
+          "requests": 1,
+          "p50ms": 18,
+          "p95ms": 18,
+          "maxMs": 18,
+          "errors": 0,
+          "totalBytes": 60
+        },
+        "foreground-poll": {
+          "requests": 1,
+          "p50ms": 35,
+          "p95ms": 35,
+          "maxMs": 35,
+          "errors": 0,
+          "totalBytes": 10988
+        }
+      },
+      "elapsedMs": 31262,
+      "metricsAvailable": true,
+      "runtime": {
+        "queryOperations": 25522,
+        "readOperations": 22625,
+        "writeOperations": 2897,
+        "cpuMs": 31422,
+        "peakServerRssMiB": 414,
+        "peakServerHeapMiB": 285,
+        "eventLoopP95Ms": 60,
+        "eventLoopMaxMs": 649
+      },
+      "expectedWriteLockCounters": 102,
+      "protectedFixtureStateUnchanged": true,
+      "changedProtectedPaths": []
+    }
+  ],
+  "scope": "Authenticated loopback HTTP, synthetic scheduled cohort. Not browser/device, production, provider or capacity acceptance.",
+  "stopRules": {
+    "unexpectedErrors": 0,
+    "p95ms": 6000,
+    "peakServerRssMiB": 1536
+  },
+  "lastForegroundPollMs": 4046,
+  "stoppedBeforeFurtherScaling": true,
+  "stopReason": "Bounded diagnostic stop: unexpected response, p95 latency or server RSS limit exceeded",
+  "protectedFixtureStateUnchanged": true,
+  "completed": true,
+  "errorFree": true,
+  "maxActors": 50
+}

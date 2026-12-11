@@ -1,0 +1,54 @@
+TAP version 13
+# Subtest: Frozen final sprint loads only after prior acceptance and requires private witnessed demos
+ok 1 - Frozen final sprint loads only after prior acceptance and requires private witnessed demos
+  ---
+  duration_ms: 15365.2355
+  type: 'test'
+  ...
+# PB-QA-077: verified loaded task split, five demos and four cards per Gamer
+# PB-QA-098: three CC assessors rejected; no arena plan recorded
+# PB-QA-096: proposed final marks did not create any assessment, award, or witnessed pass
+# P2-S1: verified catalogue shape and denied assignment before Key 5
+# P2-S2: verified catalogue shape and denied assignment before Key 5
+# P2-S3: verified catalogue shape and denied assignment before Key 5
+# PB-QA-076: Gamer could prepare before release; live witness recording required the accepted release
+# PB-QA-102: optional opt-out left the mandatory demo and core result intact
+# PB-QA-103: top repeat recipient rejected; next eligible recipient recorded without changing scores
+# PB-QA-108: 105 core rejected atomically; core, Admin Chair and Phase 2 awards remained separate
+# P2-S1: verified complete MC allocation after Key 5
+# P2-S2: verified complete MC allocation after Key 5
+# P2-S3: verified complete MC allocation after Key 5
+# Subtest: scheduled final assessment: 28 observed regressions, staffed defences and private MC/CC document issuance
+    # Subtest: unrun/failed regressions cannot become passing and changed records require new CC verification
+    ok 1 - unrun/failed regressions cannot become passing and changed records require new CC verification
+      ---
+      duration_ms: 613.8492
+      type: 'test'
+      ...
+    # Subtest: five assigned human arenas bind witnessed defences to the approved release commit and retain findings
+    ok 2 - five assigned human arenas bind witnessed defences to the approved release commit and retain findings
+      ---
+      duration_ms: 904.6007
+      type: 'test'
+      ...
+    # Subtest: core key and private report issuance do not require optional bonuses; stale staff or evidence blocks issue
+    ok 3 - core key and private report issuance do not require optional bonuses; stale staff or evidence blocks issue
+      ---
+      duration_ms: 25888.3797
+      type: 'test'
+      ...
+    1..3
+ok 2 - scheduled final assessment: 28 observed regressions, staffed defences and private MC/CC document issuance
+  ---
+  duration_ms: 33264.0353
+  type: 'test'
+  ...
+1..2
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 36907.8808

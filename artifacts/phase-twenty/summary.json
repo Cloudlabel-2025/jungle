@@ -1,0 +1,284 @@
+{
+  "recordedAt": "2026-12-11T14:53:03.376Z",
+  "status": "LOCAL_REHEARSALS_PASSED_WITH_CHECKPOINTS",
+  "phase20OverallAcceptance": "OPEN",
+  "syntheticOnly": true,
+  "build": {
+    "buildId": "HxdokNuxWoOgtnb80dSAw",
+    "appSourceSha256": "b0caae2615b481cef9e72ec58061576ad6e32f2b91643c1d166cb9dd96989a3d",
+    "head": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176"
+  },
+  "buildVerification": "Application fingerprint and existing production build unchanged; no application code/build change needed",
+  "activeGroups": [
+    {
+      "id": "transport-guard",
+      "files": [
+        "phase-twenty-offline.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 2,
+      "guardProcesses": 1,
+      "status": "LOCAL_CHECKS_PASSED",
+      "activeEvidence": "transport-guard.tap"
+    },
+    {
+      "id": "linked-journey",
+      "files": [
+        "phase-twenty-linked.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 1,
+      "status": "LOCAL_CHECKS_PASSED",
+      "activeEvidence": "linked-retest/linked-journey.tap",
+      "supersedes": "linked-journey.tap"
+    },
+    {
+      "id": "entry-baseline",
+      "files": [
+        "scheduled-baseline.test.mjs",
+        "attendance-arrival.test.mjs",
+        "phase-two-attendance.test.mjs",
+        "programme-authority.test.mjs",
+        "phase-eighteen-followups.test.mjs",
+        "week-one-program-database.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 6,
+      "status": "LOCAL_CHECKS_PASSED",
+      "activeEvidence": "entry-baseline.tap"
+    },
+    {
+      "id": "quest-recovery-teams",
+      "files": [
+        "question-quest.test.mjs",
+        "question-quest-results.test.mjs",
+        "group-discussion.test.mjs",
+        "recovery-database.test.mjs",
+        "scheduled-formation.test.mjs",
+        "scheduled-teams.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 38,
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 6,
+      "status": "LOCAL_CHECKS_PASSED",
+      "activeEvidence": "quest-recovery-teams.tap"
+    },
+    {
+      "id": "sprint-source-review",
+      "files": [
+        "scheduled-daily-database.test.mjs",
+        "scheduled-execution.test.mjs",
+        "scheduled-delivery.test.mjs",
+        "scheduled-protected-uat.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 20,
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 4,
+      "status": "LOCAL_CHECKS_PASSED",
+      "activeEvidence": "sprint-source-review.tap"
+    },
+    {
+      "id": "final-private-documents",
+      "files": [
+        "scheduled-final-assessment.test.mjs",
+        "pilot-part-b.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 2,
+      "status": "LOCAL_CHECKS_PASSED",
+      "activeEvidence": "final-private-documents.tap"
+    },
+    {
+      "id": "retained-policy-branches",
+      "files": [
+        "academy-continuity.test.mjs",
+        "academy-handoff.test.mjs",
+        "academy-save-recovery.test.mjs",
+        "programme-flow-store.test.mjs",
+        "state-read-freshness.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 5,
+      "status": "LOCAL_CHECKS_PASSED",
+      "activeEvidence": "retained-policy-branches.tap"
+    }
+  ],
+  "localTestsPassed": 103,
+  "httpEntry": {
+    "syntheticOnly": true,
+    "passed": true,
+    "steps": [
+      "initial sign-in → forced password change → old-session revocation",
+      "welcome → attendance clock-in → baseline selection/ack/start → rejected blank submit → valid submitted revision",
+      "same submitted baseline verified/sealed → CC opens Quest → same authenticated player submits and reads private help"
+    ],
+    "externalChecks": "BLOCKED",
+    "d05": "PENDING",
+    "checks": 20,
+    "baselineDeadlinePreserved": true,
+    "accountVersion": 2
+  },
+  "tenantHttp": {
+    "checks": 118,
+    "passed": true,
+    "colleges": 2,
+    "rolesPerCollege": 3,
+    "syntheticOnly": true
+  },
+  "browser": {
+    "syntheticOnly": true,
+    "emulatedDevices": true,
+    "physicalDeviceSignoff": false,
+    "foregroundVisibilityMs": [
+      2269,
+      2157
+    ],
+    "crossTabLogoutMs": 396,
+    "backNavigationPrivateCleared": true,
+    "passed": true,
+    "checks": 39,
+    "offlineDraftRetained": true,
+    "noAutomaticMutationReplay": true,
+    "noPrivateOfflineCache": true,
+    "preservedFixtureProgramme": true
+  },
+  "linkedJourney": {
+    "passed": true,
+    "syntheticOnly": true,
+    "observations": [
+      {
+        "stage": "BASELINE",
+        "players": 5,
+        "source": "real service transitions",
+        "rubricDisposition": "D05 pending; no new marks policy approved"
+      },
+      {
+        "stage": "QUEST",
+        "baselineIds": [
+          "p20-g0",
+          "p20-g1",
+          "p20-g2",
+          "p20-g3",
+          "p20-g4"
+        ],
+        "source": "same baseline revisions; real seal/open/submit/judge/correct services"
+      },
+      {
+        "stage": "TEAM_PUBLICATION",
+        "teamId": "crew:e532c741-f92e-4e1f-90d5-9ae3f9de3949:1",
+        "checkpoint": "Seeded Friday publication only; readiness/recovery assessment mechanics tested in separate journeys"
+      },
+      {
+        "stage": "SPRINT_SOURCE",
+        "sprintId": "d70692ff-c6e5-4376-bbe0-fa41c0586632",
+        "teamId": "crew:e532c741-f92e-4e1f-90d5-9ae3f9de3949:1",
+        "sourceCheckpointId": "0f30b8b7-acd6-4cc9-ab12-0ad66b17730b",
+        "gitStatus": "CLAIMED_AWAITING_INDEPENDENT_VERIFICATION",
+        "seeded": "TeamLab contents and repository claim; no real GitHub verification or student-code execution"
+      }
+    ],
+    "negativeCases": [
+      "MC cannot release baseline",
+      "Quest blocked before baseline seal",
+      "CC cannot perform initial MC judgement",
+      "sealed baseline cannot be silently resubmitted",
+      "CC publication requires MC review",
+      "work cannot start during Saturday preview",
+      "Week 2 cannot open while Week 1 remains open",
+      "unassigned MC cannot read the source handoff"
+    ],
+    "retainedCompletionCanaryUnchanged": true,
+    "externalChecks": "BLOCKED",
+    "d05": "PENDING",
+    "fullSixWeekContiguousAcceptance": false
+  },
+  "transportGuards": {
+    "entry": {
+      "processReports": 2,
+      "blockedExternalAttempts": 0
+    },
+    "http": {
+      "processReports": 1,
+      "blockedExternalAttempts": 0
+    },
+    "browser": {
+      "processReports": 1,
+      "blockedExternalAttempts": 0
+    }
+  },
+  "retainedInitialEvidence": {
+    "path": "rehearsal-results.json",
+    "status": "SUPERSEDED_LINKED_CASE_FAILURE",
+    "explanation": "Initial linked fixture tried to open Quest Week 2 while Week 1 remained open. The existing guard rejected it. The corrected rehearsal closes Week 1 and explicitly tests this rejection; no product rule was bypassed or changed.",
+    "initialLinkedJsonAuthoritative": false,
+    "initialHttpEntry": "http-entry-initial.json",
+    "httpEntryCorrection": "Added the current-client college header and its explicit 409 negative check"
+  },
+  "coverageLimits": {
+    "fullSixWeekContiguousAcceptance": false,
+    "allTransitionsThroughHttpOrBrowser": false,
+    "checkpoints": [
+      "Friday-results publication seeded in linked journey; readiness/recovery mechanics exercised separately",
+      "Saved TeamLab content and repository claim seeded; source capture/immutability/permissions exercised",
+      "Later-sprint prerequisite completions and historical accepted sprints seeded in final-assessment journeys",
+      "Final assessment observations are synthetic; no genuine learner evaluation or real GitHub verification"
+    ],
+    "pending": [
+      "One uninterrupted account-to-final-document six-week journey on one dataset",
+      "Complete browser/HTTP workflow and final-document download with named CC/MC reviewers",
+      "Physical devices and authentic research/evidence review",
+      "External provider/scheduler delivery and recovery acceptance"
+    ]
+  },
+  "phase19": {
+    "status": "OPEN",
+    "lastEvidence": "artifacts/populated-state-tuning/summary.json",
+    "stateP95ms": {
+      "25": [
+        5930,
+        7008
+      ],
+      "50": [
+        11552,
+        10217
+      ]
+    },
+    "tested100": false,
+    "note": "No load test or new performance acceptance in Phase 20; rehearsal timings do not close the known latency finding"
+  },
+  "externalChecks": "BLOCKED",
+  "d05": "PENDING",
+  "deploymentOrLiveDataChanged": false
+}

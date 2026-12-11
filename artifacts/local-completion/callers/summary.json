@@ -1,0 +1,63 @@
+[
+  {
+    "filter": {
+      "_id": "pilot-g0",
+      "active": {
+        "$ne": false
+      }
+    },
+    "caller": "Error\n    at mongoose.Model.findOne (file:///D:/Projects/Jungle/scripts/profile-state-callers.mjs:11:112)\n    at scope (file:///D:/Projects/Jungle/lib/access-scope.js:25:34)\n    at snapshot (file:///D:/Projects/Jungle/lib/snapshot.js:50:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async file:///D:/Projects/Jungle/scripts/profile-state-callers.mjs:12:6"
+  },
+  {
+    "filter": {
+      "_id": "pilot-g0"
+    },
+    "caller": "Error\n    at mongoose.Model.findOne (file:///D:/Projects/Jungle/scripts/profile-state-callers.mjs:11:112)\n    at Function.findById (D:\\Projects\\Jungle\\node_modules\\mongoose\\lib\\model.js:2226:15)\n    at owner (file:///D:/Projects/Jungle/lib/pip-progress.js:7:67)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async pipProgressSnapshot (file:///D:/Projects/Jungle/lib/pip-progress.js:14:16)\n    at async Promise.all (index 2)\n    at async snapshot (file:///D:/Projects/Jungle/lib/snapshot.js:65:106)\n    at async file:///D:/Projects/Jungle/scripts/profile-state-callers.mjs:12:6"
+  },
+  {
+    "filter": {
+      "_id": "pilot-g0"
+    },
+    "caller": "Error\n    at mongoose.Model.findOne (file:///D:/Projects/Jungle/scripts/profile-state-callers.mjs:11:112)\n    at Function.findById (D:\\Projects\\Jungle\\node_modules\\mongoose\\lib\\model.js:2226:15)\n    at attendanceSnapshot (file:///D:/Projects/Jungle/lib/attendance-session.js:220:17)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async snapshot (file:///D:/Projects/Jungle/lib/snapshot.js:76:23)\n    at async file:///D:/Projects/Jungle/scripts/profile-state-callers.mjs:12:6"
+  },
+  {
+    "filter": {
+      "_id": "pilot-g0",
+      "active": {
+        "$ne": false
+      }
+    },
+    "caller": "Error\n    at mongoose.Model.findOne (file:///D:/Projects/Jungle/scripts/profile-state-callers.mjs:11:112)\n    at scope (file:///D:/Projects/Jungle/lib/access-scope.js:25:34)\n    at snapshot (file:///D:/Projects/Jungle/lib/snapshot.js:78:38)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async file:///D:/Projects/Jungle/scripts/profile-state-callers.mjs:12:6"
+  },
+  {
+    "filter": {
+      "_id": {
+        "$in": [
+          "pilot-g0",
+          "pilot-g1",
+          "pilot-g2",
+          "pilot-g3",
+          "pilot-g4"
+        ]
+      },
+      "role": "GAMER",
+      "$or": [
+        {
+          "lastSettledDay": null
+        },
+        {
+          "lastSettledDay": {
+            "$lt": "2026-12-10"
+          }
+        }
+      ]
+    },
+    "caller": "Error\n    at mongoose.Model.findOne (file:///D:/Projects/Jungle/scripts/profile-state-callers.mjs:11:112)\n    at Function.exists (D:\\Projects\\Jungle\\node_modules\\mongoose\\lib\\model.js:958:22)\n    at reconcilePending (file:///D:/Projects/Jungle/lib/engine.js:143:17)\n    at reconcile (file:///D:/Projects/Jungle/lib/engine.js:126:22)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async snapshot (file:///D:/Projects/Jungle/lib/snapshot.js:169:3)\n    at async file:///D:/Projects/Jungle/scripts/profile-state-callers.mjs:12:6"
+  },
+  {
+    "filter": {
+      "_id": "pilot-g0"
+    },
+    "caller": "Error\n    at mongoose.Model.findOne (file:///D:/Projects/Jungle/scripts/profile-state-callers.mjs:11:112)\n    at Function.findById (D:\\Projects\\Jungle\\node_modules\\mongoose\\lib\\model.js:2226:15)\n    at snapshot (file:///D:/Projects/Jungle/lib/snapshot.js:202:17)\n    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)\n    at async file:///D:/Projects/Jungle/scripts/profile-state-callers.mjs:12:6"
+  }
+]

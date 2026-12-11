@@ -22,6 +22,10 @@ import { Panel, Modal, Form, Badge } from "./ui";
 import { sprint4Discipline } from "../lib/sprint4-help.js";
 import AlumniSprintHistory from "./AlumniSprintHistory";
 import ProgrammeSetupForm from "./ProgrammeSetupForm";
+import ScheduledTeamControls from "./ScheduledTeamControls";
+import ScheduledDailyWork from "./ScheduledDailyWork";
+import ScheduledExecutionStatus from "./ScheduledExecutionStatus";
+import ScheduledDeliveryPanel, { ScheduledSourceCapture, FrozenSourceViewer } from "./ScheduledDeliveryPanel";
 import { sprintRoleAssignments } from "@/lib/role-rotation.js";
 const field = (name, label, type = "textarea", optional = false) => ({
   name,
@@ -43,6 +47,10 @@ const stamp = (d) =>
   d
     ? new Date(d).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })
     : "Not scheduled";
+function ProgrammeSection({ visible, title, open, children }) {
+  return visible ? <section aria-label={title}><h2>{title}</h2>{children}</section> :
+    <details open={open}><summary>{title}</summary>{children}</details>;
+}
 function download(value, name) {
   const a = document.createElement("a"),
     url = URL.createObjectURL(
@@ -415,6 +423,14 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
     activeTeam = teams.find((t) => t.teamId === teamId) || teams[0],
     task = data?.tasks?.find((c) => c._id === selected),
     names = data?.names || {};
+  const scheduledDaily = data?.scheduledDaily?.teamIds.includes(activeTeam?.teamId) &&
+    ["daily", "board", "journal", "reports", "help", "rewards"].includes(mode);
+  const currentExecution = data?.execution?.some(row => row.teamId === activeTeam?.teamId);
+  const deliveryReview = review => data?.delivery?.some(row => row.teamId === review.teamId) &&
+    (review.data.kind === "FINAL" || review.data.kind === "APPEAL" && data.reviews.some(original => original._id === review.data.originalReviewId && original.data.kind === "FINAL"));
+  const independentReview = review => !data?.execution?.some(row => row.teamId === review.teamId) ||
+    review.data.kind !== "APPEAL" || !data.reviews.some(original => original._id === review.data.originalReviewId &&
+      [original.data.by, original.data.correction?.by].includes(user._id));
   const boardTasks =
     mode === "board"
       ? (data?.tasks || []).filter(
@@ -694,6 +710,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
             </details>
             {s?.state === "DRAFT" && (
               <>
+                <ScheduledTeamControls draft sprint={s} user={user} run={run} Action={Action} />
                 <Action
                   run={run}
                   action="approve"
@@ -797,6 +814,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                     {activeTeam.kickoff ? "Kickoff recorded" : "Preview only"}
                   </p>
                 )}
+                <ScheduledTeamControls sprint={s} team={activeTeam} user={user} names={names} support={data.support} run={run} Action={Action} />
                 {staff &&
                   activeTeam &&
                   !activeTeam.kickoff &&
@@ -816,9 +834,11 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                   )}
               </Panel>
             )}
+            {scheduledDaily && <ScheduledDailyWork key={activeTeam.teamId} data={data} team={activeTeam} user={user} mode={mode} run={run} Action={Action} />}
+            {activeTeam && ["board", "acceptance", "approvals"].includes(mode) && <ScheduledExecutionStatus key={activeTeam.teamId} data={data} team={activeTeam} user={user} Action={Action} run={run} onTaskSelect={setSelected} />}
+            {activeTeam && ["board", "acceptance", "reports", "rewards"].includes(mode) && <ScheduledDeliveryPanel key={activeTeam.teamId} data={data} team={activeTeam} user={user} run={run} Action={Action}/>}
             {["daily", "board"].includes(mode) && (
-              <details open={mode === "daily"}>
-                <summary>My Day, Daily Spark and handovers</summary>
+              <ProgrammeSection visible={scheduledDaily} open={mode === "daily"} title="My Day and handovers">
                 <Panel title="My Day · What’s Due Today?">
                   <p>
                     Team commitments are shared; your own work is highlighted.
@@ -871,7 +891,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                         {n.data.text || n.data.reason || n.data.message}
                       </p>
                     ))}
-                  {user.role === "GAMER" &&
+                  {!scheduledDaily && user.role === "GAMER" &&
                     data.sparks
                       .filter((q) => q.teamId === activeTeam?.teamId && q.text)
                       .map((q) => (
@@ -900,7 +920,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                           )}
                         </div>
                       ))}
-                  <p>
+                  {!scheduledDaily && <p>
                     Daily Spark stars:{" "}
                     {
                       data.ledgers.filter(
@@ -908,13 +928,13 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                       ).length
                     }
                     . These do not change competency marks.
-                  </p>
+                  </p>}
                 </Panel>
-              </details>
+              </ProgrammeSection>
             )}
             {["daily", "board", "journal"].includes(mode) &&
               user.role === "GAMER" &&
-              activeTeam && (
+              activeTeam && !scheduledDaily && (
                 <details>
                   <summary>SOD, EOD, journal and rule acknowledgements</summary>
                   <Action
@@ -1046,8 +1066,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
               </>
             )}
             {["board", "help"].includes(mode) && activeTeam && (
-              <details>
-                <summary>Client interruptions and assistance</summary>
+              <ProgrammeSection visible={scheduledDaily} title="Client interruptions and optional assistance">
                 <p>At most two active CLs; the slot frees at In Review.</p>
                 {data.clients
                   .filter(
@@ -1337,14 +1356,14 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                       </WorkspaceAnchor>
                     </p>
                   ))}
-              </details>
+              </ProgrammeSection>
             )}
             {(staff ||
               data.reviews.some(
                 (r) => r.state === "PENDING" && r.data.reviewerId === user._id,
               )) &&
               ["board", "approvals", "setup"].includes(mode) && (
-                <details
+                <ProgrammeSection visible={currentExecution} title="Independent review queue and exceptions"
                   open={data.reviews.some(
                     (r) =>
                       r.state === "PENDING" &&
@@ -1352,11 +1371,11 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                         (cc && r.data.reviewerRole === "CENTRE_COMMAND")),
                   )}
                 >
-                  <summary>Independent review queue and exceptions</summary>
                   {data.reviews
                     .filter(
                       (r) =>
                         r.state === "PENDING" &&
+                        independentReview(r) &&
                         (r.data.reviewerId === user._id ||
                           (cc && r.data.reviewerRole === "CENTRE_COMMAND")),
                     )
@@ -1383,6 +1402,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                         >
                           Inspect actual task and evidence
                         </button>
+                        {deliveryReview(r) && <FrozenSourceViewer key={`${user._id}:${r._id}`} identity={user._id} checkpoint={r.data.deliverySubmission || data.reviews.find(original => original._id === r.data.originalReviewId)?.data.deliverySubmission}/>}
                         <Action
                           run={run}
                           action="review"
@@ -1393,7 +1413,10 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                               "REWORK",
                             ]),
                             reason,
+                            ...(deliveryReview(r) ? [choice("sourceVerified","I verified the frozen source/Git match and individual attribution",["NO","YES"]),
+                              choice("runtimeVerified","I verified actual runtime/test results for that commit",["NO","YES"]),field("runtimeEvidence","Verified runtime/test evidence URL (required for OK)","url",true)] : []),
                           ]}
+                          convert={body=>({...body,sourceVerified:body.sourceVerified==="YES",runtimeVerified:body.runtimeVerified==="YES"})}
                           label="Record review"
                         />
                       </Panel>
@@ -1419,7 +1442,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                       example={{ reason: "" }}
                     />
                   )}
-                </details>
+                </ProgrammeSection>
               )}
             {["board", "acceptance", "setup"].includes(mode) && activeTeam && (
               <details>
@@ -1723,6 +1746,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                           "Private defence minutes",
                           "number",
                         ),
+                        ...(data.delivery?.some(row=>row.teamId===activeTeam.teamId)?[field("observedAt","Actual defence start time with timezone","text")]:[]),
                         field(
                           "evidence",
                           "Witnessed demo and defence evidence",
@@ -1893,8 +1917,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
               </details>
             )}
             {activeTeam && (
-              <details>
-                <summary>Meetings and optional challenges</summary>
+              <ProgrammeSection visible={scheduledDaily} title="Meetings and optional challenges">
                 {(data.meetings || [])
                   .filter((m) => m.teamId === activeTeam.teamId)
                   .map((m) => (
@@ -1903,7 +1926,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                       {m.data.agenda || m.data.note}
                     </p>
                   ))}
-                {(staff || activeTeam.leaderId === user._id) && (
+                {!scheduledDaily && (staff || activeTeam.leaderId === user._id) && (
                   <Action
                     run={run}
                     action="daily-report"
@@ -1924,7 +1947,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                     }
                   />
                 )}
-                {staff && (
+                {!scheduledDaily && staff && (
                   <Action
                     run={run}
                     action="meeting-publish"
@@ -2043,7 +2066,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                         )}
                     </Panel>
                   ))}
-              </details>
+              </ProgrammeSection>
             )}
             {staff && activeTeam && (
               <details>
@@ -2110,10 +2133,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
               </details>
             )}
             {["rewards", "board", "reports"].includes(mode) && (
-              <details open={mode === "rewards"}>
-                <summary>
-                  Verified competency and separate programme ledgers
-                </summary>
+              <ProgrammeSection visible={scheduledDaily} open={mode === "rewards"} title="Verified competency and separate programme ledgers">
                 <p>
                   Your current lives and energy are shared across every page.
                   The entries below are historical records; energy adjustments
@@ -2206,7 +2226,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
                     )}
                   </>
                 )}
-              </details>
+              </ProgrammeSection>
             )}
             {s.data.number === 5 && ["board", "setup"].includes(mode) && (
               <details>
@@ -2641,6 +2661,7 @@ export default function PilotWorkspace({ user, mode = "board", levels = [] }) {
             close={() => setSelected(null)}
             wide
           >
+            <ScheduledSourceCapture data={data} team={teams.find(team=>team.teamId===task.teamId)} task={task} user={user} run={run} Action={Action}/>
             <dl className="pilot-task-facts">
               <div>
                 <dt>Status</dt>

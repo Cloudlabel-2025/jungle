@@ -1,0 +1,219 @@
+{
+  "recordedAt": "2026-12-11T15:55:49.233Z",
+  "build": {
+    "buildId": "Rr1IDODSgpepoy3Q94n0d",
+    "appSourceSha256": "8c2abc4636a21b786bba0349a7d7f8cf601abcbbecddb56483546fba072b5a4e",
+    "head": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176"
+  },
+  "applicationChanges": [
+    "Eight bounded state-assembly slots, with fresh queued authorization retained",
+    "Explicit private/no-store header on anonymous private-file errors"
+  ],
+  "activeRehearsalGroups": [
+    {
+      "id": "transport-guard",
+      "files": [
+        "phase-twenty-offline.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 2,
+      "guardProcesses": 1,
+      "status": "LOCAL_CHECKS_PASSED",
+      "activeEvidence": "artifacts/local-completion/rehearsals/transport-guard.tap"
+    },
+    {
+      "id": "linked-journey",
+      "files": [
+        "phase-twenty-linked.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 1,
+      "status": "LOCAL_CHECKS_PASSED",
+      "activeEvidence": "artifacts/local-completion/rehearsals/linked-journey.tap"
+    },
+    {
+      "id": "entry-baseline",
+      "files": [
+        "scheduled-baseline.test.mjs",
+        "attendance-arrival.test.mjs",
+        "phase-two-attendance.test.mjs",
+        "programme-authority.test.mjs",
+        "phase-eighteen-followups.test.mjs",
+        "week-one-program-database.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 21,
+      "passed": 21,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 6,
+      "status": "LOCAL_CHECKS_PASSED",
+      "activeEvidence": "artifacts/local-completion/rehearsals/entry-baseline.tap"
+    },
+    {
+      "id": "quest-recovery-teams",
+      "files": [
+        "question-quest.test.mjs",
+        "question-quest-results.test.mjs",
+        "group-discussion.test.mjs",
+        "recovery-database.test.mjs",
+        "scheduled-formation.test.mjs",
+        "scheduled-teams.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 38,
+      "passed": 38,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 6,
+      "status": "LOCAL_CHECKS_PASSED",
+      "activeEvidence": "artifacts/local-completion/rehearsals/quest-recovery-teams.tap"
+    },
+    {
+      "id": "sprint-source-review",
+      "files": [
+        "scheduled-daily-database.test.mjs",
+        "scheduled-execution.test.mjs",
+        "scheduled-delivery.test.mjs",
+        "scheduled-protected-uat.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 20,
+      "passed": 20,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 4,
+      "status": "LOCAL_CHECKS_PASSED",
+      "activeEvidence": "artifacts/local-completion/rehearsals/sprint-source-review.tap"
+    },
+    {
+      "id": "final-private-documents",
+      "files": [
+        "scheduled-final-assessment.test.mjs",
+        "pilot-part-b.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 2,
+      "status": "LOCAL_CHECKS_PASSED",
+      "activeEvidence": "artifacts/local-completion/document-attendance-dismissed/final-private-documents.tap"
+    },
+    {
+      "id": "retained-policy-branches",
+      "files": [
+        "academy-continuity.test.mjs",
+        "academy-handoff.test.mjs",
+        "academy-save-recovery.test.mjs",
+        "programme-flow-store.test.mjs",
+        "state-read-freshness.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 13,
+      "passed": 13,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 5,
+      "status": "LOCAL_CHECKS_PASSED",
+      "activeEvidence": "artifacts/local-completion/rehearsals/retained-policy-branches.tap"
+    }
+  ],
+  "activeNodeChecks": 103,
+  "d05RegressionChecks": 12,
+  "httpEntryChecks": 20,
+  "tenantHttpChecks": 118,
+  "emulatedBrowserChecks": 39,
+  "documentRouteChecks": 17,
+  "localSixWeekServiceRehearsal": "PASSED",
+  "continuousEvidence": "artifacts/local-completion/continuous-scheduled-order/continuous-six-week.json",
+  "continuousServiceMetrics": {
+    "sourceCheckedCards": 500,
+    "formalTeams": 5,
+    "closedSprints": 5,
+    "finalizedQuestWeeks": 6,
+    "issuedDocumentPairs": 1,
+    "additionalPassingIntegrationChecks": 1
+  },
+  "performance": {
+    "loadBuild": {
+      "buildId": "rO5D-HoSCAEzs-pFBCMlL",
+      "appSourceSha256": "ace10af3d5a583ca55cf340ea74db15d85c9949dc47a104abdbff717a7d4714a",
+      "head": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176"
+    },
+    "finalBuildDiff": "Only the private-file 401 cache header changed after load testing; state admission code unchanged",
+    "required25And50UserRepeatsPassed": true,
+    "scalingGateWasSatisfied": true,
+    "stages": [
+      {
+        "actors": 25,
+        "repeat": 1,
+        "stateP95ms": 3221,
+        "mixedP95ms": 2289,
+        "stable": true,
+        "errors": 0,
+        "protectedHistoryUnchanged": true
+      },
+      {
+        "actors": 25,
+        "repeat": 2,
+        "stateP95ms": 3578,
+        "mixedP95ms": 2477,
+        "stable": true,
+        "errors": 0,
+        "protectedHistoryUnchanged": true
+      },
+      {
+        "actors": 50,
+        "repeat": 1,
+        "stateP95ms": 5879,
+        "mixedP95ms": 5048,
+        "stable": true,
+        "errors": 0,
+        "protectedHistoryUnchanged": true
+      },
+      {
+        "actors": 50,
+        "repeat": 2,
+        "stateP95ms": 5540,
+        "mixedP95ms": 4477,
+        "stable": true,
+        "errors": 0,
+        "protectedHistoryUnchanged": true
+      },
+      {
+        "actors": 100,
+        "repeat": 1,
+        "stateP95ms": 11614,
+        "mixedP95ms": 9467,
+        "stable": false,
+        "errors": 0,
+        "protectedHistoryUnchanged": true
+      }
+    ],
+    "hundredUserFinding": "100-user state p95 exceeded the unchanged six-second diagnostic limit; further scaling and deployed capacity remain unaccepted",
+    "productionCapacityCertified": false
+  },
+  "d05": "APPROVED",
+  "externalChecks": "BLOCKED",
+  "physicalDeviceSignoff": false,
+  "hostedHumanAcceptance": false,
+  "deployedBackupRestoreAcceptance": false,
+  "liveRecordsConnectedOrWritten": false,
+  "deploymentPerformed": false
+}

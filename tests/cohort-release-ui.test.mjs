@@ -117,7 +117,8 @@ test("CC has the same one-click release, disabled without eligible players, and 
   assert.match(button(html, "Approve all &amp; release Phase 2"), /disabled/);
   assert.equal(
     workflowGuidance(data).actions[0].title,
-    "Approve all & release Phase 2",
+    "Programme setup",
+    "without eligible players the guide does not offer a fresh combined approval",
   );
   flow.publication.released = true;
   html = render(data);

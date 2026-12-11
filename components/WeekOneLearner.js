@@ -1,10 +1,12 @@
 "use client";
+import ProgrammeProgressionHolds from "./ProgrammeProgressionHolds";
 import FlightLevelRetry from "./FlightLevelRetry";
 import { companionText } from "@/lib/companion-name.js";
 import PlayerVitals from "./PlayerVitals";
 import MissionRecovery from "./MissionRecovery";
 import TrophyLeague from "./TrophyLeague";
 import TrophyConduct from "./TrophyConduct";
+import ProgrammeRewardsGuide from "./ProgrammeRewardsGuide";
 import { useState, useEffect, useRef } from "react";
 import Link from "./WorkspaceLink";
 import { Badge, Receipt, Form } from "./ui";
@@ -736,6 +738,7 @@ export function Rules({ data, act }) {
   const current = Math.min(page, Math.max(0, cards.length - 1));
   return (
     <>
+      <ProgrammeRewardsGuide data={data} />
       <WeekPanel
         title="Game Rules"
         action={<Badge>VERSION {rule?.version || "PENDING"}</Badge>}
@@ -988,6 +991,7 @@ export function Challenges({ data, act, now }) {
           );
         })}
       </WeekPanel>
+      <ProgrammeRewardsGuide data={data} />
       <DayOneRewards data={data} />
       <TrophyLeague trophies={data.user.trophies}/>
       <WeekPanel title="Week 1 trophy evidence">
@@ -1035,6 +1039,7 @@ export function MyResults({ data }) {
   }
   return (
     <>
+      <ProgrammeProgressionHolds data={data} />
       {p.results.length ? (
         p.results.map((row) => (
           <ResultCard key={row.userId} row={row} weights={p.settings.weights} />

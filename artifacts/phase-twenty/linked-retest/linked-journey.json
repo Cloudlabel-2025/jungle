@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "syntheticOnly": true,
+  "observations": [
+    {
+      "stage": "BASELINE",
+      "players": 5,
+      "source": "real service transitions",
+      "rubricDisposition": "D05 pending; no new marks policy approved"
+    },
+    {
+      "stage": "QUEST",
+      "baselineIds": [
+        "p20-g0",
+        "p20-g1",
+        "p20-g2",
+        "p20-g3",
+        "p20-g4"
+      ],
+      "source": "same baseline revisions; real seal/open/submit/judge/correct services"
+    },
+    {
+      "stage": "TEAM_PUBLICATION",
+      "teamId": "crew:e532c741-f92e-4e1f-90d5-9ae3f9de3949:1",
+      "checkpoint": "Seeded Friday publication only; readiness/recovery assessment mechanics tested in separate journeys"
+    },
+    {
+      "stage": "SPRINT_SOURCE",
+      "sprintId": "d70692ff-c6e5-4376-bbe0-fa41c0586632",
+      "teamId": "crew:e532c741-f92e-4e1f-90d5-9ae3f9de3949:1",
+      "sourceCheckpointId": "0f30b8b7-acd6-4cc9-ab12-0ad66b17730b",
+      "gitStatus": "CLAIMED_AWAITING_INDEPENDENT_VERIFICATION",
+      "seeded": "TeamLab contents and repository claim; no real GitHub verification or student-code execution"
+    }
+  ],
+  "negativeCases": [
+    "MC cannot release baseline",
+    "Quest blocked before baseline seal",
+    "CC cannot perform initial MC judgement",
+    "sealed baseline cannot be silently resubmitted",
+    "CC publication requires MC review",
+    "work cannot start during Saturday preview",
+    "Week 2 cannot open while Week 1 remains open",
+    "unassigned MC cannot read the source handoff"
+  ],
+  "retainedCompletionCanaryUnchanged": true,
+  "externalChecks": "BLOCKED",
+  "d05": "PENDING",
+  "fullSixWeekContiguousAcceptance": false
+}

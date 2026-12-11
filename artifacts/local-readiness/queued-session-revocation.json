@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "syntheticOnly": true,
+  "cases": [
+    {
+      "kind": "version",
+      "queuedBeforeRevocation": true,
+      "holderSlots": 4,
+      "rejectedStatus": 401,
+      "noPrivateState": true,
+      "healthyQueuedIdentityPreserved": true,
+      "staleSessionDenied": true,
+      "freshSessionWorks": true,
+      "protectedHistoryUnchanged": true
+    },
+    {
+      "kind": "deactivation",
+      "queuedBeforeRevocation": true,
+      "holderSlots": 4,
+      "rejectedStatus": 401,
+      "noPrivateState": true,
+      "healthyQueuedIdentityPreserved": true,
+      "staleSessionDenied": true,
+      "freshSessionWorks": true,
+      "protectedHistoryUnchanged": true
+    }
+  ],
+  "externalChecks": "BLOCKED",
+  "d05": "PENDING"
+}

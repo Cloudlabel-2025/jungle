@@ -1,0 +1,202 @@
+[
+  {
+    "id": "version-holder-0",
+    "phase": "queued",
+    "at": 1797001789722
+  },
+  {
+    "id": "version-holder-0",
+    "phase": "admitted",
+    "at": 1797001789723
+  },
+  {
+    "id": "version-holder-1",
+    "phase": "queued",
+    "at": 1797001789724
+  },
+  {
+    "id": "version-holder-1",
+    "phase": "admitted",
+    "at": 1797001789725
+  },
+  {
+    "id": "version-holder-3",
+    "phase": "queued",
+    "at": 1797001789726
+  },
+  {
+    "id": "version-holder-3",
+    "phase": "admitted",
+    "at": 1797001789726
+  },
+  {
+    "id": "version-holder-4",
+    "phase": "queued",
+    "at": 1797001789728
+  },
+  {
+    "id": "version-holder-4",
+    "phase": "admitted",
+    "at": 1797001789728
+  },
+  {
+    "id": "version-holder-7",
+    "phase": "queued",
+    "at": 1797001789729
+  },
+  {
+    "id": "version-holder-7",
+    "phase": "admitted",
+    "at": 1797001789730
+  },
+  {
+    "id": "version-holder-2",
+    "phase": "queued",
+    "at": 1797001789731
+  },
+  {
+    "id": "version-holder-2",
+    "phase": "admitted",
+    "at": 1797001789732
+  },
+  {
+    "id": "version-holder-6",
+    "phase": "queued",
+    "at": 1797001789739
+  },
+  {
+    "id": "version-holder-6",
+    "phase": "admitted",
+    "at": 1797001789739
+  },
+  {
+    "id": "version-holder-5",
+    "phase": "queued",
+    "at": 1797001789741
+  },
+  {
+    "id": "version-holder-5",
+    "phase": "admitted",
+    "at": 1797001789741
+  },
+  {
+    "id": "version-target",
+    "phase": "queued",
+    "at": 1797001789801
+  },
+  {
+    "id": "version-control",
+    "phase": "queued",
+    "at": 1797001789806
+  },
+  {
+    "id": "version-target",
+    "phase": "admitted",
+    "at": 1797001790952
+  },
+  {
+    "id": "version-control",
+    "phase": "admitted",
+    "at": 1797001790961
+  },
+  {
+    "id": "deactivation-holder-0",
+    "phase": "queued",
+    "at": 1797001791663
+  },
+  {
+    "id": "deactivation-holder-0",
+    "phase": "admitted",
+    "at": 1797001791664
+  },
+  {
+    "id": "deactivation-holder-1",
+    "phase": "queued",
+    "at": 1797001791665
+  },
+  {
+    "id": "deactivation-holder-1",
+    "phase": "admitted",
+    "at": 1797001791666
+  },
+  {
+    "id": "deactivation-holder-2",
+    "phase": "queued",
+    "at": 1797001791667
+  },
+  {
+    "id": "deactivation-holder-2",
+    "phase": "admitted",
+    "at": 1797001791667
+  },
+  {
+    "id": "deactivation-holder-3",
+    "phase": "queued",
+    "at": 1797001791669
+  },
+  {
+    "id": "deactivation-holder-3",
+    "phase": "admitted",
+    "at": 1797001791670
+  },
+  {
+    "id": "deactivation-holder-4",
+    "phase": "queued",
+    "at": 1797001791671
+  },
+  {
+    "id": "deactivation-holder-4",
+    "phase": "admitted",
+    "at": 1797001791672
+  },
+  {
+    "id": "deactivation-holder-5",
+    "phase": "queued",
+    "at": 1797001791673
+  },
+  {
+    "id": "deactivation-holder-5",
+    "phase": "admitted",
+    "at": 1797001791673
+  },
+  {
+    "id": "deactivation-holder-6",
+    "phase": "queued",
+    "at": 1797001791675
+  },
+  {
+    "id": "deactivation-holder-6",
+    "phase": "admitted",
+    "at": 1797001791676
+  },
+  {
+    "id": "deactivation-holder-7",
+    "phase": "queued",
+    "at": 1797001791677
+  },
+  {
+    "id": "deactivation-holder-7",
+    "phase": "admitted",
+    "at": 1797001791678
+  },
+  {
+    "id": "deactivation-target",
+    "phase": "queued",
+    "at": 1797001791695
+  },
+  {
+    "id": "deactivation-control",
+    "phase": "queued",
+    "at": 1797001791697
+  },
+  {
+    "id": "deactivation-target",
+    "phase": "admitted",
+    "at": 1797001792208
+  },
+  {
+    "id": "deactivation-control",
+    "phase": "admitted",
+    "at": 1797001792230
+  }
+]

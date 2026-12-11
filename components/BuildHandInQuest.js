@@ -9,6 +9,7 @@ import {buildHandInChecks,buildHandInLimits} from '@/lib/build-hand-in.js';
 import Link from './WorkspaceLink';
 import useRetryDiscard from './useRetryDiscard';
 import TeamRepositoryPanel from './TeamRepositoryPanel';
+import GitContributionGuide from './GitContributionGuide';
 
 export default function BuildHandInQuest({work,level,run,busy,teamId,player,teamRepository,onBeforeSubmit,retryBlocked=false}){
  const discarded=useRetryDiscard(work._id);
@@ -58,7 +59,7 @@ export default function BuildHandInQuest({work,level,run,busy,teamId,player,team
     <button type="button" className="btn primary" disabled={blocked} onClick={handIn}>{loading?'Please wait…':'Submit task'} <Send size={16}/></button>
    </div>
    {notesOpen&&<div className="build-hand-in-stage"><label htmlFor={`learnt-${work._id}`}>What did you learn?</label><textarea id={`learnt-${work._id}`} value={summary} maxLength={buildHandInLimits.summary.max} rows={2} placeholder="I changed… It works because… I learnt…" onChange={e=>setSummary(e.target.value)}/><small>{summary.trim().length} characters · 30–4000 needed</small><label htmlFor={`tested-${work._id}`}>What did you test?</label><textarea id={`tested-${work._id}`} value={tests} maxLength={buildHandInLimits.tests.max} rows={2} placeholder="I tried… The result was…" onChange={e=>setTests(e.target.value)}/><small>{tests.trim().length} characters · 20–8000 needed</small></div>}
-   {gitOpen&&<div className="build-hand-in-stage"><TeamRepositoryPanel repository={repository} team={{id:teamId}} compact/><label htmlFor={`git-${work._id}`}>Your commit or pull-request link</label><input id={`git-${work._id}`} type="url" value={git} maxLength={1000} placeholder="Paste the link to your commit or pull request" onChange={e=>setGit(e.target.value)}/><small>Open your commit or pull request and copy its address. Use the team repository above.</small>{work.level>=9&&<><label htmlFor={`live-${work._id}`}>Live application URL</label><input id={`live-${work._id}`} type="url" value={deployment} maxLength={1000} placeholder="https://your-alumni-portal.example" onChange={e=>setDeployment(e.target.value)}/></>}</div>}
+   {gitOpen&&<div className="build-hand-in-stage"><TeamRepositoryPanel repository={repository} team={{id:teamId}} compact/><label htmlFor={`git-${work._id}`}>Your commit or pull-request link</label><input id={`git-${work._id}`} type="url" value={git} maxLength={1000} placeholder="Paste the link to your commit or pull request" onChange={e=>setGit(e.target.value)}/><GitContributionGuide repository={repository} work={work} player={player}/>{work.level>=9&&<><label htmlFor={`live-${work._id}`}>Live application URL</label><input id={`live-${work._id}`} type="url" value={deployment} maxLength={1000} placeholder="https://your-alumni-portal.example" onChange={e=>setDeployment(e.target.value)}/></>}</div>}
    {error?<p className="build-hand-in-error" role="alert">{error} Your code and notes are retained.</p>:status&&<p className="build-hand-in-save-status" role="status">Code saved. Add your notes and Git link, then submit when ready.</p>}
   </>}
   {closed&&<Link className="lab-tool" href={`/gamer/objectives?level=${work.level}`}>View my tasks <ArrowRight size={16}/></Link>}

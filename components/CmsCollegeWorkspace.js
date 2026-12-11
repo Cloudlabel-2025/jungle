@@ -6,9 +6,11 @@ import { cmsNeedsSnapshot, createCmsStateLoader } from "@/lib/cms-state-loader.j
 import { WorkspaceContext } from "./WorkspaceContext";
 import CmsShell from "./CmsShell";
 import Link from "./WorkspaceLink";
+import {watchSessionEnd} from "@/lib/session-privacy.js";
 import StaffHelpInbox, { useStaffHelpInbox, StaffHelpButton, StaffHelpBanner } from "./StaffHelpInbox";
 
 export default function CmsCollegeWorkspace({college,globalWorkspace,screen,initialUser,initialTime,children}) {
+  const [ended,setEnded]=useState(false);
   const [data,setData]=useState(null),[error,setError]=useState(""),[toast,setToast]=useState(null),[clock,setClock]=useState(new Date(initialTime));
   const needsSnapshot=cmsNeedsSnapshot(screen),enabled=useRef(needsSnapshot);enabled.current=needsSnapshot;
   const notify=useCallback((message,type="success",options={})=>setToast({message,type,...options}),[]);
@@ -37,8 +39,10 @@ export default function CmsCollegeWorkspace({college,globalWorkspace,screen,init
     }catch(failure){notify(failure.message,"error");if(throwOnError)throw failure;return false;}
   },[refresh,notify]);
   const user=data?.user||initialUser;
+  useEffect(()=>watchSessionEnd(()=>{loader.current.cancel();setData(null);setEnded(true);}),[]);
   const helpScope=`${globalWorkspace.collegeId}:${globalWorkspace.cohortId}:${user?._id}`;
   const staffHelp=useStaffHelpInbox({user,scopeKey:helpScope});
+  if(ended)return <main className="panel"><h1>CMS session ended</h1><button className="btn" onClick={()=>window.location.assign("/platform")}>Sign in again</button></main>;
   return <WorkspaceContext.Provider value={{data,user,act,clock,notify,error,refresh}}><CmsShell admin={{name:globalWorkspace.adminName||initialUser.name,email:globalWorkspace.adminEmail||initialUser.email}} scope={globalWorkspace} college={college} screen={screen} actions={<><StaffHelpButton help={staffHelp}/><Link prefetch={false} className="pa-icon" href="/centre-command/notifications" aria-label={`Notifications (${data?.notifications?.unread||0} unread)`}><Bell size={18}/></Link></>}>
     {error&&needsSnapshot&&<div className="pa-error" role="alert">{error}<button className="pa-text-link" onClick={()=>refresh(true)}>Try again</button></div>}
     {!data&&!error&&needsSnapshot&&<div className="cms-loading" role="status">Loading college data…</div>}

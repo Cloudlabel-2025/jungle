@@ -1,0 +1,2439 @@
+{
+  "passed": false,
+  "syntheticOnly": true,
+  "milestones": [
+    {
+      "stage": "FOUNDATION",
+      "source": "Actual five-day release, submissions, assessment import/review, showcase, MC signoff and CC publication in the calling test",
+      "players": 25,
+      "publicationVersion": 1
+    },
+    {
+      "stage": "QUEST_FINALIZED",
+      "week": 1,
+      "source": "Actual baseline seals, prepared roster, private submissions, MC judgement and CC review/finalization"
+    },
+    {
+      "stage": "FORMAL_TEAM",
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "members": [
+        "g07",
+        "g01",
+        "g14",
+        "g20",
+        "g18"
+      ],
+      "source": "Actual MC-reviewed, CC-published formation from earned Friday results"
+    },
+    {
+      "stage": "QUEST_FINALIZED",
+      "week": 2,
+      "source": "Actual baseline seals, prepared roster, private submissions, MC judgement and CC review/finalization"
+    },
+    {
+      "stage": "SPRINT_CLOSED",
+      "number": 1,
+      "sprintId": "5c5dafe8-2865-40d5-9540-c49408652932",
+      "acceptedCards": 100,
+      "source": "Actual task transitions, five stages, assigned reviews, source capture, handovers, seven CC gates and acceptance; no seeded prerequisites"
+    },
+    {
+      "stage": "QUEST_FINALIZED",
+      "week": 3,
+      "source": "Actual baseline seals, prepared roster, private submissions, MC judgement and CC review/finalization"
+    },
+    {
+      "stage": "SPRINT_CLOSED",
+      "number": 2,
+      "sprintId": "34667187-2fe2-4c6d-adc9-a784b6d1140c",
+      "acceptedCards": 100,
+      "source": "Actual task transitions, five stages, assigned reviews, source capture, handovers, seven CC gates and acceptance; no seeded prerequisites"
+    },
+    {
+      "stage": "QUEST_FINALIZED",
+      "week": 4,
+      "source": "Actual baseline seals, prepared roster, private submissions, MC judgement and CC review/finalization"
+    },
+    {
+      "stage": "SPRINT_CLOSED",
+      "number": 3,
+      "sprintId": "da380591-b691-47bd-9b16-2eb2897e2645",
+      "acceptedCards": 100,
+      "source": "Actual task transitions, five stages, assigned reviews, source capture, handovers, seven CC gates and acceptance; no seeded prerequisites"
+    }
+  ],
+  "sourceChecks": [
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "BE-01",
+      "checkpointId": "52bfe069-919e-4217-b121-cb30ab628078"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "BE-01",
+      "checkpointId": "85d3c76e-ab8a-4b75-b6a2-38efd2a8fea1"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "BE-01",
+      "checkpointId": "d1a17ea4-e344-42af-a854-62c75ba7cf36"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "BE-01",
+      "checkpointId": "27881514-4136-4dad-94f5-2e3e7b4bbab0"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "BE-01",
+      "checkpointId": "08641af9-fbee-40d4-ace8-347e8c75d071"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "DB-01",
+      "checkpointId": "432fc369-86f3-415d-b20f-26665511991f"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "DB-01",
+      "checkpointId": "877c2ad9-1f0b-4656-969a-d1866357c7b6"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "DB-01",
+      "checkpointId": "258fbf40-2ffa-4113-9dd8-41dd7ccae960"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "DB-01",
+      "checkpointId": "283ebec3-bf6b-456d-b92b-c9a550e10ae8"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "DB-01",
+      "checkpointId": "0bcac108-8851-4921-9c95-627f49df7425"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "DB-02",
+      "checkpointId": "949c08e5-7d9b-4c81-a49e-a93886bc4cb2"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "DB-02",
+      "checkpointId": "9d7321fb-2415-49c0-bf57-c54790651a41"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "DB-02",
+      "checkpointId": "4d871d0f-a10c-41f9-b4ca-86d9edb9d0e2"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "DB-02",
+      "checkpointId": "42258f4f-d015-4284-b71b-22977b1a2fda"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "DB-02",
+      "checkpointId": "b93fd032-f5f2-42ac-b43b-204a430f3864"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "DB-04",
+      "checkpointId": "3e13f155-ed14-4511-ba8c-367c8cf389d5"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "DB-04",
+      "checkpointId": "4327f865-10bc-4aea-8cac-033132290f55"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "DB-04",
+      "checkpointId": "306ed9f8-977f-44a8-8ae7-83d120e04a0c"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "DB-04",
+      "checkpointId": "d19fcec9-aacc-46b2-8a1b-081a45273b40"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "DB-04",
+      "checkpointId": "6d112a1a-2462-4912-9e5f-18706ca5abab"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "FE-01",
+      "checkpointId": "8a65ba6a-6da5-4777-936b-d3ae73cd2fcf"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "FE-01",
+      "checkpointId": "6a9850fc-a703-4b75-aa3a-ca5ca4cf6d26"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "FE-01",
+      "checkpointId": "b8d5f0fe-888b-40b0-bc98-37d15e1aa552"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "FE-01",
+      "checkpointId": "c57a2ba5-8a96-4c2a-ab45-e5f243cbc682"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "FE-01",
+      "checkpointId": "026b273e-e591-4910-b10b-6c62c37912b3"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "FE-02",
+      "checkpointId": "4a7323db-2696-4594-b19a-ab04d7043468"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "FE-02",
+      "checkpointId": "85a5d172-c75c-4a63-8aa9-8857655b4907"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "FE-02",
+      "checkpointId": "3679fa77-17d8-4b9f-a460-7dfdb02ccec1"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "FE-02",
+      "checkpointId": "e9a8af68-34f8-48c1-9e24-c268790fcadb"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "FE-02",
+      "checkpointId": "79f1571f-1fcd-45f4-a017-d9b24a163a81"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "OP-01",
+      "checkpointId": "cf5aa4ec-abea-4a0b-8e8d-c88be71de8da"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "OP-01",
+      "checkpointId": "948983dd-aa91-4c2b-8d98-427724081faa"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "OP-01",
+      "checkpointId": "a47acb7a-3ea3-44c9-98a2-9166fd959704"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "OP-01",
+      "checkpointId": "c729e864-b346-44ac-a2af-62da31b6064d"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "OP-01",
+      "checkpointId": "db3e2da4-5df6-4829-92a3-31faf691dbf9"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "QA-01",
+      "checkpointId": "bb623375-30e0-43b4-8fb6-cee6b7112b46"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "QA-01",
+      "checkpointId": "86ad08a7-25b6-4c30-8487-e0f4adedb999"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "QA-01",
+      "checkpointId": "818b1ae9-6bd5-44c7-898b-9be63829097f"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "QA-01",
+      "checkpointId": "de0fe1ee-4db1-4259-97ea-4b18c2ec107d"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "QA-01",
+      "checkpointId": "f0dbd928-24ec-4e0d-87c7-47a714824903"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "QA-02",
+      "checkpointId": "bf707888-acf5-45a9-b142-e71da0f63ba9"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "QA-02",
+      "checkpointId": "acdb5852-b507-4eb1-8f1c-a16986ae4233"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "QA-02",
+      "checkpointId": "6db85c74-4246-4be3-a9d1-c9a3af867eca"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "QA-02",
+      "checkpointId": "2e5a75e7-ade1-44e9-8478-66612778bcee"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "QA-02",
+      "checkpointId": "8acf5b4e-f154-435c-a763-02ae15044d31"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "BE-02",
+      "checkpointId": "0ae6bed9-42c9-41a5-8f4e-09297f1f67bd"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "BE-02",
+      "checkpointId": "aa1e5ea1-a09a-455a-b7d7-1ed5b65f102a"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "BE-02",
+      "checkpointId": "5ee81cf8-172f-4433-bd17-fee046c7f869"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "BE-02",
+      "checkpointId": "a77756de-c0b1-408e-a56b-6f704601124b"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "BE-02",
+      "checkpointId": "1c599d9d-bb19-4eca-86cb-0ee563813c03"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "BE-04",
+      "checkpointId": "5825b266-8aed-4928-95e2-7912d7caf009"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "BE-04",
+      "checkpointId": "df261185-2277-444c-8f60-c34172b9bf6d"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "BE-04",
+      "checkpointId": "ecdc8376-34b8-4bd4-97ad-1bc017d89c92"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "BE-04",
+      "checkpointId": "1b42be65-3872-4f46-8794-5d61e9ef31a0"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "BE-04",
+      "checkpointId": "0c7e67f9-cdd2-41f9-8af0-5ab607c02609"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "DB-03",
+      "checkpointId": "02681726-1fb0-49f8-8d7d-8a1d4f77f504"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "DB-03",
+      "checkpointId": "b53457d3-2a4f-4ea0-b9a7-c42e27616d7d"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "DB-03",
+      "checkpointId": "aa025400-8489-452e-81d5-f35bc8a1f7bd"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "DB-03",
+      "checkpointId": "d44a134e-7cbd-4518-b120-fb9f9486887b"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "DB-03",
+      "checkpointId": "1f4d2a1c-adbd-48c9-ade1-864c1c466c36"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "FE-04",
+      "checkpointId": "3889027c-34d5-44d2-bd05-3db72c2c1e1c"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "FE-04",
+      "checkpointId": "23bdc568-d9cb-4ea5-b8ed-5c5e2fb8b0b0"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "FE-04",
+      "checkpointId": "10810b0d-cd5c-471d-8ffe-95a63e0c037c"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "FE-04",
+      "checkpointId": "03f090cb-8087-4c47-9775-b499f6f9e9a7"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "FE-04",
+      "checkpointId": "9dafbbbe-8838-4f40-a528-dabed8ceffec"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "OP-03",
+      "checkpointId": "c9e8a090-6183-40aa-851b-fff830ada7f0"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "OP-03",
+      "checkpointId": "3343e1d6-8541-4bfc-826e-70d49d3e6f22"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "OP-03",
+      "checkpointId": "9b3fd118-642c-4672-b34e-bd7c181b2862"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "OP-03",
+      "checkpointId": "42e792d8-7a79-4279-b28b-48aa6320555c"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "OP-03",
+      "checkpointId": "6e280108-cccf-49b0-a08f-586db4a27b39"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "BE-03",
+      "checkpointId": "5d2b7051-cc09-4b3f-8c13-dcc8b6f078e2"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "BE-03",
+      "checkpointId": "a9d10b29-f912-4775-84ce-fb6bc5a7f8c2"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "BE-03",
+      "checkpointId": "9f11aac7-e539-49a8-86c6-c9d91079ce2a"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "BE-03",
+      "checkpointId": "9107934f-3212-46e7-931f-bcfee1543c23"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "BE-03",
+      "checkpointId": "447a986a-a127-430f-bc7f-a7b25b9b39f1"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "FE-03",
+      "checkpointId": "0e1d1262-92ff-4110-8b17-b4b721af7d6f"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "FE-03",
+      "checkpointId": "bdfcef1e-572b-437c-86b1-5252b0cb7645"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "FE-03",
+      "checkpointId": "d756044c-debe-454b-a30f-56ed5b8187d3"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "FE-03",
+      "checkpointId": "feb9b12d-b414-4dbd-a633-6899a0dc9cee"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "FE-03",
+      "checkpointId": "37e1ecf4-6491-43cf-8a76-c6e3f7451663"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "OP-04",
+      "checkpointId": "ab48b0ba-fc71-4e18-8b48-133abe2627b3"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "OP-04",
+      "checkpointId": "d6e77e0e-0361-4f48-872d-b12e698db417"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "OP-04",
+      "checkpointId": "8a6ec01c-82f3-4ec6-84ab-77d799526e59"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "OP-04",
+      "checkpointId": "a8085e49-59a9-4340-9470-28cbb29b9017"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "OP-04",
+      "checkpointId": "7eeff6ce-2e8f-4055-bb59-f75477b8995d"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "QA-03",
+      "checkpointId": "3ff81c6a-d278-40b1-867a-cafc9d005109"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "QA-03",
+      "checkpointId": "076c1d0b-9a16-4ee1-8da2-17322bf98fca"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "QA-03",
+      "checkpointId": "865f4138-47cf-4b7b-ba6f-e5ec8fc6046d"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "QA-03",
+      "checkpointId": "5bc34121-9db1-423a-b98f-3c644ea877d5"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "QA-03",
+      "checkpointId": "45d66a71-4691-40a9-9e10-328646d5b350"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "QA-04",
+      "checkpointId": "8371aa1f-cb01-4f68-9c9e-9fddf193b33c"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "QA-04",
+      "checkpointId": "0dd85477-81bf-404d-8a73-98718647fc4d"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "QA-04",
+      "checkpointId": "627306c7-ef1a-4240-bc46-f297f78718a3"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "QA-04",
+      "checkpointId": "81c97865-2f78-40e2-af8e-ea3c410a3574"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "QA-04",
+      "checkpointId": "860334eb-87b6-4b58-8379-49f151309e0c"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "OP-02",
+      "checkpointId": "ec797cf1-6291-4cb6-8d17-19612a06a503"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "OP-02",
+      "checkpointId": "ee311539-f0c4-44be-b63d-fa694bdcca85"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "OP-02",
+      "checkpointId": "7ab1db0c-2b75-4d11-8ba5-28c3b97d98f0"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "OP-02",
+      "checkpointId": "54c05021-91a2-49a4-8b4d-06a3a339e8de"
+    },
+    {
+      "sprint": 1,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "OP-02",
+      "checkpointId": "4035abf7-eb8c-4fe0-b5e8-89e4489f2a4f"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "BE-05",
+      "checkpointId": "8ba72c6a-9d61-4698-89f3-cbbc87a0a557"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "BE-05",
+      "checkpointId": "454a8010-82d0-4433-a451-434106f1bfe9"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "BE-05",
+      "checkpointId": "47fc1650-f071-4ec9-9452-88547c1f8c2a"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "BE-05",
+      "checkpointId": "ecf7cf43-77e1-4967-b132-8501911f2b1b"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "BE-05",
+      "checkpointId": "67c8e250-8155-4247-a2e1-813c6b4e90f9"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "DB-05",
+      "checkpointId": "1f127f55-44b3-490a-bacc-2a7551a5bc0b"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "DB-05",
+      "checkpointId": "b2622603-e8d1-4651-a9d0-550c76d0f2f2"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "DB-05",
+      "checkpointId": "9015b7a5-97b1-474a-8f38-31351d136249"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "DB-05",
+      "checkpointId": "f1fb49a1-1733-462e-8e26-9ba3b76253b3"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "DB-05",
+      "checkpointId": "dd32398d-2a0f-4858-a251-605576d06298"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "DB-06",
+      "checkpointId": "30796af4-6c95-48a1-8c88-516d76a6aafc"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "DB-06",
+      "checkpointId": "44ca6381-5fbc-464e-922f-20e139fa9ee2"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "DB-06",
+      "checkpointId": "46c39867-56c7-4c7f-beab-ee1389742fbe"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "DB-06",
+      "checkpointId": "f660820e-1138-45b2-9a02-46be6454301b"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "DB-06",
+      "checkpointId": "211b2d2d-8ab8-4de6-a276-9ace285f1548"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "FE-05",
+      "checkpointId": "84f74c71-bf74-4d39-a10b-c55bf4e11eca"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "FE-05",
+      "checkpointId": "0183bb1b-4116-4db5-b26b-fc4fb01ba7a7"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "FE-05",
+      "checkpointId": "d76f71bb-1e9e-4ccc-8603-c289d2f4ba7a"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "FE-05",
+      "checkpointId": "7164cf50-a962-46af-a4c3-eb9b8f62aa01"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "FE-05",
+      "checkpointId": "23fdb91c-d12c-436d-a1af-9371ef377ff6"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "OP-05",
+      "checkpointId": "59cb9ddc-f9fb-4946-a155-1d809f21df7c"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "OP-05",
+      "checkpointId": "b50ac481-a6b0-42c8-869e-e61bed861a28"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "OP-05",
+      "checkpointId": "7763a99f-97f3-48c3-b7bf-02e2a54b5bb1"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "OP-05",
+      "checkpointId": "0e44cd58-dc32-4219-8fee-ef786b709107"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "OP-05",
+      "checkpointId": "9ca3d9ca-f677-4216-8caa-d407515ba4e7"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "QA-05",
+      "checkpointId": "05c6f61c-7699-43ed-a0b0-e3b3e0dde2a7"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "QA-05",
+      "checkpointId": "ae0d44c5-740e-48a6-8f99-aae696ede0b1"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "QA-05",
+      "checkpointId": "687fdaaa-eb6f-45f1-94bc-00bbe8e5d975"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "QA-05",
+      "checkpointId": "e8ec784d-f9fe-4752-9c6d-07a388556939"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "QA-05",
+      "checkpointId": "89faccca-0d15-4f76-877f-ea2b62259042"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "DB-07",
+      "checkpointId": "2223fcfa-b336-445f-a2c2-8c6990069e6a"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "DB-07",
+      "checkpointId": "9c575806-ccca-4409-a83a-089e6506af34"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "DB-07",
+      "checkpointId": "425307cf-3135-4e0e-a096-07c6eea3c33e"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "DB-07",
+      "checkpointId": "e1f56a02-13e5-4a90-bc92-46652e758fe8"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "DB-07",
+      "checkpointId": "35b323c2-c972-4ace-82c4-88336fdbbf33"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "FE-08",
+      "checkpointId": "1dc0d296-4d31-4513-8acd-5ac8f336aa23"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "FE-08",
+      "checkpointId": "5c8f0992-bc88-4e25-96fd-7953f54f1c2c"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "FE-08",
+      "checkpointId": "7b41cbfd-1c07-40b9-aa0d-d044f5924ee4"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "FE-08",
+      "checkpointId": "d97d3003-e4e2-4b6d-9d9e-89a570e1217b"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "FE-08",
+      "checkpointId": "ffe401d6-a5cd-4b34-a9d5-2827a1e99636"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "BE-08",
+      "checkpointId": "4f6cb20b-c4a6-4cc4-8b3a-b6a7a3bbc28d"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "BE-08",
+      "checkpointId": "9e4822bf-3a33-4ecc-9fd0-12e32157fe25"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "BE-08",
+      "checkpointId": "6c828007-9217-4ac2-a472-7861b3226663"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "BE-08",
+      "checkpointId": "415a6853-e4b1-4191-ae74-02e6c565142a"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "BE-08",
+      "checkpointId": "3241cf0c-c2e4-491b-91e7-e2c2f930ab72"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "OP-06",
+      "checkpointId": "9cf5a982-5557-4444-8412-667682427390"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "OP-06",
+      "checkpointId": "71f11802-0385-4e7a-9fd7-3db041c6ab44"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "OP-06",
+      "checkpointId": "aa160d77-51d1-4e1e-a660-47352dae8307"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "OP-06",
+      "checkpointId": "0324f831-c0fa-424a-8328-35b26d4df1ec"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "OP-06",
+      "checkpointId": "0a296b62-c92b-4a9b-b3e1-5c49682797f1"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "BE-06",
+      "checkpointId": "46c41de3-2769-45f0-8c49-4806e1f479d0"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "BE-06",
+      "checkpointId": "35c76d21-5577-4612-bef3-26e90f942f04"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "BE-06",
+      "checkpointId": "e6fe7a75-5ba2-4be5-8db0-0f05e02e0719"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "BE-06",
+      "checkpointId": "e1ce5f11-d4a9-4c9c-a105-ae7a802e3018"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "BE-06",
+      "checkpointId": "ff4950ab-a4d9-408d-81ba-b514b03b0cc6"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "BE-07",
+      "checkpointId": "a3e2310e-8cce-41e2-b84d-8c09212aa623"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "BE-07",
+      "checkpointId": "446c3ec5-7214-48c4-9a2f-5cfd1c7f8a6c"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "BE-07",
+      "checkpointId": "5e51ca3f-0bf9-4bd1-b6fc-d6e90dfeb28c"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "BE-07",
+      "checkpointId": "829503b8-1ce7-4ffc-bcc7-892537aa6766"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "BE-07",
+      "checkpointId": "c6efafda-6128-4938-9510-2c3a50f7eb24"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "DB-08",
+      "checkpointId": "00b6c4ba-6f5d-400c-91b4-37e204696ce4"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "DB-08",
+      "checkpointId": "bc2d3277-a463-4703-840e-c6e40a10f3ec"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "DB-08",
+      "checkpointId": "ad6d7c91-317c-4758-a8ef-faaef3abf3af"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "DB-08",
+      "checkpointId": "6fa94a29-c08b-4d19-a08a-03561ce1dcb8"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "DB-08",
+      "checkpointId": "0d31af0d-1854-42b1-9885-45b465ce5125"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "FE-06",
+      "checkpointId": "affd032a-de94-41bb-8ef9-a7a705d52472"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "FE-06",
+      "checkpointId": "1b77c4a9-ddb1-4e46-b128-aafe24df4270"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "FE-06",
+      "checkpointId": "6a754982-81a1-45a0-be1f-a35e868fa61c"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "FE-06",
+      "checkpointId": "70370687-561b-4cf2-aceb-a6d99f4b4b87"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "FE-06",
+      "checkpointId": "067ad719-e43f-49d8-98c8-5b7cc7825bb2"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "FE-07",
+      "checkpointId": "cad6aa7e-ea82-4ed8-94cd-c3ab641b398d"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "FE-07",
+      "checkpointId": "72db946f-302d-4fd1-8ce9-4b1778b75d44"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "FE-07",
+      "checkpointId": "ce609b25-b858-43f1-9761-c350bd5a061a"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "FE-07",
+      "checkpointId": "e680d6e6-0211-4200-b204-37109cb3a721"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "FE-07",
+      "checkpointId": "f15f764d-8353-4b3c-b8c9-b2add5984d16"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "QA-06",
+      "checkpointId": "5fe867c3-367e-44fb-9ba8-9ac363f7e415"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "QA-06",
+      "checkpointId": "ca3f8eaa-e30c-4632-98ee-80ca00484b42"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "QA-06",
+      "checkpointId": "cca76af5-c58b-40a6-bf29-4b4e87d4a9a3"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "QA-06",
+      "checkpointId": "dcd73173-773f-46b3-acaa-b0b836d0a73f"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "QA-06",
+      "checkpointId": "f0e5b675-b9e4-4199-806c-f4abd4a1144e"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "QA-08",
+      "checkpointId": "4867ed1d-9714-4811-9f25-408a397e5096"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "QA-08",
+      "checkpointId": "788f0cb5-017d-45e7-bce6-574acbcf400b"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "QA-08",
+      "checkpointId": "eb5fcfbb-eeb9-4225-88d0-c5647210a453"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "QA-08",
+      "checkpointId": "6696ed3b-f2dc-4b51-90c4-f2af412a822f"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "QA-08",
+      "checkpointId": "e2fd3a95-e718-48f0-a84f-8de680f9ac92"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "OP-07",
+      "checkpointId": "04b6da17-b4fd-4506-b327-c35cd4304c5f"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "OP-07",
+      "checkpointId": "765d6d52-ca87-4b3e-8ab0-da308ca9b9bb"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "OP-07",
+      "checkpointId": "fb1c9aa8-91c5-4839-b829-0d5de48e4fb9"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "OP-07",
+      "checkpointId": "f50979a5-8bbf-4462-a922-e2d3f211e73f"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "OP-07",
+      "checkpointId": "333c353b-523a-4eaa-8de4-ded15d6aa058"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "OP-08",
+      "checkpointId": "82f58b1c-622d-4696-bdf3-dec79ccf65b3"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "OP-08",
+      "checkpointId": "f18f35b4-76de-4d8e-a16b-1a801d460f7d"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "OP-08",
+      "checkpointId": "87282ae7-fb5b-45e4-bbc1-3a008de482af"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "OP-08",
+      "checkpointId": "f41e874b-b3c9-4bc4-a66b-fe9a073dcb5f"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "OP-08",
+      "checkpointId": "0edd1c2b-5a5b-4c7d-a513-041a77783591"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "QA-07",
+      "checkpointId": "24a6530c-0206-42fa-8a01-ce73feb52290"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "QA-07",
+      "checkpointId": "619585f0-2086-49b9-a184-37dedc21dcba"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "QA-07",
+      "checkpointId": "9e7bf1fe-11fa-4d28-bd74-7bd8d4776db8"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "QA-07",
+      "checkpointId": "5814f261-eaf1-4527-9a4e-7098a742c2e4"
+    },
+    {
+      "sprint": 2,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "QA-07",
+      "checkpointId": "6b077a05-4496-4b38-9f3e-59d2bdd8b6ff"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "BE-09",
+      "checkpointId": "c613e333-d67d-47e1-a02c-127f1f9d7b4b"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "BE-09",
+      "checkpointId": "30d66bb5-4db5-49b0-94a1-aa11c186ecd8"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "BE-09",
+      "checkpointId": "bd70201e-ea91-4571-8447-e0642ac69f84"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "BE-09",
+      "checkpointId": "c182510a-2380-4217-a724-7ec5c3878465"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "BE-09",
+      "checkpointId": "4f4d3084-df8b-4952-880e-1385ac250d68"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "DB-09",
+      "checkpointId": "70de3ccd-2207-4e26-a069-a7a58b71551c"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "DB-09",
+      "checkpointId": "6945b6e2-8ceb-471b-89cb-99c08b4c479c"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "DB-09",
+      "checkpointId": "dfef69c2-3d71-4234-ae54-87c796cc5856"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "DB-09",
+      "checkpointId": "00de1f7d-3017-4770-9198-5712dd697794"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "DB-09",
+      "checkpointId": "3095347b-ed16-41d0-a6c3-97e45fe597d7"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "FE-09",
+      "checkpointId": "6de317e4-fcc5-453b-8c7d-9975afb9fb6b"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "FE-09",
+      "checkpointId": "06ad57bd-5d95-4613-8c47-aefebe87c35e"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "FE-09",
+      "checkpointId": "98414df0-a617-461c-94e7-4a26018dfd0b"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "FE-09",
+      "checkpointId": "af6240e8-33a8-4a52-ba9c-506ba6f60ae1"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "FE-09",
+      "checkpointId": "8e6534ec-bc3e-40bd-baec-6c09a5b658c6"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "OP-09",
+      "checkpointId": "c4552e92-f1f7-497c-bee9-acc149a44fc6"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "OP-09",
+      "checkpointId": "7d3268d5-cfe8-4d8e-87fd-8f2f72e93489"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "OP-09",
+      "checkpointId": "f500cfa4-f40c-4a7d-a414-3f17dd31bbb2"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "OP-09",
+      "checkpointId": "069052f8-54d1-4de6-99fc-780f96e50e7b"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "OP-09",
+      "checkpointId": "1bfb118a-1236-4b0e-aaff-1278df7ed31e"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "QA-09",
+      "checkpointId": "fc1ca7e1-94da-42be-a6fd-de79fe234b5d"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "QA-09",
+      "checkpointId": "e62e443e-51e7-4fd0-b16a-73c78ea4faa8"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "QA-09",
+      "checkpointId": "7011b34f-01d4-4be7-bf6c-a6b71b26dd42"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "QA-09",
+      "checkpointId": "5171bd14-819f-4e45-bbc3-d5c42252d3ef"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "QA-09",
+      "checkpointId": "dc807696-677a-44ad-8f8c-6723606f8158"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "QA-10",
+      "checkpointId": "ef77f209-6897-4759-8abf-f5630167a257"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "QA-10",
+      "checkpointId": "e6c92518-eaaa-4e8d-b2fa-1de58dce40b1"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "QA-10",
+      "checkpointId": "63290cad-160e-406e-899d-38f91e8e8b02"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "QA-10",
+      "checkpointId": "d56e5b52-84b4-43b8-936b-ecce8b7c0e3a"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "QA-10",
+      "checkpointId": "80f0dee1-0518-4d66-ae47-4ae687fc0482"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "QA-11",
+      "checkpointId": "7520c852-e0e6-4b8a-bdc7-5355e49e69f6"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "QA-11",
+      "checkpointId": "5d0f65e2-2f88-4e28-8496-70ab0079ae0d"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "QA-11",
+      "checkpointId": "5e42f7c0-bce5-47ed-a217-ed2d5d0ad34c"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "QA-11",
+      "checkpointId": "a9722726-aa72-4ac9-9585-93c3b58ce74a"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "QA-11",
+      "checkpointId": "71d4028a-cf2f-4cf9-9253-660290f9dc1f"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "BE-10",
+      "checkpointId": "6030939a-e7d2-44c4-9f80-85cfb0aeb5ff"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "BE-10",
+      "checkpointId": "68873d0e-706b-4480-829e-eec6de766408"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "BE-10",
+      "checkpointId": "0394387b-cdb1-4802-a785-8d0f7db12112"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "BE-10",
+      "checkpointId": "ae9f0eb2-f860-4f8d-b563-aef01b329101"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "BE-10",
+      "checkpointId": "1d65c2d9-952b-429c-bc36-3368a239715f"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "DB-10",
+      "checkpointId": "196db1c3-f928-4bd6-b607-1eac14ab84e2"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "DB-10",
+      "checkpointId": "8948f966-7b1d-4f5d-bc74-2edf93aabb07"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "DB-10",
+      "checkpointId": "08edce8e-b485-40d5-b05b-c29e9ea1d02e"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "DB-10",
+      "checkpointId": "084e13d1-4dd6-4d21-9ab0-1a890bb59fc6"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "DB-10",
+      "checkpointId": "1b56f53b-a9f4-425c-ba62-38f068f4f142"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "FE-10",
+      "checkpointId": "a04c2d59-e14d-42af-a2e6-db8faf24ef3e"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "FE-10",
+      "checkpointId": "26de9946-ae7d-4664-ba4c-f2f627e5acb6"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "FE-10",
+      "checkpointId": "08435dac-dd95-4aa2-94d1-d17c5bf52359"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "FE-10",
+      "checkpointId": "5262f21a-328d-49cb-8d29-81980fec7b09"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "FE-10",
+      "checkpointId": "5f53a0fe-da29-4e6d-8185-2257c80a4b9d"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "OP-10",
+      "checkpointId": "578c1cc1-2737-4d47-945a-c16377eec39f"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "OP-10",
+      "checkpointId": "e1ef7047-d1bc-4e7c-a712-178ba6fa3100"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "OP-10",
+      "checkpointId": "6689c541-2809-4be8-8311-f671a7ac291a"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "OP-10",
+      "checkpointId": "cba62bbe-2bfb-4fc4-b21e-5852ecc7d28b"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "OP-10",
+      "checkpointId": "fef5e817-a298-4441-b4f7-c7b4762bf613"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "BE-11",
+      "checkpointId": "f836c900-11db-4807-bfbc-1c2afad872e6"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "BE-11",
+      "checkpointId": "9a07a427-b486-4aae-a42f-607f6f915581"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "BE-11",
+      "checkpointId": "d97a8aac-af18-474c-9d3f-c7cb5933cf92"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "BE-11",
+      "checkpointId": "c87ef1eb-593b-44ff-bde5-42827c14560d"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "BE-11",
+      "checkpointId": "0c418c8b-4f9e-4e59-87fc-9f7744c06a34"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "DB-11",
+      "checkpointId": "12402fc1-d47a-4118-b2d5-203c6e59cd4d"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "DB-11",
+      "checkpointId": "04e171f1-bc7e-4774-8721-352bc7191e64"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "DB-11",
+      "checkpointId": "418b34da-5d86-4561-8284-ffe7e0637c84"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "DB-11",
+      "checkpointId": "2d1cb433-7b3b-46a9-8a1d-0bae89480524"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "DB-11",
+      "checkpointId": "18148aa0-49e1-438b-9379-546003e11ec2"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "BE-12",
+      "checkpointId": "2591c386-ec12-4505-b647-9db5ab763f47"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "BE-12",
+      "checkpointId": "03e7b70a-4a2b-4ceb-8f7a-bbda90a973da"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "BE-12",
+      "checkpointId": "3662a6aa-d52a-4af7-8e92-7bb0d5427eec"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "BE-12",
+      "checkpointId": "a069dc05-2c75-4048-8598-cc270e74677a"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "BE-12",
+      "checkpointId": "b9e2155d-f398-4408-8f93-e617ddf4b1f3"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "DB-12",
+      "checkpointId": "286996e6-8683-43ca-929b-cf8b878f337e"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "DB-12",
+      "checkpointId": "b2020bcf-4084-4237-8716-595b9c4abde3"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "DB-12",
+      "checkpointId": "28c9b73b-3d32-4904-a6db-7e7eb7d2bc82"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "DB-12",
+      "checkpointId": "230908b4-8d6f-4d60-b10f-11e3bde1bea3"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "DB-12",
+      "checkpointId": "5e570a09-2fa1-4276-8467-47f4a6265179"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "FE-11",
+      "checkpointId": "f07a785f-e06e-4a7e-a37f-bc99f873c54f"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "FE-11",
+      "checkpointId": "3dc3b245-1b51-4691-a4ef-3f8700ce653c"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "FE-11",
+      "checkpointId": "883d676d-29b2-4228-b1cf-bd36d3aaac6a"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "FE-11",
+      "checkpointId": "54d26706-41d4-4640-a554-1f28d8764b58"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "FE-11",
+      "checkpointId": "ce4c5a3f-f3df-404c-99ec-b185ce47519a"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "QA-12",
+      "checkpointId": "9ffa6349-8b26-4bf7-a757-ee48612f5c03"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "QA-12",
+      "checkpointId": "a305b6ba-e285-486c-a757-e24b0d110595"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "QA-12",
+      "checkpointId": "42f12770-1ac9-4a89-b762-d5ca86df71ed"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "QA-12",
+      "checkpointId": "572c62bf-13b5-4daf-b5c3-1bbad7f22029"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "QA-12",
+      "checkpointId": "17364f78-d2cd-49cb-8638-ddc2afdfe706"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "OP-11",
+      "checkpointId": "bae83823-e859-47ca-b3ea-47ae326c2158"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "OP-11",
+      "checkpointId": "24049301-052c-44c5-a2af-20ee01c0b2b7"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "OP-11",
+      "checkpointId": "f6b555b1-3104-4a0b-ad8f-29ed1becf455"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "OP-11",
+      "checkpointId": "8eb15415-d0f1-4d89-a41f-9723ff57e5cd"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "OP-11",
+      "checkpointId": "0f6ce343-10e7-4c33-9b66-19bb535e01e3"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "FE-12",
+      "checkpointId": "e27b7f25-d82d-48a6-95eb-7135a8525417"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "FE-12",
+      "checkpointId": "6cda37df-6853-425c-95aa-8994dc71eb62"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "FE-12",
+      "checkpointId": "60376510-ef4f-4603-b479-a780331a6f77"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "FE-12",
+      "checkpointId": "698b7a4d-a188-4d3a-94d9-b4ace46025c8"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "FE-12",
+      "checkpointId": "dd397fea-4013-4337-9df3-627b6274ba23"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "OP-12",
+      "checkpointId": "fe83edf9-f507-4301-9b84-e4b100c8f05c"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "OP-12",
+      "checkpointId": "5dec37c6-7861-43b4-b92d-9eabc622fe39"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "OP-12",
+      "checkpointId": "b1f49079-7f53-45f0-b7e9-2e1c90d55d66"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "OP-12",
+      "checkpointId": "a8b5e1bc-4b12-45b5-a9f7-03af44ee98d2"
+    },
+    {
+      "sprint": 3,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "OP-12",
+      "checkpointId": "abf8231c-4218-4878-b1ae-78ea81ca5d17"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "BE-14",
+      "checkpointId": "53130be9-00fb-4914-afc9-3b21fec32661"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "BE-14",
+      "checkpointId": "3d357bf2-dd9e-48e6-826e-03d60ec3c6a3"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "BE-14",
+      "checkpointId": "bb90dfb5-6407-483a-889f-c12e026253e8"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "BE-14",
+      "checkpointId": "900ade96-8372-4b29-8c79-33775e8af25e"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "BE-14",
+      "checkpointId": "acb008c2-de6a-48bc-96f2-89cae9023abc"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "DB-14",
+      "checkpointId": "ba841d3e-2c66-4340-862e-94cba1ff62e5"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "DB-14",
+      "checkpointId": "9c47b344-7518-4308-9b8c-2ced41433a90"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "DB-14",
+      "checkpointId": "5f74d1b3-4463-4f5b-a901-3bfdf3826cdc"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "DB-14",
+      "checkpointId": "34a8e9f8-f6a5-49e0-ae29-c012919ae763"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "DB-14",
+      "checkpointId": "e3e19918-5947-40e6-adf7-0d1bc132a994"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "FE-14",
+      "checkpointId": "4cf68011-e662-48a8-9f46-60d3e3522737"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "FE-14",
+      "checkpointId": "acc4014c-4b88-418e-a8d6-bf8a7f5d72d0"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "FE-14",
+      "checkpointId": "49f3996a-7a80-4d13-a72b-6b341c509cef"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "FE-14",
+      "checkpointId": "b26f07f2-3158-4f49-860a-dc2985db1151"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "FE-14",
+      "checkpointId": "274696ed-c7da-4b44-bd8f-d9975523dcdd"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "OP-14",
+      "checkpointId": "b89df729-1a54-4cc1-96bf-a22c2a495d2c"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "OP-14",
+      "checkpointId": "95a0248d-d30c-4637-ae7e-26b02a41dd14"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "OP-14",
+      "checkpointId": "b31fc056-0afc-4040-ae6e-a9bdebeacae0"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "OP-14",
+      "checkpointId": "960558c4-2728-4e82-a73b-f776f35c0c5b"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "OP-14",
+      "checkpointId": "3c75b49e-ea91-41b7-91ce-6e9509c80e4d"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "QA-13",
+      "checkpointId": "ec329d1e-4d37-4a98-8493-0f15a5a7df91"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "QA-13",
+      "checkpointId": "c097dadf-1d1a-4eaa-9866-64cd5db656ee"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "QA-13",
+      "checkpointId": "093cdd98-1e57-4966-9472-65d0cf193984"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "QA-13",
+      "checkpointId": "4105e3f2-3ab3-43cc-82ad-99baad6cf7e5"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "QA-13",
+      "checkpointId": "a8798a57-aa56-419b-b555-5329625a5e15"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "UAT-01",
+      "checkpointId": "9296b2bd-10d4-46c8-a6b3-f380a70c0e14"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "UAT-01",
+      "checkpointId": "f0bfd08c-8a77-47a1-8efd-971facb892a7"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "UAT-01",
+      "checkpointId": "af1a9d73-145a-4461-89b9-24641b29a4d8"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "UAT-01",
+      "checkpointId": "2553fd47-47f5-47e7-9bd9-3636c94c3cc3"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "UAT-01",
+      "checkpointId": "c33d1600-677d-471e-a6ba-ae5585f6fb17"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "UAT-02",
+      "checkpointId": "c4d9fc99-f433-4642-9844-7e975ca0ff60"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "UAT-02",
+      "checkpointId": "331a1d8f-62d9-409b-8392-ddbf009102d3"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "UAT-02",
+      "checkpointId": "96e67d0a-fa68-4552-b0b4-8d13b0af237f"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "UAT-02",
+      "checkpointId": "8aa54c34-74c4-45f2-bde7-c81bef0905e7"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "UAT-02",
+      "checkpointId": "84f13272-3c44-4023-96d1-f99a0de3b1e3"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "UAT-03",
+      "checkpointId": "5793eb01-2c59-4587-b221-7114580a7d52"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "UAT-03",
+      "checkpointId": "46f7040d-f3ff-4972-90b4-3fe4bcb0c038"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "UAT-03",
+      "checkpointId": "745f4ea2-9922-4d61-a22b-9218be4d710d"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "UAT-03",
+      "checkpointId": "58266080-c8a7-4ab8-9f0c-43e1c8533a38"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "UAT-03",
+      "checkpointId": "0120c335-ac6e-49d4-a889-6b47c2225895"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "UAT-04",
+      "checkpointId": "cc2d07b6-4c3d-4b8b-bb48-f45ca6438809"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "UAT-04",
+      "checkpointId": "d1519b53-c2fd-4d79-b326-4239ba3c1240"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "UAT-04",
+      "checkpointId": "ea787907-a7ec-40b9-afba-9ec594a21682"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "UAT-04",
+      "checkpointId": "fde895f9-8657-4bfa-a26c-fdff4685af3b"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "UAT-04",
+      "checkpointId": "ce84af1c-9b23-4c66-860c-29b37a5c4600"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "BE-13",
+      "checkpointId": "1a7a6045-3846-4394-a003-6497da57a0e8"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "BE-13",
+      "checkpointId": "45ad0d68-73d1-4b6f-9f52-c62904f97bb3"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "BE-13",
+      "checkpointId": "9800726c-aa49-475e-8138-64196e3fb005"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "BE-13",
+      "checkpointId": "bbddf1f6-9990-416f-b51d-0445166e313b"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "BE-13",
+      "checkpointId": "16a99235-db04-4677-9b9f-fb0b415d04a7"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "DB-15",
+      "checkpointId": "6c26b2b3-207c-4e87-a98a-f373e0396543"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "DB-15",
+      "checkpointId": "9bbdfb59-31cc-4913-b36b-00a687e8ad3f"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "DB-15",
+      "checkpointId": "48ad29bb-166f-4cd2-b733-28e26a0d3086"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "DB-15",
+      "checkpointId": "e3f14dc3-1de1-41f7-a3bf-4b07b5abedc7"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "DB-15",
+      "checkpointId": "765cdfb1-d61e-4696-ae94-d6cff6075d1c"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "FE-13",
+      "checkpointId": "98c9f9bd-3735-4fa7-93b7-2b273595b77f"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "FE-13",
+      "checkpointId": "09971074-ad4b-4532-8253-e55089ce8abf"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "FE-13",
+      "checkpointId": "5490b4b8-0ddf-46eb-a411-d37c21271417"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "FE-13",
+      "checkpointId": "12dd6012-b28e-4d7c-ad24-07df689769aa"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "FE-13",
+      "checkpointId": "5cc97911-c015-4ec5-807f-fe871d20a066"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "FE-15",
+      "checkpointId": "30661206-53a1-440a-836c-21c0493f785a"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "FE-15",
+      "checkpointId": "894d5ff9-2c19-4262-b26a-130e5808de2a"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "FE-15",
+      "checkpointId": "9391f97f-429d-489b-a169-0c5b7b0266a0"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "FE-15",
+      "checkpointId": "a176aca7-c432-4cad-9f8a-fa59520caf89"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "FE-15",
+      "checkpointId": "f6554cf0-1c7d-4554-a227-e4392eafb584"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "OP-15",
+      "checkpointId": "ccac5835-e900-49cc-a18f-ead848109fbb"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "OP-15",
+      "checkpointId": "05705922-1cf2-4c94-91ff-0db6dae26d66"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "OP-15",
+      "checkpointId": "9e3b153d-7fc3-42ca-8061-0e4c3c44260e"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "OP-15",
+      "checkpointId": "2ea10fab-a91c-4431-8125-decd3f39dfc7"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "OP-15",
+      "checkpointId": "7cd48261-d626-40df-82f1-4c2233ea0c36"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "QA-14",
+      "checkpointId": "155362de-c61a-4265-8a1d-3b4b4d800cb7"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "QA-14",
+      "checkpointId": "cb8068cc-47fe-4a68-ae48-b5bd173717a3"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "QA-14",
+      "checkpointId": "1d720ee4-3526-4373-a071-d36797097c48"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "QA-14",
+      "checkpointId": "bfc94256-f4e0-4f8c-ba0d-4cbfbed2a2a6"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "QA-14",
+      "checkpointId": "d60ce820-f52b-484a-b3a9-c150233cc94a"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "BE-15",
+      "checkpointId": "598166d7-21b5-42cd-9094-ba10a92f43e1"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "BE-15",
+      "checkpointId": "545e422f-f87e-41e6-9cdd-a7a00012151c"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "BE-15",
+      "checkpointId": "7591530e-79e7-434d-80d8-c7d8b6dd4320"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "BE-15",
+      "checkpointId": "96b5eecd-4a00-4f51-a003-d24678f69f49"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "BE-15",
+      "checkpointId": "d853740e-33d3-4f46-8e2e-fa672882515b"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "DB-13",
+      "checkpointId": "ac810987-afbf-40e3-a43c-babc3fafe8cf"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "DB-13",
+      "checkpointId": "568beb17-fb22-4959-9a18-c2a5b91c6a57"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "DB-13",
+      "checkpointId": "96e9e694-8c0a-4a78-8584-16e8d6ac872f"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "DB-13",
+      "checkpointId": "0f2a077c-b34c-4b11-8d96-536aee50319a"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "DB-13",
+      "checkpointId": "d44e9bb7-14d2-47af-b7fd-c45393c55f77"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "QA-15",
+      "checkpointId": "445c7c12-a2d5-46a6-a7fa-04c0357d79eb"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "QA-15",
+      "checkpointId": "bee4fceb-910e-4525-92cf-d57501c2c95a"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "QA-15",
+      "checkpointId": "2c2c7063-92af-44a3-8009-9de64e1ea3bd"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "QA-15",
+      "checkpointId": "5eb2fa86-b559-4107-a22c-683489fef4f3"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "QA-15",
+      "checkpointId": "b346a339-b885-453f-a878-0fd857a1854f"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:1",
+      "code": "OP-13",
+      "checkpointId": "ec5754e6-43e1-46b8-8c8e-81db14055f5b"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:2",
+      "code": "OP-13",
+      "checkpointId": "a78bf3c3-67eb-4a03-a239-fc61c6c448bc"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:3",
+      "code": "OP-13",
+      "checkpointId": "104723a7-96e9-495e-aa68-7d4b5f65e46d"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:4",
+      "code": "OP-13",
+      "checkpointId": "e605ce7c-f8b8-43b8-bdf1-fcee901fd002"
+    },
+    {
+      "sprint": 4,
+      "teamId": "crew:d783c6bd-8356-453b-83b7-992a61eec6f7:5",
+      "code": "OP-13",
+      "checkpointId": "6d2a1b3a-7ce0-4e9c-9337-bad229440a17"
+    }
+  ],
+  "externalChecks": "BLOCKED",
+  "hostedHumanAcceptance": false
+}

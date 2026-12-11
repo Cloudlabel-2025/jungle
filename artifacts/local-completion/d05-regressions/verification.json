@@ -1,0 +1,23 @@
+{
+  "d05": "APPROVED",
+  "rubricVersion": "wild6-day1-v2-33",
+  "maximum": 33,
+  "exitCode": 0,
+  "tests": 12,
+  "pass": 12,
+  "fail": 0,
+  "skipped": 0,
+  "externalChecks": "BLOCKED",
+  "blockedExternalAttempts": 0,
+  "disposableFixturesOnly": true,
+  "liveDataWritten": false,
+  "migrationPerformed": false,
+  "identity": {
+    "buildId": "Rr1IDODSgpepoy3Q94n0d",
+    "appSourceSha256": "8c2abc4636a21b786bba0349a7d7f8cf601abcbbecddb56483546fba072b5a4e",
+    "head": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176"
+  },
+  "applicationUnchangedSincePhase20": false,
+  "previousEvidence": "artifacts/phase-twenty/summary.json",
+  "recordedAt": "2026-12-11T15:33:26.780Z"
+}

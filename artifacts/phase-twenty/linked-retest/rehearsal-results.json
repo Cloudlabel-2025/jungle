@@ -1,0 +1,34 @@
+{
+  "startedAt": "2026-12-11T14:41:11.228Z",
+  "syntheticOnly": true,
+  "build": {
+    "buildId": "HxdokNuxWoOgtnb80dSAw",
+    "appSourceSha256": "b0caae2615b481cef9e72ec58061576ad6e32f2b91643c1d166cb9dd96989a3d",
+    "head": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176"
+  },
+  "groups": [
+    {
+      "id": "linked-journey",
+      "files": [
+        "phase-twenty-linked.test.mjs"
+      ],
+      "exitCode": 0,
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "blockedExternalAttempts": 0,
+      "guardProcesses": 1,
+      "status": "LOCAL_CHECKS_PASSED"
+    }
+  ],
+  "phase19Performance": "OPEN: realistic state reads still exceed diagnostic limits; no new capacity acceptance",
+  "externalChecks": "BLOCKED",
+  "d05": "PENDING",
+  "deploymentOrLiveDataChanged": false,
+  "fullSixWeekContiguousAcceptance": false,
+  "hostedHumanAcceptance": false,
+  "completed": true,
+  "localChecksPassed": true,
+  "finishedAt": "2026-12-11T14:41:27.184Z"
+}

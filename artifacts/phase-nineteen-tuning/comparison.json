@@ -1,0 +1,359 @@
+{
+  "recordedAt": "2026-12-11T13:22:52.507Z",
+  "syntheticOnly": true,
+  "build": {
+    "buildId": "4YCShFyzgeitMK6GtwgOd",
+    "head": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176",
+    "appSourceSha256": "e941bfaa4c86db70f4a037bd895205a9def6cd922e46db6d301e4fec905e0854",
+    "workingTree": "Pre-existing changes retained; HEAD alone does not identify this build",
+    "buildLog": "build-final.log"
+  },
+  "comparison": [
+    {
+      "actors": 25,
+      "mixedP95ms": {
+        "before": 1565,
+        "after": 2409
+      },
+      "messageWrites": {
+        "before": {
+          "requests": 25,
+          "p50ms": 880,
+          "p95ms": 1414,
+          "maxMs": 1556,
+          "errors": 0,
+          "totalBytes": 2900
+        },
+        "after": {
+          "requests": 25,
+          "p50ms": 423,
+          "p95ms": 671,
+          "maxMs": 692,
+          "errors": 0,
+          "totalBytes": 2900
+        }
+      },
+      "stateReads": {
+        "before": {
+          "requests": 75,
+          "p50ms": 1030,
+          "p95ms": 1681,
+          "maxMs": 1716,
+          "errors": 0,
+          "totalBytes": 18708885
+        },
+        "after": {
+          "requests": 75,
+          "p50ms": 1372,
+          "p95ms": 2849,
+          "maxMs": 2885,
+          "errors": 0,
+          "totalBytes": 8267053
+        }
+      },
+      "stateByteReductionPercent": 55.8,
+      "messageTransactions": {
+        "before": {
+          "operations": 1719,
+          "transactions": 26,
+          "attempts": 220,
+          "transactionMs": 19294,
+          "commands": {
+            "users.findOne": 492,
+            "cwQuestionQuestWinners.findOne": 220,
+            "dayonerecords.findOne": 220,
+            "dayonerecords.updateOne": 220,
+            "weekoneprograms.findOne": 220,
+            "cohorts.updateOne": 220,
+            "messagedispatches.findOne": 26,
+            "messagedispatches.countDocuments": 25,
+            "messagedispatches.createIndex": 1,
+            "messages.countDocuments": 25,
+            "messagedispatches.insertOne": 25,
+            "messages.insertOne": 25
+          }
+        },
+        "after": {
+          "operations": 361,
+          "transactions": 26,
+          "attempts": 26,
+          "transactionMs": 606,
+          "commands": {
+            "users.findOne": 104,
+            "cwQuestionQuestWinners.findOne": 26,
+            "dayonerecords.findOne": 26,
+            "dayonerecords.updateOne": 26,
+            "weekoneprograms.findOne": 26,
+            "cohorts.updateOne": 26,
+            "messagedispatches.findOne": 26,
+            "messagedispatches.countDocuments": 25,
+            "messagedispatches.createIndex": 1,
+            "messages.countDocuments": 25,
+            "messagedispatches.insertOne": 25,
+            "messages.insertOne": 25
+          }
+        }
+      },
+      "runtime": {
+        "before": {
+          "queryOperations": 10963,
+          "readOperations": 10023,
+          "writeOperations": 940,
+          "cpuMs": 7626,
+          "peakServerRssMiB": 256,
+          "peakServerHeapMiB": 163,
+          "eventLoopP95Ms": 36,
+          "eventLoopMaxMs": 688
+        },
+        "after": {
+          "queryOperations": 9302,
+          "readOperations": 8752,
+          "writeOperations": 550,
+          "cpuMs": 9594,
+          "peakServerRssMiB": 282,
+          "peakServerHeapMiB": 184,
+          "eventLoopP95Ms": 49,
+          "eventLoopMaxMs": 824
+        }
+      },
+      "protectedFixtureStateUnchanged": true,
+      "unexpectedHttpResponses": 0
+    },
+    {
+      "actors": 50,
+      "mixedP95ms": {
+        "before": 3350,
+        "after": 6511
+      },
+      "messageWrites": {
+        "before": {
+          "requests": 50,
+          "p50ms": 3030,
+          "p95ms": 3805,
+          "maxMs": 4061,
+          "errors": 0,
+          "totalBytes": 5800
+        },
+        "after": {
+          "requests": 50,
+          "p50ms": 1182,
+          "p95ms": 2390,
+          "maxMs": 2489,
+          "errors": 0,
+          "totalBytes": 5800
+        }
+      },
+      "stateReads": {
+        "before": {
+          "requests": 150,
+          "p50ms": 2595,
+          "p95ms": 3409,
+          "maxMs": 3446,
+          "errors": 0,
+          "totalBytes": 37419090
+        },
+        "after": {
+          "requests": 150,
+          "p50ms": 5797,
+          "p95ms": 6780,
+          "maxMs": 6820,
+          "errors": 0,
+          "totalBytes": 16739818
+        }
+      },
+      "stateByteReductionPercent": 55.3,
+      "messageTransactions": {
+        "before": {
+          "operations": 4988,
+          "transactions": 51,
+          "attempts": 662,
+          "transactionMs": 131516,
+          "commands": {
+            "users.findOne": 1426,
+            "cwQuestionQuestWinners.findOne": 662,
+            "dayonerecords.findOne": 662,
+            "dayonerecords.updateOne": 662,
+            "weekoneprograms.findOne": 662,
+            "cohorts.updateOne": 662,
+            "messagedispatches.findOne": 51,
+            "messagedispatches.countDocuments": 50,
+            "messagedispatches.createIndex": 1,
+            "messages.countDocuments": 50,
+            "messagedispatches.insertOne": 50,
+            "messages.insertOne": 50
+          }
+        },
+        "after": {
+          "operations": 711,
+          "transactions": 51,
+          "attempts": 51,
+          "transactionMs": 2278,
+          "commands": {
+            "users.findOne": 204,
+            "cwQuestionQuestWinners.findOne": 51,
+            "dayonerecords.findOne": 51,
+            "dayonerecords.updateOne": 51,
+            "weekoneprograms.findOne": 51,
+            "cohorts.updateOne": 51,
+            "messagedispatches.findOne": 51,
+            "messagedispatches.countDocuments": 50,
+            "messagedispatches.createIndex": 1,
+            "messages.countDocuments": 50,
+            "messagedispatches.insertOne": 50,
+            "messages.insertOne": 50
+          }
+        }
+      },
+      "runtime": {
+        "before": {
+          "queryOperations": 23566,
+          "readOperations": 21228,
+          "writeOperations": 2338,
+          "cpuMs": 18500,
+          "peakServerRssMiB": 400,
+          "peakServerHeapMiB": 282,
+          "eventLoopP95Ms": 49,
+          "eventLoopMaxMs": 737
+        },
+        "after": {
+          "queryOperations": 18782,
+          "readOperations": 17640,
+          "writeOperations": 1142,
+          "cpuMs": 29156,
+          "peakServerRssMiB": 398,
+          "peakServerHeapMiB": 313,
+          "eventLoopP95Ms": 85,
+          "eventLoopMaxMs": 1389
+        }
+      },
+      "protectedFixtureStateUnchanged": true,
+      "unexpectedHttpResponses": 0
+    }
+  ],
+  "verification": {
+    "regressions.log": {
+      "tests": 19,
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    },
+    "isolation-support.log": {
+      "tests": 12,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    "state-final.log": {
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "catalogue-regressions.log": {
+      "tests": 16,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "performanceStatus": "LOCAL_PERFORMANCE_FINDING",
+  "sameBuildFullResponseDiagnostic": [
+    {
+      "actors": 25,
+      "mixedP95ms": 5759,
+      "stateReads": {
+        "requests": 75,
+        "p50ms": 2925,
+        "p95ms": 6316,
+        "maxMs": 6440,
+        "errors": 0,
+        "totalBytes": 18708645
+      },
+      "messageWrites": {
+        "requests": 25,
+        "p50ms": 669,
+        "p95ms": 1112,
+        "maxMs": 1154,
+        "errors": 0,
+        "totalBytes": 2900
+      },
+      "runtime": {
+        "queryOperations": 9466,
+        "readOperations": 8869,
+        "writeOperations": 597,
+        "cpuMs": 20687,
+        "peakServerRssMiB": 255,
+        "peakServerHeapMiB": 157,
+        "eventLoopP95Ms": 108,
+        "eventLoopMaxMs": 2150
+      },
+      "protectedFixtureStateUnchanged": true,
+      "errors": 0
+    },
+    {
+      "actors": 50,
+      "mixedP95ms": 6657,
+      "stateReads": {
+        "requests": 150,
+        "p50ms": 6112,
+        "p95ms": 6819,
+        "maxMs": 6876,
+        "errors": 0,
+        "totalBytes": 37419730
+      },
+      "messageWrites": {
+        "requests": 50,
+        "p50ms": 1585,
+        "p95ms": 2896,
+        "maxMs": 3033,
+        "errors": 0,
+        "totalBytes": 5800
+      },
+      "runtime": {
+        "queryOperations": 18524,
+        "readOperations": 17456,
+        "writeOperations": 1068,
+        "cpuMs": 30078,
+        "peakServerRssMiB": 387,
+        "peakServerHeapMiB": 288,
+        "eventLoopP95Ms": 97,
+        "eventLoopMaxMs": 1410
+      },
+      "protectedFixtureStateUnchanged": true,
+      "errors": 0
+    }
+  ],
+  "verificationCountsOverlap": true,
+  "browser": {
+    "syntheticOnly": true,
+    "emulatedDevices": true,
+    "physicalDeviceSignoff": false,
+    "foregroundVisibilityMs": [
+      1326,
+      1566
+    ],
+    "crossTabLogoutMs": 439,
+    "backNavigationPrivateCleared": true,
+    "passed": true,
+    "checks": 39,
+    "offlineDraftRetained": true,
+    "noAutomaticMutationReplay": true,
+    "noPrivateOfflineCache": true,
+    "preservedFixtureProgramme": true
+  },
+  "http": {
+    "checks": 118,
+    "passed": true,
+    "colleges": 2,
+    "rolesPerCollege": 3,
+    "syntheticOnly": true
+  },
+  "intermediateRun": "after/19c-performance.json",
+  "limitations": "Local instrumented HTTP and emulated browsers only; timings vary between runs. State bandwidth reduction does not establish state latency improvement or deployed capacity.",
+  "unrunActorCounts": [
+    100
+  ],
+  "externalServiceAcceptance": "BLOCKED",
+  "d05": "PENDING",
+  "deploymentOrLiveDataChanged": false
+}

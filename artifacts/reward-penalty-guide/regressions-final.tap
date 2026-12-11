@@ -1,0 +1,148 @@
+TAP version 13
+# Subtest: Day 1 frozen weighted 50/50 assessment is out of 33 and rejects missing/unbounded ratings
+ok 1 - Day 1 frozen weighted 50/50 assessment is out of 33 and rejects missing/unbounded ratings
+  ---
+  duration_ms: 2.5669
+  type: 'test'
+  ...
+# Subtest: Day 1 30/60 acknowledgement windows include exact boundaries, skip weekends, holidays and nights
+ok 2 - Day 1 30/60 acknowledgement windows include exact boundaries, skip weekends, holidays and nights
+  ---
+  duration_ms: 133.598
+  type: 'test'
+  ...
+# Subtest: Day 1 rewards: 20 maximum, pending and late verification, and no contribution to baseline
+ok 3 - Day 1 rewards: 20 maximum, pending and late verification, and no contribution to baseline
+  ---
+  duration_ms: 2.7962
+  type: 'test'
+  ...
+# Subtest: Day 1 projections never send scores, ranking, marking instructions or private prize to Gamer/MC
+ok 4 - Day 1 projections never send scores, ranking, marking instructions or private prize to Gamer/MC
+  ---
+  duration_ms: 3.1448
+  type: 'test'
+  ...
+# Subtest: Day 1 preparation requires final questions, protected rubric and explicit official start
+ok 5 - Day 1 preparation requires final questions, protected rubric and explicit official start
+  ---
+  duration_ms: 6.1921
+  type: 'test'
+  ...
+# Subtest: agenda trophies use the official 30-minute window independently of SOD
+ok 6 - agenda trophies use the official 30-minute window independently of SOD
+  ---
+  duration_ms: 1.0882
+  type: 'test'
+  ...
+# Subtest: historical 34-mark assessments and old reward versions retain their rules
+ok 7 - historical 34-mark assessments and old reward versions retain their rules
+  ---
+  duration_ms: 0.4825
+  type: 'test'
+  ...
+# Subtest: guide honours the player-pinned reward/timer version and never exposes private assessment fields
+ok 8 - guide honours the player-pinned reward/timer version and never exposes private assessment fields
+  ---
+  duration_ms: 12.6154
+  type: 'test'
+  ...
+# Subtest: completion accounts retain their own guide; sprint explanations introduce no mutation controls or invented payouts
+ok 9 - completion accounts retain their own guide; sprint explanations introduce no mutation controls or invented payouts
+  ---
+  duration_ms: 1.8588
+  type: 'test'
+  ...
+# Subtest: shift explanation follows enabled doubling and disabled policies; Quest quantities stay separate
+ok 10 - shift explanation follows enabled doubling and disabled policies; Quest quantities stay separate
+  ---
+  duration_ms: 3.3419
+  type: 'test'
+  ...
+# Subtest: visible daily controls distinguish attendance, reports and help without disclosure sections
+ok 11 - visible daily controls distinguish attendance, reports and help without disclosure sections
+  ---
+  duration_ms: 33.7213
+  type: 'test'
+  ...
+# Subtest: preview offers no mutation actions; staff review and human disposition stay separated
+ok 12 - preview offers no mutation actions; staff review and human disposition stay separated
+  ---
+  duration_ms: 17.2955
+  type: 'test'
+  ...
+# Subtest: Week 1 freezes 23 role views and 13 WILD6 criteria in the four 40/20/25/15 buckets
+ok 13 - Week 1 freezes 23 role views and 13 WILD6 criteria in the four 40/20/25/15 buckets
+  ---
+  duration_ms: 1.2406
+  type: 'test'
+  ...
+# Subtest: all approved day packs validate and Friday preserves original question versions
+ok 14 - all approved day packs validate and Friday preserves original question versions
+  ---
+  duration_ms: 19.5333
+  type: 'test'
+  ...
+# Subtest: public content projections never reveal reference answers, quiz keys or prepared drafts
+ok 15 - public content projections never reveal reference answers, quiz keys or prepared drafts
+  ---
+  duration_ms: 0.6012
+  type: 'test'
+  ...
+# Subtest: AI-first weighting and inclusive human review boundaries use unrounded percentages
+ok 16 - AI-first weighting and inclusive human review boundaries use unrounded percentages
+  ---
+  duration_ms: 0.5922
+  type: 'test'
+  ...
+# Subtest: STORY, FIRE and component ordering preserve partial evidence without fabricated answers
+ok 17 - STORY, FIRE and component ordering preserve partial evidence without fabricated answers
+  ---
+  duration_ms: 0.6241
+  type: 'test'
+  ...
+# Subtest: quiz grades keyed answers without negative marking and retains blank items
+ok 18 - quiz grades keyed answers without negative marking and retains blank items
+  ---
+  duration_ms: 0.4513
+  type: 'test'
+  ...
+# Subtest: professional penalties apply once per missing-agenda streak and do not duplicate Discovery inside the denominator
+ok 19 - professional penalties apply once per missing-agenda streak and do not duplicate Discovery inside the denominator
+  ---
+  duration_ms: 0.5508
+  type: 'test'
+  ...
+# Subtest: readiness preserves pending values and exact 70/92 boundaries
+ok 20 - readiness preserves pending values and exact 70/92 boundaries
+  ---
+  duration_ms: 1.1378
+  type: 'test'
+  ...
+# Subtest: unobserved capability criteria remain Not Assessed and matching task suggestions require >92
+ok 21 - unobserved capability criteria remain Not Assessed and matching task suggestions require >92
+  ---
+  duration_ms: 0.5279
+  type: 'test'
+  ...
+# Subtest: provisional teams contain only cleared learners in 1-high/3-middle/1-low groups where viable
+ok 22 - provisional teams contain only cleared learners in 1-high/3-middle/1-low groups where viable
+  ---
+  duration_ms: 0.8934
+  type: 'test'
+  ...
+# Subtest: rescue uses approved Saturday one-hour slots and explicitly flags insufficient capacity
+ok 23 - rescue uses approved Saturday one-hour slots and explicitly flags insufficient capacity
+  ---
+  duration_ms: 1.2206
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1288.2104

@@ -1,0 +1,122 @@
+[
+  {
+    "id": "version-holder-0",
+    "phase": "queued",
+    "at": 1796997403040
+  },
+  {
+    "id": "version-holder-0",
+    "phase": "admitted",
+    "at": 1796997403042
+  },
+  {
+    "id": "version-holder-1",
+    "phase": "queued",
+    "at": 1796997403050
+  },
+  {
+    "id": "version-holder-1",
+    "phase": "admitted",
+    "at": 1796997403052
+  },
+  {
+    "id": "version-holder-2",
+    "phase": "queued",
+    "at": 1796997403054
+  },
+  {
+    "id": "version-holder-2",
+    "phase": "admitted",
+    "at": 1796997403055
+  },
+  {
+    "id": "version-holder-3",
+    "phase": "queued",
+    "at": 1796997403060
+  },
+  {
+    "id": "version-holder-3",
+    "phase": "admitted",
+    "at": 1796997403061
+  },
+  {
+    "id": "version-control",
+    "phase": "queued",
+    "at": 1796997403115
+  },
+  {
+    "id": "version-target",
+    "phase": "queued",
+    "at": 1796997403118
+  },
+  {
+    "id": "version-control",
+    "phase": "admitted",
+    "at": 1796997405023
+  },
+  {
+    "id": "version-target",
+    "phase": "admitted",
+    "at": 1796997405396
+  },
+  {
+    "id": "deactivation-holder-0",
+    "phase": "queued",
+    "at": 1796997406700
+  },
+  {
+    "id": "deactivation-holder-0",
+    "phase": "admitted",
+    "at": 1796997406702
+  },
+  {
+    "id": "deactivation-holder-1",
+    "phase": "queued",
+    "at": 1796997406705
+  },
+  {
+    "id": "deactivation-holder-1",
+    "phase": "admitted",
+    "at": 1796997406707
+  },
+  {
+    "id": "deactivation-holder-2",
+    "phase": "queued",
+    "at": 1796997406709
+  },
+  {
+    "id": "deactivation-holder-2",
+    "phase": "admitted",
+    "at": 1796997406710
+  },
+  {
+    "id": "deactivation-holder-3",
+    "phase": "queued",
+    "at": 1796997406713
+  },
+  {
+    "id": "deactivation-holder-3",
+    "phase": "admitted",
+    "at": 1796997406715
+  },
+  {
+    "id": "deactivation-target",
+    "phase": "queued",
+    "at": 1796997406744
+  },
+  {
+    "id": "deactivation-control",
+    "phase": "queued",
+    "at": 1796997406746
+  },
+  {
+    "id": "deactivation-target",
+    "phase": "admitted",
+    "at": 1796997407450
+  },
+  {
+    "id": "deactivation-control",
+    "phase": "admitted",
+    "at": 1796997407474
+  }
+]

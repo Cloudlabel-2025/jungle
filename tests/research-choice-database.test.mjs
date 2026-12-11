@@ -12,6 +12,7 @@ import {
   publishFixtureRules,
 } from "./week-one-program-fixture.mjs";
 import { bank } from "../lib/research-bank.js";
+import { seedHistoricalResearchRelease } from "./historical-research-fixture.mjs";
 test(
   "MongoDB choice game: 25 learners, reserved genres, chosen question locks, privacy, retries and exact Friday reuse",
   { skip: !process.env.TEST_MONGODB_URI },
@@ -63,7 +64,7 @@ test(
           members: players.slice(i * 5, i * 5 + 5).map((p) => p._id),
         })),
       };
-      await call(cc, "release", { config, revision: 0 });
+      await seedHistoricalResearchRelease(cc, config, now);
       await publishFixtureRules(cc, now);
       await programAction(
         cc,

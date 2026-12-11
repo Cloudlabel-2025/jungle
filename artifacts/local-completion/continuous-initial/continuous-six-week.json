@@ -1,0 +1,15 @@
+{
+  "passed": false,
+  "syntheticOnly": true,
+  "milestones": [
+    {
+      "stage": "FOUNDATION",
+      "source": "Actual five-day release, submissions, assessment import/review, showcase, MC signoff and CC publication in the calling test",
+      "players": 25,
+      "publicationVersion": 1
+    }
+  ],
+  "sourceChecks": [],
+  "externalChecks": "BLOCKED",
+  "hostedHumanAcceptance": false
+}

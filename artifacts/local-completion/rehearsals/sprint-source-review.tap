@@ -1,0 +1,133 @@
+TAP version 13
+# Subtest: scheduled daily work: attributed revisions, private help summaries, current recovery and read-only preservation
+    # Subtest: Saturday preview contains guidance but rejects all player daily/help submissions
+    ok 1 - Saturday preview contains guidance but rejects all player daily/help submissions
+      ---
+      duration_ms: 102.7929
+      type: 'test'
+      ...
+    # Subtest: daily records keep revisions and never substitute for attendance, task acceptance or energy
+    ok 2 - daily records keep revisions and never substitute for attendance, task acceptance or energy
+      ---
+      duration_ms: 514.1987
+      type: 'test'
+      ...
+    # Subtest: essential help is tracked without optional charges, and summaries cannot expose another player's private request
+    ok 3 - essential help is tracked without optional charges, and summaries cannot expose another player's private request
+      ---
+      duration_ms: 399.5836
+      type: 'test'
+      ...
+    # Subtest: open rescue and pending midpoint remain separate; repeated snapshots cannot change saved history or assignments
+    ok 4 - open rescue and pending midpoint remain separate; repeated snapshots cannot change saved history or assignments
+      ---
+      duration_ms: 268.4178
+      type: 'test'
+      ...
+    1..4
+ok 1 - scheduled daily work: attributed revisions, private help summaries, current recovery and read-only preservation
+  ---
+  duration_ms: 7524.4041
+  type: 'test'
+  ...
+# Subtest: scheduled delivery: saved source, immutable Git claims, independent runtime verification and resubmission
+    # Subtest: source cannot be invented from request files or stale lab versions and repository claims stay unverified
+    ok 1 - source cannot be invented from request files or stale lab versions and repository claims stay unverified
+      ---
+      duration_ms: 903.5638
+      type: 'test'
+      ...
+    # Subtest: final reviews seal the captured source and require independent explicit Git/runtime verification
+    ok 2 - final reviews seal the captured source and require independent explicit Git/runtime verification
+      ---
+      duration_ms: 1027.686
+      type: 'test'
+      ...
+    # Subtest: source corrections supersede obsolete appeals, preserve old files and bind new approval to the new submission
+    ok 3 - source corrections supersede obsolete appeals, preserve old files and bind new approval to the new submission
+      ---
+      duration_ms: 560.5331
+      type: 'test'
+      ...
+    1..3
+ok 2 - scheduled delivery: saved source, immutable Git claims, independent runtime verification and resubmission
+  ---
+  duration_ms: 8906.3482
+  type: 'test'
+  ...
+# Subtest: scheduled execution: frozen contracts, independent findings, current handovers/QA and seven current gates
+    # Subtest: new scheduled packages reject custom/fewer-card future manifests and pin the frozen contract
+    ok 1 - new scheduled packages reject custom/fewer-card future manifests and pin the frozen contract
+      ---
+      duration_ms: 379.5306
+      type: 'test'
+      ...
+    # Subtest: 2/2/4 and eight-hour reviews respect breaks; final evidence is sealed and appeals are independent
+    ok 2 - 2/2/4 and eight-hour reviews respect breaks; final evidence is sealed and appeals are independent
+      ---
+      duration_ms: 1333.5507
+      type: 'test'
+      ...
+    # Subtest: an overturned accepted checkpoint returns work to its owner and preserves the earlier acceptance
+    ok 3 - an overturned accepted checkpoint returns work to its owner and preserves the earlier acceptance
+      ---
+      duration_ms: 635.8908
+      type: 'test'
+      ...
+    # Subtest: a new appeal cannot adopt revised evidence from an obsolete finding
+    ok 4 - a new appeal cannot adopt revised evidence from an obsolete finding
+      ---
+      duration_ms: 89.1237
+      type: 'test'
+      ...
+    # Subtest: dependencies and cross-owner transit cannot use a stale source or receive early; saved targets remain intact
+    ok 5 - dependencies and cross-owner transit cannot use a stale source or receive early; saved targets remain intact
+      ---
+      duration_ms: 506.3785
+      type: 'test'
+      ...
+    # Subtest: QA release gates bind their accepted evidence before start and while deployment is working
+    ok 6 - QA release gates bind their accepted evidence before start and while deployment is working
+      ---
+      duration_ms: 934.9624
+      type: 'test'
+      ...
+    # Subtest: only current MC recommendations or explicit CC overrides release common client changes; two slots and review release hold
+    ok 7 - only current MC recommendations or explicit CC overrides release common client changes; two slots and review release hold
+      ---
+      duration_ms: 921.4455
+      type: 'test'
+      ...
+    # Subtest: seven latest independent gates retain history, deny unresolved work and stale closure, and preserve source cohorts
+    ok 8 - seven latest independent gates retain history, deny unresolved work and stale closure, and preserve source cohorts
+      ---
+      duration_ms: 2022.9993
+      type: 'test'
+      ...
+    # Subtest: already loaded scheduled packages retain their saved execution contract, assignments and progress
+    ok 9 - already loaded scheduled packages retain their saved execution contract, assignments and progress
+      ---
+      duration_ms: 186.1993
+      type: 'test'
+      ...
+    1..9
+ok 3 - scheduled execution: frozen contracts, independent findings, current handovers/QA and seven current gates
+  ---
+  duration_ms: 12542.0682
+  type: 'test'
+  ...
+# Subtest: new scheduled Client's Chair reserves 150 working minutes and excludes client interruptions without changing targets
+ok 4 - new scheduled Client's Chair reserves 150 working minutes and excludes client interruptions without changing targets
+  ---
+  duration_ms: 4969.2841
+  type: 'test'
+  ...
+1..4
+# tests 20
+# suites 0
+# pass 20
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 27643.3829

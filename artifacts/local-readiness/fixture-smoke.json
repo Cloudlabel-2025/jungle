@@ -1,0 +1,35 @@
+{
+  "passed": true,
+  "syntheticOnly": true,
+  "profile": {
+    "syntheticOnly": true,
+    "profile": "two-pinned-projects-with-history-v1",
+    "counts": {
+      "Task": 50,
+      "ProjectAttempt": 2,
+      "ProjectEvent": 20,
+      "Progress": 25,
+      "Journal": 25,
+      "HelpTicket": 10,
+      "SupportEvent": 30,
+      "QuestQuestion": 30,
+      "Message": 50
+    },
+    "perTeam": {
+      "projects": 2,
+      "tasks": 50,
+      "projectEvents": 20,
+      "messages": 50
+    },
+    "perPlayer": {
+      "progress": 5,
+      "journals": 5,
+      "closedHelpTickets": 2,
+      "supportEvents": 6,
+      "privateQuestQuestions": 6
+    }
+  },
+  "preservedHistory": true,
+  "d05": "PENDING",
+  "externalChecks": "BLOCKED"
+}

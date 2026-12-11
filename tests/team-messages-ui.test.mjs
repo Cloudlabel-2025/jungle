@@ -5,9 +5,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { build } from "esbuild";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
-let originalDocument;
-before(()=>{originalDocument=Object.getOwnPropertyDescriptor(globalThis,"document");Object.defineProperty(globalThis,"document",{configurable:true,value:{visibilityState:"hidden"}});});
-after(()=>{if(originalDocument)Object.defineProperty(globalThis,"document",originalDocument);else delete globalThis.document;});
+let originalDocument,originalWindow;
+before(()=>{originalDocument=Object.getOwnPropertyDescriptor(globalThis,"document");originalWindow=Object.getOwnPropertyDescriptor(globalThis,"window");Object.defineProperty(globalThis,"document",{configurable:true,value:Object.assign(new EventTarget(),{visibilityState:"visible"})});Object.defineProperty(globalThis,"window",{configurable:true,value:new EventTarget()});});
+after(()=>{if(originalDocument)Object.defineProperty(globalThis,"document",originalDocument);else delete globalThis.document;if(originalWindow)Object.defineProperty(globalThis,"window",originalWindow);else delete globalThis.window;});
 
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 function nodes(tree, predicate, found = []) {

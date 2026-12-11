@@ -1,0 +1,21 @@
+{
+  "sourceHash": "d88e2653567b02e9f134231ce211900c6abff40462be587833a509492810d9a8",
+  "commit": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176",
+  "codeHash": "b32b71a90fb00468b29ae1b19aed4a95ce59c5b5f378da7e68c75263d19b6fb6",
+  "isolatedTests": 19,
+  "formulaChecks": [
+    "external and D05 blockers retained",
+    "unsupported team Pass is not accepted",
+    "all applicable preflight tasks complete",
+    "required Always task cannot be N/A",
+    "documented conditional N/A counts as complete",
+    "retest propagates into day summary",
+    "team Fail reaches independent gate",
+    "team gate Fail reaches day",
+    "gate Fail reaches overall status",
+    "role completion cannot bypass pending gates",
+    "last team and gate aggregate correctly",
+    "final restored status"
+  ],
+  "output": "outputs/phase-18-01a26361/CODEWILD_Phase_18_UAT_Tracking.xlsx"
+}

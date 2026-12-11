@@ -1,0 +1,132 @@
+.mobile-discussion-view .landscape-required {
+  display: none !important;
+}
+.mobile-discussion-view .landscape-app-content {
+  display: contents !important;
+}
+.orientation-frame {
+  display: contents;
+}
+.live-private-region[hidden] {
+  display: none !important;
+}
+.quest-panel,
+.quest-results,
+.group-discussion {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.quest-panel [hidden],
+.group-discussion [hidden],
+.team-radio [hidden] {
+  display: none !important;
+}
+.quest-panel .button-row,
+.group-discussion .button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.quest-table-scroll {
+  max-width: 100%;
+  overflow: auto;
+  overscroll-behavior-x: contain;
+}
+.quest-table-scroll:focus-visible {
+  outline: 2px solid #cce4a0;
+  outline-offset: 2px;
+}
+.quest-results table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.quest-results th,
+.quest-results td {
+  padding: 10px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #3b5140;
+}
+.quest-update-status {
+  color: #c1cfac;
+  font-size: 14px;
+}
+@media (max-width: 767px) {
+  .focused-quest-view .main-content {
+    padding: 16px 8px !important;
+  }
+  .focused-quest-view .workspace > .player-topbar {
+    height: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px 8px;
+    gap: 8px;
+  }
+  .focused-quest-view .player-topbar .topbar-right {
+    grid-area: 2 / 1;
+    width: 100%;
+    max-width: none;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  .focused-quest-view .player-topbar .breadcrumbs {
+    grid-area: 1 / 1;
+  }
+  .focused-quest-view .player-honours {
+    flex-wrap: wrap;
+  }
+  .quest-panel:not(.panel) {
+    padding: 0 !important;
+  }
+  .quest-panel,
+  .group-discussion,
+  .quest-results {
+    padding: 14px !important;
+  }
+  .quest-panel :is(input, textarea),
+  .group-discussion :is(input, textarea) {
+    max-width: 100%;
+    box-sizing: border-box;
+    font-size: 16px;
+  }
+  .quest-panel textarea,
+  .group-discussion textarea {
+    width: 100%;
+    min-height: 90px;
+  }
+  .quest-panel fieldset,
+  .group-discussion fieldset {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .quest-panel .btn,
+  .group-discussion .btn {
+    min-height: 44px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .quest-panel label,
+  .group-discussion label {
+    display: block;
+    max-width: 100%;
+    margin-block: 10px;
+  }
+  .quest-results th,
+  .quest-results td {
+    min-width: 88px;
+    font-size: 14px;
+  }
+  .quest-results h4,
+  .quest-panel h2,
+  .group-discussion h2 {
+    overflow-wrap: anywhere;
+  }
+  .mobile-discussion-view .main-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .mobile-discussion-view .workspace {
+    min-width: 0;
+  }
+}

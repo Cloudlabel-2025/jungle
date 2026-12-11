@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { levelOneReward } from "@/lib/level-one-rules.js";
+import { scheduledBaseline } from "@/lib/day-one-policy.js";
 
 export default function LevelOneControls({ data, act, initialUserId = "" }) {
   const [target, setTarget] = useState(
@@ -11,9 +12,14 @@ export default function LevelOneControls({ data, act, initialUserId = "" }) {
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  const targets = data.dayOne?.levelOneTargets;
+  const savedTargets = data.dayOne?.levelOneTargets;
+  const baselineIds = new Set((data.dayOne?.records || []).filter(r => scheduledBaseline(r.config)).map(r => r.userId));
+  const targets = savedTargets ? {
+    members: savedTargets.members.filter(person => !baselineIds.has(person._id)),
+    teams: (savedTargets.teams || []).filter(team => !savedTargets.members.some(person => person.teamId === team._id && baselineIds.has(person._id))),
+  } : null;
   if (
-    !targets ||
+    !targets || !targets.members.length || baselineIds.has(initialUserId) ||
     !["CENTRE_COMMAND", "MISSION_COMMANDER"].includes(data.user.role)
   )
     return null;

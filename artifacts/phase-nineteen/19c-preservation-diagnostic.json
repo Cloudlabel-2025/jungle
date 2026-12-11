@@ -1,0 +1,18 @@
+{
+  "syntheticOnly": true,
+  "externalServices": "BLOCKED",
+  "d05": "PENDING",
+  "base": "http://127.0.0.1:3195",
+  "stages": [],
+  "scope": "Authenticated loopback HTTP, synthetic scheduled cohort. Not browser/device, production, provider or capacity acceptance.",
+  "stopRules": {
+    "unexpectedErrors": 0,
+    "p95ms": 6000,
+    "peakServerRssMiB": 1536
+  },
+  "lastForegroundPollMs": 4072,
+  "harnessFailure": {
+    "name": "SyntaxError",
+    "message": "\"undefined\" is not valid JSON"
+  }
+}

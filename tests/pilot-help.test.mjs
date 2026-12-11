@@ -21,6 +21,9 @@ test(
     process.env.MONGODB_URI = uri.toString();
     t.after(() => mongoose.disconnect());
     const { cc, mc, gamers, teams, cohortId } = await pilotFixture(2);
+    // This fixture exercises the saved custom Sprint 4/5 help contract. The
+    // scheduled programme's frozen manifests have separate execution coverage.
+    await models.WeekOneProgram.updateOne({ _id: cohortId }, { $set: { "data.progressionMode": "COMPLETION" } });
     const [requester, donor, discovery, quest, noCredit, outsider] = gamers;
     const teamId = teams[0].id;
     let now = new Date("2025-11-24T07:00:00Z");
@@ -89,9 +92,13 @@ test(
           basic.AI_PROMPT = { ...basic, url: prompt };
         }
       }
+      // Scheduled packages are previewed on Saturday, then activated Monday.
+      const activationNow = now;
+      now = new Date(Date.parse(start + "T07:00:00Z") - 2 * 86400000);
       await call(cc, "draft", { config });
       await call(cc, "approve");
       await call(cc, "load");
+      now = activationNow;
       await act(mc, "kickoff", { evidence: reason });
       await call(cc, "settings", {
         policyVersion: "QA-help-prices",

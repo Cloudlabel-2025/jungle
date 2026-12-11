@@ -1,8 +1,10 @@
 "use client";
 import { useState, useEffect } from "react";
+import ProgrammeRewardsGuide from "./ProgrammeRewardsGuide";
 import { Badge, Form, Receipt } from "./ui";
 import { DayOneGameSetup, DayOneCohort } from "./DayOneFeatures";
 import WeekOneRelease from "./WeekOneRelease";
+import ProgrammeProgressionHolds from "./ProgrammeProgressionHolds";
 import FirstPartLaunch from "./FirstPartLaunch";
 import WeekOneLevelControls from "./WeekOneLevelControls";
 import PlayerResultReview from "./PlayerResultReview";
@@ -969,6 +971,7 @@ export function StaffRules({ data, act }) {
     cc = data.user.role === "CENTRE_COMMAND";
   return (
     <>
+      <ProgrammeRewardsGuide data={data} />
       <WeekPanel title="Game Rules and shared FAQ">
         {!p.rules.length && (
           <p role="status">
@@ -1270,6 +1273,7 @@ export function StaffResults({ data, act }) {
           </table>
         </div>
         {p.signoff && <Receipt>MC signoff {weekTime(p.signoff.at)}</Receipt>}
+        <ProgrammeProgressionHolds data={data} act={act} />
         {!cc && (
           <WeekForm
             action="signoff"

@@ -1,0 +1,9 @@
+{
+  "buildId": "NbLKKnpR49PnsYnVV7Kxi",
+  "appSourceSha256": "e1f63f0f4bbcf9f8aef561e5556fc0817c2b727af81329c439bef42dbb0f8517",
+  "head": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176",
+  "productionBuildPassed": true,
+  "buildLog": "build.log",
+  "recordedAt": "2026-12-11T13:56:20.117Z",
+  "appChange": "Await queued state response so authorization errors reach the existing JSON API error handler; policies unchanged"
+}

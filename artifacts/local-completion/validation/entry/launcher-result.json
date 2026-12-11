@@ -1,0 +1,8 @@
+{
+  "id": "entry",
+  "exitCode": 0,
+  "externalChecks": "BLOCKED",
+  "guardProcesses": 1,
+  "blockedExternalAttempts": 0,
+  "passed": true
+}

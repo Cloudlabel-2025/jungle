@@ -8,7 +8,7 @@ import { programmePath } from "@/lib/workspace-navigation.js";
 export default function WeekOneRelease({ data, act, now }) {
   const release = data.weekOne;
   if (!release || data.user.role === "GAMER") return null;
-  if(data.user.role==="CENTRE_COMMAND")return <><FirstPartLaunch data={data} act={act}/><details className="game-rule-disclosure"><summary>Advanced scheduled day releases</summary><ScheduledRelease data={data} act={act} now={now}/></details></>;
+  if(data.user.role==="CENTRE_COMMAND")return <>{data.programme?.entryMode !== "SCHEDULED" && <FirstPartLaunch data={data} act={act}/>}<ScheduledRelease data={data} act={act} now={now}/></>;
   return <ScheduledRelease data={data} act={act} now={now}/>;
 }
 function ScheduledRelease({data,act,now}) {
@@ -27,6 +27,8 @@ function ScheduledRelease({data,act,now}) {
       </Panel>
     );
   const current = release.days.find((d) => d.state === "OPEN");
+  const cc = data.user.role === "CENTRE_COMMAND" &&
+    (!Array.isArray(data.user.permissions) || data.user.permissions.includes("game:write"));
   const next = release.days.find((d) => d.state !== "CLOSED");
   const run = (action, day, values = {}) =>
     act(`week1/${action}`, {
@@ -35,10 +37,11 @@ function ScheduledRelease({data,act,now}) {
       revision: release.revision,
     });
   return (
-    <Panel title="Week 1 day release" kicker="MC / CC CONTROL">
+    <Panel title="Week 1 day release" kicker="CC RELEASE · MC REVIEW">
       <p className="muted">
-        Prepare each day, then open it here. Close the current day after its
-        scheduled activities end. Assessment reviews can remain pending.
+        MC teaches, monitors and reviews evidence. CC prepares and releases each
+        day, publishes its agenda and closes it after scheduled activities end.
+        Assessment reviews can remain pending.
       </p>
       {!release.rulesVersion && (
         <p role="status">
@@ -78,7 +81,7 @@ function ScheduledRelease({data,act,now}) {
                 </td>
                 <td>{day.contentVersion || "Not prepared"}</td>
                 <td>
-                  {day.state === "PREPARED" && (
+                  {cc && day.state === "PREPARED" && (
                     <button
                       className="btn small primary"
                       disabled={
@@ -91,7 +94,7 @@ function ScheduledRelease({data,act,now}) {
                       Open Day {day.day}
                     </button>
                   )}
-                  {day.state === "OPEN" && (
+                  {cc && day.state === "OPEN" && (
                     <button
                       className="btn small"
                       disabled={new Date(now) < new Date(day.scheduledEnd)}
@@ -106,13 +109,14 @@ function ScheduledRelease({data,act,now}) {
                   {day.state === "CLOSED" && (
                     <span className="muted">Read-only</span>
                   )}
+                  {!cc && ["PREPARED", "OPEN"].includes(day.state) && <span className="muted">CC controls release</span>}
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {current && !current.agenda && (
+      {cc && current && !current.agenda && (
         <Form
           key={`agenda-${current.day}`}
           fields={[
@@ -133,8 +137,8 @@ function ScheduledRelease({data,act,now}) {
         </p>
       )}
       {release.events?.length > 0 && (
-        <details>
-          <summary>Day release history</summary>
+        <section aria-label="Day release history">
+          <h3>Day release history</h3>
           {release.events.map((event) => (
             <p key={event._id} className="muted">
               Day {event.details.day} · {event.kind} · {event.actorId} ·{" "}
@@ -146,7 +150,7 @@ function ScheduledRelease({data,act,now}) {
                 : ""}
             </p>
           ))}
-        </details>
+        </section>
       )}
     </Panel>
   );

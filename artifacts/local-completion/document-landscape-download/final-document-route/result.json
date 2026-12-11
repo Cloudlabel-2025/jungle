@@ -1,0 +1,63 @@
+{
+  "passed": false,
+  "syntheticOnly": true,
+  "checks": [
+    {
+      "label": "anonymous passport denied",
+      "status": 401
+    },
+    {
+      "label": "GAMER authorized passport",
+      "status": 200
+    },
+    {
+      "label": "MISSION_COMMANDER authorized passport",
+      "status": 200
+    },
+    {
+      "label": "CENTRE_COMMAND authorized passport",
+      "status": 200
+    },
+    {
+      "label": "peer private document denied",
+      "status": 403
+    },
+    {
+      "label": "unassigned MC denied",
+      "status": 403
+    },
+    {
+      "label": "GAMER authorized certificate",
+      "status": 200
+    },
+    {
+      "label": "MISSION_COMMANDER authorized certificate",
+      "status": 200
+    },
+    {
+      "label": "CENTRE_COMMAND authorized certificate",
+      "status": 200
+    },
+    {
+      "label": "peer private document denied",
+      "status": 403
+    },
+    {
+      "label": "unassigned MC denied",
+      "status": 403
+    },
+    {
+      "label": "browser authenticated PDF bytes",
+      "status": 200
+    }
+  ],
+  "failure": {
+    "message": "click target is visible and unobstructed: a[href=\"/api/pilot/files/b0872af7-249e-4dcb-81bb-9b022e577495\"]"
+  },
+  "browserState": {
+    "url": "http://127.0.0.1:3194/gamer/rewards?programme=rewards",
+    "text": "QG\nQA Gamer 0\nFull-stack explorer\nLevel 1\n0 / 100 XP\nLife\n5/5\nEnergy\n3/3\npilot-team-0\nUnranked\n0 trophies\n0\nDay streak\n2\nYOUR ADVENTURE / CLOCK IN\nBack to your adventure\nQA Gamer 0\nCAMP CHECKPOINT\nClock in to play\nClock-in is available from 09:00 to 17:00 (Asia/Kolkata).\n\nClock-in is available from 09:00 to 17:00 (Asia/Kolkata).\n\nLOCAL TIME\n09:09 pm\nTODAY'S SHIFT\nYour scheduled session\nSTATUS\nShift unavailable\n\nClock-in is available from 09:00 to 17:00 (Asia/Kolkata).\n\nNot now\n\nClocking out does not submit your EOD reflection.\n\nCAMP RADIO CONNECTED\nASIA / KOLKATA\nVoyage of Wilderness · VOW © 2026\nCrew"
+  },
+  "browserErrors": [],
+  "externalChecks": "BLOCKED"
+}

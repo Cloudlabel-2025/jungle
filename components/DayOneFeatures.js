@@ -1,4 +1,5 @@
 "use client";
+import { scheduledBaseline } from "@/lib/day-one-policy.js";
 import fetch from "@/lib/college-fetch.js";
 import PlayerVitals from "./PlayerVitals";
 import ResearchGenrePicker from "./ResearchGenrePicker";
@@ -199,6 +200,9 @@ export function DiscoveryMission({
       </Empty>
     );
   if (!r) return <DayOneCheckIn data={data} act={act} now={now} />;
+  // The scheduled independent baseline uses the task-only interface; flight
+  // star coaching and guided checkpoints retain their completion policy.
+  if (scheduledBaseline(c)) game = false;
   if (r.levelOne?.result?.completed && !r.genreId)
     return <LevelOneResult level={r.levelOne} />;
   const g = c.genres.find((g) => g.id === r.genreId),
@@ -356,7 +360,7 @@ export function DiscoveryMission({
               className="btn primary"
               onClick={() => send(act, "start", r)}
             >
-              Begin {c.durationMinutes||30}-minute level
+              Begin {c.durationMinutes||30}-minute {scheduledBaseline(c) ? "baseline" : "level"}
             </button>
           </>
         )}
@@ -366,6 +370,7 @@ export function DiscoveryMission({
               Research began {fmt(r.startedAt, c.timeZone)}.{" "}
               {remaining > 0
                 ? `${timer} remaining.`
+                : scheduledBaseline(c) ? "The baseline timer has ended. Saved evidence is retained; contact CC for an authorised extension."
                 : "The level timer has ended; late work can still earn First Discovery after verification."}
             </Receipt>
             <p className="muted">
@@ -373,11 +378,13 @@ export function DiscoveryMission({
               conversation-thread URL. Centre Command checks access and enters
               ratings manually.
             </p>
+            {scheduledBaseline(c) && <p>Work independently on your assigned question. MC can help with access or submission problems; answers and coaching wait until the baseline is sealed.</p>}
+            {r.questSeal && <p role="status">Your independent baseline is sealed for Question Quest. Its submitted evidence is retained and cannot be revised.</p>}
             <ResearchThreadForm
               key={s?.id || r._id}
               record={r}
               act={act}
-              open={data.dayOne?.state === "OPEN"}
+              open={!r.questSeal && data.dayOne?.state === "OPEN" && (!scheduledBaseline(c) || remaining > 0)}
             />
           </>
         )}
@@ -822,7 +829,7 @@ function DayOneReview({ person, record: r, data, act }) {
     s = r.submissions.at(-1);
   const review = (action, v) =>
     send(act, action, r, { ...v, userId: r.userId });
-  const ratings = r.config.rubric.flatMap((c, i) => [
+  const ratings = (cc ? r.config.rubric || [] : []).flatMap((c, i) => [
     {
       name: `ai${i}`,
       label: `External AI: ${c.name} (0–4, max ${c.max} marks)`,
@@ -860,7 +867,7 @@ function DayOneReview({ person, record: r, data, act }) {
         formatDate={(at) => fmt(at, r.config.timeZone)}
       />
       <LevelOneControls data={data} act={act} initialUserId={person._id} />
-      {s && !s.evidence && (
+      {s && !s.evidence && !scheduledBaseline(r.config) && (
         <Form
           fields={[]}
           submit="Read shared chat and score automatically"
@@ -934,7 +941,7 @@ function DayOneReview({ person, record: r, data, act }) {
         submit="Save marker review"
         onSubmit={(v) => review("markers", { ...v, value: v.value === "true" })}
       />
-      {r.startedAt && (
+      {r.startedAt && (cc || !scheduledBaseline(r.config)) && (
         <Form
           fields={[
             {

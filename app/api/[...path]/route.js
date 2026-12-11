@@ -37,6 +37,7 @@ import {
 import { setPermanentPassword } from "@/lib/college-password.js";
 import { models, connect, transaction } from "@/lib/db.js";
 import { snapshot } from "@/lib/snapshot.js";
+import { withStateRead } from "@/lib/state-read-turns.js";
 import { markNotificationsRead } from "@/lib/notification-store.js";
 import { saveMapLayout } from "@/lib/mission-map-store.js";
 import { programAudit } from "@/lib/week-one-program.js";
@@ -164,7 +165,7 @@ async function handle(request, { params }) {
         );
         await setSession(user._id, user.authVersion ?? 1);
         const account = await withPasswordStatus(user);
-        if (!account.mustChangePassword) await dayOneSignIn(user);
+        if (!account.mustChangePassword&&user.role!=="DISCUSSION_ONLY") await dayOneSignIn(user);
         return NextResponse.json({ success: true, user: await publicPlayer(account) });
       }
       if (!demoEnabled())
@@ -201,14 +202,15 @@ async function handle(request, { params }) {
         user: await publicPlayer(user),
         serverTime: new Date().toISOString(),
       });
-    assertRole(user, all);
     if (route === "auth/password" && request.method === "POST") {
+      assertRole(user,[...all,"DISCUSSION_ONLY"]);
       await setPermanentPassword(user, body);
       await setSession(user._id);
       const account = await currentUser();
-      await dayOneSignIn(account);
+      if(account.role!=="DISCUSSION_ONLY")await dayOneSignIn(account);
       return NextResponse.json({ success: true, user: await publicPlayer(account) });
     }
+    assertRole(user, all);
     await guardFlightApi(user, route, request.method);
     if(route === "trophies/conduct" && ["GET","POST"].includes(request.method))
       return NextResponse.json(request.method === "GET" ? await trophyConductSnapshot(user,new URL(request.url).searchParams.get("userId")) : await trophyConductAction(user,body),{headers:{"Cache-Control":"private, no-store"}});
@@ -430,7 +432,14 @@ async function handle(request, { params }) {
       return NextResponse.json({ success: true });
     }
     if (request.method === "GET") {
-      if (route === "state") return NextResponse.json({ ...await snapshot(user), sessionKey: await currentSessionKey() }, { headers: { "Cache-Control": "private, no-store" } });
+      if (route === "state") return await withStateRead(async () => {
+        // A queued read must not rely on a session checked before it waited.
+        const current = await currentUser();
+        assertRole(current, all);
+        if (current.mustChangePassword) return NextResponse.json({ error: "Set your permanent password before continuing.", code: "PASSWORD_CHANGE_REQUIRED" }, { status: 403, headers: { "Cache-Control": "private, no-store" } });
+        await guardFlightApi(current, route, request.method);
+        return NextResponse.json({ ...await snapshot(current, { transportHeaders: request.headers }), sessionKey: await currentSessionKey() }, { headers: { "Cache-Control": "private, no-store" } });
+      }, { signal: request.signal });
       if (route === "gamer/lab") {
         assertRole(user, ["GAMER"]);
         const saved = await models.Lab.findById(user._id).lean();

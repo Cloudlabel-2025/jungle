@@ -1,0 +1,37 @@
+{
+  "allow100": false,
+  "queuedSessionRevocationPassed": true,
+  "stableActorCounts": [],
+  "repeatsPerSize": 2,
+  "build": {
+    "buildId": "NbLKKnpR49PnsYnVV7Kxi",
+    "appSourceSha256": "e1f63f0f4bbcf9f8aef561e5556fc0817c2b727af81329c439bef42dbb0f8517",
+    "head": "28a971165fa95a41cc6b9a42a1e76ba10f4fd176"
+  },
+  "proof": [
+    {
+      "size": 25,
+      "repeat": 1,
+      "stable": false,
+      "path": "D:\\Projects\\Jungle\\artifacts\\local-readiness\\repeats\\25-run-1"
+    },
+    {
+      "size": 25,
+      "repeat": 2,
+      "stable": false,
+      "path": "D:\\Projects\\Jungle\\artifacts\\local-readiness\\repeats\\25-run-2"
+    },
+    {
+      "size": 50,
+      "repeat": 1,
+      "stable": false,
+      "path": "D:\\Projects\\Jungle\\artifacts\\local-readiness\\repeats\\50-run-1"
+    },
+    {
+      "size": 50,
+      "repeat": 2,
+      "stable": false,
+      "path": "D:\\Projects\\Jungle\\artifacts\\local-readiness\\repeats\\50-run-2"
+    }
+  ]
+}

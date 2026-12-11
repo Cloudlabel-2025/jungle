@@ -697,6 +697,7 @@ export function ProjectDialog({
 
 export default function ProjectBoard(props){
   const [view,setView]=useState(props.data.user.role==="GAMER"&&defaultPhaseTwoTrail(props.data)==="legacy"?"existing":"academy");
+  if (props.savedOnly) return <LegacyProjectBoard {...props}/>;
   return <><nav className="academy-switch" aria-label="Phase 2 progression"><button className="btn" aria-pressed={view==="academy"} onClick={()=>setView("academy")}>Phase 2 game levels</button><button className="btn" aria-pressed={view==="existing"} onClick={()=>setView("existing")}>Existing sprints & projects</button></nav>{view==="academy"?<AcademyCatalogue data={props.data} selectedTeam={props.selectedTeam}/>:<LegacyProjectBoard {...props}/>}</>;
 }
 function LegacyProjectBoard({ data, act, compact = false, selectedTeam, showPractice = true }) {

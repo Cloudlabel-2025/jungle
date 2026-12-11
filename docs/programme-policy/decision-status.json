@@ -1,0 +1,19 @@
+{
+  "recordedDate": "2026-12-11",
+  "D05": {
+    "status": "APPROVED",
+    "disposition": "Retain the existing 33-mark Day 1 rubric as the authoritative replacement",
+    "rubricVersion": "wild6-day1-v2-33",
+    "criteria": [
+      { "key": "framing", "name": "Problem framing", "max": 6 },
+      { "key": "reasoning", "name": "Investigation & reasoning", "max": 7 },
+      { "key": "verification", "name": "Experimentation & verification", "max": 7 },
+      { "key": "communication", "name": "Requirements communication", "max": 8 },
+      { "key": "adaptability", "name": "Initiative & adaptability", "max": 5 }
+    ],
+    "maximum": 33,
+    "approval": "Approve D05 by retaining the current 33-mark rubric as the replacement. Preserve existing assignments, marks and history. Keep external checks blocked.",
+    "preservation": "Retain existing assignments, saved rubric versions, marks, progress, deadlines and history. No retrospective regrading, normalization or migration."
+  },
+  "externalChecks": "BLOCKED"
+}

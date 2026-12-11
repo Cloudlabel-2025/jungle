@@ -1,5 +1,7 @@
 # CODEWILD
 
+The [Phase 1–3 requirements and policy baseline](docs/programme-policy/README.md) records the six-week runbook audit, Question Quest integration gaps, proposed policies, explicit approvals, and implementation sequence. It is planning documentation; pending recommendations do not override current application behaviour.
+
 ## College tenancy
 
 The CMS also provides staff/learner account editing and deactivation, additional super admins and email password recovery. See [CMS access and recovery](docs/cms-access-and-recovery.md). Automatic mail requires the mailbox administrator's authorization; the portal shows its configuration and delivery status.

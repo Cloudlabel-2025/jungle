@@ -1,0 +1,17 @@
+{
+  "syntheticOnly": true,
+  "emulatedDevices": true,
+  "physicalDeviceSignoff": false,
+  "foregroundVisibilityMs": [
+    2269,
+    2157
+  ],
+  "crossTabLogoutMs": 396,
+  "backNavigationPrivateCleared": true,
+  "passed": true,
+  "checks": 39,
+  "offlineDraftRetained": true,
+  "noAutomaticMutationReplay": true,
+  "noPrivateOfflineCache": true,
+  "preservedFixtureProgramme": true
+}

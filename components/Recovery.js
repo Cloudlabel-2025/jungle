@@ -1,4 +1,5 @@
 "use client";
+import { SCHEDULED_TEAM_POLICY, sharedSupportAllowance } from "@/lib/scheduled-team-rules.js";
 import { useState, useEffect, useRef } from "react";
 import {
   WeekPanel,
@@ -776,6 +777,14 @@ export function RecoveryStaff({ data, act, screen }) {
                     />
                   </>
                 )}
+                {proposal.formationPolicy === SCHEDULED_TEAM_POLICY && !proposal.locked && proposal.teams.filter(team => team.members.length < 5).map(team => <section key={team.id} aria-label="Small-team support approval">
+                  <h4>{team.id} · {team.members.length} players</h4>
+                  <p>{team.members.length >= 3 ? `${sharedSupportAllowance(team.members.length)} daily shared support credits.` : "A separate CC exception with an explicit support allowance is required."} MC reviews the team before CC approves its support plan.</p>
+                  <WeekForm action="recovery-team-policy" act={act} values={{ teamId: team.id }}
+                    fields={[textField("supportPlan", "Support plan and MC recommendation"),
+                      ...(team.members.length < 3 ? [textField("reference", "Institution / separate exception reference"), { name: "dailyCredits", label: "Approved daily shared support credits", type: "number", min: 0, max: 100 }] : []), why]}
+                    submit="Approve small-team support plan" />
+                </section>)}
                 <WeekForm
                   action="recovery-lock-teams"
                   act={act}

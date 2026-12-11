@@ -67,6 +67,9 @@ export async function pilotFixture(teamCount = 5) {
     { _id: "other-team", name: "Other", code: "OTHER", cohortId: "other" },
   ]);
   const p = blankProgram();
+  // Historical fixtures retain their Phase 9 programme contract. Delivery-v1
+  // tests explicitly opt into the current baseline and exercise its full flow.
+  p.scheduledDeliveryPolicy = "scheduled-execution-v1";
   p.locked = true;
   p.publications = [
     {

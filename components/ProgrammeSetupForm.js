@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Check, CalendarDays, Users, BookOpen } from "lucide-react";
 import { programmeSetupConfig, programmeSetupPayload, programmeTimeInput, programmeTimeValue } from "@/lib/programme-setup.js";
 import { sprintRoleAssignments, sprintTaskOwners } from "@/lib/role-rotation.js";
+import { technicalRoles } from "@/lib/scheduled-team-rules.js";
 
 const steps = [["Schedule", CalendarDays], ["Team assignments", Users], ["Learning resources", BookOpen]];
 const minuteTime = value => `${String(Math.floor(value / 60)).padStart(2, "0")}:${String(value % 60).padStart(2, "0")}`;
@@ -74,7 +75,8 @@ export default function ProgrammeSetupForm({ format, setup, sprint, run }) {
           <p>{row.members.map(id => names[id] || id).join(" · ")}</p>
           <label>Responsible MC<select required value={row.commanderId} onChange={e => team(index, { commanderId: e.target.value, owners: Object.fromEntries(Object.entries(row.owners).map(([id, owner]) => [id, row.members.includes(owner) ? owner : ""])) })}><option value="">Choose a Mission Commander</option>{commanders.map(person => <option key={person._id} value={person._id}>{person.name}</option>)}</select></label>
           <label>Why this allocation?<textarea required minLength={10} value={row.rationale} onChange={e => team(index, { rationale: e.target.value })} /></label>
-          <ul className="programme-role-rotation">{sprintRoleAssignments(row.members, config.number).map(role => <li key={role.userId}><strong>{names[role.userId] || role.userId}</strong><span>{role.responsibilityLabels.join(" · ")}</span></li>)}</ul>
+          <ul className="programme-role-rotation">{(setup.scheduledTeamPolicy ? technicalRoles(row.members, config.number) : sprintRoleAssignments(row.members, config.number)).map(role => <li key={role.userId}><strong>{names[role.userId] || role.userId}</strong><span>{role.responsibilityLabels.join(" · ")}</span></li>)}</ul>
+          {setup.scheduledTeamPolicy && <p>The temporary TL is drawn from unserved teammates at activation. Technical roles and task ownership remain separate.</p>}
           <details><summary>View automatic task assignments</summary><div className="programme-owner-list">{tasks.map(task => {
             const owner = sprintTaskOwners([task], row.members, row.commanderId)[task.id];
             return <div className="programme-owner-row" key={task.id}><span><strong>{task.id}</strong> {task.title}</span><span>{names[owner] || "Choose an MC for coverage"}</span></div>;

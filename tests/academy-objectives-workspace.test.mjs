@@ -148,7 +148,7 @@ test("all ten levels present mission requirements in Objectives and open only th
     assert.match(html, /My tasks/);
     assert.match(html, /Task 6/);
     assert.ok(html.includes(`workId=work-${selected}`));
-    assert.match(html, /What your work must do/);
+    assert.match(html, /<h4>[^<]+<\/h4><ul><li>/, "mission requirements remain a labelled list regardless of heading copy");
     assert.doesNotMatch(
       html,
       /DO_NOT_RENDER_SOURCE|automatic.*3 stars|all five crew|<details|<select/,

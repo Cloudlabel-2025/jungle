@@ -1,0 +1,327 @@
+TAP version 13
+# Subtest: discussion-only API permissions deny all learner, staff and Quest authority
+ok 1 - discussion-only API permissions deny all learner, staff and Quest authority
+  ---
+  duration_ms: 2.8692
+  type: 'test'
+  ...
+# Subtest: temporary group rooms reuse messages, restrict lecturers and protect Question Hour baselines
+    # Subtest: CC creates a restricted login without enrolling a lecturer or converting existing accounts
+    ok 1 - CC creates a restricted login without enrolling a lecturer or converting existing accounts
+      ---
+      duration_ms: 818.8748
+      type: 'test'
+      ...
+    # Subtest: named grants isolate groups and cannot unlock scoring, private questions, broadcasts or other cohorts
+    ok 2 - named grants isolate groups and cannot unlock scoring, private questions, broadcasts or other cohorts
+      ---
+      duration_ms: 285.2331
+      type: 'test'
+      ...
+    # Subtest: temporary-group learners need sealed, currently verified baselines before reading or sending
+    ok 3 - temporary-group learners need sealed, currently verified baselines before reading or sending
+      ---
+      duration_ms: 200.7269
+      type: 'test'
+      ...
+    # Subtest: revocation is versioned, audited and blocks subsequent reads and sends while retaining messages
+    ok 4 - revocation is versioned, audited and blocks subsequent reads and sends while retaining messages
+      ---
+      duration_ms: 172.7489
+      type: 'test'
+      ...
+    # Subtest: 15-minute human Question Hour follows baseline and requires selected question plus protected catch-up
+    ok 5 - 15-minute human Question Hour follows baseline and requires selected question plus protected catch-up
+      ---
+      duration_ms: 439.5582
+      type: 'test'
+      ...
+    # Subtest: formal rooms follow current membership and MC assignment without exposing former-room history
+    ok 6 - formal rooms follow current membership and MC assignment without exposing former-room history
+      ---
+      duration_ms: 210.0016
+      type: 'test'
+      ...
+    # Subtest: old policies, assignments, history and baseline assessment fields are preserved
+    ok 7 - old policies, assignments, history and baseline assessment fields are preserved
+      ---
+      duration_ms: 29.5648
+      type: 'test'
+      ...
+    1..7
+ok 2 - temporary group rooms reuse messages, restrict lecturers and protect Question Hour baselines
+  ---
+  duration_ms: 3533.3745
+  type: 'test'
+  ...
+# Subtest: lecturer grants and messages with identical IDs stay isolated across college databases
+ok 3 - lecturer grants and messages with identical IDs stay isolated across college databases
+  ---
+  duration_ms: 1341.8379
+  type: 'test'
+  ...
+# Subtest: exact Small-Crew ties, sincere-zero participation and Week 1 history stay separate
+ok 4 - exact Small-Crew ties, sincere-zero participation and Week 1 history stay separate
+  ---
+  duration_ms: 36.4823
+  type: 'test'
+  ...
+# Subtest: wall, reviewed finalization and reasoned replacements preserve privacy and previous results
+    # Subtest: only the assigned MC selects one current daily wall entry; other question content stays private
+    ok 1 - only the assigned MC selects one current daily wall entry; other question content stays private
+      ---
+      duration_ms: 295.9436
+      type: 'test'
+      ...
+    # Subtest: closed-week review requires every competition judgement and explicit roster-change acceptance
+    ok 2 - closed-week review requires every competition judgement and explicit roster-change acceptance
+      ---
+      duration_ms: 276.2624
+      type: 'test'
+      ...
+    # Subtest: finalization, winners and notification metadata commit together; exact ties are joint
+    ok 3 - finalization, winners and notification metadata commit together; exact ties are joint
+      ---
+      duration_ms: 192.3154
+      type: 'test'
+      ...
+    # Subtest: reopening names affected entries, preserves the announcement and never restores submission slots
+    ok 4 - reopening names affected entries, preserves the announcement and never restores submission slots
+      ---
+      duration_ms: 454.2566
+      type: 'test'
+      ...
+    # Subtest: six-week championships keep formal points from Week 2 and append history after an earlier-week correction
+    ok 5 - six-week championships keep formal points from Week 2 and append history after an earlier-week correction
+      ---
+      duration_ms: 559.561
+      type: 'test'
+      ...
+    # Subtest: existing source, rosters, baseline marks, deadlines and account rewards are preserved
+    ok 6 - existing source, rosters, baseline marks, deadlines and account rewards are preserved
+      ---
+      duration_ms: 17.3767
+      type: 'test'
+      ...
+    1..6
+ok 5 - wall, reviewed finalization and reasoned replacements preserve privacy and previous results
+  ---
+  duration_ms: 3286.8278
+  type: 'test'
+  ...
+# Subtest: Quest rubric and baseline clearance are independent from core marks
+ok 6 - Quest rubric and baseline clearance are independent from core marks
+  ---
+  duration_ms: 4.1532
+  type: 'test'
+  ...
+# Subtest: Private Quest lifecycle, concurrency, access and preservation
+    # Subtest: completion/academy cohorts do not inherit Quest policy
+    ok 1 - completion/academy cohorts do not inherit Quest policy
+      ---
+      duration_ms: 115.2063
+      type: 'test'
+      ...
+    # Subtest: unconfigured cohorts stay disabled; only CC pins saved groups
+    ok 2 - unconfigured cohorts stay disabled; only CC pins saved groups
+      ---
+      duration_ms: 197.2271
+      type: 'test'
+      ...
+# (node:7700) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:7700) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+    # Subtest: sealing pins evidence and never changes marks/deadline; no minimum score
+    ok 3 - sealing pins evidence and never changes marks/deadline; no minimum score
+      ---
+      duration_ms: 371.0389
+      type: 'test'
+      ...
+    # Subtest: invalid and failed submissions consume no slots; concurrent submissions consume exactly two
+    ok 4 - invalid and failed submissions consume no slots; concurrent submissions consume exactly two
+      ---
+      duration_ms: 777.9652
+      type: 'test'
+      ...
+    # Subtest: only author/current assigned MC/CC access private question; TL is not a scoring role
+    ok 5 - only author/current assigned MC/CC access private question; TL is not a scoring role
+      ---
+      duration_ms: 866.2806
+      type: 'test'
+      ...
+    # Subtest: MC judgements, sincere zero, CC corrections and follow-ups preserve history and slots
+    ok 6 - MC judgements, sincere zero, CC corrections and follow-ups preserve history and slots
+      ---
+      duration_ms: 3286.719
+      type: 'test'
+      ...
+    # Subtest: baseline verification revocation and staffing revocation close access
+    ok 7 - baseline verification revocation and staffing revocation close access
+      ---
+      duration_ms: 97.0983
+      type: 'test'
+      ...
+    # Subtest: Week 2 uses saved formal/sprint roster; earlier temporary history remains unchanged
+    ok 8 - Week 2 uses saved formal/sprint roster; earlier temporary history remains unchanged
+      ---
+      duration_ms: 449.5348
+      type: 'test'
+      ...
+    # Subtest: unrelated persisted policies, assignments, results and deadlines remain unchanged
+    ok 9 - unrelated persisted policies, assignments, results and deadlines remain unchanged
+      ---
+      duration_ms: 32.967
+      type: 'test'
+      ...
+    1..9
+ok 7 - Private Quest lifecycle, concurrency, access and preservation
+  ---
+  duration_ms: 7202.1519
+  type: 'test'
+  ...
+# Subtest: Quest duplicate IDs remain isolated in parallel tenant contexts
+ok 8 - Quest duplicate IDs remain isolated in parallel tenant contexts
+  ---
+  duration_ms: 1303.7477
+  type: 'test'
+  ...
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:12948) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# Subtest: Pack 3A full Friday-to-Saturday journey, privacy, exams, approvals, institution cases and team handoff
+ok 9 - Pack 3A full Friday-to-Saturday journey, privacy, exams, approvals, institution cases and team handoff
+  ---
+  duration_ms: 7661.469
+  type: 'test'
+  ...
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# (node:18256) [MONGOOSE] Warning: mongoose: the `new` option for `findOneAndUpdate()` and `findOneAndReplace()` is deprecated. Use `returnDocument: 'after'` instead.
+# Subtest: scheduled formation: 1/2-player exceptions are separate CC decisions and existing rosters cannot be moved
+ok 10 - scheduled formation: 1/2-player exceptions are separate CC decisions and existing rosters cannot be moved
+  ---
+  duration_ms: 7643.9898
+  type: 'test'
+  ...
+# Subtest: scheduled teams: preview, support quotas, persistent unserved TL and independent replacement
+    # Subtest: small teams need CC support approval; Saturday preview cannot mutate roles or start player work
+    ok 1 - small teams need CC support approval; Saturday preview cannot mutate roles or start player work
+      ---
+      duration_ms: 931.8265
+      type: 'test'
+      ...
+    # Subtest: Monday selects only unserved leaders and retries cannot reroll; old records and deadlines stay intact
+    ok 2 - Monday selects only unserved leaders and retries cannot reroll; old records and deadlines stay intact
+      ---
+      duration_ms: 734.6459
+      type: 'test'
+      ...
+    # Subtest: daily shared credits are atomic, reset without carry-over and never change personal marks or balances
+    ok 3 - daily shared credits are atomic, reset without carry-over and never change personal marks or balances
+      ---
+      duration_ms: 642.6859
+      type: 'test'
+      ...
+    # Subtest: MC recommends and CC decides replacements; prior TL loses access and pending reviews retain their deadlines
+    ok 4 - MC recommends and CC decides replacements; prior TL loses access and pending reviews retain their deadlines
+      ---
+      duration_ms: 553.0976
+      type: 'test'
+      ...
+    # Subtest: scheduled roster amendments require CC and never select a replacement TL implicitly
+    ok 5 - scheduled roster amendments require CC and never select a replacement TL implicitly
+      ---
+      duration_ms: 600.9584
+      type: 'test'
+      ...
+    1..5
+ok 11 - scheduled teams: preview, support quotas, persistent unserved TL and independent replacement
+  ---
+  duration_ms: 9913.0246
+  type: 'test'
+  ...
+1..11
+# tests 38
+# suites 0
+# pass 38
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 35444.3577

@@ -1,0 +1,1824 @@
+{
+  "sha256": "d88e2653567b02e9f134231ce211900c6abff40462be587833a509492810d9a8",
+  "sheets": {
+    "DASHBOARD": {
+      "rows": 28,
+      "cols": 11,
+      "freeze": null,
+      "font": "Carlito",
+      "widths": {
+        "A": 17.0
+      },
+      "validations": [],
+      "rowsSample": [
+        [
+          {
+            "cell": "A1",
+            "value": "CODEWILD  /  MC + CC DAILY UAT CONTROL"
+          }
+        ],
+        [
+          {
+            "cell": "A2",
+            "value": "Current-build UAT workbook  \u2022  Not a report that today\u2019s build has passed  \u2022  1 preflight + 30 weekdays + 5 Saturday stages"
+          }
+        ],
+        [],
+        [
+          {
+            "cell": "A4",
+            "value": "MC ACTIONS"
+          },
+          {
+            "cell": "C4",
+            "value": "CC ACTIONS"
+          },
+          {
+            "cell": "E4",
+            "value": "TOTAL ROLE ACTIONS"
+          },
+          {
+            "cell": "G4",
+            "value": "CC GATE ITEMS"
+          },
+          {
+            "cell": "I4",
+            "value": "UAT PASS"
+          },
+          {
+            "cell": "K4",
+            "value": "UAT FAIL"
+          }
+        ],
+        [
+          {
+            "cell": "A5",
+            "value": "=COUNTA('MC DAILY'!$A$4:$A$317)"
+          },
+          {
+            "cell": "C5",
+            "value": "=COUNTA('CC DAILY'!$A$4:$A$241)"
+          },
+          {
+            "cell": "E5",
+            "value": "=A5+C5"
+          },
+          {
+            "cell": "G5",
+            "value": "=COUNTA('CC GATES'!$C$4:$C$42)"
+          },
+          {
+            "cell": "I5",
+            "value": "=COUNTIF('MC DAILY'!$O$4:$O$317,\"Pass\")+COUNTIF('CC DAILY'!$O$4:$O$241,\"Pass\")"
+          },
+          {
+            "cell": "K5",
+            "value": "=COUNTIF('MC DAILY'!$O$4:$O$317,\"Fail\")+COUNTIF('CC DAILY'!$O$4:$O$241,\"Fail\")"
+          }
+        ],
+        [],
+        []
+      ]
+    },
+    "MC DAILY": {
+      "rows": 317,
+      "cols": 20,
+      "freeze": "A4",
+      "font": "Aptos",
+      "widths": {
+        "A": 22.0,
+        "B": 15.0,
+        "C": 8.0,
+        "D": 25.0,
+        "E": 11.0,
+        "F": 20.0,
+        "G": 38.0,
+        "H": 57.0,
+        "I": 52.0,
+        "J": 39.0,
+        "K": 31.0,
+        "L": 17.0,
+        "M": 14.0,
+        "N": 28.0,
+        "O": 16.0,
+        "R": 43.0,
+        "S": 19.0,
+        "T": 38.0
+      },
+      "validations": [
+        {
+          "ranges": "O4:O317",
+          "formula": "\"Not run,Pass,Fail,Blocked,N/A,Retest needed\""
+        }
+      ],
+      "rowsSample": [
+        [
+          {
+            "cell": "A1",
+            "value": "CODEWILD | MC day-by-day UAT"
+          }
+        ],
+        [
+          {
+            "cell": "A2",
+            "value": "Filter Day key or Week. Run only applicable tasks on the current staging build. Record PASS/FAIL/BLOCKED with evidence; conditional actions may be N/A."
+          }
+        ],
+        [
+          {
+            "cell": "A3",
+            "value": "Task ID"
+          },
+          {
+            "cell": "B3",
+            "value": "Day key"
+          },
+          {
+            "cell": "C3",
+            "value": "Week"
+          },
+          {
+            "cell": "D3",
+            "value": "Stage"
+          },
+          {
+            "cell": "E3",
+            "value": "Day"
+          },
+          {
+            "cell": "F3",
+            "value": "When"
+          },
+          {
+            "cell": "G3",
+            "value": "What to do"
+          },
+          {
+            "cell": "H3",
+            "value": "Exact steps for MC / CC"
+          },
+          {
+            "cell": "I3",
+            "value": "What PASS looks like"
+          },
+          {
+            "cell": "J3",
+            "value": "Evidence to capture"
+          },
+          {
+            "cell": "K3",
+            "value": "Source"
+          },
+          {
+            "cell": "L3",
+            "value": "UAT type"
+          },
+          {
+            "cell": "M3",
+            "value": "Priority"
+          },
+          {
+            "cell": "N3",
+            "value": "Only when\u2026"
+          },
+          {
+            "cell": "O3",
+            "value": "UAT status"
+          },
+          {
+            "cell": "P3",
+            "value": "Tester"
+          },
+          {
+            "cell": "Q3",
+            "value": "Test date"
+          },
+          {
+            "cell": "R3",
+            "value": "Observed result / link"
+          },
+          {
+            "cell": "S3",
+            "value": "Defect ID"
+          },
+          {
+            "cell": "T3",
+            "value": "Reviewer note"
+          }
+        ],
+        [
+          {
+            "cell": "A4",
+            "value": "MC-W0-PREFLIGHT-01"
+          },
+          {
+            "cell": "B4",
+            "value": "W0-PRE"
+          },
+          {
+            "cell": "C4",
+            "value": 0
+          },
+          {
+            "cell": "D4",
+            "value": "Pre-cohort setup"
+          },
+          {
+            "cell": "E4",
+            "value": "Preflight"
+          },
+          {
+            "cell": "F4",
+            "value": "Before cohort"
+          },
+          {
+            "cell": "G4",
+            "value": "Check MC access to assigned cohort"
+          },
+          {
+            "cell": "H4",
+            "value": "Sign in as MC; verify five-team/25-learner scope where cohort is precreated, no CC-only configuration actions, and the Week 1 roster."
+          },
+          {
+            "cell": "I4",
+            "value": "MC sees only assigned learners and permitted operational status; cannot create/release CC configuration."
+          },
+          {
+            "cell": "J4",
+            "value": "Role URL, permission screenshot, test-account roster"
+          },
+          {
+            "cell": "K4",
+            "value": "MVP Pack A2,C6"
+          },
+          {
+            "cell": "L4",
+            "value": "Access"
+          },
+          {
+            "cell": "M4",
+            "value": "Required"
+          },
+          {
+            "cell": "N4",
+            "value": "Always"
+          },
+          {
+            "cell": "O4",
+            "value": "Not run"
+          }
+        ],
+        [
+          {
+            "cell": "A5",
+            "value": "MC-W0-PREFLIGHT-02"
+          },
+          {
+            "cell": "B5",
+            "value": "W0-PRE"
+          },
+          {
+            "cell": "C5",
+            "value": 0
+          },
+          {
+            "cell": "D5",
+            "value": "Pre-cohort setup"
+          },
+          {
+            "cell": "E5",
+            "value": "Preflight"
+          },
+          {
+            "cell": "F5",
+            "value": "Before cohort"
+          },
+          {
+            "cell": "G5",
+            "value": "Prepare Week 1 classroom agenda"
+          },
+          {
+            "cell": "H5",
+            "value": "Review approved Week 1 content, research mission timing, FIRE/STORY teaching schedule and accessibility accommodations. Do not invent missing lesson material."
+          },
+          {
+            "cell": "I5",
+            "value": "MC has a dated external teaching plan; no new LMS or in-game curriculum screen."
+          },
+          {
+            "cell": "J5",
+            "value": "Agenda file reference, content owner/version"
+          },
+          {
+            "cell": "K5",
+            "value": "MVP Pack B2; Week 1 syllabus"
+          },
+          {
+            "cell": "L5",
+            "value": "Curriculum"
+          },
+          {
+            "cell": "M5",
+            "value": "Required"
+          },
+          {
+            "cell": "N5",
+            "value": "Always"
+          },
+          {
+            "cell": "O5",
+            "value": "Not run"
+          }
+        ],
+        [
+          {
+            "cell": "A6",
+            "value": "MC-W0-PREFLIGHT-03"
+          },
+          {
+            "cell": "B6",
+            "value": "W0-PRE"
+          },
+          {
+            "cell": "C6",
+            "value": 0
+          },
+          {
+            "cell": "D6",
+            "value": "Pre-cohort setup"
+          },
+          {
+            "cell": "E6",
+            "value": "Preflight"
+          },
+          {
+            "cell": "F6",
+            "value": "Before cohort"
+          },
+          {
+            "cell": "G6",
+            "value": "Prepare support and attendance scenarios"
+          },
+          {
+            "cell": "H6",
+            "value": "Confirm ability to view Check-in, SOD/EOD, learner status, Help Desk and MC notes; check which test profiles are permitted."
+          },
+          {
+            "cell": "I6",
+            "value": "No unrelated learner private assessment data exposed."
+          },
+          {
+            "cell": "J6",
+            "value": "MC UAT screenshots / test profiles"
+          },
+          {
+            "cell": "K6",
+            "value": "MVP Pack E3,E5"
+          },
+          {
+            "cell": "L6",
+            "value": "Access"
+          },
+          {
+            "cell": "M6",
+            "value": "Required"
+          },
+          {
+            "cell": "N6",
+            "value": "Always"
+          },
+          {
+            "cell": "O6",
+            "value": "Not run"
+          }
+        ],
+        [
+          {
+            "cell": "A7",
+            "value": "MC-W1-MON-01"
+          },
+          {
+            "cell": "B7",
+            "value": "W1-MON"
+          },
+          {
+            "cell": "C7",
+            "value": 1
+          },
+          {
+            "cell": "D7",
+            "value": "Before You Board"
+          },
+          {
+            "cell": "E7",
+            "value": "Mon"
+          },
+          {
+            "cell": "F7",
+            "value": "Opening"
+          },
+          {
+            "cell": "G7",
+            "value": "Confirm roster, check-in and SOD"
+          },
+          {
+            "cell": "H7",
+            "value": "Review the 25 assigned Gamers in MC dashboard; inspect genuine check-ins, SOD receipts, missing responses and accessibility needs without inventing activity."
+          },
+          {
+            "cell": "I7",
+            "value": "Only factual submissions are recorded; MC sees assigned cohort, not private CC scoring."
+          },
+          {
+            "cell": "J7",
+            "value": "Attendance and SOD status snapshot"
+          },
+          {
+            "cell": "K7",
+            "value": "Day1 Spec P02/P04; MVP Pack E5"
+          },
+          {
+            "cell": "L7",
+            "value": "Functional"
+          },
+          {
+            "cell": "M7",
+            "value": "Required"
+          },
+          {
+            "cell": "N7",
+            "value": "Always"
+          },
+          {
+            "cell": "O7",
+            "value": "Not run"
+          }
+        ]
+      ]
+    },
+    "CC DAILY": {
+      "rows": 241,
+      "cols": 20,
+      "freeze": "A4",
+      "font": "Aptos",
+      "widths": {
+        "A": 22.0,
+        "B": 15.0,
+        "C": 8.0,
+        "D": 25.0,
+        "E": 11.0,
+        "F": 20.0,
+        "G": 38.0,
+        "H": 57.0,
+        "I": 52.0,
+        "J": 39.0,
+        "K": 31.0,
+        "L": 17.0,
+        "M": 14.0,
+        "N": 28.0,
+        "O": 16.0,
+        "R": 43.0,
+        "S": 19.0,
+        "T": 38.0
+      },
+      "validations": [
+        {
+          "ranges": "O4:O241",
+          "formula": "\"Not run,Pass,Fail,Blocked,N/A,Retest needed\""
+        }
+      ],
+      "rowsSample": [
+        [
+          {
+            "cell": "A1",
+            "value": "CODEWILD | CC day-by-day UAT"
+          }
+        ],
+        [
+          {
+            "cell": "A2",
+            "value": "Filter Day key or Week. Run only applicable tasks on the current staging build. Record PASS/FAIL/BLOCKED with evidence; conditional actions may be N/A."
+          }
+        ],
+        [
+          {
+            "cell": "A3",
+            "value": "Task ID"
+          },
+          {
+            "cell": "B3",
+            "value": "Day key"
+          },
+          {
+            "cell": "C3",
+            "value": "Week"
+          },
+          {
+            "cell": "D3",
+            "value": "Stage"
+          },
+          {
+            "cell": "E3",
+            "value": "Day"
+          },
+          {
+            "cell": "F3",
+            "value": "When"
+          },
+          {
+            "cell": "G3",
+            "value": "What to do"
+          },
+          {
+            "cell": "H3",
+            "value": "Exact steps for MC / CC"
+          },
+          {
+            "cell": "I3",
+            "value": "What PASS looks like"
+          },
+          {
+            "cell": "J3",
+            "value": "Evidence to capture"
+          },
+          {
+            "cell": "K3",
+            "value": "Source"
+          },
+          {
+            "cell": "L3",
+            "value": "UAT type"
+          },
+          {
+            "cell": "M3",
+            "value": "Priority"
+          },
+          {
+            "cell": "N3",
+            "value": "Only when\u2026"
+          },
+          {
+            "cell": "O3",
+            "value": "UAT status"
+          },
+          {
+            "cell": "P3",
+            "value": "Tester"
+          },
+          {
+            "cell": "Q3",
+            "value": "Test date"
+          },
+          {
+            "cell": "R3",
+            "value": "Observed result / link"
+          },
+          {
+            "cell": "S3",
+            "value": "Defect ID"
+          },
+          {
+            "cell": "T3",
+            "value": "Reviewer note"
+          }
+        ],
+        [
+          {
+            "cell": "A4",
+            "value": "CC-W0-PREFLIGHT-01"
+          },
+          {
+            "cell": "B4",
+            "value": "W0-PRE"
+          },
+          {
+            "cell": "C4",
+            "value": 0
+          },
+          {
+            "cell": "D4",
+            "value": "Pre-cohort setup"
+          },
+          {
+            "cell": "E4",
+            "value": "Preflight"
+          },
+          {
+            "cell": "F4",
+            "value": "Before cohort"
+          },
+          {
+            "cell": "G4",
+            "value": "Configure and authorise test cohort"
+          },
+          {
+            "cell": "H4",
+            "value": "Verify institution, cohort, named CC/MC/Gamer accounts (25 standard), roster, programme calendar, roles, working-hour configuration and least privilege."
+          },
+          {
+            "cell": "I4",
+            "value": "Cohort exists; access is confined to named roles; MC assigned five teams only after Week 1 clearance."
+          },
+          {
+            "cell": "J4",
+            "value": "Configuration export, permission matrix, test account list (no secrets)"
+          },
+          {
+            "cell": "K4",
+            "value": "MVP Pack A1,C6"
+          },
+          {
+            "cell": "L4",
+            "value": "Access"
+          },
+          {
+            "cell": "M4",
+            "value": "Required"
+          },
+          {
+            "cell": "N4",
+            "value": "Always"
+          },
+          {
+            "cell": "O4",
+            "value": "Not run"
+          }
+        ],
+        [
+          {
+            "cell": "A5",
+            "value": "CC-W0-PREFLIGHT-02"
+          },
+          {
+            "cell": "B5",
+            "value": "W0-PRE"
+          },
+          {
+            "cell": "C5",
+            "value": 0
+          },
+          {
+            "cell": "D5",
+            "value": "Pre-cohort setup"
+          },
+          {
+            "cell": "E5",
+            "value": "Preflight"
+          },
+          {
+            "cell": "F5",
+            "value": "Before cohort"
+          },
+          {
+            "cell": "G5",
+            "value": "Version Week 1 mission and questions"
+          },
+          {
+            "cell": "H5",
+            "value": "Confirm four configurable Day 1 genres and questions, 90-minute timer, private rubric/marking prompt and controlled release dates."
+          },
+          {
+            "cell": "I5",
+            "value": "Four valid genres/questions loaded; mission is not yet visible or executable by Gamers."
+          },
+          {
+            "cell": "J5",
+            "value": "Config version and draft screenshot"
+          },
+          {
+            "cell": "K5",
+            "value": "Day1 Functional Spec P05; MVP Pack B2"
+          },
+          {
+            "cell": "L5",
+            "value": "Configuration"
+          },
+          {
+            "cell": "M5",
+            "value": "Required"
+          },
+          {
+            "cell": "N5",
+            "value": "Always"
+          },
+          {
+            "cell": "O5",
+            "value": "Not run"
+          }
+        ],
+        [
+          {
+            "cell": "A6",
+            "value": "CC-W0-PREFLIGHT-03"
+          },
+          {
+            "cell": "B6",
+            "value": "W0-PRE"
+          },
+          {
+            "cell": "C6",
+            "value": 0
+          },
+          {
+            "cell": "D6",
+            "value": "Pre-cohort setup"
+          },
+          {
+            "cell": "E6",
+            "value": "Preflight"
+          },
+          {
+            "cell": "F6",
+            "value": "Before cohort"
+          },
+          {
+            "cell": "G6",
+            "value": "Reconcile Day 1 marking version"
+          },
+          {
+            "cell": "H6",
+            "value": "Compare authoritative 34-mark five-criterion specification with 5 Nov historical browser fixture that displayed 33/33; document active approved rubric version instead of silently changing data."
+          },
+          {
+            "cell": "I6",
+            "value": "One approved mark scheme and version is recorded before assessment; ambiguity logged if unresolved."
+          },
+          {
+            "cell": "J6",
+            "value": "Rubric ID, 34/33 discrepancy disposition"
+          },
+          {
+            "cell": "K6",
+            "value": "Day1 Func Spec \u00a703; 5 Nov QA report"
+          },
+          {
+            "cell": "L6",
+            "value": "Scoring"
+          },
+          {
+            "cell": "M6",
+            "value": "Required"
+          },
+          {
+            "cell": "N6",
+            "value": "Always"
+          },
+          {
+            "cell": "O6",
+            "value": "Not run"
+          }
+        ],
+        [
+          {
+            "cell": "A7",
+            "value": "CC-W0-PREFLIGHT-04"
+          },
+          {
+            "cell": "B7",
+            "value": "W0-PRE"
+          },
+          {
+            "cell": "C7",
+            "value": 0
+          },
+          {
+            "cell": "D7",
+            "value": "Pre-cohort setup"
+          },
+          {
+            "cell": "E7",
+            "value": "Preflight"
+          },
+          {
+            "cell": "F7",
+            "value": "Before cohort"
+          },
+          {
+            "cell": "G7",
+            "value": "Set up external AI assessment route"
+          },
+          {
+            "cell": "H7",
+            "value": "Ensure reviewer can open a genuine shareable AI-thread URL with consent, use external AI manually, record independent CC ratings and secure results. No embedded LLM."
+          },
+          {
+            "cell": "I7",
+            "value": "No autonomous grading or C310 calculation. Private Day 1 baseline limited to authorised roles."
+          },
+          {
+            "cell": "J7",
+            "value": "Manual assessment procedure, permission test"
+          },
+          {
+            "cell": "K7",
+            "value": "Day1 Spec \u00a703; MVP Pack C8"
+          },
+          {
+            "cell": "L7",
+            "value": "Privacy"
+          },
+          {
+            "cell": "M7",
+            "value": "Required"
+          },
+          {
+            "cell": "N7",
+            "value": "Always"
+          },
+          {
+            "cell": "O7",
+            "value": "Not run"
+          }
+        ]
+      ]
+    },
+    "DAY PLAN": {
+      "rows": 39,
+      "cols": 14,
+      "freeze": "A4",
+      "font": "Aptos",
+      "widths": {
+        "A": 15.0,
+        "B": 29.0,
+        "C": 13.0,
+        "D": 56.0,
+        "E": 57.0,
+        "G": 13.0,
+        "I": 12.0,
+        "K": 11.0,
+        "L": 12.0,
+        "M": 22.0,
+        "N": 35.0
+      },
+      "validations": [],
+      "rowsSample": [
+        [
+          {
+            "cell": "A1",
+            "value": "CODEWILD | 6-week MC + CC day plan"
+          }
+        ],
+        [
+          {
+            "cell": "A2",
+            "value": "36 checkpoints: pre-cohort + 30 weekdays + five Saturday recovery/preview transitions. Every item is linked to the role-specific execution sheets."
+          }
+        ],
+        [
+          {
+            "cell": "A3",
+            "value": "Day key"
+          },
+          {
+            "cell": "B3",
+            "value": "Game stage"
+          },
+          {
+            "cell": "C3",
+            "value": "Day"
+          },
+          {
+            "cell": "D3",
+            "value": "Focus / expected business outcome"
+          },
+          {
+            "cell": "E3",
+            "value": "MC focus \u2014 specials"
+          },
+          {
+            "cell": "F3",
+            "value": "CC focus \u2014 specials"
+          },
+          {
+            "cell": "G3",
+            "value": "MC tasks"
+          },
+          {
+            "cell": "H3",
+            "value": "CC tasks"
+          },
+          {
+            "cell": "I3",
+            "value": "MC pass"
+          },
+          {
+            "cell": "J3",
+            "value": "CC pass"
+          },
+          {
+            "cell": "K3",
+            "value": "Fail"
+          },
+          {
+            "cell": "L3",
+            "value": "Blocked"
+          },
+          {
+            "cell": "M3",
+            "value": "Day UAT"
+          },
+          {
+            "cell": "N3",
+            "value": "Actual date / notes"
+          }
+        ],
+        [
+          {
+            "cell": "A4",
+            "value": "W0-PRE"
+          },
+          {
+            "cell": "B4",
+            "value": "Pre-cohort setup"
+          },
+          {
+            "cell": "C4",
+            "value": "Preflight"
+          },
+          {
+            "cell": "D4",
+            "value": "Authorise cohort and Week 1; confirm test identities, rubric and access"
+          },
+          {
+            "cell": "E4",
+            "value": "Check MC access to assigned cohort \u2022 Prepare Week 1 classroom agenda \u2022 Prepare support and attendance scenarios"
+          },
+          {
+            "cell": "F4",
+            "value": "Configure and authorise test cohort \u2022 Version Week 1 mission and questions \u2022 Reconcile Day 1 marking version"
+          },
+          {
+            "cell": "G4",
+            "value": 3
+          },
+          {
+            "cell": "H4",
+            "value": 5
+          },
+          {
+            "cell": "I4",
+            "value": "=COUNTIFS('MC DAILY'!$B$4:$B$317,A4,'MC DAILY'!$O$4:$O$317,\"Pass\")"
+          },
+          {
+            "cell": "J4",
+            "value": "=COUNTIFS('CC DAILY'!$B$4:$B$241,A4,'CC DAILY'!$O$4:$O$241,\"Pass\")"
+          },
+          {
+            "cell": "K4",
+            "value": "=COUNTIFS('MC DAILY'!$B$4:$B$317,A4,'MC DAILY'!$O$4:$O$317,\"Fail\")+COUNTIFS('CC DAILY'!$B$4:$B$241,A4,'CC DAILY'!$O$4:$O$241,\"Fail\")"
+          },
+          {
+            "cell": "L4",
+            "value": "=COUNTIFS('MC DAILY'!$B$4:$B$317,A4,'MC DAILY'!$O$4:$O$317,\"Blocked\")+COUNTIFS('CC DAILY'!$B$4:$B$241,A4,'CC DAILY'!$O$4:$O$241,\"Blocked\")"
+          },
+          {
+            "cell": "M4",
+            "value": "=IF(K4>0,\"FAIL\",IF(L4>0,\"BLOCKED\",IF(I4+J4=0,\"NOT RUN\",IF(I4+J4=G4+H4,\"ALL PASS\",\"IN PROGRESS\"))))"
+          }
+        ],
+        [
+          {
+            "cell": "A5",
+            "value": "W1-MON"
+          },
+          {
+            "cell": "B5",
+            "value": "Before You Board"
+          },
+          {
+            "cell": "C5",
+            "value": "Mon"
+          },
+          {
+            "cell": "D5",
+            "value": "Private Day 1 discovery, release and baseline evidence"
+          },
+          {
+            "cell": "E5",
+            "value": "Introduce first discovery without teaching FIRE first \u2022 Track 90-minute discovery without score leakage"
+          },
+          {
+            "cell": "F5",
+            "value": "Open Day 1, not Days 2\u20135 \u2022 Review genuine AI-thread evidence and mark privately"
+          },
+          {
+            "cell": "G5",
+            "value": 5
+          },
+          {
+            "cell": "H5",
+            "value": 5
+          },
+          {
+            "cell": "I5",
+            "value": "=COUNTIFS('MC DAILY'!$B$4:$B$317,A5,'MC DAILY'!$O$4:$O$317,\"Pass\")"
+          },
+          {
+            "cell": "J5",
+            "value": "=COUNTIFS('CC DAILY'!$B$4:$B$241,A5,'CC DAILY'!$O$4:$O$241,\"Pass\")"
+          },
+          {
+            "cell": "K5",
+            "value": "=COUNTIFS('MC DAILY'!$B$4:$B$317,A5,'MC DAILY'!$O$4:$O$317,\"Fail\")+COUNTIFS('CC DAILY'!$B$4:$B$241,A5,'CC DAILY'!$O$4:$O$241,\"Fail\")"
+          },
+          {
+            "cell": "L5",
+            "value": "=COUNTIFS('MC DAILY'!$B$4:$B$317,A5,'MC DAILY'!$O$4:$O$317,\"Blocked\")+COUNTIFS('CC DAILY'!$B$4:$B$241,A5,'CC DAILY'!$O$4:$O$241,\"Blocked\")"
+          },
+          {
+            "cell": "M5",
+            "value": "=IF(K5>0,\"FAIL\",IF(L5>0,\"BLOCKED\",IF(I5+J5=0,\"NOT RUN\",IF(I5+J5=G5+H5,\"ALL PASS\",\"IN PROGRESS\"))))"
+          }
+        ],
+        [
+          {
+            "cell": "A6",
+            "value": "W1-TUE"
+          },
+          {
+            "cell": "B6",
+            "value": "Before You Board"
+          },
+          {
+            "cell": "C6",
+            "value": "Tue"
+          },
+          {
+            "cell": "D6",
+            "value": "Foundations teaching + FIRE/STORY after baseline"
+          },
+          {
+            "cell": "E6",
+            "value": "Deliver approved teaching: Architecture & SDLC \u2022 Follow up individual concept gaps"
+          },
+          {
+            "cell": "F6",
+            "value": "Verify day learning activity is released \u2022 Review learning evidence and accommodations"
+          },
+          {
+            "cell": "G6",
+            "value": 5
+          },
+          {
+            "cell": "H6",
+            "value": 5
+          },
+          {
+            "cell": "I6",
+            "value": "=COUNTIFS('MC DAILY'!$B$4:$B$317,A6,'MC DAILY'!$O$4:$O$317,\"Pass\")"
+          },
+          {
+            "cell": "J6",
+            "value": "=COUNTIFS('CC DAILY'!$B$4:$B$241,A6,'CC DAILY'!$O$4:$O$241,\"Pass\")"
+          },
+          {
+            "cell": "K6",
+            "value": "=COUNTIFS('MC DAILY'!$B$4:$B$317,A6,'MC DAILY'!$O$4:$O$317,\"Fail\")+COUNTIFS('CC DAILY'!$B$4:$B$241,A6,'CC DAILY'!$O$4:$O$241,\"Fail\")"
+          },
+          {
+            "cell": "L6",
+            "value": "=COUNTIFS('MC DAILY'!$B$4:$B$317,A6,'MC DAILY'!$O$4:$O$317,\"Blocked\")+COUNTIFS('CC DAILY'!$B$4:$B$241,A6,'CC DAILY'!$O$4:$O$241,\"Blocked\")"
+          },
+          {
+            "cell": "M6",
+            "value": "=IF(K6>0,\"FAIL\",IF(L6>0,\"BLOCKED\",IF(I6+J6=0,\"NOT RUN\",IF(I6+J6=G6+H6,\"ALL PASS\",\"IN PROGRESS\"))))"
+          }
+        ],
+        [
+          {
+            "cell": "A7",
+            "value": "W1-WED"
+          },
+          {
+            "cell": "B7",
+            "value": "Before You Board"
+          },
+          {
+            "cell": "C7",
+            "value": "Wed"
+          },
+          {
+            "cell": "D7",
+            "value": "Systems / UI\u2013API\u2013DB understanding"
+          },
+          {
+            "cell": "E7",
+            "value": "Deliver approved teaching: UI/API/database and dependencies \u2022 Follow up individual concept gaps"
+          },
+          {
+            "cell": "F7",
+            "value": "Verify day learning activity is released \u2022 Review learning evidence and accommodations"
+          },
+          {
+            "cell": "G7",
+            "value": 5
+          },
+          {
+            "cell": "H7",
+            "value": 5
+          },
+          {
+            "cell": "I7",
+            "value": "=COUNTIFS('MC DAILY'!$B$4:$B$317,A7,'MC DAILY'!$O$4:$O$317,\"Pass\")"
+          },
+          {
+            "cell": "J7",
+            "value": "=COUNTIFS('CC DAILY'!$B$4:$B$241,A7,'CC DAILY'!$O$4:$O$241,\"Pass\")"
+          },
+          {
+            "cell": "K7",
+            "value": "=COUNTIFS('MC DAILY'!$B$4:$B$317,A7,'MC DAILY'!$O$4:$O$317,\"Fail\")+COUNTIFS('CC DAILY'!$B$4:$B$241,A7,'CC DAILY'!$O$4:$O$241,\"Fail\")"
+          },
+          {
+            "cell": "L7",
+            "value": "=COUNTIFS('MC DAILY'!$B$4:$B$317,A7,'MC DAILY'!$O$4:$O$317,\"Blocked\")+COUNTIFS('CC DAILY'!$B$4:$B$241,A7,'CC DAILY'!$O$4:$O$241,\"Blocked\")"
+          },
+          {
+            "cell": "M7",
+            "value": "=IF(K7>0,\"FAIL\",IF(L7>0,\"BLOCKED\",IF(I7+J7=0,\"NOT RUN\",IF(I7+J7=G7+H7,\"ALL PASS\",\"IN PROGRESS\"))))"
+          }
+        ]
+      ]
+    },
+    "CC GATES": {
+      "rows": 42,
+      "cols": 10,
+      "freeze": "A4",
+      "font": "Aptos",
+      "widths": {
+        "A": 10.0,
+        "B": 15.0,
+        "C": 18.0,
+        "D": 84.0,
+        "E": 32.0,
+        "F": 11.0,
+        "G": 17.0,
+        "H": 43.0,
+        "I": 29.0,
+        "J": 43.0
+      },
+      "validations": [
+        {
+          "ranges": "G4:G42",
+          "formula": "\"Not run,Pass,Fail,Blocked,N/A,Retest needed\""
+        }
+      ],
+      "rowsSample": [
+        [
+          {
+            "cell": "A1",
+            "value": "CODEWILD | CC independent acceptance"
+          }
+        ],
+        [
+          {
+            "cell": "A2",
+            "value": "Four Week 1 control points + seven independent acceptance gates for each of five sprints. An MC Accepted card DOES NOT automatically pass a CC gate."
+          }
+        ],
+        [
+          {
+            "cell": "A3",
+            "value": "Week"
+          },
+          {
+            "cell": "B3",
+            "value": "When"
+          },
+          {
+            "cell": "C3",
+            "value": "Gate / assessment"
+          },
+          {
+            "cell": "D3",
+            "value": "Exactly what CC must verify"
+          },
+          {
+            "cell": "E3",
+            "value": "Source"
+          },
+          {
+            "cell": "F3",
+            "value": "Owner"
+          },
+          {
+            "cell": "G3",
+            "value": "Result"
+          },
+          {
+            "cell": "H3",
+            "value": "Evidence ref / URL"
+          },
+          {
+            "cell": "I3",
+            "value": "Reviewer and date"
+          },
+          {
+            "cell": "J3",
+            "value": "Defect / waiver reason"
+          }
+        ],
+        [
+          {
+            "cell": "A4",
+            "value": 1
+          },
+          {
+            "cell": "B4",
+            "value": "W1-MON"
+          },
+          {
+            "cell": "C4",
+            "value": "W1-BASE"
+          },
+          {
+            "cell": "D4",
+            "value": "CC has approved/recorded private baseline and correct rubric; no public result or teammate inference."
+          },
+          {
+            "cell": "E4",
+            "value": "Day1 functional specification"
+          },
+          {
+            "cell": "F4",
+            "value": "CC"
+          },
+          {
+            "cell": "G4",
+            "value": "Not run"
+          }
+        ],
+        [
+          {
+            "cell": "A5",
+            "value": 1
+          },
+          {
+            "cell": "B5",
+            "value": "W1-FRI"
+          },
+          {
+            "cell": "C5",
+            "value": "W1-READY"
+          },
+          {
+            "cell": "D5",
+            "value": "Human-reviewed Week1 readiness \u226560%; below 60 referred to Saturday; Day1 baseline does not determine clearance."
+          },
+          {
+            "cell": "E5",
+            "value": "MVP Pack B2"
+          },
+          {
+            "cell": "F5",
+            "value": "CC"
+          },
+          {
+            "cell": "G5",
+            "value": "Not run"
+          }
+        ],
+        [
+          {
+            "cell": "A6",
+            "value": 1
+          },
+          {
+            "cell": "B6",
+            "value": "W1-SAT"
+          },
+          {
+            "cell": "C6",
+            "value": "W1-RECOV"
+          },
+          {
+            "cell": "D6",
+            "value": "When below-60, Saturday coaching + two 30min assessments; combined \u226560% human confirmed or Institution Decision Pending."
+          },
+          {
+            "cell": "E6",
+            "value": "Frozen 31 Oct Saturday"
+          },
+          {
+            "cell": "F6",
+            "value": "CC"
+          },
+          {
+            "cell": "G6",
+            "value": "Not run"
+          }
+        ],
+        [
+          {
+            "cell": "A7",
+            "value": 1
+          },
+          {
+            "cell": "B7",
+            "value": "W1-SAT"
+          },
+          {
+            "cell": "C7",
+            "value": "W1-LOAD"
+          },
+          {
+            "cell": "D7",
+            "value": "After outcome, CC locks teams and Loads Sprint1 read-only preview; no execution Saturday."
+          },
+          {
+            "cell": "E7",
+            "value": "Week2 Pack \u00a71"
+          },
+          {
+            "cell": "F7",
+            "value": "CC"
+          },
+          {
+            "cell": "G7",
+            "value": "Not run"
+          }
+        ]
+      ]
+    },
+    "QA FOLLOWUPS": {
+      "rows": 9,
+      "cols": 9,
+      "freeze": "A4",
+      "font": "Aptos",
+      "widths": {
+        "A": 18.0,
+        "B": 70.0,
+        "C": 24.0,
+        "D": 23.0,
+        "E": 80.0,
+        "F": 20.0,
+        "G": 37.0,
+        "H": 42.0,
+        "I": 19.0
+      },
+      "validations": [
+        {
+          "ranges": "F4:F9",
+          "formula": "\"Not run,Pass,Fail,Blocked,N/A,Retest needed\""
+        }
+      ],
+      "rowsSample": [
+        [
+          {
+            "cell": "A1",
+            "value": "CODEWILD | 5 November test carry-forward"
+          }
+        ],
+        [
+          {
+            "cell": "A2",
+            "value": "The old browser session was 21 PASS, 1 FAIL, 3 BLOCKED, 2 INCONCLUSIVE. Do not relabel those as current-release PASSES."
+          }
+        ],
+        [
+          {
+            "cell": "A3",
+            "value": "Original QA ID"
+          },
+          {
+            "cell": "B3",
+            "value": "Historical observation / gap"
+          },
+          {
+            "cell": "C3",
+            "value": "5 Nov outcome"
+          },
+          {
+            "cell": "D3",
+            "value": "Suggested executor"
+          },
+          {
+            "cell": "E3",
+            "value": "Exact current-build retest"
+          },
+          {
+            "cell": "F3",
+            "value": "Current status"
+          },
+          {
+            "cell": "G3",
+            "value": "Build / result"
+          },
+          {
+            "cell": "H3",
+            "value": "Evidence link"
+          },
+          {
+            "cell": "I3",
+            "value": "Defect ID"
+          }
+        ],
+        [
+          {
+            "cell": "A4",
+            "value": "W1-06"
+          },
+          {
+            "cell": "B4",
+            "value": "Day1 conditional required labels misleading: Optional but Prepare requires fields"
+          },
+          {
+            "cell": "C4",
+            "value": "Historical FAIL"
+          },
+          {
+            "cell": "D4",
+            "value": "Karun / CC"
+          },
+          {
+            "cell": "E4",
+            "value": "Check current release UI labels and validation; capture screenshot"
+          },
+          {
+            "cell": "F4",
+            "value": "Not run"
+          }
+        ],
+        [
+          {
+            "cell": "A5",
+            "value": "W1-18"
+          },
+          {
+            "cell": "B5",
+            "value": "Direct submission attempt to unreleased activity not performed"
+          },
+          {
+            "cell": "C5",
+            "value": "Historical BLOCKED"
+          },
+          {
+            "cell": "D5",
+            "value": "Balaji / CC"
+          },
+          {
+            "cell": "E5",
+            "value": "Attempt safe staging API submission before release; verify no record"
+          },
+          {
+            "cell": "F5",
+            "value": "Not run"
+          }
+        ],
+        [
+          {
+            "cell": "A6",
+            "value": "W1-19"
+          },
+          {
+            "cell": "B6",
+            "value": "Genuine external AI-thread verification was deferred; fixture not evidence"
+          },
+          {
+            "cell": "C6",
+            "value": "Historical BLOCKED"
+          },
+          {
+            "cell": "D6",
+            "value": "CC"
+          },
+          {
+            "cell": "E6",
+            "value": "Use genuine authorised shareable thread; manual evidence judgement"
+          },
+          {
+            "cell": "F6",
+            "value": "Not run"
+          }
+        ],
+        [
+          {
+            "cell": "A7",
+            "value": "W1-25"
+          },
+          {
+            "cell": "B7",
+            "value": "Full Week1 outcome publication not executed"
+          },
+          {
+            "cell": "C7",
+            "value": "Historical BLOCKED"
+          },
+          {
+            "cell": "D7",
+            "value": "CC"
+          },
+          {
+            "cell": "E7",
+            "value": "After all authorised prerequisites, verify release and Gamer privacy"
+          },
+          {
+            "cell": "F7",
+            "value": "Not run"
+          }
+        ]
+      ]
+    },
+    "ISSUES": {
+      "rows": 18,
+      "cols": 11,
+      "freeze": "A4",
+      "font": "Aptos",
+      "widths": {
+        "A": 17.0,
+        "B": 14.0,
+        "C": 12.0,
+        "D": 25.0,
+        "E": 69.0,
+        "F": 17.0,
+        "G": 18.0,
+        "I": 20.0,
+        "J": 44.0,
+        "K": 45.0
+      },
+      "validations": [
+        {
+          "ranges": "I4:I18",
+          "formula": "\"Open,In progress,Fixed / retest,Closed,Deferred with CC approval\""
+        }
+      ],
+      "rowsSample": [
+        [
+          {
+            "cell": "A1",
+            "value": "CODEWILD | UAT defects and escalations"
+          }
+        ],
+        [
+          {
+            "cell": "A2",
+            "value": "One row per genuine current-build defect. Keep unresolved/retested history; do not silently overwrite old outcomes."
+          }
+        ],
+        [
+          {
+            "cell": "A3",
+            "value": "Issue ID"
+          },
+          {
+            "cell": "B3",
+            "value": "Day key"
+          },
+          {
+            "cell": "C3",
+            "value": "Role"
+          },
+          {
+            "cell": "D3",
+            "value": "Task ID / Gate"
+          },
+          {
+            "cell": "E3",
+            "value": "What failed"
+          },
+          {
+            "cell": "F3",
+            "value": "Severity"
+          },
+          {
+            "cell": "G3",
+            "value": "Owner"
+          },
+          {
+            "cell": "H3",
+            "value": "Due date"
+          },
+          {
+            "cell": "I3",
+            "value": "Status"
+          },
+          {
+            "cell": "J3",
+            "value": "Retest evidence"
+          },
+          {
+            "cell": "K3",
+            "value": "CC decision"
+          }
+        ],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "SOURCES": {
+      "rows": 11,
+      "cols": 4,
+      "freeze": "A4",
+      "font": "Aptos",
+      "widths": {
+        "A": 17.0,
+        "B": 75.0,
+        "C": 22.0,
+        "D": 107.0
+      },
+      "validations": [],
+      "rowsSample": [
+        [
+          {
+            "cell": "A1",
+            "value": "CODEWILD | Evidence and precedence"
+          }
+        ],
+        [
+          {
+            "cell": "A2",
+            "value": "These files and approved project decisions ground the 552 role tasks. Later frozen Part B replaces older open-content placeholders; newer freezes outrank conflicting old drafts."
+          }
+        ],
+        [
+          {
+            "cell": "A3",
+            "value": "ID"
+          },
+          {
+            "cell": "B3",
+            "value": "Authoritative source"
+          },
+          {
+            "cell": "C3",
+            "value": "Date"
+          },
+          {
+            "cell": "D3",
+            "value": "What it controls"
+          }
+        ],
+        [
+          {
+            "cell": "A4",
+            "value": "MVP"
+          },
+          {
+            "cell": "B4",
+            "value": "CODEWILD_Master_MVP_Implementation_and_Independent_QA_Pack_V1.docx"
+          },
+          {
+            "cell": "C4",
+            "value": "1 Nov 2026"
+          },
+          {
+            "cell": "D4",
+            "value": "Shared platform, Week 1, Week 2/3, SLAs, roles, review authorities, standard weekday play. Later Part B overrides its content-open placeholders."
+          }
+        ],
+        [
+          {
+            "cell": "A5",
+            "value": "W2"
+          },
+          {
+            "cell": "B5",
+            "value": "CODEWILD_Pack4_Week2_Gameplay_Build_Handover_V1.docx"
+          },
+          {
+            "cell": "C5",
+            "value": "1 Nov 2026"
+          },
+          {
+            "cell": "D5",
+            "value": "Week 2 daily target sequencing, 20 task allocation, Saturday-only CC load, Monday 2h class, TL and first 7 gates."
+          }
+        ],
+        [
+          {
+            "cell": "A6",
+            "value": "PB"
+          },
+          {
+            "cell": "B6",
+            "value": "CODEWILD_Part_B_Master_Handover_V1.docx"
+          },
+          {
+            "cell": "C6",
+            "value": "6 Nov 2026"
+          },
+          {
+            "cell": "D6",
+            "value": "Frozen Weeks 4\u20136 and Final Friday replacing old open-content placeholders."
+          }
+        ],
+        [
+          {
+            "cell": "A7",
+            "value": "PB-ZIP"
+          },
+          {
+            "cell": "B7",
+            "value": "CODEWILD_PART_B_FROZEN_HANDOVER_06_NOV_2026.zip"
+          },
+          {
+            "cell": "C7",
+            "value": "6 Nov 2026"
+          },
+          {
+            "cell": "D7",
+            "value": "Detailed Sprint3 fault manifest, Sprint4 MC/CC operating guide, Sprint5 operator guide, Final Friday worktable, frozen acceptance CSVs."
+          }
+        ]
+      ]
+    },
+    "OPERATING RULES": {
+      "rows": 15,
+      "cols": 3,
+      "freeze": "A4",
+      "font": "Aptos",
+      "widths": {
+        "A": 7.0,
+        "B": 33.0,
+        "C": 112.0
+      },
+      "validations": [],
+      "rowsSample": [
+        [
+          {
+            "cell": "A1",
+            "value": "CODEWILD | Role rules and UAT boundaries"
+          }
+        ],
+        [
+          {
+            "cell": "A2",
+            "value": "Read these first. This workbook tests the MC and CC PLATFORM experience, distinct from the Gamer-run Client\u2019s Chair UAT in Week 5."
+          }
+        ],
+        [
+          {
+            "cell": "A3",
+            "value": "#"
+          },
+          {
+            "cell": "B3",
+            "value": "Rule / boundary"
+          },
+          {
+            "cell": "C3",
+            "value": "Exact interpretation"
+          }
+        ],
+        [
+          {
+            "cell": "A4",
+            "value": 1
+          },
+          {
+            "cell": "B4",
+            "value": "Role authority"
+          },
+          {
+            "cell": "C4",
+            "value": "MC coordinates five teams, coaches, reviews TL-owned stage work, final task In Review and genuine support tickets. CC only loads releases, approves client events/large exceptions, rules, independent disputes and seven sprint gates."
+          }
+        ],
+        [
+          {
+            "cell": "A5",
+            "value": 2
+          },
+          {
+            "cell": "B5",
+            "value": "TL review independence"
+          },
+          {
+            "cell": "C5",
+            "value": "TL is a temporary Gamer role chosen Monday; TL reviews peers, MC reviews TL-owned work; CC reviews disputed MC decisions. No permanent fourth platform login."
+          }
+        ],
+        [
+          {
+            "cell": "A6",
+            "value": 3
+          },
+          {
+            "cell": "B6",
+            "value": "Saturday vs Monday"
+          },
+          {
+            "cell": "C6",
+            "value": "CC Load after roster lock creates preview; no Saturday task execution, rewards, active TL or default game timer. Monday activation follows schedule."
+          }
+        ],
+        [
+          {
+            "cell": "A7",
+            "value": 4
+          },
+          {
+            "cell": "B7",
+            "value": "Service windows"
+          },
+          {
+            "cell": "C7",
+            "value": "Help Desk first response within one WORKING hour, independent from resolution; Understand/Design 2 working hours each, Build+Unit 4, In Review MC 8, 2-work-hour due warning, 1 working-hour cross-Gamer transit."
+          }
+        ]
+      ]
+    }
+  }
+}

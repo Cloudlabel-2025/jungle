@@ -36,6 +36,7 @@ import { playerMapLevels } from "@/lib/player-map-levels.js";
 import WorkflowOverview from "./WorkflowOverview";
 import HelicopterRepairBay from "./HelicopterRepairBay";
 import { helicopterRepairProgress } from "@/lib/helicopter-repair.js";
+import { programmeFlow } from "@/lib/programme-flow.js";
 
 export default function JungleGame({
   data,
@@ -48,10 +49,12 @@ export default function JungleGame({
   discovery,
   dailyWork,
 }) {
-  const [trail, setTrail] = useState(() => defaultPhaseTwoTrail(data));
+  const flow = programmeFlow(data);
+  const [chosenTrail, setTrail] = useState(null);
+  const trail = flow.trails.includes(chosenTrail) ? chosenTrail : defaultPhaseTwoTrail(data);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get("phase2") === "fullstack") {
+    if (params.get("phase2") === "fullstack" && flow.trails.includes("academy")) {
       setTrail("academy");
       const n = Number(params.get("level"));
       if (Number.isInteger(n) && n >= 1 && n <= 10)
@@ -413,7 +416,7 @@ export default function JungleGame({
             <h1>The Verdant Wilds</h1>
           </span>
         </span>
-        {hasLegacy && (
+        {flow.trails.length > 1 && (
           <nav className="game-trail-switch" aria-label="Phase 2 expedition">
             <button
               aria-pressed={trail === "academy"}
